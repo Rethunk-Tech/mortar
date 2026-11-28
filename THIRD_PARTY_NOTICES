@@ -6,7 +6,7 @@ licence and NOTICE text from each.
 
 ================================================================================
 
-@babel/runtime@7.29.15
+@babel/runtime@7.29.16
 licence: MIT
 https://babel.dev/docs/en/next/babel-runtime
 
@@ -5583,7 +5583,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.82.0
+lucide-react@1.83.0
 licence: MIT
 https://lucide.dev
 
@@ -5953,7 +5953,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-mdast-util-to-markdown@2.2.4
+mdast-util-to-markdown@2.2.5
 licence: MIT
 https://github.com/syntax-tree/mdast-util-to-markdown
 
