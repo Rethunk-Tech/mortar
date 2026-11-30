@@ -97,10 +97,11 @@ jobs:
         if: inputs.site == ''
         run: bun run site
 
+      # A ref older than the _site move builds into site/; the steps below read _site.
       - name: Build the site from its ref
         if: inputs.site != ''
         working-directory: site-src
-        run: bun install --frozen-lockfile && bun run bindings && bun run --cwd frontend i18n:compile && bun run site
+        run: bun install --frozen-lockfile && bun run bindings && bun run --cwd frontend i18n:compile && bun run site && { [ -d _site ] || mv site _site; }
 
       # The site's download links follow the latest release, so a renamed asset breaks them the moment it publishes.
       - name: Site download links
