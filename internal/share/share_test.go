@@ -21,6 +21,7 @@ import (
 
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 
+	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/andybalholm/brotli"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -876,7 +877,7 @@ func TestReadBytesRefusesADecompressionBomb(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.Write(make([]byte, 64<<20)); err != nil {
+	if _, err := w.Write(make([]byte, maxProfileBytes+1)); err != nil {
 		t.Fatal(err)
 	}
 	if err := zw.Close(); err != nil {
@@ -885,7 +886,7 @@ func TestReadBytesRefusesADecompressionBomb(t *testing.T) {
 	if buf.Len() > MaxFileBytes {
 		t.Fatalf("bomb is %d bytes packed, want it under the file cap", buf.Len())
 	}
-	if _, err := ReadBytes(buf.Bytes()); err == nil {
-		t.Fatal("a zip inflating to 64 MiB was accepted")
+	if _, err := ReadBytes(buf.Bytes()); !errors.Is(err, safefs.ErrTooLarge) {
+		t.Fatalf("a profile.json inflating past its cap: %v", err)
 	}
 }

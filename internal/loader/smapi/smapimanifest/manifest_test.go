@@ -179,7 +179,7 @@ func TestScanInvalidReportsANestedFailure(t *testing.T) {
 
 func TestParseCacheHoldsAtMostItsBytes(t *testing.T) {
 	big := strings.Repeat("x", 512<<10)
-	for i := range 2 * maxParsedBytes / len(big) {
+	for i := range maxParsedBytes/len(big) + 1 {
 		if _, err := Parse([]byte(fmt.Sprintf(`{"UniqueID":"a.m%d","Description":%q}`, i, big))); err != nil {
 			t.Fatal(err)
 		}
