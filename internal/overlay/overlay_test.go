@@ -45,6 +45,36 @@ func TestWriteBridgeConfigUsesPascalCaseAndMode(t *testing.T) {
 	}
 }
 
+func TestWriteProfileConfig(t *testing.T) {
+	dir := t.TempDir()
+	cfg := BridgeConfig{OverlayEnabled: true, OverlayPort: 8123, OverlayToken: "tok"}
+	if err := WriteProfileConfig(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, filepath.FromSlash(ProfileConfigFile))
+	raw, err := safefs.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil || m["OverlayEnabled"] != true || m["OverlayPort"] != float64(8123) || m["OverlayToken"] != "tok" {
+		t.Fatalf("config %s (%v)", raw, err)
+	}
+	if info, err := os.Stat(path); err != nil || (info.Mode().Perm() != 0o600 && runtime.GOOS != "windows") {
+		t.Fatalf("mode %v %v", info, err)
+	}
+	cfg.OverlayEnabled = false
+	if err := WriteProfileConfig(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("config kept after off: %v", err)
+	}
+	if err := WriteProfileConfig(dir, cfg); err != nil {
+		t.Fatalf("off twice: %v", err)
+	}
+}
+
 func TestWriteBridgeConfigOffClearsEnabled(t *testing.T) {
 	dir := t.TempDir()
 	mod := filepath.Join(dir, bridge.SMAPI.ModFolder)
