@@ -91,9 +91,9 @@ test('a govulncheck that never answers fails the step instead of hanging it', ()
   chmodSync(join(root, 'bin/govulncheck'), 0o755)
   try {
     const start = Date.now()
-    const out = run(root, { MORTAR_VULNCHECK_TIMEOUT: '1' })
+    const out = run(root, { MORTAR_VULNCHECK_TIMEOUT: '0.2' })
     expect(out.code).toBe(1)
-    expect(out.err).toContain('no answer within 1s')
+    expect(out.err).toContain('no answer within 0.2s')
     expect(Date.now() - start).toBeLessThan(30_000)
     expect(existsSync(join(root, 'tmp/gate/vulncheck.stamp'))).toBe(false)
   } finally {
