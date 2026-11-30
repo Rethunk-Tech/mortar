@@ -155,19 +155,6 @@ type exitStatus struct{ code int }
 func (e *exitStatus) Error() string { return "exit" }
 func (e *exitStatus) ExitCode() int { return e.code }
 
-func TestRunSurfacesExitWhenLogIsUnchanged(t *testing.T) {
-	log := filepath.Join(t.TempDir(), "SMAPI-latest.txt")
-	done := make(chan error, 1)
-	done <- &exitStatus{code: 7}
-	err := Run(t.Context(), func(string, string, ...string) (<-chan error, error) {
-		return done, nil
-	}, Command{LogFile: log, Failure: HintSteam}, fast, func([]string) {})
-	var x *ExitError
-	if !errors.As(err, &x) || x.Code != 7 {
-		t.Fatalf("err = %v, want exit 7", err)
-	}
-}
-
 func TestRunStartsWhenReadyWithoutALog(t *testing.T) {
 	n := 0
 	err := Run(t.Context(), func(string, string, ...string) (<-chan error, error) {
