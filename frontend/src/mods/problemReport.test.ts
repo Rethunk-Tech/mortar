@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { formatProblemReport, nothingToReport, whyKeysOf } from './problemReport.ts'
+import { i18n } from '../i18n/index.ts'
+import { formatOpenCopy, formatProblemReport, nothingToReport, whyKeysOf } from './problemReport.ts'
 
 test('report counts problems by section, lists Why? keys, and includes the harmless count', () => {
   expect(
@@ -64,4 +65,27 @@ test('Copy report has nothing to copy only while every list is empty or no resul
   ] as const) {
     expect(nothingToReport({ ...none, [field]: 1 })).toBe(false)
   }
+})
+
+test('the open report prints slow startups, file conflicts and replaced files', () => {
+  i18n.load('en', {})
+  i18n.activate('en')
+  const text = formatOpenCopy({
+    locale: 'en',
+    sectionTitle: () => 'Section',
+    rowText: () => ({ text: 'CONFLICT-LINE', note: '' }),
+    reasonText: (_code, _params, fallback) => fallback,
+    sections: [],
+    cleanup: [],
+    redundant: [],
+    compat: [],
+    slowRows: [{ kind: 'mod', id: 'a', name: 'SlowMod', ms: 2500 }],
+    fileConflicts: [{ winner: 'W', beaten: ['B'], paths: ['Content/x.png'] }],
+    replaced: [{ path: 'Mods/replaced.dll' } as never],
+    harmlessCount: 0,
+    evidenceOf: new Map(),
+  })
+  expect(text).toContain('SlowMod')
+  expect(text).toContain('CONFLICT-LINE')
+  expect(text).toContain('Mods/replaced.dll')
 })
