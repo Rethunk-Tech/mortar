@@ -30,7 +30,7 @@ import { LockedNote } from './LockedNote.tsx'
 import { FooterLinks, ProblemGroup, type ProblemTab, type SectionAction } from './ProblemGroup.tsx'
 import { ProblemRows } from './ProblemRows.tsx'
 import { problemSections, type Row } from './problemGroups.ts'
-import { formatOpenCopy } from './problemReport.ts'
+import { formatOpenCopy, nothingToReport } from './problemReport.ts'
 import { FOOTER_SECTIONS, useProblemFooter } from './problemSection.ts'
 import { ERROR_SECTIONS, isDismissedRow, useRowText, useSectionTitle } from './problemText.ts'
 import { ReplacedSection } from './ReplacedSection.tsx'
@@ -326,14 +326,15 @@ const ProblemActions = memo(function ProblemActionsView() {
   const fileConflicts = useFileConflicts()
   const replaced = result?.replaced ?? []
   const harmlessCount = (result?.assetConflicts ?? []).filter((asset) => asset.cosmetic).length
-  const nothing =
-    result === null ||
-    (sections.length === 0 &&
-      cleanup.length + redundant.length + compat.length === 0 &&
-      harmlessCount === 0 &&
-      slowRows.length === 0 &&
-      fileConflicts.length === 0 &&
-      replaced.length === 0)
+  const nothing = nothingToReport({
+    loaded: result !== null,
+    sections: sections.length,
+    cleanupRedundantCompat: cleanup.length + redundant.length + compat.length,
+    harmless: harmlessCount,
+    slow: slowRows.length,
+    fileConflicts: fileConflicts.length,
+    replaced: replaced.length,
+  })
   return (
     <PageActions>
       <Tooltip

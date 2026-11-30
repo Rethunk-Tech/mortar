@@ -139,4 +139,26 @@ function formatOpenCopy({
   )
 }
 
-export { formatOpenCopy, formatProblemReport, whyKeysOf }
+/** Whether the open report has no finding of any kind, so Copy report has nothing to copy. Every count is a list the
+ * report prints; `loaded` is false while there is no problems result yet. */
+function nothingToReport(counts: {
+  loaded: boolean
+  sections: number
+  cleanupRedundantCompat: number
+  harmless: number
+  slow: number
+  fileConflicts: number
+  replaced: number
+}): boolean {
+  return (
+    !counts.loaded ||
+    (counts.sections === 0 &&
+      counts.cleanupRedundantCompat === 0 &&
+      counts.harmless === 0 &&
+      counts.slow === 0 &&
+      counts.fileConflicts === 0 &&
+      counts.replaced === 0)
+  )
+}
+
+export { formatOpenCopy, formatProblemReport, nothingToReport, whyKeysOf }

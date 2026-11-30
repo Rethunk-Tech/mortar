@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { formatProblemReport, whyKeysOf } from './problemReport.ts'
+import { formatProblemReport, nothingToReport, whyKeysOf } from './problemReport.ts'
 
 test('report counts problems by section, lists Why? keys, and includes the harmless count', () => {
   expect(
@@ -40,4 +40,28 @@ test('Why? keys fall back to pack id when the target is empty', () => {
       { packId: '', target: '' },
     ]),
   ).toEqual(['Pack.A'])
+})
+
+test('Copy report has nothing to copy only while every list is empty or no result is loaded', () => {
+  const none = {
+    loaded: true,
+    sections: 0,
+    cleanupRedundantCompat: 0,
+    harmless: 0,
+    slow: 0,
+    fileConflicts: 0,
+    replaced: 0,
+  }
+  expect(nothingToReport(none)).toBe(true)
+  expect(nothingToReport({ ...none, loaded: false, slow: 2 })).toBe(true)
+  for (const field of [
+    'sections',
+    'cleanupRedundantCompat',
+    'harmless',
+    'slow',
+    'fileConflicts',
+    'replaced',
+  ] as const) {
+    expect(nothingToReport({ ...none, [field]: 1 })).toBe(false)
+  }
 })
