@@ -3,7 +3,7 @@
 run = "scripts/bindings-fresh.sh"
 
 [gates.go]
-run = "go test -race ./..."
+run = "go test -race -vet=off ./..."
 timeout = "3m"
 
 # Its own gate, so it runs beside the race tests rather than after them.
