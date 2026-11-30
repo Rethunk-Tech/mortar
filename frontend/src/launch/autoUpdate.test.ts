@@ -84,5 +84,6 @@ test('keeps caution acknowledgements for auto-update', () => {
   expect(cautionAcknowledged('profile', candidate)).toBe(false)
   acknowledgeUpdateCaution('profile', candidate, true)
   expect(cautionAcknowledged('profile', candidate)).toBe(true)
+  expect(cautionAcknowledged('profile', update({ key: 'cautious', version: '9' }))).toBe(false)
   acknowledgeUpdateCaution('profile', candidate, false)
 })

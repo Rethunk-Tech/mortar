@@ -353,3 +353,23 @@ test('parseModId reads modId back', () => {
   })
   expect(parseModId('no-separator')).toBeNull()
 })
+
+test('the review teaser names the first offered update, not a withheld one before it', () => {
+  const row = (key: string, nexusId: number) => ({
+    key,
+    id: key,
+    name: key,
+    installed: '1',
+    version: '2',
+    url: '',
+    nexusId,
+    githubRepo: '',
+    source: '',
+    unofficial: false,
+    want,
+  })
+  const result = { updates: [row('hidden', 7), row('offered', 0)], held: [], unknown: false }
+  const details = { 7: { details: { page: { status: 'published', available: false } } } }
+  const [first] = updatesForReview(result, undefined, details)
+  expect(first?.name).toBe('offered')
+})
