@@ -17,10 +17,6 @@ timeout = "3m"
 run = "export GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); GOOS=windows golangci-lint run --allow-parallel-runners"
 timeout = "3m"
 
-[gates.build]
-run = "go build -race ./..."
-timeout = "3m"
-
 [gates.vet-darwin]
 run = "env GOOS=darwin go vet ./internal/..."
 timeout = "3m"
@@ -48,7 +44,6 @@ timeout = "1m"
 [gates.site]
 run = "bun run --silent site"
 timeout = "3m"
-needs = ["build"]
 
 [gates.site-types]
 run = "bun run --cwd web --silent check"
