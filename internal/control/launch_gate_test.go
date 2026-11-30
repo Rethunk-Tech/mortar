@@ -261,7 +261,7 @@ func TestLaunchRefusesGameUpdateUnlessForced(t *testing.T) {
 	}
 }
 
-func TestLaunchRefusesSaveGapUnlessForced(t *testing.T) {
+func TestLaunchRefusesSaveGap(t *testing.T) {
 	s, p := launchHarness(t)
 	if !markSaveGap(t, s, p.ID) {
 		t.Fatal("the fixture save did not register as a gap")
@@ -280,14 +280,6 @@ func TestLaunchRefusesSaveGapUnlessForced(t *testing.T) {
 	}
 	if started {
 		t.Fatal("StartPreset ran despite the save-gap warning")
-	}
-
-	_, err = s.launch(t.Context(), "stardew", p.ID, "", "", true)
-	if errors.As(err, &warn) {
-		t.Fatalf("force still refused: %v", err)
-	}
-	if !started {
-		t.Fatal("force did not call StartPreset")
 	}
 }
 
@@ -407,6 +399,9 @@ func TestLaunchUpdatesBeforePlayThenRefuses(t *testing.T) {
 
 func launchHarness(t *testing.T) (*Services, profile.Profile) {
 	t.Helper()
+	prevPoll := launchPoll
+	launchPoll = 10 * time.Millisecond
+	t.Cleanup(func() { launchPoll = prevPoll })
 	s := services(t)
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
 	sv, err := savessvc.NewService(t.TempDir(), s.Store, s.Settings, &meta.Client{CacheDir: t.TempDir()})

@@ -1790,6 +1790,9 @@ func (s *Services) shareLog(ctx context.Context, gameID, id, run string) (map[st
 // launchWait bounds how long launch waits for the game to leave Launching.
 var launchWait = 3 * time.Minute
 
+// launchPoll is how often awaitStart re-reads the launch status.
+var launchPoll = time.Second
+
 // gameName is the catalog display name. Launch warnings keep the id when the
 // game is unknown so the player still sees which game failed; shortcut and
 // Steam need a real name, so those callers treat ok=false as NotFound.
@@ -1947,7 +1950,7 @@ func (s *Services) awaitStart(ctx context.Context, gameID, installID string) (la
 		select {
 		case <-ctx.Done():
 			return st, ctx.Err()
-		case <-time.After(time.Second):
+		case <-time.After(launchPoll):
 		}
 	}
 }
