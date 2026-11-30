@@ -20,11 +20,13 @@ export function withheldUpdates(
 }
 
 /** A review that was asked for but has nothing to show closes and says so, rather than doing nothing. */
+export function closeEmptyReview(empty: boolean) {
+  if (empty) {
+    useUpdates.getState().setReviewing(false)
+    useToasts.getState().push({ kind: 'info', title: i18n._(msg`No updates to review`) })
+  }
+}
+
 export function useEmptyReviewNotice(empty: boolean) {
-  useEffect(() => {
-    if (empty) {
-      useUpdates.getState().setReviewing(false)
-      useToasts.getState().push({ kind: 'info', title: i18n._(msg`No updates to review`) })
-    }
-  }, [empty])
+  useEffect(() => closeEmptyReview(empty), [empty])
 }
