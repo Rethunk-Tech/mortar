@@ -7,7 +7,7 @@ const unlisted = /\/(p|s(\/[^/]+){0,2}|go(\/[^/]+)?|404)\/?$/
 
 export default defineConfig({
   site: 'https://mortar.rethunk.tech',
-  outDir: '../site',
+  outDir: '../_site',
   build: { format: 'directory' },
   // The guide page was renamed once more sources joined it; old links still land on it.
   redirects: { '/guide/modrinth-and-itchio': '/guide/modrinth-modio-paradox-mods-and-itchio' },

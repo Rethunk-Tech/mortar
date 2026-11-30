@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/vendor.ts && bun --bun astro dev --host 0.0.0.0",
-    "build": "bun scripts/vendor.ts && bun --bun astro build && bun ../scripts/site-demo.ts ../site/demo && bun scripts/check.ts",
+    "build": "bun scripts/vendor.ts && bun --bun astro build && bun ../scripts/site-demo.ts ../_site/demo && bun scripts/check.ts",
     "check": "astro sync && tsc -b --noEmit --pretty false",
     "preview": "astro preview --host 0.0.0.0",
     "refresh": "bun scripts/refresh.ts"

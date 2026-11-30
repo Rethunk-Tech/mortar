@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const OUT = '../site'
+const OUT = '../_site'
 const MAX_LISTED = 40
 // Served beside the site rather than built by it: the package repositories and the search index (built at publish).
 const ELSEWHERE = /^\/(packages|pagefind)\//

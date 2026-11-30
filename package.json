@@ -24,7 +24,7 @@
     "renders:webkit": "bun frontend/e2e/webkit-walk.ts",
     "vuln": "scripts/vulncheck.sh",
     "site": "bun run --cwd web build",
-    "site:search": "pagefind --site site --output-subdir pagefind",
+    "site:search": "pagefind --site _site--output-subdir pagefind",
     "site:downloads": "bun scripts/site-downloads.ts",
     "i18n:dupes": "bun scripts/i18n-dupes.ts",
     "site:refresh": "bun run --cwd web refresh"

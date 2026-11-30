@@ -189,7 +189,7 @@ own computers remain the exception that carries files).
 ### Remaining work
 
 1. Teach `.github/workflows/package-repo.yml` to build `cmd/sharehost` with
-   `Dockerfile`, copy the Astro `site/` output to `/site` and the packages
+   `Dockerfile`, copy the Astro `_site/` output to `/site` and the packages
    tree to `/packages` in the image (the Dockerfile ships the binary only),
    and publish that image from the `packages` branch.
 2. Create a DigitalOcean Spaces bucket for `shares/` objects; do not commit

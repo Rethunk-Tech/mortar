@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const SITE = 'site'
+const SITE = '_site'
 // A data-asset names a file of this repo's release, with the release's version where VERSION stands.
 const ASSET_REPO = 'Rethunk-Tech/mortar'
 // A download link names a release by tag (releases/download/v1.2.3/) or follows the latest (releases/latest/download/).

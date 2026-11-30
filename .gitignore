@@ -15,7 +15,9 @@ build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 /components.json
 /components.json.sig
 build/linux/mortar.desktop
-# The website is built from web/ into site/.
+# The website is built from web/ into _site/, which Go's ./... skips.
+/_site/
+# The old output folder, until every checkout has dropped it.
 /site/
 web/.astro/
 

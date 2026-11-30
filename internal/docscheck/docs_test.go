@@ -90,7 +90,7 @@ type repoFiles struct {
 func scanRepo(t *testing.T) repoFiles {
 	t.Helper()
 	root := repoRoot(t)
-	skip := []string{"node_modules", ".git", ".claude", "tmp", "site", "dist", "bin"}
+	skip := []string{"node_modules", ".git", ".claude", "tmp", "_site", "dist", "bin"}
 	var files []string
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

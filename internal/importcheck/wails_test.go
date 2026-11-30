@@ -19,7 +19,7 @@ func TestOnlyPackageMainImportsWails(t *testing.T) {
 		t.Fatal(err)
 	}
 	fset := token.NewFileSet()
-	skip := []string{"node_modules", ".git", ".claude", "tmp", "site", "dist", "bin", "frontend", "web"}
+	skip := []string{"node_modules", ".git", ".claude", "tmp", "_site", "dist", "bin", "frontend", "web"}
 	checked := 0
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
