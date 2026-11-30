@@ -18,7 +18,7 @@ fi
 dir=$(realpath -e -- "${1:?usage: rm-sandbox.sh [--release] DIR}" 2>/dev/null) || exit 0
 
 stopped=0
-for env in /proc/[0-9]*/environ; do
+while IFS= read -r env; do
   run=""
   { while IFS= read -r -d '' kv; do
     [[ $kv == XDG_RUNTIME_DIR=* ]] && run=${kv#XDG_RUNTIME_DIR=} && break
@@ -27,7 +27,7 @@ for env in /proc/[0-9]*/environ; do
     pid=${env#/proc/}
     kill "${pid%/environ}" 2>/dev/null && stopped=$((stopped + 1))
   fi
-done
+done < <(grep -lzsF "XDG_RUNTIME_DIR=$dir" /proc/[0-9]*/environ || true)
 
 # Field 5 of mountinfo is the mount point, with a space written as \040.
 mapfile -t mounts < <(awk -v d="$dir" '{ m = $5; gsub(/\\040/, " ", m); if (m == d || index(m, d "/") == 1) print m }' \
