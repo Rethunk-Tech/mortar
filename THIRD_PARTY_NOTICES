@@ -944,7 +944,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-virtual@3.14.30
+@tanstack/react-virtual@3.14.31
 licence: MIT
 https://tanstack.com/virtual
 
@@ -972,7 +972,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/virtual-core@3.19.15
+@tanstack/virtual-core@3.19.16
 licence: MIT
 https://tanstack.com/virtual
 
