@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Generates what the frontend imports but git does not track: the Lingui catalogs, compiled from the .po files every
-# time (under a second), and the bindings, unless the Go sources and the generator are what the last set came from.
+# Generates the bindings the frontend imports but git does not track, unless the Go sources and the generator are
+# what the last set came from. The Lingui catalogs are the caller's (`bun run --cwd frontend catalogs`; a frontend
+# build compiles them itself).
 # A frontend-only change, or a rerun on an unchanged tree, keeps the bindings instead of spending seconds on them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-bun run --cwd frontend catalogs
 stamp=frontend/bindings/.inputs
 want=$({
   wails3 version 2>&1

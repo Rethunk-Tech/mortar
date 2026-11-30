@@ -1,6 +1,6 @@
 # bindings-fresh does not -clean, so the race tests can start at once beside it (scripts/gate.sh does the same).
 [gates.typecheck]
-run = "scripts/bindings-fresh.sh"
+run = "bun run --cwd frontend catalogs && scripts/bindings-fresh.sh"
 
 [gates.go]
 run = "go test -race -vet=off ./..."

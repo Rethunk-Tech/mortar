@@ -104,7 +104,7 @@ step() {
 (
   t=$(date +%s%N)
   rc=0
-  scripts/bindings-fresh.sh || rc=$?
+  { bun run --cwd frontend catalogs && scripts/bindings-fresh.sh; } || rc=$?
   profile_log bindings "$t" "$rc"
   exit "$rc"
 ) >"$logs/bindings" 2>&1 &
