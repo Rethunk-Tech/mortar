@@ -8,7 +8,8 @@ import (
 
 // maxHolderPaths bounds how much of a project is asked about when it cannot be moved: its folders first, since a
 // terminal or a file watcher holds a folder, then its files.
-const maxHolderPaths = 4000
+// A var so the cap test lowers it instead of writing thousands of files.
+var maxHolderPaths = 4000
 
 // projectPaths lists dir's folders, then its files, up to maxHolderPaths; a .git folder's contents are left out.
 func projectPaths(dir string) []string {

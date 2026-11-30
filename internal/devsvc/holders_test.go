@@ -25,8 +25,12 @@ func TestProjectPathsListFoldersFirstSkipGitContentsAndStopAtTheCap(t *testing.T
 		t.Errorf("projectPaths = %v, want %v", got, want)
 	}
 
+	// Lowered for this test only; it must not run in parallel, since projectPaths reads the cap.
+	prev := maxHolderPaths
+	maxHolderPaths = 10
+	t.Cleanup(func() { maxHolderPaths = prev })
 	big := t.TempDir()
-	for i := range maxHolderPaths + 50 {
+	for i := range maxHolderPaths + 5 {
 		if err := os.WriteFile(filepath.Join(big, strconv.Itoa(i)), nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
