@@ -2879,7 +2879,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/ncruces/go-strftime@v1.1.0
+github.com/ncruces/go-strftime@v1.2.0
 licence: MIT
 https://github.com/ncruces/go-strftime
 
@@ -5583,7 +5583,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.84.0
+lucide-react@1.85.0
 licence: MIT
 https://lucide.dev
 
@@ -6891,7 +6891,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-modernc.org/sqlite@v1.63.0
+modernc.org/sqlite@v1.64.0
 licence: BSD-3-Clause
 https://pkg.go.dev/modernc.org/sqlite
 

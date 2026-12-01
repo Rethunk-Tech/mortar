@@ -10,13 +10,13 @@
     "refresh": "bun scripts/refresh.ts"
   },
   "dependencies": {
-    "@astrojs/rss": "4.0.19",
-    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
     "@fontsource/atkinson-hyperlegible-next": "5.3.0",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "brotli-dec-wasm": "2.3.2",
-    "satori": "0.64.1",
+    "satori": "0.64.3",
     "simple-icons": "16.39.0",
     "typescript": "7.0.2"
   },
