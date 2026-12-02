@@ -82,6 +82,7 @@ func TestDismissingALoadFailureRowByIndexHidesItUntilTheNextRun(t *testing.T) {
 func TestLogsSearchNeedsNoProfileAndStopRefusesAnUnknownInstall(t *testing.T) {
 	s, _ := servicesWithItems(t)
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
+	s.Launches.SetProcDir(t.TempDir())
 	if _, err := s.Profiles.Create("stardew", "Farm"); err != nil {
 		t.Fatal(err)
 	}

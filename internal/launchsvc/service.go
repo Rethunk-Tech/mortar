@@ -284,6 +284,9 @@ func (s *Service) emit(name string, data any) {
 	}
 }
 
+// SetProcDir reads processes from dir instead of /proc, so a test never sees another binary's stand-in game.
+func (s *Service) SetProcDir(dir string) { s.procDir = dir }
+
 // failStart records that the game did not start, then sets st. A loader that exits before it is ready is not recorded:
 // the run's own summary says how it ended.
 func (s *Service) failStart(st Status) {

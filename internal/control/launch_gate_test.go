@@ -404,6 +404,7 @@ func launchHarness(t *testing.T) (*Services, profile.Profile) {
 	t.Cleanup(func() { launchPoll = prevPoll })
 	s := services(t)
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
+	s.Launches.SetProcDir(t.TempDir())
 	idx := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{}`)) }))
 	t.Cleanup(idx.Close)
 	sv, err := savessvc.NewService(t.TempDir(), s.Store, s.Settings, &meta.Client{HTTP: idx.Client(), CacheDir: t.TempDir(), IndexURL: idx.URL})

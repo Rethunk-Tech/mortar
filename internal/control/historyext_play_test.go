@@ -41,6 +41,7 @@ func historyHarness(t *testing.T, count int) (*Services, profile.Profile) {
 		}
 	}
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
+	s.Launches.SetProcDir(t.TempDir())
 	return s, prof
 }
 
