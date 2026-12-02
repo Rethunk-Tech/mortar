@@ -195,6 +195,7 @@ test.skipIf(!netns)(
       // A one-shot stand-in for the bridge, on a loopback of its own as the game is: it writes the state file once
       // listening and answers one status query.
       const fake = `import json, os, socket, sys
+socket.setdefaulttimeout(60)  # a failed test never connects; exit instead of waiting forever
 srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1)
 json.dump({"port": srv.getsockname()[1], "token": "t", "pid": os.getpid()}, open(sys.argv[1], "w"))
 c, _ = srv.accept(); f = c.makefile("rw")
@@ -234,6 +235,7 @@ test.skipIf(!netns)(
       mkdirSync(config, { recursive: true })
       const state = join(config, 'mortar-bepinex-bridge.json')
       const fake = `import json, os, socket, sys
+socket.setdefaulttimeout(60)  # a failed test never connects; exit instead of waiting forever
 srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1)
 json.dump({"port": srv.getsockname()[1], "token": "t", "pid": os.getpid()}, open(sys.argv[1], "w"))
 c, _ = srv.accept(); f = c.makefile("rw")
