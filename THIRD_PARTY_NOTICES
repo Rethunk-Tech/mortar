@@ -6,7 +6,7 @@ licence and NOTICE text from each.
 
 ================================================================================
 
-@babel/runtime@7.29.16
+@babel/runtime@7.29.17
 licence: MIT
 https://babel.dev/docs/en/next/babel-runtime
 
@@ -2843,7 +2843,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 --------------------------------------------------------------------------------
 
-github.com/miekg/dns@v1.1.73
+github.com/miekg/dns@v1.1.74
 licence: BSD-3-Clause
 https://github.com/miekg/dns
 
@@ -3929,7 +3929,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-github.com/spf13/afero@v1.15.0
+github.com/spf13/afero@v1.16.1
 licence: Apache-2.0
 https://github.com/spf13/afero
 
@@ -5583,7 +5583,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.85.0
+lucide-react@1.86.0
 licence: MIT
 https://lucide.dev
 
@@ -7081,7 +7081,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-react-colorful@5.8.2
+react-colorful@5.9.0
 licence: MIT
 https://react-colorful.com
 
