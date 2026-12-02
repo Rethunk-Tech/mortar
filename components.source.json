@@ -14184,6 +14184,38 @@
       ]
     },
     {
+      "id": "casualties-unknown",
+      "name": "Casualties: Unknown",
+      "enabled": true,
+      "marker": "CasualtiesUnknown.exe",
+      "r2modmanFolder": "CasualtiesUnknown",
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4576490"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "casualties-unknown"
+        }
+      ]
+    },
+    {
       "id": "frozen-ship",
       "name": "Frozen Ship",
       "enabled": true,
@@ -14216,6 +14248,11 @@
         {
           "id": "thunderstore",
           "key": "frozen-ship"
+        },
+        {
+          "id": "nexus",
+          "key": "frozenship",
+          "gameId": 11108
         }
       ]
     },

@@ -1,5 +1,5 @@
 {
-  "serial": 1795294193,
+  "serial": 1796175029,
   "components": [
     {
       "game": "melonloader",
@@ -11758,46 +11758,6 @@
           "windows": "{home}/Saved Games/CD Projekt Red/Cyberpunk 2077"
         }
       },
-      "deploy": "profile",
-      "targets": [
-        {
-          "id": "mods",
-          "root": "{profile}/Mods",
-          "layout": "cyberpunk",
-          "keepWhole": [
-            "archive",
-            "xl",
-            "reds",
-            "lua",
-            "dll",
-            "asi",
-            "json",
-            "yaml",
-            "yml",
-            "ini",
-            "tweak",
-            "script"
-          ]
-        }
-      ],
-      "stores": {
-        "steam": {
-          "appId": "1091500"
-        },
-        "gog": {
-          "productId": "1423049311",
-          "folder": "Cyberpunk 2077"
-        },
-        "epic": {
-          "appNames": ["77f2b98e2cef40c8a7437518bf420e47"]
-        }
-      },
-      "loaders": [
-        {
-          "id": "folder",
-          "name": ""
-        }
-      ],
       "tools": [
         {
           "id": "redlauncher",
@@ -11821,6 +11781,46 @@
             "CyberCAT/CP2077SaveEditor.exe",
             "CyberCAT/licenses/CyberCAT.Core.LICENSE.txt"
           ]
+        }
+      ],
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "mods",
+          "root": "{profile}/Mods",
+          "keepWhole": [
+            "archive",
+            "xl",
+            "reds",
+            "lua",
+            "dll",
+            "asi",
+            "json",
+            "yaml",
+            "yml",
+            "ini",
+            "tweak",
+            "script"
+          ],
+          "layout": "cyberpunk"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1091500"
+        },
+        "gog": {
+          "productId": "1423049311",
+          "folder": "Cyberpunk 2077"
+        },
+        "epic": {
+          "appNames": ["77f2b98e2cef40c8a7437518bf420e47"]
+        }
+      },
+      "loaders": [
+        {
+          "id": "folder",
+          "name": ""
         }
       ],
       "sources": [
@@ -15462,6 +15462,39 @@
       ]
     },
     {
+      "id": "casualties-unknown",
+      "name": "Casualties: Unknown",
+      "enabled": true,
+      "marker": "CasualtiesUnknown.exe",
+      "r2modmanFolder": "CasualtiesUnknown",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4576490"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "casualties-unknown"
+        }
+      ]
+    },
+    {
       "id": "frozen-ship",
       "name": "Frozen Ship",
       "enabled": true,
@@ -15495,6 +15528,11 @@
         {
           "id": "thunderstore",
           "key": "frozen-ship"
+        },
+        {
+          "id": "nexus",
+          "key": "frozenship",
+          "gameId": 11108
         }
       ]
     },
