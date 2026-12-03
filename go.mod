@@ -39,7 +39,7 @@ require (
 	github.com/Totative/go-keyring v0.3.0
 	github.com/andybalholm/brotli v1.3.0
 	github.com/godbus/dbus/v5 v5.2.4
-	github.com/google/pprof v0.0.0-20261118010117-084b33a85f63
+	github.com/google/pprof v0.0.0-20261202234627-4b15199a2382
 	github.com/hashicorp/mdns v1.0.7
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/syndtr/goleveldb v1.0.1-0.20220721030215-126854af5e6d
