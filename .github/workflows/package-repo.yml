@@ -127,8 +127,8 @@ jobs:
           set -euo pipefail
           tree="$RUNNER_TEMP/branch"
           mkdir "$tree"
-          cp -r "$SITE_FROM" "$tree/site"
-          cp -r "$RUNNER_TEMP/packages" "$tree/packages"
+          cp -R "$SITE_FROM" "$tree/site"
+          cp -R "$RUNNER_TEMP/packages" "$tree/packages"
           cd "$tree"
           git init -q -b packages
           git add -A
