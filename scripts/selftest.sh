@@ -520,7 +520,7 @@ make_mod() {
 seed_lc() {
   # jq reads the whole listing: grep -q exits at the first match, SIGPIPEs the long output and fails the pipeline under pipefail.
   cli games --json | jq -e 'any(.[]; .id == "lethal-company")' >/dev/null || return 0
-  if cli profiles lethal-company --json | grep -q '"Seed Lobby"'; then
+  if grep -q '"Seed Lobby"' < <(cli profiles lethal-company --json); then
     seed_lc_project
     return
   fi
@@ -592,7 +592,7 @@ seed_cyberpunk() {
     echo "start the server first" >&2
     exit 1
   }
-  if cli profiles cyberpunk-2077 --json | grep -q '"Night City"'; then
+  if grep -q '"Night City"' < <(cli profiles cyberpunk-2077 --json); then
     echo "Night City already seeded; leaving it"
     return
   fi
@@ -612,7 +612,7 @@ seed() {
     echo "start the server first" >&2
     exit 1
   }
-  if cli profiles stardew --json | grep -q '"Seed Farm"'; then
+  if grep -q '"Seed Farm"' < <(cli profiles stardew --json); then
     seed_lc
     echo "sandbox already seeded; leaving it"
     return
@@ -670,7 +670,7 @@ PY
   start
   # stop waits for the old server to exit; the new one's first check runs at start and logs its pass.
   for _ in $(seq 1 300); do
-    if cli backups list --game stardew --json | grep -q scheduled; then
+    if grep -q scheduled < <(cli backups list --game stardew --json); then
       seed_lc
       echo "sandbox seeded"
       return
@@ -901,10 +901,10 @@ prefix_pids() {
   local compat=$1 game_only=0 d
   [ "${2:-}" = --game-only ] && game_only=1
   for d in /proc/[0-9]*; do
-    { tr '\0' '\n' <"$d/environ" | grep -qxE "(WINEPREFIX=${compat}/pfx/?|STEAM_COMPAT_DATA_PATH=${compat}/?)"; } 2>/dev/null || continue
+    { grep -qxE "(WINEPREFIX=${compat}/pfx/?|STEAM_COMPAT_DATA_PATH=${compat}/?)" < <(tr '\0' '\n' <"$d/environ"); } 2>/dev/null || continue
     if [ "$game_only" = 1 ]; then
-      tr '\0' ' ' <"$d/cmdline" 2>/dev/null | grep -q 'Lethal Company.exe' || continue
-      tr '\0' ' ' <"$d/cmdline" | grep -q 'steam.exe' && continue
+      grep -q 'Lethal Company.exe' < <(tr '\0' ' ' <"$d/cmdline" 2>/dev/null) || continue
+      grep -q 'steam.exe' < <(tr '\0' ' ' <"$d/cmdline") && continue
     fi
     echo "${d#/proc/}"
   done
@@ -923,7 +923,7 @@ reap_prefix() {
   mapfile -t still < <(prefix_pids "$compat")
   for p in "${first[@]}" "${pids[@]}"; do
     # A process that ignored SIGTERM is checked against its prefix again before it is killed.
-    printf '%s\n' "${still[@]}" | grep -qx "$p" || continue
+    grep -qx "$p" < <(printf '%s\n' "${still[@]}") || continue
     grep -q ') Z' "/proc/$p/stat" 2>/dev/null && continue
     kill -KILL "$p" 2>/dev/null || true
   done
@@ -1817,7 +1817,7 @@ regress_sims4() {
     if [ -z "$own" ]; then
       failures+=("profile A holds no Options.ini copy")
     else
-      { tr -d '\r' <"$own" | grep -qix 'modsdisabled = 0' && tr -d '\r' <"$own" | grep -qix 'scriptmodsenabled = 1'; } || failures+=("profile A's Options.ini copy does not hold the switches on")
+      { grep -qix 'modsdisabled = 0' < <(tr -d '\r' <"$own") && grep -qix 'scriptmodsenabled = 1' < <(tr -d '\r' <"$own"); } || failures+=("profile A's Options.ini copy does not hold the switches on")
     fi
   fi
 

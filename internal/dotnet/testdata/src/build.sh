@@ -11,7 +11,7 @@ mkdir "$out/tmp"
 export TMPDIR="$out/tmp"
 # The module cache is read-only and dotnet writes obj/ beside the project, so the stand-in and the mod are built from a copy.
 module=$(go -C "$repo" mod download -json github.com/Rethunk-Tech/go-dotnet | jq -er .Dir)
-cp -r "$module/testdata/src/Game" "$module/testdata/src/Mod" "$out/"
+cp -R "$module/testdata/src/Game" "$module/testdata/src/Mod" "$out/"
 chmod -R u+w "$out/Game" "$out/Mod"
 dotnet build "$out/Mod/Mod.csproj" -c Release -o "$out/mod" -p:Deterministic=true -p:DebugType=none -nologo -v quiet
 cp "$out/mod/Mod.dll" ../mod.dll

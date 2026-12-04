@@ -11,7 +11,7 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 curl -fsSL --retry 18 --retry-delay 10 -o "$tmp/S" "$base/SHA256SUMS"; curl -fsSL --retry 18 --retry-delay 10 -o "$tmp/S.asc" "$base/SHA256SUMS.asc"
 export GNUPGHOME=$tmp/g; install -d -m 700 "$GNUPGHOME"
 gpg --batch --quiet --import "$repo/build/linux/repo/mortar-archive-keyring.asc"
-gpg --batch --status-fd 1 --verify "$tmp/S.asc" "$tmp/S" 2>/dev/null | grep -q "VALIDSIG D8B1C4C205C5FB3633CB8B9900B75959B637DCB5"
+grep -q "VALIDSIG D8B1C4C205C5FB3633CB8B9900B75959B637DCB5" < <(gpg --batch --status-fd 1 --verify "$tmp/S.asc" "$tmp/S" 2>/dev/null)
 h() { awk -v f="$1" '$2==f{print toupper($1)}' "$tmp/S"; }
 amd=$(h mortar-amd64-installer.exe); arm=$(h mortar-arm64-installer.exe); [ -n "$amd" ] && [ -n "$arm" ]
 mkdir -p "$dst"
