@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "knip": "^6.51.1",
+    "knip": "^6.52.0",
     "pagefind": "1.6.0"
   },
   "overrides": {

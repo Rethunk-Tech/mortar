@@ -5583,7 +5583,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.87.0
+lucide-react@1.88.0
 licence: MIT
 https://lucide.dev
 
@@ -6789,7 +6789,7 @@ Bundled source icon (frontend/src/brand/vendor/modio.svg) from the mod.io SDK, s
 
 --------------------------------------------------------------------------------
 
-modernc.org/libc@v1.82.14
+modernc.org/libc@v1.83.0
 licence: BSD-3-Clause
 https://pkg.go.dev/modernc.org/libc
 
