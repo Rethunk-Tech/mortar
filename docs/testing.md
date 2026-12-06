@@ -66,8 +66,6 @@ Routes that need Nexus run without a browser on the session in the keyring item 
 - In a sandbox: `scripts/selftest.sh prep-shots`, then `restart`; the start names the account from the grant (`nexussvc.SettleSignIn`). The sandbox holds an access token alone, good for hours: run both again when it runs out.
 - `/v1/users/validate.json` refuses an access token; `https://users.nexusmods.com/oauth/userinfo` names the account.
 
-Keep each run under 100 API calls and report the count.
-
 ## Sandbox game launches
 
 Every game a self-test sandbox starts, from its browser view or `regress`, goes through `scripts/launch-guard.sh`: a server build (`-tags server`) starts each direct launch through the program in `MORTAR_LAUNCH_WRAPPER`, which only `scripts/selftest.sh` sets.
