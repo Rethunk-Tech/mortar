@@ -18,4 +18,4 @@ Run `bun run gate` ([`HUMANS.md`](HUMANS.md#gate)); the lefthook pre-push hook r
 
 ## Pending work
 
-Decided work that is not built yet is specified in [`docs/design.md`](docs/design.md). When an item lands, delete it there in the same change.
+Decided work that is not built yet is in [`TODO.md`](TODO.md), with its design in [`docs/design.md`](docs/design.md). When an item lands, delete its TODO entry in the same change.
