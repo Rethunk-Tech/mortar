@@ -1605,7 +1605,7 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-github.com/coder/websocket@v1.8.15
+github.com/coder/websocket@v1.8.16
 licence: ISC
 https://github.com/coder/websocket
 
@@ -1842,7 +1842,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261202234627-4b15199a2382
+github.com/google/pprof@v0.0.0-20261207092506-5fc685c84086
 licence: Apache-2.0
 https://github.com/google/pprof
 
