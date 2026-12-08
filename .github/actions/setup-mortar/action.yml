@@ -76,7 +76,7 @@ runs:
 
     - name: Setup Go
       if: inputs.native == 'true'
-      uses: Rethunk-Tech/gh-actions/setup-go@ed6afe0e127f69c7da2c8178521fa0d049176a00 # v1.36
+      uses: Rethunk-Tech/gh-actions/setup-go@137cc7a9323938b98c8e4883ce1229263b20dcd2 # v1.37
       with:
         go-version-file: go.mod
         cache-key-suffix: ${{ github.ref == 'refs/heads/main' && steps.day.outputs.date || '' }}
@@ -86,7 +86,7 @@ runs:
     # Without the app's compile there is no build cache worth restoring (1.4 GB), so only the module cache is kept.
     - name: Setup Go (no build cache)
       if: inputs.native != 'true'
-      uses: Rethunk-Tech/gh-actions/setup-go@ed6afe0e127f69c7da2c8178521fa0d049176a00 # v1.36
+      uses: Rethunk-Tech/gh-actions/setup-go@137cc7a9323938b98c8e4883ce1229263b20dcd2 # v1.37
       with:
         go-version-file: go.mod
         cache-build: "false"
@@ -150,7 +150,7 @@ runs:
 
     - name: Setup Bun
       if: inputs.frontend == 'true'
-      uses: Rethunk-Tech/gh-actions/setup-bun@ed6afe0e127f69c7da2c8178521fa0d049176a00 # v1.36
+      uses: Rethunk-Tech/gh-actions/setup-bun@137cc7a9323938b98c8e4883ce1229263b20dcd2 # v1.37
 
     # Astro runs under Node, and the runner image's Node can trail the version it requires.
     - name: Setup Node
