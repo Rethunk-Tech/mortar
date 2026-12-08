@@ -194,7 +194,7 @@ func callSites(t *testing.T) []callSite {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path != root && (strings.HasPrefix(name, ".") || slices.Contains([]string{"frontend", "web", "site", "tmp", "bin", "node_modules", "testdata"}, name)) {
+			if path != root && (strings.HasPrefix(name, ".") || slices.Contains([]string{"frontend", "web", "site", "_site", "tmp", "bin", "node_modules", "testdata"}, name)) {
 				return filepath.SkipDir
 			}
 			return nil
