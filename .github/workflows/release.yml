@@ -108,6 +108,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: write # setup-go deletes the cache entry it superseded
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -154,7 +155,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
-      actions: read
+      actions: write # setup-go deletes the cache entry it superseded
     env:
       NFPM_ARCH: ${{ matrix.deb_arch }}
       APPIMAGE_ARCH: ${{ matrix.appimage_arch }}
@@ -307,6 +308,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      actions: write # setup-go deletes the cache entry it superseded
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -331,7 +333,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: read
+      actions: write # setup-go deletes the cache entry it superseded
       contents: write
       id-token: write
       attestations: write
