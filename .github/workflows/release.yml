@@ -552,8 +552,10 @@ jobs:
   package-repo:
     needs: finalize
     if: ${{ !cancelled() && needs.finalize.result == 'success' && github.ref_type == 'tag' }}
+    # A called workflow gets no more than this: package-repo.yml's job asks for actions: write (setup-go prunes its old cache).
     permissions:
       contents: write
+      actions: write
     uses: ./.github/workflows/package-repo.yml
     with:
       tag: ${{ github.ref_name }}
