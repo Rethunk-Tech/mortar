@@ -944,7 +944,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-virtual@3.14.33
+@tanstack/react-virtual@3.14.34
 licence: MIT
 https://tanstack.com/virtual
 
@@ -972,7 +972,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/virtual-core@3.19.18
+@tanstack/virtual-core@3.20.0
 licence: MIT
 https://tanstack.com/virtual
 
@@ -6789,7 +6789,7 @@ Bundled source icon (frontend/src/brand/vendor/modio.svg) from the mod.io SDK, s
 
 --------------------------------------------------------------------------------
 
-modernc.org/libc@v1.83.0
+modernc.org/libc@v1.83.1
 licence: BSD-3-Clause
 https://pkg.go.dev/modernc.org/libc
 
