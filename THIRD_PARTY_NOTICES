@@ -944,7 +944,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-virtual@3.14.32
+@tanstack/react-virtual@3.14.33
 licence: MIT
 https://tanstack.com/virtual
 
@@ -972,7 +972,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/virtual-core@3.19.17
+@tanstack/virtual-core@3.19.18
 licence: MIT
 https://tanstack.com/virtual
 
@@ -5196,7 +5196,7 @@ Apache License
 
 --------------------------------------------------------------------------------
 
-golang.org/x/image@v0.48.0
+golang.org/x/image@v0.49.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/image
 
@@ -5230,7 +5230,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-golang.org/x/mod@v0.43.0
+golang.org/x/mod@v0.44.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/mod
 
@@ -5264,7 +5264,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-golang.org/x/net@v0.64.0
+golang.org/x/net@v0.65.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/net
 
@@ -5298,7 +5298,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-golang.org/x/sys@v0.50.0
+golang.org/x/sys@v0.51.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/sys
 
@@ -5332,7 +5332,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-golang.org/x/term@v0.48.0
+golang.org/x/term@v0.49.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/term
 
@@ -5366,7 +5366,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-golang.org/x/text@v0.44.0
+golang.org/x/text@v0.45.0
 licence: BSD-3-Clause
 https://pkg.go.dev/golang.org/x/text
 
