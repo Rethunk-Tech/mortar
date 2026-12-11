@@ -8,6 +8,10 @@ import (
 	"time"
 
 	"github.com/Rethunk-Tech/go-smapiweb"
+	"github.com/Rethunk-Tech/mortar/internal/settings"
+	"github.com/Rethunk-Tech/mortar/internal/testenv"
+	"github.com/Rethunk-Tech/mortar/internal/testenv/modfixture"
+	"github.com/Rethunk-Tech/mortar/internal/testenv/testfs"
 )
 
 func TestDependencyNamesUseTheNexusPage(t *testing.T) {
@@ -33,6 +37,33 @@ func BenchmarkDependencyNames(b *testing.B) {
 	b.ResetTimer()
 	for b.Loop() {
 		DependencyNames(b.Context(), m, ids)
+	}
+}
+
+func benchmarkProfile(b *testing.B) (*Service, string) {
+	b.Helper()
+	testfs.DataHome(b)
+	set, err := settings.Open()
+	if err != nil {
+		b.Fatal(err)
+	}
+	_, profiles := testenv.Stores(b)
+	shape := modfixture.Real
+	shape.FilesMedian, shape.FilesSpread = 1, 0
+	shape.PatchesMedian, shape.PatchesSpread = 1, 0
+	id := modfixture.Profile(b, profiles, shape)
+	s := NewService(b.TempDir(), set, profiles, nil)
+	s.meta = fakeMeta{}
+	return s, id
+}
+
+func BenchmarkUpdates(b *testing.B) {
+	s, id := benchmarkProfile(b)
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := s.Updates(b.Context(), "stardew", id); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
