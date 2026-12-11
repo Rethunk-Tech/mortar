@@ -48,7 +48,6 @@ func TestAnEndingSecondServerGivesTheControlFileBackToTheRunningApp(t *testing.T
 	if err := <-doneB; !errors.Is(err, context.Canceled) {
 		t.Fatalf("Serve b: %v", err)
 	}
-	time.Sleep(50 * time.Millisecond)
 	var hello controlwire.Hello
 	if err := controlwire.CallDir(dir, "hello", nil, &hello, time.Second); err != nil || hello.Version != "a" {
 		t.Fatalf("the running app lost its control file: %+v, %v", hello, err)

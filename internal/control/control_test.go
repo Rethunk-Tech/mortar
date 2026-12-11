@@ -460,7 +460,6 @@ func TestAnInstanceEndingLeavesTheControlFileOfTheOneThatReplacedIt(t *testing.T
 	if err := <-doneA; !errors.Is(err, context.Canceled) {
 		t.Fatalf("Serve a: %v", err)
 	}
-	time.Sleep(50 * time.Millisecond)
 	var hello controlwire.Hello
 	if err := controlwire.CallDir(dir, "hello", nil, &hello, time.Second); err != nil || hello.Version != "b" {
 		t.Fatalf("the replacing instance lost its control file: %+v, %v", hello, err)
