@@ -487,6 +487,10 @@ msgstr ""
 msgid "A network request failed."
 msgstr ""
 
+#: src/game/NewProfileDialog.tsx
+msgid "Choose where the new profile lives"
+msgstr ""
+
 #: src/share/ModpackDialog.tsx
 msgid "The website must start with http:// or https://."
 msgstr ""
@@ -3773,6 +3777,10 @@ msgstr ""
 msgid "Could not rename the template"
 msgstr ""
 
+#: src/game/NewProfileDialog.tsx
+msgid "In Mortar's data folder"
+msgstr ""
+
 #: src/queue/QueueSheet.tsx
 msgid "{count} waiting"
 msgstr ""
@@ -5173,6 +5181,10 @@ msgstr ""
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr ""
 
+#: src/game/NewProfileDialog.tsx
+msgid "Keep in a folder…"
+msgstr ""
+
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
 msgid "Browse"
@@ -6165,6 +6177,10 @@ msgstr ""
 
 #: src/saves/SaveBackupsButton.tsx
 msgid "Delete this backup?"
+msgstr ""
+
+#: src/game/NewProfileDialog.tsx
+msgid "In {path}"
 msgstr ""
 
 #: src/share/MethodPanes.tsx

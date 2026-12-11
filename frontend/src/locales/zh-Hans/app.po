@@ -481,6 +481,10 @@ msgstr "主机 {host}"
 msgid "A network request failed."
 msgstr "网络请求失败。"
 
+#: src/game/NewProfileDialog.tsx
+msgid "Choose where the new profile lives"
+msgstr ""
+
 #: src/share/ModpackDialog.tsx
 msgid "The website must start with http:// or https://."
 msgstr "网址必须以 http:// 或 https:// 开头。"
@@ -3767,6 +3771,10 @@ msgstr "其他人可能"
 msgid "Could not rename the template"
 msgstr "无法重命名模板"
 
+#: src/game/NewProfileDialog.tsx
+msgid "In Mortar's data folder"
+msgstr ""
+
 #: src/queue/QueueSheet.tsx
 msgid "{count} waiting"
 msgstr "{count} 个等待中"
@@ -5167,6 +5175,10 @@ msgstr "更改"
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr "这些文件随代码提供，而不是来自模组网站。除非您信任发送者，否则请取消选中该选框："
 
+#: src/game/NewProfileDialog.tsx
+msgid "Keep in a folder…"
+msgstr ""
+
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
 msgid "Browse"
@@ -6160,6 +6172,10 @@ msgstr "移除你的版权声明"
 #: src/saves/SaveBackupsButton.tsx
 msgid "Delete this backup?"
 msgstr "删除此备份？"
+
+#: src/game/NewProfileDialog.tsx
+msgid "In {path}"
+msgstr ""
 
 #: src/share/MethodPanes.tsx
 #: src/shell/saveDiagnostics.ts

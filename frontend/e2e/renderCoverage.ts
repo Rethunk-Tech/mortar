@@ -15,6 +15,7 @@ import {
 } from './renderProfile.ts'
 
 const SEARCHABLE_SOURCES = 2_448_717_962
+const LIST_DAMAGED = 2_100_362_138
 const PROBLEMS = 2_301_867_050
 const PROBLEMS_NO_WAIT = 1_691_579_924
 const TABS = ['Home', 'Mods', 'Config', 'Problems', 'Browse', 'Develop']
@@ -345,6 +346,36 @@ const codeEditorCase: Case = {
   },
 }
 
+/** A profile whose folder, kept elsewhere, is gone: the Profiles page lists it with Locate and Forget. */
+function missingProfileCase({ toWorkspace }: Helpers): Case {
+  const row = {
+    id: '0000000000000000',
+    name: '0000000000000000',
+    missing: true,
+    missingReason: 'the folder /mnt/games/stardew-0000000000000000 is not there',
+    folder: '/mnt/games/stardew-0000000000000000',
+  }
+  return patchedCase(
+    {
+      name: 'profiles-missing',
+      start: async (p) => {
+        // The list is read when the game opens, so the patch needs a fresh load to reach it.
+        await p.reload()
+        await toWorkspace(p)
+      },
+      run: async (p) => {
+        await p.getByRole('button', { name: /^Switch profile/ }).click()
+        await p.getByRole('menuitem', { name: /^Manage profiles/ }).click()
+        await p.getByRole('button', { name: 'Locate folder…' }).waitFor()
+      },
+    },
+    patchCalls<Record<string, unknown>[] | null>([LIST_DAMAGED], (damaged) => [
+      ...(damaged ?? []),
+      row,
+    ]),
+  )
+}
+
 /** Cases for the menus, the source row and the games a run does not open on its own. */
 export function coverageCases(h: Helpers): Case[] {
   return [
@@ -353,6 +384,7 @@ export function coverageCases(h: Helpers): Case[] {
     ...menuCases(h),
     browseSourcesCase(h),
     problemsSectionsCase(h),
+    missingProfileCase(h),
     ...otherGameCases(h),
   ]
 }

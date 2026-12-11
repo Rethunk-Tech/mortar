@@ -194,6 +194,10 @@ msgstr ""
 msgid "{size} of saves"
 msgstr ""
 
+#: src/profiles/ProfilesPage.tsx
+msgid "Choose the folder that holds this profile"
+msgstr ""
+
 #: src/profiles/historyDiff.ts
 #: src/profiles/historyLabel.ts
 msgid "Enabled {name}"
@@ -286,6 +290,10 @@ msgstr ""
 
 #: src/profiles/restoreBackup.ts
 msgid "Restored as {name}"
+msgstr ""
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Forget"
 msgstr ""
 
 #: src/profiles/CompareDialog.tsx
@@ -420,6 +428,7 @@ msgid "Music volume ({musicVolumeLevel}%)"
 msgstr ""
 
 #: src/profiles/ProfileFolderDialog.tsx
+#: src/profiles/ProfilesPage.tsx
 msgid "Could not open the file dialog"
 msgstr ""
 
@@ -470,6 +479,10 @@ msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Your edits to its files are replaced with the installed copy."
+msgstr ""
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Its folder is not there"
 msgstr ""
 
 #: src/profiles/CompareDialog.tsx
@@ -560,6 +573,10 @@ msgstr ""
 #: src/profiles/GameModsDialog.tsx
 #: src/profiles/ProfilesPage.tsx
 msgid "Disabled"
+msgstr ""
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Locate folder…"
 msgstr ""
 
 #: src/profiles/HistoryPanel.tsx

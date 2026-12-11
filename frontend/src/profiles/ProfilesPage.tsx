@@ -29,10 +29,15 @@ import {
   Wrench,
 } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { PickFolder } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/picker/service.ts'
 import type {
   Profile,
   TrashItem,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
+import {
+  ForgetFolder,
+  LocateFolder,
+} from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
 import { compact } from '../game/compact.ts'
 import { NewProfileDialog } from '../game/NewProfileDialog.tsx'
 import { useProfilePageBadges } from '../game/useSidebarProfiles.ts'
@@ -52,7 +57,7 @@ import { SearchField } from '../shell/SearchField.tsx'
 import { TipIconButton } from '../shell/TipIconButton.tsx'
 import { space } from '../theme/density.ts'
 import { errorDetails } from '../toasts/errorKind.ts'
-import { reportUnexpected } from '../toasts/report.ts'
+import { reportError, reportUnexpected } from '../toasts/report.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { findModInProfiles, onFindAllFocus, openModInProfile } from './findMod.ts'
 import { ProfileRow } from './ProfileRow.tsx'
@@ -121,6 +126,52 @@ function TrashRow({ item }: { item: TrashItem }) {
   )
 }
 
+// A profile kept in a folder that is gone: point it at the folder's new place, or drop it (the folder is left alone).
+function MissingActions({
+  item,
+  pending,
+  run,
+}: {
+  item: Profile
+  pending: boolean
+  run: (work: () => Promise<unknown>) => void
+}) {
+  const { t } = useLingui()
+  const game = useProfiles((s) => s.game?.id ?? '')
+  const refresh = useProfiles((s) => s.refresh)
+  const locate = () =>
+    PickFolder(t`Choose the folder that holds this profile`)
+      .then(
+        (folder) =>
+          folder &&
+          run(async () => {
+            await LocateFolder(game, item.id, folder)
+            await refresh()
+          }),
+      )
+      .catch(reportError(t`Could not open the file dialog`))
+  return (
+    <>
+      <Button size="small" disabled={pending} onClick={locate}>
+        {t`Locate folder…`}
+      </Button>
+      <Button
+        size="small"
+        color="error"
+        disabled={pending}
+        onClick={() =>
+          run(async () => {
+            await ForgetFolder(game, item.id)
+            await refresh()
+          })
+        }
+      >
+        {t`Forget`}
+      </Button>
+    </>
+  )
+}
+
 // Memoised, like the page's other parts: profile sizes and badges arriving re-render the rows, not these.
 const Damaged = memo(function DamagedView() {
   const { t } = useLingui()
@@ -166,33 +217,40 @@ const Damaged = memo(function DamagedView() {
             </Typography>
             <Typography
               sx={{ fontSize: 'base.fontSize', color: 'text.secondary' }}
-              title={errorDetails(item.error)}
+              title={item.missing ? item.folder : errorDetails(item.error)}
             >
-              {t`Could not read this profile`}
+              {item.missing
+                ? (item.missingReason ?? t`Its folder is not there`)
+                : t`Could not read this profile`}
             </Typography>
           </Box>
-          <TipIconButton
-            label={t`Open folder`}
-            disabled={pending}
-            onClick={() => run(() => openFolder(item.id))}
-          >
-            <FolderOpen size={16} />
-          </TipIconButton>
-          <TipIconButton
-            label={item.repairError || t`Repair`}
-            disabled={pending || Boolean(item.repairError)}
-            onClick={() => run(() => repair(item.id))}
-          >
-            <Wrench size={16} />
-          </TipIconButton>
-          <TipIconButton
-            label={t`Delete`}
-            color="error"
-            disabled={pending}
-            onClick={() => run(() => remove(item.id))}
-          >
-            <Trash2 size={16} />
-          </TipIconButton>
+          {item.missing ? <MissingActions item={item} pending={pending} run={run} /> : null}
+          {item.missing ? null : (
+            <>
+              <TipIconButton
+                label={t`Open folder`}
+                disabled={pending}
+                onClick={() => run(() => openFolder(item.id))}
+              >
+                <FolderOpen size={16} />
+              </TipIconButton>
+              <TipIconButton
+                label={item.repairError || t`Repair`}
+                disabled={pending || Boolean(item.repairError)}
+                onClick={() => run(() => repair(item.id))}
+              >
+                <Wrench size={16} />
+              </TipIconButton>
+              <TipIconButton
+                label={t`Delete`}
+                color="error"
+                disabled={pending}
+                onClick={() => run(() => remove(item.id))}
+              >
+                <Trash2 size={16} />
+              </TipIconButton>
+            </>
+          )}
         </Box>
       ))}
     </Box>

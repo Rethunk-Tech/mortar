@@ -1,9 +1,10 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Box, Button, ListSubheader, MenuItem } from '@mui/material'
+import { Box, Button, ListSubheader, MenuItem, Typography } from '@mui/material'
 import { useLoaded } from '@rethunk/react-load-hooks'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import type { StarterTemplate } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/components/models.ts'
+import { PickFolder } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/picker/service.ts'
 import {
   Duplicate,
   Rename,
@@ -108,8 +109,13 @@ function StartFromSelect({
 }
 
 // Creates an empty profile, then queues the starter's mods for it through the normal download path.
-async function createFromStarter(name: string, starter: StarterTemplate, onCreated: () => void) {
-  await useProfiles.getState().create(name)
+async function createFromStarter(
+  name: string,
+  starter: StarterTemplate,
+  onCreated: () => void,
+  folder: string,
+) {
+  await useProfiles.getState().create(name, folder)
   onCreated()
   const queued = await download(starterWants(starter))
   const mods = starter.packages ?? []
@@ -138,6 +144,8 @@ interface Start {
   copyOf: string
   starter?: StarterTemplate | undefined
   savedGroup?: string | undefined
+  /** Folder to keep the new profile in; '' keeps it in Mortar's data folder. */
+  folder: string
 }
 
 // Creates the profile from a template and reports what is still to download.
@@ -188,11 +196,11 @@ async function createFrom(
   done: { created: string; onCreated: () => void },
 ) {
   const { created, onCreated } = done
-  const { template, copyOf, starter, savedGroup } = start
+  const { template, copyOf, starter, savedGroup, folder } = start
   if (starter) {
-    await createFromStarter(name, starter, onCreated)
+    await createFromStarter(name, starter, onCreated, folder)
   } else if (savedGroup) {
-    await useProfiles.getState().create(name)
+    await useProfiles.getState().create(name, folder)
     onCreated()
     const profileId = useProfiles.getState().openId
     savedGroupApplied(await Apply(game, savedGroup, profileId), profileId)
@@ -205,7 +213,7 @@ async function createFrom(
   } else if (template) {
     await createFromTemplate(game, template, { name, created }, onCreated)
   } else {
-    await useProfiles.getState().create(name)
+    await useProfiles.getState().create(name, folder)
     onCreated()
   }
 }
@@ -316,11 +324,13 @@ export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: ()
   const picked = useRef<Picked>({})
   const [name, setName] = useState('')
   const [from, setFrom] = useState(EMPTY)
+  const [folder, setFolder] = useState('')
   const [managing, setManaging] = useState(false)
   useEffect(() => {
     if (open) {
       setName('')
       setFrom(EMPTY)
+      setFolder('')
     }
   }, [open])
   const openId = useProfiles((s) => openProfileOf(s)?.id ?? '')
@@ -328,13 +338,19 @@ export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: ()
   const template = templates.find((candidate) => candidate.name === from)
   const copying = from === COPY && openId !== ''
   const trimmed = name.trim()
+  const keptIn = copying || template ? '' : folder
   const onSubmit = () =>
     submit(trimmed, {
       template,
       copyOf: copying ? openId : '',
       starter: picked.current.starter,
       savedGroup: picked.current.group?.id,
+      folder: keptIn,
     })
+  const pickFolder = () =>
+    PickFolder(t`Choose where the new profile lives`)
+      .then((chosen) => chosen && setFolder(chosen))
+      .catch(reportUnexpected)
   return (
     <>
       <FormDialog
@@ -367,6 +383,16 @@ export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: ()
           onChange={setFrom}
           onManage={() => setManaging(true)}
         />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Button size="small" disabled={busy || copying || Boolean(template)} onClick={pickFolder}>
+            {t`Keep in a folder…`}
+          </Button>
+          <Typography
+            sx={{ fontSize: 'base.fontSize', color: 'text.secondary', overflowWrap: 'anywhere' }}
+          >
+            {keptIn === '' ? t`In Mortar's data folder` : t`In ${{ path: keptIn }}`}
+          </Typography>
+        </Box>
       </FormDialog>
       <ManageTemplatesDialog
         open={managing}

@@ -487,6 +487,10 @@ msgstr "Host {host}"
 msgid "A network request failed."
 msgstr "A network request failed."
 
+#: src/game/NewProfileDialog.tsx
+msgid "Choose where the new profile lives"
+msgstr "Choose where the new profile lives"
+
 #: src/share/ModpackDialog.tsx
 msgid "The website must start with http:// or https://."
 msgstr "The website must start with http:// or https://."
@@ -3773,6 +3777,10 @@ msgstr "Others may"
 msgid "Could not rename the template"
 msgstr "Could not rename the template"
 
+#: src/game/NewProfileDialog.tsx
+msgid "In Mortar's data folder"
+msgstr "In Mortar's data folder"
+
 #: src/queue/QueueSheet.tsx
 msgid "{count} waiting"
 msgstr "{count} waiting"
@@ -5173,6 +5181,10 @@ msgstr "Change"
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 
+#: src/game/NewProfileDialog.tsx
+msgid "Keep in a folder…"
+msgstr "Keep in a folder…"
+
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
 msgid "Browse"
@@ -6166,6 +6178,10 @@ msgstr "Remove your copyright notice"
 #: src/saves/SaveBackupsButton.tsx
 msgid "Delete this backup?"
 msgstr "Delete this backup?"
+
+#: src/game/NewProfileDialog.tsx
+msgid "In {path}"
+msgstr "In {path}"
 
 #: src/share/MethodPanes.tsx
 #: src/shell/saveDiagnostics.ts

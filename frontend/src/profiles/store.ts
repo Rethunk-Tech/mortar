@@ -9,6 +9,7 @@ import type {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import {
   Create,
+  CreateIn,
   Delete,
   Duplicate,
   ListDamaged,
@@ -39,8 +40,8 @@ const fail = reportError
 function splitListed(list: Profile[] | null | undefined) {
   const all = list ?? []
   return {
-    profiles: all.filter((p) => !p.error),
-    damaged: all.filter((p) => Boolean(p.error)),
+    profiles: all.filter((p) => !(p.error || p.missing)),
+    damaged: all.filter((p) => Boolean(p.error) || p.missing),
   }
 }
 
@@ -289,7 +290,7 @@ export const useProfiles = create<{
   // prefer opens that profile once read, unless another is opened meanwhile.
   load: (gameId: string, prefer?: string) => Promise<void>
   open: (id: string) => void
-  create: (name: string) => Promise<void>
+  create: (name: string, folder?: string) => Promise<void>
   // Rejects with the reason when the name is refused, for the field to show.
   rename: (id: string, name: string) => Promise<boolean>
   setAppearance: (id: string, color: string, icon: string) => Promise<void>
@@ -356,12 +357,12 @@ export const useProfiles = create<{
       SetLastProfile(game.id, id).catch(fail(i18n._(msg`Could not save the open profile`)))
     }
   },
-  create: async (name) => {
+  create: async (name, folder) => {
     const { game } = get()
     if (!game) {
       throw new Error('no game open')
     }
-    const p = await Create(game.id, name)
+    const p = folder ? await CreateIn(game.id, name, folder) : await Create(game.id, name)
     set((s) => ({ profiles: [...s.profiles, p] }))
     get().open(p.id)
   },

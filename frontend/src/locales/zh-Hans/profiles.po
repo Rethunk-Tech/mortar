@@ -194,6 +194,10 @@ msgstr "橙色"
 msgid "{size} of saves"
 msgstr "存档 {size}"
 
+#: src/profiles/ProfilesPage.tsx
+msgid "Choose the folder that holds this profile"
+msgstr ""
+
 #: src/profiles/historyDiff.ts
 #: src/profiles/historyLabel.ts
 msgid "Enabled {name}"
@@ -287,6 +291,10 @@ msgstr "全屏分辨率宽度"
 #: src/profiles/restoreBackup.ts
 msgid "Restored as {name}"
 msgstr "已还原为 {name}"
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Forget"
+msgstr ""
 
 #: src/profiles/CompareDialog.tsx
 #: src/profiles/CompareTop.tsx
@@ -420,6 +428,7 @@ msgid "Music volume ({musicVolumeLevel}%)"
 msgstr "音乐音量（{musicVolumeLevel}%）"
 
 #: src/profiles/ProfileFolderDialog.tsx
+#: src/profiles/ProfilesPage.tsx
 msgid "Could not open the file dialog"
 msgstr "无法打开文件对话框"
 
@@ -471,6 +480,10 @@ msgstr "{count, plural, one {已跳过 # 个} other {已跳过 # 个}}"
 #: src/profiles/HealthDialog.tsx
 msgid "Your edits to its files are replaced with the installed copy."
 msgstr "你对其文件的修改将被已安装的副本替换。"
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Its folder is not there"
+msgstr ""
 
 #: src/profiles/CompareDialog.tsx
 msgid "Compare against a friend's profile or a multiplayer host's list."
@@ -561,6 +574,10 @@ msgstr "选择 {name} 的存放位置"
 #: src/profiles/ProfilesPage.tsx
 msgid "Disabled"
 msgstr "已禁用"
+
+#: src/profiles/ProfilesPage.tsx
+msgid "Locate folder…"
+msgstr ""
 
 #: src/profiles/HistoryPanel.tsx
 msgid "Profile changes will appear here."
