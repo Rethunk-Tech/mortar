@@ -12,6 +12,7 @@ import (
 
 // The command's link is the window's link: it carries a mod's note only while the "notes" share setting is on.
 func TestShareCommandFollowsTheShareSettings(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	ctx := t.Context()
 	p, err := s.Store.Create("stardew", "Farm")

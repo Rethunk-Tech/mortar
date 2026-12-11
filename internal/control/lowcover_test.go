@@ -222,6 +222,7 @@ func TestMoreUnavailable(t *testing.T) {
 }
 
 func TestQueueAddAfterResolve(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	q, err := queue.New(queue.Deps{Dir: t.TempDir()})
 	if err != nil {
@@ -244,6 +245,7 @@ func TestQueueAddAfterResolve(t *testing.T) {
 }
 
 func TestProfileSetWritesFields(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof, err := s.Profiles.Create("stardew", "Farm")
 	if err != nil {
@@ -283,6 +285,7 @@ func TestProfileSetWritesFields(t *testing.T) {
 }
 
 func TestSetServerSettingOnCatalogServer(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	var gameID string
 	for _, g := range components.Games() {
@@ -308,6 +311,7 @@ func TestSetServerSettingOnCatalogServer(t *testing.T) {
 }
 
 func TestStoreCheckFiltersAndRepairNeedsKey(t *testing.T) {
+	t.Parallel()
 	s, items := servicesWithItems(t)
 	s.StoreCheck = storecheck.New(storecheck.Deps{Items: items})
 	if _, err := s.storeRepair(t.Context(), Params{}, "p"); err == nil || !strings.Contains(err.Error(), "store key") {
@@ -325,6 +329,7 @@ func TestStoreCheckFiltersAndRepairNeedsKey(t *testing.T) {
 }
 
 func TestBisectStartStatusStop(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	s.Bisect = bisect.NewService(s.Store, s.Launches)
 	if _, err := s.bisectStart(t.Context(), Params{Game: "stardew", Profile: "missing"}); err == nil {
@@ -382,6 +387,7 @@ func TestProfileLauncherCreatesAndSteamLaunchOptions(t *testing.T) {
 }
 
 func TestSavedGroupsWriteMutations(t *testing.T) {
+	t.Parallel()
 	s, items := servicesWithItems(t)
 	const gameID = "lethal-company"
 	prof, err := s.Profiles.Create(gameID, "Crew")
@@ -427,6 +433,7 @@ func TestSavedGroupsWriteMutations(t *testing.T) {
 
 func TestMoreLocalWrites(t *testing.T) {
 	s := services(t)
+	useDataEnv(t, s)
 	ctx := t.Context()
 	s.Lan = lan.NewService(lan.Deps{Dir: t.TempDir(), Settings: s.Settings})
 	if _, err := s.lanMethod(ctx, "lan.inbox", Params{}); err != nil {

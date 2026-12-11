@@ -403,6 +403,7 @@ func launchHarness(t *testing.T) (*Services, profile.Profile) {
 	launchPoll = 10 * time.Millisecond
 	t.Cleanup(func() { launchPoll = prevPoll })
 	s := services(t)
+	useDataEnv(t, s)
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
 	s.Launches.SetProcDir(t.TempDir())
 	idx := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{}`)) }))

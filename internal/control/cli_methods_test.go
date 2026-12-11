@@ -50,6 +50,7 @@ func TestGameNameUnknownReturnsID(t *testing.T) {
 }
 
 func TestUnknownMethodError(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	_, err := s.Handle(t.Context(), "not.a.method", Params{})
 	if err == nil || !strings.HasPrefix(err.Error(), "unknown method") {

@@ -12,6 +12,7 @@ import (
 
 func TestSavesCheckTakesAProfileByName(t *testing.T) {
 	s := services(t)
+	useDataEnv(t, s)
 	sv, err := savessvc.NewService(t.TempDir(), s.Store, s.Settings, &meta.Client{CacheDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)

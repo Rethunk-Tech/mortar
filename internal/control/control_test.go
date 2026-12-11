@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/datadir/datadirtest"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	goavscan "github.com/Totative/go-avscan"
@@ -179,6 +180,13 @@ func TestCheckProtocolRefusesAnotherProtocol(t *testing.T) {
 	}
 }
 
+// useDataEnv points the environment's data folder at the one s was built on, for the tests that reach services
+// still reading it (data cleanup, backups, saves). Such a test cannot be parallel.
+func useDataEnv(t *testing.T, s *Services) {
+	t.Helper()
+	datadirtest.Use(t, filepath.Dir(s.DataDir))
+}
+
 func services(t *testing.T) *Services {
 	t.Helper()
 	s, _ := servicesWithItems(t)
@@ -188,17 +196,15 @@ func services(t *testing.T) *Services {
 func servicesWithItems(t *testing.T) (*Services, *store.Store) {
 	t.Helper()
 	tmp := t.TempDir()
-	t.Setenv("XDG_DATA_HOME", filepath.Join(tmp, "data"))
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(tmp, "config"))
-	t.Setenv("LOCALAPPDATA", filepath.Join(tmp, "data"))
+	data := filepath.Join(tmp, "data", "mortar")
 	home := filepath.Join(tmp, "home")
-	st, err := settings.Open()
+	st, err := settings.OpenIn(data)
 	if err != nil {
 		t.Fatal(err)
 	}
-	items, profiles := testenv.Stores(t)
+	items, profiles := testenv.StoresIn(t, data)
 	return &Services{
-		Version: "test", Settings: st, Games: game.NewService(home, st), Store: profiles,
+		Version: "test", DataDir: data, Settings: st, Games: game.NewService(home, st), Store: profiles,
 		Profiles: profile.NewService(profiles, home, st),
 		Problems: problems.NewService(home, st, profiles, &meta.Client{CacheDir: filepath.Join(tmp, "cache")}),
 	}, items
@@ -211,6 +217,7 @@ func (flaggingScanner) Scan(context.Context, string) (goavscan.Detection, bool, 
 }
 
 func TestInstallAnywayInstallsAFlaggedArchiveOnlyWhenAsked(t *testing.T) {
+	t.Parallel()
 	s, items := servicesWithItems(t)
 	items.SetScanner(func() goavscan.Scanner { return flaggingScanner{} }, nil)
 	prof, err := s.Profiles.Create("stardew", "Farm")
@@ -238,6 +245,7 @@ func TestInstallAnywayInstallsAFlaggedArchiveOnlyWhenAsked(t *testing.T) {
 }
 
 func TestHandleProfilesByNameAndID(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	var events []string
 	s.Emit = func(name string, data any) { events = append(events, fmt.Sprintf("%s:%v", name, data)) }
@@ -294,6 +302,7 @@ func TestHandleProfilesByNameAndID(t *testing.T) {
 }
 
 func TestHandleTrash(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	var events []string
 	s.Emit = func(name string, data any) { events = append(events, fmt.Sprintf("%s:%v", name, data)) }
@@ -362,6 +371,7 @@ func TestHandleTrash(t *testing.T) {
 }
 
 func TestHandleProfileCompareAndHistory(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	ctx := t.Context()
 	a, err := s.Profiles.Create("stardew", "A")
@@ -389,6 +399,7 @@ func TestHandleProfileCompareAndHistory(t *testing.T) {
 }
 
 func TestHandleLibraryMethods(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	ctx := t.Context()
 	if _, err := s.Handle(ctx, "profile.create", Params{Game: "stardew", Name: "Farm"}); err != nil {

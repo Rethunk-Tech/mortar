@@ -8,6 +8,7 @@ import (
 )
 
 func TestDevAddTakesAProfileByName(t *testing.T) {
+	t.Parallel()
 	s, _ := servicesWithItems(t)
 	if _, err := s.Profiles.Create("stardew", "ConfigSync Test"); err != nil {
 		t.Fatal(err)
@@ -24,6 +25,7 @@ func TestDevAddTakesAProfileByName(t *testing.T) {
 }
 
 func TestDevAddDefaultsToTheOpenProfile(t *testing.T) {
+	t.Parallel()
 	s, _ := servicesWithItems(t)
 	open, err := s.Profiles.Create("stardew", "ConfigSync Test")
 	if err != nil {

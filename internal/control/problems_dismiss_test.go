@@ -18,6 +18,7 @@ func (oneRun) LastRunSummary(string, string) (string, launch.Summary, error) {
 }
 
 func TestDismissingALoadFailureRowByIndexHidesItUntilTheNextRun(t *testing.T) {
+	t.Parallel()
 	s, _ := servicesWithItems(t)
 	prof, err := s.Profiles.Create("lethal-company", "Pack")
 	if err != nil {
@@ -80,6 +81,7 @@ func TestDismissingALoadFailureRowByIndexHidesItUntilTheNextRun(t *testing.T) {
 }
 
 func TestLogsSearchNeedsNoProfileAndStopRefusesAnUnknownInstall(t *testing.T) {
+	t.Parallel()
 	s, _ := servicesWithItems(t)
 	s.Launches = launchsvc.NewService(t.TempDir(), s.Settings, s.Store)
 	s.Launches.SetProcDir(t.TempDir())

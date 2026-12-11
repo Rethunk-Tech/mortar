@@ -33,6 +33,7 @@ func writeModZip(t *testing.T, folder, uniqueID, name string) string {
 }
 
 func TestRemoveReportsEveryModOfAnEntryAndStopsAtTheFirstFailure(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	p, err := s.Profiles.Create("stardew", "Farm")
 	if err != nil {
@@ -66,6 +67,7 @@ func TestRemoveReportsEveryModOfAnEntryAndStopsAtTheFirstFailure(t *testing.T) {
 }
 
 func TestCopyProfileSkipsRenameWithoutANameAndKeepsTheCopyWhenRenameFails(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	p, err := s.Profiles.Create("stardew", "Farm")
 	if err != nil {
@@ -89,6 +91,7 @@ func TestCopyProfileSkipsRenameWithoutANameAndKeepsTheCopyWhenRenameFails(t *tes
 
 func TestDataCleanupAndMovePreviewsLeaveTheDiskAlone(t *testing.T) {
 	s, items := servicesWithItems(t)
+	useDataEnv(t, s)
 	s.Data = datasvc.NewService(items, s.Store, nil)
 
 	key := store.PackageKey("Ns-A", "1.0.0")
@@ -142,6 +145,7 @@ func TestDataCleanupAndMovePreviewsLeaveTheDiskAlone(t *testing.T) {
 }
 
 func TestPackAndBackupVerbsRefuseAMissingPathOrProfile(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	s.Packs = &packsvc.Service{}
 	for _, tc := range []struct {
@@ -171,6 +175,7 @@ func TestPackAndBackupVerbsRefuseAMissingPathOrProfile(t *testing.T) {
 }
 
 func TestDevVerbsNeedDevelopmentAndRemoveByProjectName(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	if _, err := s.devClone(t.Context(), Params{Game: "stardew"}); !errors.Is(err, errNoDev) {
 		t.Fatalf("clone without development: %v", err)
@@ -202,6 +207,7 @@ func TestDevVerbsNeedDevelopmentAndRemoveByProjectName(t *testing.T) {
 
 func TestProfileBackupThenRestoreMakesANewProfile(t *testing.T) {
 	s := services(t)
+	useDataEnv(t, s)
 	s.Packs = &packsvc.Service{Profiles: packProfiles{s.Profiles, s.Store}}
 	p, err := s.Profiles.Create("stardew", "Farm")
 	if err != nil {
@@ -271,6 +277,7 @@ func TestTemplatesWriteNeedsItsServiceAndRefusesUnreadableBodies(t *testing.T) {
 }
 
 func TestApplyEverywhereWithoutUpdatesReportsNothing(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	if _, err := s.Profiles.Create("stardew", "Farm"); err != nil {
 		t.Fatal(err)

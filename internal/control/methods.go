@@ -115,6 +115,8 @@ type Services struct {
 	QuitBlocker func() string
 	// Handoff takes command-line arguments as if a second instance had sent them; nil in tests.
 	Handoff func(args []string)
+	// DataDir is the data folder doctor reports; empty means the user's own (datadir.Dir). Tests name a folder.
+	DataDir string
 }
 
 // GameRow is one supported game for `mortar games`.
@@ -1956,9 +1958,12 @@ func (s *Services) awaitStart(ctx context.Context, gameID, installID string) (la
 }
 
 func (s *Services) doctor() (Doctor, error) {
-	dir, err := datadir.Dir()
-	if err != nil {
-		return Doctor{}, err
+	dir := s.DataDir
+	if dir == "" {
+		var err error
+		if dir, err = datadir.Dir(); err != nil {
+			return Doctor{}, err
+		}
 	}
 	gs, err := s.Games.List()
 	if err != nil {

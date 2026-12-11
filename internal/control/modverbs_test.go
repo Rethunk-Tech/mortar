@@ -25,6 +25,7 @@ func installedFarm(t *testing.T, s *Services) profile.Profile {
 }
 
 func TestModsGroupNeedsAModAndUsesItsFirstKey(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof := installedFarm(t, s)
 	id := string(prof.Entries[0].Mods[0].ID)
@@ -85,6 +86,7 @@ func TestModsGroupListIsAnEmptyListNotNil(t *testing.T) {
 }
 
 func TestModsPresetRefusesAnEmptyName(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof := installedFarm(t, s)
 	id := string(prof.Entries[0].Mods[0].ID)
@@ -107,6 +109,7 @@ func TestModsPresetRefusesAnEmptyName(t *testing.T) {
 }
 
 func TestModsChannelSetsAndClearsTheChannel(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof := installedFarm(t, s)
 	id := string(prof.Entries[0].Mods[0].ID)
@@ -139,6 +142,7 @@ func TestModsChannelSetsAndClearsTheChannel(t *testing.T) {
 }
 
 func TestModsSplitAndWinNameWhatTheyNeed(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof := installedFarm(t, s)
 	id := string(prof.Entries[0].Mods[0].ID)
@@ -171,6 +175,7 @@ func TestExtraKeyOfMatchesTheKeyOrAFolderUnderIt(t *testing.T) {
 }
 
 func TestModsConfigNeedsAKnownMod(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	prof := installedFarm(t, s)
 	if _, err := s.Handle(t.Context(), "mods.config", Params{Game: "stardew", Profile: prof.ID}); err == nil || err.Error() != "mods config needs a mod" {
@@ -182,6 +187,7 @@ func TestModsConfigNeedsAKnownMod(t *testing.T) {
 }
 
 func TestSetModFavouritesRefusesAModWithNoSite(t *testing.T) {
+	t.Parallel()
 	s := services(t)
 	s.SettingsSvc = settings.NewService(s.Settings)
 	prof := profile.Profile{ID: "p1", Name: "Farm", Entries: []profile.Entry{{

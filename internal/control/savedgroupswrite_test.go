@@ -12,6 +12,7 @@ import (
 )
 
 func TestGroupsCreateNamesAThunderstoreModByItsBareID(t *testing.T) {
+	t.Parallel()
 	s, items := servicesWithItems(t)
 	const gameID = "lethal-company"
 	prof, err := s.Profiles.Create(gameID, "Crew")
