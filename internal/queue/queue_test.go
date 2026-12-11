@@ -679,13 +679,20 @@ func TestFailedRetrySkipAndCancel(t *testing.T) {
 func TestPauseHoldsBackNewDownloads(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
+	var resumed atomic.Bool
+	f.cdn = func(w http.ResponseWriter, _ *http.Request) {
+		if !resumed.Load() {
+			t.Error("a download started while paused")
+		}
+		fmt.Fprint(w, payload)
+	}
 	f.start()
 	f.s.Pause()
 	f.add(req(10))
-	time.Sleep(15 * time.Millisecond)
 	if st := f.s.State(); !st.Paused || st.Items[0].State != StateQueued {
 		t.Fatalf("state %+v", st)
 	}
+	resumed.Store(true)
 	f.s.Resume()
 	f.wait("done", f.item(StateDone))
 }

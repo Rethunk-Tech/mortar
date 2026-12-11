@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -33,7 +34,13 @@ func TestFomodArchivePausesAndAnswerInstalls(t *testing.T) {
 	f.s.d.Install = func(ctx context.Context, game, id, path string, src profile.Source) (profile.InstallResult, error) {
 		return profiles.InstallSource(ctx, game, id, path, src)
 	}
-	f.s.d.InstallStaged = profiles.InstallStaged
+	var staged atomic.Int32
+	f.s.d.InstallStaged = func(game, id, key string, src profile.Source) (profile.InstallResult, error) {
+		if staged.Add(1) > 1 {
+			t.Error("an answer to a done item installed again")
+		}
+		return profiles.InstallStaged(game, id, key, src)
+	}
 	f.cdn = func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(archive) }
 	f.start()
 	f.add(Request{Kind: KindInstall, Game: "stardew", Profile: p.ID, ModID: 1, FileID: 10})
@@ -60,7 +67,6 @@ func TestFomodArchivePausesAndAnswerInstalls(t *testing.T) {
 	}
 
 	f.s.AnswerFomod(id, map[string]map[string][]string{"Options": {"Pack": {"Beta"}}})
-	time.Sleep(20 * time.Millisecond)
 	if got := f.s.State().Items[0]; got.State != StateDone || got.Fomod["Options"]["Pack"][0] != "Alpha" {
 		t.Fatalf("answer to a done item changed it: %+v", got)
 	}

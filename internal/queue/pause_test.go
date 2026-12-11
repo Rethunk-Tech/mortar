@@ -110,12 +110,19 @@ type blockingCDN struct {
 	release chan struct{}
 	mu      sync.Mutex
 	started []string
+	// forbid names a download that must not start before open; violation is told when one does.
+	forbid    string
+	open      atomic.Bool
+	violation func(name string)
 }
 
 func (b *blockingCDN) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b.mu.Lock()
 	b.started = append(b.started, strings.TrimPrefix(r.URL.Path, "/"))
 	b.mu.Unlock()
+	if b.forbid != "" && !b.open.Load() && strings.Contains(r.URL.Path, b.forbid) {
+		b.violation(r.URL.Path)
+	}
 	select {
 	case <-b.release:
 		fmt.Fprint(w, payload)
@@ -215,7 +222,7 @@ func TestPausedItemsSurviveAReload(t *testing.T) {
 
 func TestHoldForPlayPausesRunningDownloadsAndSparesTheUsersOwnPauses(t *testing.T) {
 	t.Parallel()
-	cdn := &blockingCDN{release: make(chan struct{})}
+	cdn := &blockingCDN{release: make(chan struct{}), forbid: "Me-C", violation: func(name string) { t.Error("a download started while the game ran: " + name) }}
 	srv := httptest.NewServer(cdn)
 	defer srv.Close()
 	f := packageFixture(t, srv.URL)
@@ -230,11 +237,8 @@ func TestHoldForPlayPausesRunningDownloadsAndSparesTheUsersOwnPauses(t *testing.
 		t.Fatalf("A auto %v, B auto %v", a.AutoResume, b.AutoResume)
 	}
 	addPackages(t, f, "C")
-	time.Sleep(30 * time.Millisecond)
-	if cdn.has("C") {
-		t.Fatal("a download started while the game ran")
-	}
 
+	cdn.open.Store(true)
 	close(cdn.release)
 	f.s.HoldForPlay(false)
 	f.wait("A and C done, B still paused", func(State) bool {
