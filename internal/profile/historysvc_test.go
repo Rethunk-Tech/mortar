@@ -1,8 +1,12 @@
 package profile
 
 import (
+	"fmt"
+	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/Rethunk-Tech/mortar/internal/mod"
 )
 
 func TestParseSinceLayoutsAndLocalTimes(t *testing.T) {
@@ -71,5 +75,59 @@ func TestEventDiffsMapsByEventID(t *testing.T) {
 	}
 	if _, err := svc.EventDiffs("stardew", p.ID, []string{"no-such-event"}); err == nil {
 		t.Fatal("an unknown event id was accepted")
+	}
+}
+
+func TestEventDiffsReadsHistoryOnce(t *testing.T) {
+	e := envWithAB(t)
+	p := addFarmMod(t, e)
+	e.mustSetMeA(t, p.ID, false)
+	events := e.mustHistory(t, p.ID)
+	n := 0
+	onHistoryDecode = func() { n++ }
+	t.Cleanup(func() { onHistoryDecode = nil })
+	svc := &Service{store: e.Store}
+	if _, err := svc.EventDiffs("stardew", p.ID, []string{events[0].ID, events[1].ID}); err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Fatalf("decoded history %d times, want 1", n)
+	}
+}
+
+func BenchmarkEventDiffs(b *testing.B) {
+	root := b.TempDir()
+	s := &Store{root: filepath.Join(root, "profiles"), trash: filepath.Join(root, "trash"), dataDir: root}
+	p, err := s.Create("stardew", "Farm")
+	if err != nil {
+		b.Fatal(err)
+	}
+	data, err := s.loadHistory("stardew", p.ID)
+	if err != nil {
+		b.Fatal(err)
+	}
+	entries := make([]Entry, 800)
+	for i := range entries {
+		entries[i] = Entry{Key: fmt.Sprintf("mod-%d", i), Mods: []Component{{ID: mod.ID(fmt.Sprintf("smapi:Mod.N%d", i)), Name: fmt.Sprintf("Mod %d", i)}}}
+	}
+	var ids []string
+	for i := range 10 {
+		id := fmt.Sprintf("%064x", i+1)
+		entries[i].Pinned = true
+		if err := writeSnapshotFile(data.dir, id, entries); err != nil {
+			b.Fatal(err)
+		}
+		data.Events = append(data.Events, HistoryEvent{ID: id, SnapshotID: id})
+		ids = append(ids, id)
+	}
+	if err := writeHistory(data.dir, data, 0); err != nil {
+		b.Fatal(err)
+	}
+	svc := &Service{store: s}
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := svc.EventDiffs("stardew", p.ID, ids); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

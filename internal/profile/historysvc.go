@@ -31,8 +31,17 @@ func (s *Service) HistoryDiff(game, id, a, b string) (HistoryDiff, error) {
 // EventDiffs is every listed event's changes by event id, in one call for the History timeline.
 func (s *Service) EventDiffs(game, id string, eventIDs []string) (map[string]HistoryDiff, error) {
 	out := make(map[string]HistoryDiff, len(eventIDs))
+	if len(eventIDs) == 0 {
+		return out, nil
+	}
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	data, err := s.store.loadHistory(game, id)
+	if err != nil {
+		return nil, err
+	}
 	for _, ev := range eventIDs {
-		d, err := s.store.EventDiff(game, id, ev)
+		_, _, d, err := eventDiffFromHistory(&data, ev)
 		if err != nil {
 			return nil, err
 		}

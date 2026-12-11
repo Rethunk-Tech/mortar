@@ -38,11 +38,15 @@ func (s *Store) eventDiff(game, id, eventID string) ([]Entry, string, HistoryDif
 	if err != nil {
 		return nil, "", HistoryDiff{}, err
 	}
-	before, beforeID, ev, ok := predecessorOf(data, eventID)
+	return eventDiffFromHistory(&data, eventID)
+}
+
+func eventDiffFromHistory(data *historyFileData, eventID string) ([]Entry, string, HistoryDiff, error) {
+	before, beforeID, ev, ok := predecessorOf(*data, eventID)
 	if !ok {
 		return nil, "", HistoryDiff{}, fmt.Errorf("history event %s not found", eventID)
 	}
-	after, ok := snapshotEntries(&data, ev.SnapshotID)
+	after, ok := snapshotEntries(data, ev.SnapshotID)
 	if !ok {
 		return nil, "", HistoryDiff{}, fmt.Errorf("history snapshot %s not found", ev.SnapshotID)
 	}
