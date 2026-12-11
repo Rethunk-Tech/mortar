@@ -95,6 +95,8 @@ func TestSendWaitsAsLongAsTheCallersDeadline(t *testing.T) {
 	t.Cleanup(func() { timeout = 3 * time.Second })
 	ln, port := listen(t)
 	t.Cleanup(func() { _ = ln.Close() })
+	pastTimeout := make(chan struct{})
+	time.AfterFunc(2*timeout, func() { close(pastTimeout) })
 	go func() {
 		c, err := ln.Accept()
 		if err != nil {
@@ -102,7 +104,7 @@ func TestSendWaitsAsLongAsTheCallersDeadline(t *testing.T) {
 		}
 		defer func() { _ = c.Close() }()
 		_, _ = bufio.NewReader(c).ReadString('\n')
-		time.Sleep(300 * time.Millisecond)
+		<-pastTimeout
 		_, _ = fmt.Fprint(c, "ok reloaded 1\n")
 	}()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
