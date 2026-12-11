@@ -1,6 +1,7 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Typography } from '@mui/material'
+import { useShallow } from 'zustand/react/shallow'
 import {
   Cancel,
   ConfirmLarge,
@@ -17,7 +18,7 @@ import { useQueue } from './store.ts'
  */
 export function LargeDownloadDialog() {
   const { t } = useLingui()
-  const ask = largeAsk(useQueue((s) => s.state.items))
+  const ask = useQueue(useShallow((s) => largeAsk(s.state.items)))
   const item = ask?.item
   const name = item?.name || item?.fileName || item?.package || ''
   const size = formatKb(item?.sizeKb ?? 0)

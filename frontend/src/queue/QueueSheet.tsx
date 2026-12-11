@@ -153,7 +153,10 @@ export function QueueSheet() {
   const open = useQueue((s) => s.open)
   const setOpen = useQueue((s) => s.setOpen)
   const historyBatchId = useQueue((s) => s.historyBatchId)
-  const items = useQueue((s) => s.state.items)
+  // History gains a row whenever a download settles, so that count is what re-reads it; progress alone reads nothing.
+  const settled = useQueue(
+    (s) => s.state.items.filter((i) => i.state === 'failed' || isClearableFinished(i.state)).length,
+  )
   const [view, setView] = useState<'queue' | 'history'>('queue')
   // null until read, so opening History never flashes its empty message first.
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
@@ -177,8 +180,6 @@ export function QueueSheet() {
       lastSettled.current = null
       return
     }
-    // History gains a row whenever a download settles, so that count is what re-reads it; progress alone reads nothing.
-    const settled = items.filter((i) => i.state === 'failed' || isClearableFinished(i.state)).length
     if (lastSettled.current === settled) {
       return
     }
@@ -194,7 +195,7 @@ export function QueueSheet() {
     return () => {
       gen.current.drop()
     }
-  }, [open, view, items])
+  }, [open, view, settled])
   return (
     <Drawer
       anchor="right"
@@ -241,7 +242,6 @@ export function QueueSheet() {
           />
         ) : (
           <Body
-            items={items}
             onBrowse={() => {
               close()
               useTab.getState().setTab('browse')

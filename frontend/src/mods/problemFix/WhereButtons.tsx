@@ -12,9 +12,12 @@ import { FixAction } from './fixActions.tsx'
 
 export function WhereButtons({ where, addLabel }: { where: Ref; addLabel: string }) {
   const { t } = useLingui()
-  const queue = useQueue((s) => s.state.items)
   const profileId = useProfiles((s) => s.openId)
   const { url } = where
+  const want = refWant(where, 'dependency')
+  const queued = useQueue((s) =>
+    want ? pendingFor(s.state.items, profileId, want.modId ?? 0, want.repo) : false,
+  )
   if (!url) {
     return null
   }
@@ -26,11 +29,9 @@ export function WhereButtons({ where, addLabel }: { where: Ref; addLabel: string
       onClick={() => openPage(url)}
     />
   )
-  const want = refWant(where, 'dependency')
   if (!want) {
     return open
   }
-  const queued = pendingFor(queue, profileId, want.modId ?? 0, want.repo)
   return (
     <>
       {open}

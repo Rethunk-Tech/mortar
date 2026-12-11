@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Typography } from '@mui/material'
 import { useLoaded } from '@rethunk/react-load-hooks'
 import { Plus } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { ProfilesWithMod } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
 import type {
@@ -11,6 +12,7 @@ import type {
 import { LockedReason } from '../mods/LockedReason.tsx'
 import { lockedHint } from '../mods/lockedHint.ts'
 import { useLocked } from '../mods/useLocked.ts'
+import { shareInFlight } from '../profiles/listProfiles.ts'
 import { useProfiles } from '../profiles/store.ts'
 import { download, type Want } from '../queue/actions.ts'
 import { useQueue } from '../queue/store.ts'
@@ -92,11 +94,17 @@ export function AddAll({ missing, profile }: { missing: Lack[]; profile: Profile
   const { t } = useLingui()
   const [pending, run] = usePending()
   const locked = useLocked()
-  const items = useQueue((s) => s.state.items)
-  const wants = missing
+  const allWants = missing
     .map((lack) => (lack.disabled ? null : wantFor(lack)))
     .filter((want): want is Want => want !== null)
-    .filter((want) => !pendingFor(items, profile.id, want.modId ?? 0, want.repo ?? ''))
+  const pendingIdx = useQueue(
+    useShallow((s) =>
+      allWants.flatMap((want, i) =>
+        pendingFor(s.state.items, profile.id, want.modId ?? 0, want.repo ?? '') ? [i] : [],
+      ),
+    ),
+  )
+  const wants = allWants.filter((_, i) => !pendingIdx.includes(i))
   if (wants.length < 2) {
     return null
   }

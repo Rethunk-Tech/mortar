@@ -63,12 +63,15 @@ const ExpandContext = createContext<Expand>(() => [])
 function MissingAdd({ id }: { id: string }) {
   const { t } = useLingui()
   const result = useMods((s) => s.problems)
-  const queue = useQueue((s) => s.state.items)
   const profileId = useProfiles((s) => s.openId)
   const hit = problemsOf(result).find(
     (p) => p.kind === 'missing' && sameId(p.missing.id, id) && p.missing.reason !== 'disabled',
   )
   const where = hit?.kind === 'missing' ? hit.missing.where : undefined
+  const want = where ? refWant(where, 'dependency') : null
+  const queued = useQueue((s) =>
+    want ? pendingFor(s.state.items, profileId, want.modId ?? 0, want.repo) : false,
+  )
   if (!where?.url) {
     return null
   }
@@ -84,11 +87,9 @@ function MissingAdd({ id }: { id: string }) {
       {t`Open page`}
     </Button>
   )
-  const want = refWant(where, 'dependency')
   if (!want) {
     return pageButton
   }
-  const queued = pendingFor(queue, profileId, want.modId ?? 0, want.repo)
   return (
     <>
       {pageButton}

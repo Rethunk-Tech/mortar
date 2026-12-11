@@ -38,7 +38,7 @@ import { Fold } from './QueueFold.tsx'
 import { QueueNeedsFomod } from './QueueNeedsFomod.tsx'
 import { MoveButtons, NowButton, PauseButton, Paused, Row, SectionTitle } from './QueueRows.tsx'
 import { detail, ROW } from './rowStyle.ts'
-import { siteOf } from './store.ts'
+import { siteOf, useQueue } from './store.ts'
 import { displayName, downloadedKb, isActive, tile } from './totals.ts'
 
 const DONE_FILL = 0.08
@@ -406,8 +406,9 @@ function Skipped({ items }: { items: Item[] }) {
   )
 }
 
-export function Body({ items, onBrowse }: { items: Item[]; onBrowse: () => void }) {
+export function Body({ onBrowse }: { onBrowse: () => void }) {
   const { t } = useLingui()
+  const items = useQueue((s) => s.state.items)
   const theme = useTheme()
   const doneBg = alpha(theme.palette.success.main, DONE_FILL)
   const click = items.filter((i) => i.state === 'waiting-click')

@@ -85,7 +85,13 @@ function UpdateReviewDialog({ profile }: { profile: Profile }) {
   const byId = useGameNexusDetails(gameId)
   const list = updatesForReview(updates, profile, byId)
   const withheld = withheldUpdates(updates, profile, byId)
-  const items = useQueue((s) => s.state.items)
+  // Only the updates already queued matter here, so a progress tick leaves the dialog alone.
+  const pendingKeys = useQueue((s) =>
+    list
+      .filter((u) => pendingUpdate(s.state.items, profile.id, u))
+      .map((u) => u.key)
+      .join('\n'),
+  )
   const mods = useMods((s) => s.mods)
   // The acknowledgement lives in auto-update's set, which only a redraw reads: bump it to show the new state.
   const [, redraw] = useState(0)
@@ -98,7 +104,7 @@ function UpdateReviewDialog({ profile }: { profile: Profile }) {
   const needChoice = needChoiceUpdates(list)
   const chosen = sameSourceUpdates(list).filter(
     (u) =>
-      !pendingUpdate(items, profile.id, u) &&
+      !pendingKeys.split('\n').includes(u.key) &&
       (installedCaution(u) === '' || cautionAcknowledged(profile.id, u)),
   )
   const wanted = chosen.flatMap((u) =>
