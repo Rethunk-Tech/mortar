@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { listedTitle } from '../mods/brokenKind.ts'
 import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { useQueue } from '../queue/store.ts'
@@ -37,7 +38,6 @@ function useCardAction(props: ActionProps, item: BrowseItem, source: string): Ca
   // The install a known-broken hit's Add holds until the player answers.
   const [asking, setAsking] = useState<(() => void) | null>(null)
   const [openedFiles, setOpenedFiles] = useState(false)
-  const items = useQueue((s) => s.state.items)
   const primary = { source: item.source, id: item.id, url: item.url, installed: item.installed }
   const choices = [primary, ...(item.alts ?? [])]
   const { id, url } = choices.find((c) => c.source === source) ?? primary
@@ -52,7 +52,7 @@ function useCardAction(props: ActionProps, item: BrowseItem, source: string): Ca
     choices.some((c) => c.installed),
     profile?.updated === searchedUpdated.current,
   )
-  const live = cardState(items, source, id, profileID)
+  const live = useQueue(useShallow((s) => cardState(s.state.items, source, id, profileID)))
   // A free account's click on Mod Manager Download is not ours to see; the card waits for its nxm item.
   const queueState =
     live.kind === 'idle' && openedFiles ? ({ kind: 'waiting-nexus' } as const) : live

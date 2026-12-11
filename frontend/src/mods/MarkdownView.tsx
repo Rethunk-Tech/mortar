@@ -1,5 +1,5 @@
 import { Box, Link } from '@mui/material'
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { cachedPictureSrc } from '../browse/pictureSrc.ts'
@@ -37,6 +37,8 @@ function MdImage({ src, alt }: { src?: string | undefined; alt?: string | undefi
   )
 }
 
+const remarkPlugins = [remarkGfm]
+
 const components: Components = {
   a: ({ href, children }) => <MdLink href={href}>{children}</MdLink>,
   img: ({ src, alt }) => <MdImage src={typeof src === 'string' ? src : undefined} alt={alt} />,
@@ -44,7 +46,7 @@ const components: Components = {
 
 // MarkdownView renders a mod's README or changelog. react-markdown builds React elements and raw HTML is dropped
 // rather than shown as text, so nothing from a mod page reaches the DOM as markup.
-export function MarkdownView({ source }: { source: string }) {
+export const MarkdownView = memo(function Markup({ source }: { source: string }) {
   return (
     <Box
       sx={{
@@ -94,9 +96,9 @@ export function MarkdownView({ source }: { source: string }) {
         },
       }}
     >
-      <Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml={true}>
+      <Markdown remarkPlugins={remarkPlugins} components={components} skipHtml={true}>
         {source}
       </Markdown>
     </Box>
   )
-}
+})
