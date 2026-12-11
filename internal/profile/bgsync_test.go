@@ -3,7 +3,6 @@ package profile
 import (
 	"sync/atomic"
 	"testing"
-	"time"
 )
 
 // A request during a run asks for exactly one more run, and wait returns only after the last one.
@@ -21,16 +20,16 @@ func TestBackgroundSyncCoalescesAndWaits(t *testing.T) {
 	for range 3 {
 		b.request("g/p", run)
 	}
+	var released atomic.Bool
 	waited := make(chan struct{})
 	go func() {
 		b.wait("g/p")
+		if !released.Load() {
+			t.Error("wait returned while a run was under way")
+		}
 		close(waited)
 	}()
-	select {
-	case <-waited:
-		t.Fatal("wait returned while a run was under way")
-	case <-time.After(20 * time.Millisecond):
-	}
+	released.Store(true)
 	close(release)
 	<-waited
 	if n := runs.Load(); n != 2 {
@@ -45,13 +44,16 @@ func TestDeleteWaitsForLayout(t *testing.T) {
 	p := mustCreate(t, s, "Busy")
 	l := s.bg.lock(syncKey("stardew", p.ID))
 	l.Lock()
+	var unlocked atomic.Bool
 	done := make(chan error, 1)
-	go func() { done <- s.Delete("stardew", p.ID) }()
-	select {
-	case err := <-done:
-		t.Fatalf("Delete returned while a layout was under way: %v", err)
-	case <-time.After(30 * time.Millisecond):
-	}
+	go func() {
+		err := s.Delete("stardew", p.ID)
+		if !unlocked.Load() {
+			t.Errorf("Delete returned while a layout was under way: %v", err)
+		}
+		done <- err
+	}()
+	unlocked.Store(true)
 	l.Unlock()
 	if err := <-done; err != nil {
 		t.Fatal(err)

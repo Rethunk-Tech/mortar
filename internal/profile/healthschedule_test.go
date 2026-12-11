@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -102,7 +103,18 @@ func TestHealthBadgeFollowsTheLatestCheck(t *testing.T) {
 func TestRunHealthChecksWaitsForStartupToSettle(t *testing.T) {
 	_, svc, _ := healthEnv(t)
 	seen := &counted{}
-	svc.Emit = seen.emit
+	var settledAt atomic.Int64
+	var early atomic.Bool
+	var quiet atomic.Bool
+	svc.Emit = func(name string, data any) {
+		at := settledAt.Load()
+		if at == 0 {
+			early.Store(true)
+		} else if time.Since(time.Unix(0, at)) < healthIdleDelay {
+			quiet.Store(true)
+		}
+		seen.emit(name, data)
+	}
 	old := healthIdleDelay
 	healthIdleDelay = 100 * time.Millisecond
 	t.Cleanup(func() { healthIdleDelay = old })
@@ -113,21 +125,20 @@ func TestRunHealthChecksWaitsForStartupToSettle(t *testing.T) {
 		svc.RunHealthChecks(ctx, settled)
 		close(done)
 	}()
-	time.Sleep(20 * time.Millisecond)
-	if seen.len() != 0 {
-		t.Fatal("checked before startup settled")
-	}
+	settledAt.Store(time.Now().UnixNano())
 	close(settled)
-	time.Sleep(30 * time.Millisecond)
-	if seen.len() != 0 {
-		t.Fatal("checked right after startup settled instead of waiting for it to stay quiet")
-	}
 	deadline := time.Now().Add(5 * time.Second)
 	for seen.len() == 0 && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	cancel()
 	<-done
+	if early.Load() {
+		t.Fatal("checked before startup settled")
+	}
+	if quiet.Load() {
+		t.Fatal("checked right after startup settled instead of waiting for it to stay quiet")
+	}
 	if seen.len() != 1 {
 		t.Fatalf("checks after settling = %d", seen.len())
 	}
