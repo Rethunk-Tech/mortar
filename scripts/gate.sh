@@ -112,24 +112,16 @@ bindings_pid=$!
 
 lintmem=$(awk '/^MemTotal:/ { printf "%dKiB", $2 / 8 }' /proc/meminfo)
 step shellcheck bash -c "set -o pipefail; git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck -x"
-# The race build, linux lint, govulncheck and the race tests all start at once and share GOCACHE: GOFLAGS=-race
+# Linux lint, govulncheck and the race tests all start at once and share GOCACHE: GOFLAGS=-race
 # makes lint and govulncheck load packages from the same instrumented compile the tests link, so the Wails cgo
-# step and sqlite compile once, not once per tool. Waiting for the build first stacked the test-binary compile
-# after that compile. The windows lint cannot share it (another GOOS), so it starts at once beside this chain.
+# step and sqlite compile once, not once per tool. Starting them together keeps the test-binary compile
+# off that compile. The windows lint cannot share it (another GOOS), so it starts at once beside this chain.
 # golangci-lint spends a quarter of its CPU in GC at the default GOGC, and a cold gate is CPU-bound, so lint trades
 # memory for it, but only up to an eighth of the machine's memory each: unbounded, two cold lints beside the race
 # tests need more memory than a 16 GB CI runner has. The updatetest pass runs after the linux one so it reuses that
 # pass's cache for every dependency.
 {
   rc=0
-  (
-    t=$(date +%s%N)
-    go build -race ./...
-    a=$?
-    profile_log race-build "$t" "$a"
-    exit "$a"
-  ) >"$logs/race-build" 2>&1 &
-  build_pid=$!
   (
     t=$(date +%s%N)
     export GOFLAGS=-race GOGC=400 GOMEMLIMIT=$lintmem
@@ -159,17 +151,17 @@ step shellcheck bash -c "set -o pipefail; git ls-files -co --exclude-standard -z
     # cores has little memory too.
     shards=$(nproc)
     [ "$shards" -le 8 ] || shards=8
-    printf '%s\0' "${pkgs[@]}" | xargs -0 -n 16 -P "$shards" env TMPDIR="$gotmp" GOTMPDIR="$gotmp" go test -race
+    printf '%s\0' "${pkgs[@]}" | xargs -0 -n 16 -P "$shards" env TMPDIR="$gotmp" GOTMPDIR="$gotmp" go test -race -vet=off
     a=$?
     profile_log go-test "$t" "$a"
     exit "$a"
   ) >"$logs/go-test" 2>&1 &
   test_pid=$!
-  for child in "$build_pid" "$lint_pid" "$vuln_pid" "$test_pid"; do
+  for child in "$lint_pid" "$vuln_pid" "$test_pid"; do
     wait "$child" || rc=1
   done
   if [ "$rc" = 1 ]; then
-    cat "$logs/race-build" "$logs/golangci-linux" "$logs/vuln" "$logs/go-test"
+    cat "$logs/golangci-linux" "$logs/vuln" "$logs/go-test"
   fi
   exit "$rc"
 } >"$logs/racechain" 2>&1 &
