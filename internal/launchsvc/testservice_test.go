@@ -3,7 +3,6 @@ package launchsvc
 import (
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/settings"
@@ -28,18 +27,4 @@ func newTestService(t testing.TB, home string, s *settings.Store, profiles *prof
 		}
 	}
 	return svc
-}
-
-// waitPolls blocks until a service from newTestService has done n more scans or live rounds, so a test that expects
-// nothing to happen waits on the loop's own progress instead of a duration.
-func waitPolls(t testing.TB, svc *Service, n int) {
-	t.Helper()
-	ch, _ := polls.Load(svc)
-	for range n {
-		select {
-		case <-ch.(chan struct{}):
-		case <-time.After(time.Minute):
-			t.Fatal("the service never polled")
-		}
-	}
 }

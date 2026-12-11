@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/Rethunk-Tech/go-gameproc"
+	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/bridge"
 	"github.com/Rethunk-Tech/mortar/internal/bridge/bridgetest"
 	"github.com/Rethunk-Tech/mortar/internal/datadir/datadirtest"
@@ -452,11 +453,11 @@ func TestMain(m *testing.M) {
 			os.Exit(0)
 		}
 		// A path: say the game is up, then run until the test creates that file.
-		if err := os.WriteFile(v+".alive", nil, 0o600); err != nil {
+		if err := safefs.WriteFile(v+".alive", nil, 0o600); err != nil {
 			os.Exit(2)
 		}
 		for {
-			if _, err := os.Stat(v); err == nil {
+			if _, err := safefs.Stat(v); err == nil {
 				os.Exit(0)
 			}
 			time.Sleep(5 * time.Millisecond)

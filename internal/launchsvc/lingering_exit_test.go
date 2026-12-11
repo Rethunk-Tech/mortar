@@ -45,3 +45,21 @@ func TestARunStaysOpenWhileTheCrashedGameProcessLingers(t *testing.T) {
 		t.Fatalf("the run did not close once the process was gone: %+v, purged %v", svc.current(g), purged.Load())
 	}
 }
+
+// waitPolls blocks until a service from newTestService has done n more scans or live rounds, so a test that expects
+// nothing to happen waits on the loop's own progress instead of a duration.
+func waitPolls(t testing.TB, svc *Service, n int) {
+	t.Helper()
+	v, _ := polls.Load(svc)
+	ch, ok := v.(chan struct{})
+	if !ok {
+		t.Fatal("not a newTestService service")
+	}
+	for range n {
+		select {
+		case <-ch:
+		case <-time.After(time.Minute):
+			t.Fatal("the service never polled")
+		}
+	}
+}

@@ -182,8 +182,8 @@ type Service struct {
 	procDir  string
 	// polled, when set, is called after each process scan and at the start of each live-companion round; tests count them to know a loop
 	// has run without sleeping.
-	polled func()
-	dataDir  func() (string, error)
+	polled  func()
+	dataDir func() (string, error)
 
 	mu       sync.Mutex
 	status   map[string]Status
