@@ -8,6 +8,7 @@ import {
   ServerSettings as ReadForm,
   SetServerSetting,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/packsvc/service.ts'
+import { listNames } from '../i18n/list.ts'
 import { FormSection, SelectField, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
@@ -135,7 +136,7 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
         )}
         {skipped.length === 0 ? null : (
           <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
-            {t`Left out as client-side only: ${{ skipped: skipped.join(', ') }}`}
+            {t`Left out as client-side only: ${{ skipped: listNames(skipped) }}`}
           </Typography>
         )}
       </FormSection>

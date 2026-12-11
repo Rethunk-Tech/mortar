@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { Item } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/models.ts'
 import {
   Dismiss,
   Pause,
@@ -35,6 +36,10 @@ import { isClearableFinished, parallelDownloads, totals } from './totals.ts'
 
 const UNIX_MS_PER_SECOND = 1000
 const WIDTH = 500
+
+function settledCount(items: Item[]) {
+  return items.filter((i) => i.state === 'failed' || isClearableFinished(i.state)).length
+}
 
 function Header({
   onClose,
@@ -154,9 +159,7 @@ export function QueueSheet() {
   const setOpen = useQueue((s) => s.setOpen)
   const historyBatchId = useQueue((s) => s.historyBatchId)
   // History gains a row whenever a download settles, so that count is what re-reads it; progress alone reads nothing.
-  const settled = useQueue(
-    (s) => s.state.items.filter((i) => i.state === 'failed' || isClearableFinished(i.state)).length,
-  )
+  const settled = useQueue((s) => settledCount(s.state.items))
   const [view, setView] = useState<'queue' | 'history'>('queue')
   // null until read, so opening History never flashes its empty message first.
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)

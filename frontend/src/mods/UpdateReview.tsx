@@ -6,6 +6,7 @@ import { ArrowUpCircle, ShieldCheck } from 'lucide-react'
 import { memo, useEffect, useState } from 'react'
 import type { Update } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/problems/models.ts'
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
+import type { Item } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/models.ts'
 import { cautionAcknowledged } from '../launch/autoUpdate.ts'
 import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { useQueue } from '../queue/store.ts'
@@ -34,6 +35,13 @@ import { WithheldGroup } from './updateReview/WithheldGroup.tsx'
 import { installedCaution, pendingUpdate, withOptional } from './updateReview/wants.ts'
 import { useEmptyReviewNotice, withheldUpdates } from './updateReview/withheld.ts'
 import { checkedLabel, useUpdates } from './updates.ts'
+
+function pendingKeysOf(items: Item[], profileId: string, list: Update[]) {
+  return list
+    .filter((u) => pendingUpdate(items, profileId, u))
+    .map((u) => u.key)
+    .join('\n')
+}
 
 function useMergeCachedDetails(open: boolean) {
   const game = useProfiles((s) => s.game?.id ?? '')
@@ -86,12 +94,7 @@ function UpdateReviewDialog({ profile }: { profile: Profile }) {
   const list = updatesForReview(updates, profile, byId)
   const withheld = withheldUpdates(updates, profile, byId)
   // Only the updates already queued matter here, so a progress tick leaves the dialog alone.
-  const pendingKeys = useQueue((s) =>
-    list
-      .filter((u) => pendingUpdate(s.state.items, profile.id, u))
-      .map((u) => u.key)
-      .join('\n'),
-  )
+  const pendingKeys = useQueue((s) => pendingKeysOf(s.state.items, profile.id, list))
   const mods = useMods((s) => s.mods)
   // The acknowledgement lives in auto-update's set, which only a redraw reads: bump it to show the new state.
   const [, redraw] = useState(0)

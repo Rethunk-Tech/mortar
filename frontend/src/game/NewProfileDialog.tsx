@@ -26,6 +26,7 @@ import { useCurrentGame } from '../nav/currentGame.ts'
 import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { download } from '../queue/actions.ts'
 import { FormDialog, SelectField, TextInput } from '../shell/dialog/FormDialog.tsx'
+import { space } from '../theme/density.ts'
 import { starterWants } from '../templates/starterWants.ts'
 import { ManageTemplatesDialog } from '../templates/TemplateDialogs.tsx'
 import { useTemplates } from '../templates/useTemplates.ts'
@@ -383,7 +384,7 @@ export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: ()
           onChange={setFrom}
           onManage={() => setManaging(true)}
         />
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap }}>
           <Button size="small" disabled={busy || copying || Boolean(template)} onClick={pickFolder}>
             {t`Keep in a folder…`}
           </Button>
