@@ -67,12 +67,15 @@ type Service struct {
 	// Emit sends ChangedEvent when rows a check answered without come in.
 	Emit func(name string, data any)
 
-	mu      sync.Mutex
-	drift   map[string]driftScan
-	cache   map[string]cached
-	updates map[string]cachedUpdates
-	checks  map[string]*problemCall
-	assets  map[string]cachedIndex
+	mu    sync.Mutex
+	drift map[string]driftScan
+	// driftBusy marks the profiles with a background drift scan running; driftScanner replaces the store's scan in tests.
+	driftBusy    map[string]bool
+	driftScanner func(game, id string) ([]profile.Drift, error)
+	cache        map[string]cached
+	updates      map[string]cachedUpdates
+	checks       map[string]*problemCall
+	assets       map[string]cachedIndex
 	// orphans are the keys of the unneeded implicit mods the last check outside an install reported, per profile.
 	orphans map[string]map[string]bool
 	long    map[string]*longPathWalk
@@ -405,14 +408,14 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 		return s.longPathWalkOf(gameID, id, fp, func() []LongPath { return s.longPaths(gameID, id, mods) })
 	}
 	if ok && c.fresh(fp, time.Now()) {
-		return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
+		return s.withDrift(gameID, id, fp, wait, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
 	}
 
 	checkKey := key + "\x00" + fp
 	s.mu.Lock()
 	if c, ok := s.cache[key]; ok && c.fresh(fp, time.Now()) {
 		s.mu.Unlock()
-		return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
+		return s.withDrift(gameID, id, fp, wait, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
 	}
 	s.mu.Unlock()
 
@@ -432,7 +435,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 	}
 	s.cache[key] = entry
 	s.mu.Unlock()
-	return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, r), gameID, mods, entry.sameJob))))
+	return s.withDrift(gameID, id, fp, wait, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, r), gameID, mods, entry.sameJob))))
 }
 
 // checkJob is what one full problems check reads, gathered before the check runs.
@@ -634,7 +637,9 @@ type driftScan struct {
 	drift []profile.Drift
 }
 
-func (s *Service) withDrift(gameID, id, fp string, unreadable []Damaged, r Result) (Result, error) {
+// withDrift adds the drift rows. When a scan answered before and the caller does not wait, that answer stands while
+// a new scan runs behind it, and ChangedEvent names the profile if its rows differ; a first scan is always waited for.
+func (s *Service) withDrift(gameID, id, fp string, wait bool, unreadable []Damaged, r Result) (Result, error) {
 	r.Damaged = append(s.damagedMods(gameID, id), unreadable...)
 	if s.settings != nil && !s.settings.Get().DriftChecksOn() {
 		r.Drift = []profile.Drift{}
@@ -649,9 +654,27 @@ func (s *Service) withDrift(gameID, id, fp string, unreadable []Damaged, r Resul
 		r.Drift = last.drift
 		return r, nil
 	}
-	drift, err := s.profiles.ScanModsDrift(gameID, id)
+	if ok && !wait {
+		r.Drift = last.drift
+		s.rescanDriftBehind(gameID, id, memo, key, last.drift)
+		return r, nil
+	}
+	drift, err := s.scanDrift(gameID, id, memo, key)
 	if err != nil {
 		return Result{}, err
+	}
+	r.Drift = drift
+	return r, nil
+}
+
+func (s *Service) scanDrift(gameID, id, memo, key string) ([]profile.Drift, error) {
+	scan := s.profiles.ScanModsDrift
+	if s.driftScanner != nil {
+		scan = s.driftScanner
+	}
+	drift, err := scan(gameID, id)
+	if err != nil {
+		return nil, err
 	}
 	if drift == nil {
 		drift = []profile.Drift{}
@@ -659,8 +682,30 @@ func (s *Service) withDrift(gameID, id, fp string, unreadable []Damaged, r Resul
 	s.mu.Lock()
 	s.drift[memo] = driftScan{key: key, at: time.Now(), drift: drift}
 	s.mu.Unlock()
-	r.Drift = drift
-	return r, nil
+	return drift, nil
+}
+
+// rescanDriftBehind scans in the background, one scan per profile at a time.
+func (s *Service) rescanDriftBehind(gameID, id, memo, key string, was []profile.Drift) {
+	s.mu.Lock()
+	if s.driftBusy[memo] {
+		s.mu.Unlock()
+		return
+	}
+	if s.driftBusy == nil {
+		s.driftBusy = map[string]bool{}
+	}
+	s.driftBusy[memo] = true
+	s.mu.Unlock()
+	go func() {
+		drift, err := s.scanDrift(gameID, id, memo, key)
+		s.mu.Lock()
+		delete(s.driftBusy, memo)
+		s.mu.Unlock()
+		if err == nil && !slices.Equal(drift, was) && s.Emit != nil {
+			s.Emit(ChangedEvent, Changed{Game: gameID, Profile: id})
+		}
+	}()
 }
 
 func (s *Service) withDismissed(gameID, id string, r Result) Result {

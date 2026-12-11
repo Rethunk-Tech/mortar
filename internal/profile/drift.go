@@ -660,19 +660,25 @@ func (s *Store) unplaceKeys(game, id string, keys []string) error {
 	return nil
 }
 
-func (s *Store) liveDriftState(game, id string) (Profile, string, map[string]string, map[string]FolderStat, error) {
+// liveDriftState measures the profile's mods folder. peers are the store folders it asked for, by key, so a caller
+// does not ask the store again.
+func (s *Store) liveDriftState(game, id string) (p Profile, dir string, names map[string]string, stats map[string]FolderStat, peers map[string]string, err error) {
 	defer saveListingsInBackground()
-	p, dir, err := s.readDir(game, id)
+	p, dir, err = s.readDir(game, id)
 	if err != nil {
-		return Profile{}, "", nil, nil, err
+		return Profile{}, "", nil, nil, nil, err
 	}
 	modsDir := datadir.ModsDirOf(dir)
 	held := holdDir(dir)
-	names, err := liveFolders(modsDir, held)
+	names, err = liveFolders(modsDir, held)
 	if err != nil {
-		return Profile{}, "", nil, nil, err
+		return Profile{}, "", nil, nil, nil, err
 	}
-	stats := make(map[string]FolderStat, len(names))
+	stats = make(map[string]FolderStat, len(names))
+	peers = make(map[string]string, len(names))
+	for key := range names {
+		peers[key] = storePeer(s, game, key)
+	}
 	keys := make(chan string)
 	var mu sync.Mutex
 	var errs []error
@@ -680,7 +686,7 @@ func (s *Store) liveDriftState(game, id string) (Profile, string, map[string]str
 	for range runtime.GOMAXPROCS(0) {
 		wg.Go(func() {
 			for key := range keys {
-				st, err := folderStatAt(modsDir, held, names[key], storePeer(s, game, key))
+				st, err := folderStatAt(modsDir, held, names[key], peers[key])
 				mu.Lock()
 				if err != nil {
 					errs = append(errs, err)
@@ -697,9 +703,9 @@ func (s *Store) liveDriftState(game, id string) (Profile, string, map[string]str
 	close(keys)
 	wg.Wait()
 	if err := errors.Join(errs...); err != nil {
-		return Profile{}, "", nil, nil, err
+		return Profile{}, "", nil, nil, nil, err
 	}
-	return p, dir, names, stats, nil
+	return p, dir, names, stats, peers, nil
 }
 
 // repairSnapshot records the folders of entries profile.json lists that a recorded snapshot lacks: a kill after an
@@ -780,7 +786,7 @@ func reconcileSnapshot(snap ModsSnapshot, keys []string, stats, storeStats map[s
 
 // RecordModsSnapshot writes the cheap mods-folder fingerprint beside profile.json.
 func (s *Store) RecordModsSnapshot(game, id string) error {
-	p, dir, _, stats, err := s.liveDriftState(game, id)
+	p, dir, _, stats, _, err := s.liveDriftState(game, id)
 	if err != nil {
 		return err
 	}
@@ -795,7 +801,7 @@ func (s *Store) RecordModsSnapshot(game, id string) error {
 
 // ScanModsDrift compares the profile's mods folder with the last recorded snapshot.
 func (s *Store) ScanModsDrift(game, id string) ([]Drift, error) {
-	p, dir, names, stats, err := s.liveDriftState(game, id)
+	p, dir, names, stats, peers, err := s.liveDriftState(game, id)
 	if err != nil {
 		return nil, err
 	}
@@ -806,7 +812,11 @@ func (s *Store) ScanModsDrift(game, id string) ([]Drift, error) {
 	}
 	storeStats := map[string]FolderStat{}
 	for _, key := range keys {
-		if peer := storePeer(s, game, key); peer != "" {
+		peer, ok := peers[key]
+		if !ok {
+			peer = storePeer(s, game, key)
+		}
+		if peer != "" {
 			listing, err := storeListingFor(peer)
 			if err != nil {
 				return nil, err
@@ -828,7 +838,7 @@ func (s *Store) refreshSnapshotKey(game, id, key string) error {
 	if key == "" {
 		return errors.New("empty key")
 	}
-	_, dir, _, stats, err := s.liveDriftState(game, id)
+	_, dir, _, stats, _, err := s.liveDriftState(game, id)
 	if err != nil {
 		return err
 	}
