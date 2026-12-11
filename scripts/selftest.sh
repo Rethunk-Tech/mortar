@@ -84,7 +84,7 @@ BUILD_CACHE=/var/tmp/mortar-selftest-build
 
 # Every file the build reads that git sees; specs and docs change no binary.
 tree_key() {
-  (cd "$REPO" && git ls-files -co --exclude-standard -z -- . ':!frontend/e2e' ':!docs' ':!*.md' |
+  (cd "$REPO" && git ls-files -co --exclude-standard -z -- . ':!frontend/e2e' ':!docs' ':!*.md' ':!*_test.go' ':!*.test.ts' ':!*.test.tsx' |
     # A tracked file deleted in the working tree is listed but cannot be read; it drops out of the key instead.
     { xargs -0 sha256sum 2>/dev/null || true; } | sha256sum | cut -d' ' -f1)
 }
