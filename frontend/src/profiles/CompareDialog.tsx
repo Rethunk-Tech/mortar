@@ -2,7 +2,7 @@ import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Typography } from '@mui/material'
 import { ArrowLeft, ArrowRight, GitCompare, ListChecks, Users } from 'lucide-react'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import {
   CopyMods,
@@ -30,6 +30,7 @@ import { useGroupTitle } from './compareTitle.ts'
 import { useProfiles } from './store.ts'
 
 // Rows that exist only in A are a long tail, so they start unchecked; identical rows have nothing to apply.
+const keyOf = (row: CompareRow) => `${row.kind}:${row.id}`
 const checkedByDefault = (row: CompareRow) => row.kind !== 'onlyA'
 
 function useMatch(profileA: Profile, profileB: Profile, selected: CompareRow[]) {
@@ -250,19 +251,21 @@ function ComparePair({
 
   const diff = useMemo(() => compareProfiles(profileA, profileB), [profileA, profileB])
   const needle = filter.trim().toLowerCase()
-  const view = compareView(diff, needle, shown)
+  const view = useMemo(() => compareView(diff, needle, shown), [diff, needle, shown])
   const groupTitle = useGroupTitle(profileA.name, profileB.name)
 
-  const keyOf = (row: CompareRow) => `${row.kind}:${row.id}`
   const isChecked = (row: CompareRow) => checkedByDefault(row) !== toggled.has(keyOf(row))
-  const toggle = (row: CompareRow) =>
-    setToggled((prev) => {
-      const next = new Set(prev)
-      if (!next.delete(keyOf(row))) {
-        next.add(keyOf(row))
-      }
-      return next
-    })
+  const toggle = useCallback(
+    (row: CompareRow) =>
+      setToggled((prev) => {
+        const next = new Set(prev)
+        if (!next.delete(keyOf(row))) {
+          next.add(keyOf(row))
+        }
+        return next
+      }),
+    [],
+  )
   const selected = view.groups
     .flatMap((g) => g.rows)
     .filter((row) => row.kind !== 'identical' && isChecked(row))
