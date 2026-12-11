@@ -13,6 +13,7 @@ import (
 
 const (
 	compatTTL       = 24 * time.Hour
+	compatRetry     = 5 * time.Minute
 	CompatCacheFile = "smapi-compat.json"
 )
 
@@ -22,6 +23,8 @@ type compatMemo struct {
 	mu    sync.Mutex
 	stamp os.FileInfo
 	index smapiweb.CompatIndex
+	// retryAt holds off the fetch while an expired file is served stale after a failed one.
+	retryAt time.Time
 }
 
 // CompatList returns the SMAPI compatibility list, cached a day.
@@ -37,11 +40,13 @@ func (c *Client) CompatList(ctx context.Context) (smapiweb.CompatIndex, error) {
 		}
 		return info
 	}
-	if now := stamp(); now != nil && c.young(now.ModTime(), compatTTL) {
+	before := stamp()
+	if before != nil {
 		c.compat.mu.Lock()
-		memo, index := c.compat.stamp, c.compat.index
+		memo, index, retryAt := c.compat.stamp, c.compat.index, c.compat.retryAt
 		c.compat.mu.Unlock()
-		if memo != nil && memo.Size() == now.Size() && memo.ModTime().Equal(now.ModTime()) {
+		if memo != nil && memo.Size() == before.Size() && memo.ModTime().Equal(before.ModTime()) &&
+			(c.young(before.ModTime(), compatTTL) || c.now().Before(retryAt)) {
 			return index, nil
 		}
 	}
@@ -51,6 +56,11 @@ func (c *Client) CompatList(ctx context.Context) (smapiweb.CompatIndex, error) {
 	if err == nil {
 		c.compat.mu.Lock()
 		c.compat.stamp, c.compat.index = stamp(), index
+		c.compat.retryAt = time.Time{}
+		// An untouched expired file means the fetch failed and the stale list was served.
+		if before != nil && c.compat.stamp != nil && c.compat.stamp.ModTime().Equal(before.ModTime()) && !c.young(before.ModTime(), compatTTL) {
+			c.compat.retryAt = c.now().Add(compatRetry)
+		}
 		c.compat.mu.Unlock()
 	}
 	return index, err
