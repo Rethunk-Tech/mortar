@@ -253,8 +253,9 @@ func (s *Service) List() ([]GameInfo, error) { return List(s.home, s.store.Get()
 func List(home string, cur settings.Settings) ([]GameInfo, error) {
 	catalog := Catalog()
 	out := make([]GameInfo, 0, len(catalog))
-	for _, c := range catalog {
-		info := GameInfo{ID: c.ID, Name: c.Name, Deploy: c.Deploy, AppID: c.SteamAppID(), HasSaves: HasSaves(c.ID), StartupSettings: HasStartupSettings(c.ID), HasOptions: HasPath(c.ID, "options"), HasCaches: len(c.Caches) > 0, HasScreenshots: HasScreenshots(c.ID), Installs: []Install{}, Sources: make([]string, len(c.Sources)), SourceKeys: c.SourceKeys(), FindSources: FindSourceSites(c), Graphics: c.Graphics}
+	for i := range catalog {
+		c := &catalog[i]
+		info := GameInfo{ID: c.ID, Name: c.Name, Deploy: c.Deploy, AppID: c.SteamAppID(), HasSaves: HasSaves(c.ID), StartupSettings: HasStartupSettings(c.ID), HasOptions: HasPath(c.ID, "options"), HasCaches: len(c.Caches) > 0, HasScreenshots: HasScreenshots(c.ID), Installs: []Install{}, Sources: make([]string, len(c.Sources)), SourceKeys: c.SourceKeys(), FindSources: FindSourceSites(*c), Graphics: c.Graphics}
 		info.Loader, info.LoaderID = c.Loaders[0].Name, c.Loaders[0].ID
 		if t, ok := c.Target("mods"); ok {
 			info.Layout = t.Layout
@@ -276,7 +277,7 @@ func List(home string, cur settings.Settings) ([]GameInfo, error) {
 			if all != nil {
 				info.Installs = all
 				for i := range info.Installs {
-					info.Installs[i].Version = info.Installs[i].readVersion(c)
+					info.Installs[i].Version = info.Installs[i].readVersion(*c)
 				}
 			}
 		}

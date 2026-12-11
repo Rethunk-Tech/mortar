@@ -65,9 +65,11 @@ func GameBySource(source, key string) (GameInfo, bool) {
 	if key == "" {
 		return GameInfo{}, false
 	}
-	for _, g := range Games() {
+	all := Games()
+	for i := range all {
+		g := &all[i]
 		if s, ok := g.Source(source); ok && s.Key == key {
-			return g, true
+			return *g, true
 		}
 	}
 	return GameInfo{}, false
@@ -129,9 +131,11 @@ func ServesOverlay(c Component) bool {
 // GameByNexusDomain is the catalog game whose Nexus source key (the v1 URL segment) is domain; the browser extension
 // names games by that domain.
 func GameByNexusDomain(domain string) (GameInfo, bool) {
-	for _, g := range Games() {
+	all := Games()
+	for i := range all {
+		g := &all[i]
 		if key := g.NexusDomain(); key != "" && strings.EqualFold(key, domain) {
-			return g, true
+			return *g, true
 		}
 	}
 	return GameInfo{}, false

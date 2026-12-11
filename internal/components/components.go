@@ -976,7 +976,9 @@ func IsLoaderPackage(id string) bool {
 	if strings.EqualFold(id, DefaultLoaderPackage) {
 		return true
 	}
-	for _, g := range Games() {
+	all := Games()
+	for i := range all {
+		g := &all[i]
 		if strings.EqualFold(id, g.LoaderPackage()) {
 			return true
 		}
@@ -990,7 +992,9 @@ func IsBepInExPackage(id string) bool {
 	if strings.EqualFold(id, DefaultLoaderPackage) {
 		return true
 	}
-	for _, g := range Games() {
+	all := Games()
+	for i := range all {
+		g := &all[i]
 		for _, l := range g.Loaders {
 			if strings.HasPrefix(l.ID, "bepinex") && strings.EqualFold(id, cmp.Or(l.Package, DefaultLoaderPackage)) {
 				return true
@@ -1003,7 +1007,9 @@ func IsBepInExPackage(id string) bool {
 // LoaderPackageMajor is the BepInEx major of the Thunderstore pack id (Namespace-Name): the major the catalog names for
 // the games that install it, else 5.
 func LoaderPackageMajor(id string) int {
-	for _, g := range Games() {
+	all := Games()
+	for i := range all {
+		g := &all[i]
 		for _, l := range g.Loaders {
 			if l.Major != 0 && strings.EqualFold(id, g.LoaderPackage()) {
 				return l.Major
@@ -1656,7 +1662,8 @@ func (m Manifest) Validate() error {
 		seen[key] = struct{}{}
 	}
 	games := make(map[string]struct{}, len(m.Games))
-	for _, g := range m.Games {
+	for i := range m.Games {
+		g := &m.Games[i]
 		if err := g.Validate(); err != nil {
 			return err
 		}
@@ -1950,9 +1957,9 @@ func bundledGame(id string) (GameInfo, bool) {
 }
 
 func findGame(games []GameInfo, id string) (GameInfo, bool) {
-	for _, g := range games {
-		if g.ID == id {
-			return g, true
+	for i := range games {
+		if games[i].ID == id {
+			return games[i], true
 		}
 	}
 	return GameInfo{}, false
