@@ -371,15 +371,29 @@ func (s *Service) current(g game.Game) Status {
 
 // procsFor returns the loader processes of g's install that run modsDir.
 func (s *Service) procsFor(g game.Game, modsDir, profileID string) ([]gameproc.Process, error) {
+	return s.procsIn(g, modsDir, profileID, nil)
+}
+
+// procsIn is procsFor over a process list already read for g (every name of g and its loaders); nil reads the table.
+func (s *Service) procsIn(g game.Game, modsDir, profileID string, read []gameproc.Process) ([]gameproc.Process, error) {
 	l, _ := s.loaderOf(g.ID(), profileID)
 	// A loader without executables of its own runs inside the game's process.
 	names := g.GameProcesses()
 	if own, ok := l.(loader.ProcessNames); ok {
 		names = own.ProcessNames()
 	}
-	procs, err := gameproc.Processes(s.procDir, names...)
-	if err != nil {
-		return nil, err
+	var procs []gameproc.Process
+	if read == nil {
+		var err error
+		if procs, err = gameproc.Processes(s.procDir, names...); err != nil {
+			return nil, err
+		}
+	} else {
+		for _, p := range read {
+			if p.Named(names...) {
+				procs = append(procs, p)
+			}
+		}
 	}
 	procs = s.ownedBy(g, procs)
 	owner, _ := l.(loader.Owner)
@@ -454,7 +468,7 @@ func (s *Service) Running(gameID, profileID string) bool {
 }
 
 // find returns the profile of the install the loader is running, and when that process began.
-func (s *Service) find(g game.Game) (string, time.Time) {
+func (s *Service) find(g game.Game, read []gameproc.Process) (string, time.Time) {
 	all, err := s.profiles.List(g.ID())
 	if err != nil {
 		return "", time.Time{}
@@ -467,7 +481,7 @@ func (s *Service) find(g game.Game) (string, time.Time) {
 		if err != nil {
 			continue
 		}
-		if procs, err := s.procsFor(g, dir, p.ID); err == nil && len(procs) > 0 {
+		if procs, err := s.procsIn(g, dir, p.ID, read); err == nil && len(procs) > 0 {
 			return p.ID, procs[0].Start
 		}
 	}
@@ -512,7 +526,7 @@ func (s *Service) poll(g game.Game) bool {
 	// A loader's processes are among the game's, so with none running no profile is running either, and the
 	// per-profile search can be skipped.
 	if alive {
-		profileID, began = s.find(g)
+		profileID, began = s.find(g, procs)
 	}
 	cur := s.current(g)
 	switch {

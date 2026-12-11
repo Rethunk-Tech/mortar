@@ -88,16 +88,11 @@ func (b *bgSync) waitAll() {
 func syncKey(game, id string) string { return game + "/" + id }
 
 // syncDropped lays the profile's files out again in the background after a mod was removed or switched on or off, so
-// the profile matches the list now and not at the next launch, without holding up the caller. Skipped while the game
-// runs the profile; a failure is logged, since the next launch syncs anyway.
+// the profile matches the list now and not at the next launch, without holding up the caller. Every caller is a change
+// that just passed lockUnlocked (refused while the game runs the profile), so that answer stands and the process
+// table is not read a second time. A failure is logged, since the next launch syncs anyway.
 func (s *Store) syncDropped(game, id string) {
 	s.bg.request(syncKey(game, id), func() {
-		s.mu.Lock()
-		running := s.unlocked(game, id) != nil
-		s.mu.Unlock()
-		if running {
-			return
-		}
 		if err := s.syncPackages(game, id, false); err != nil {
 			slog.Warn("profile: laying out files after a change", "game", game, "game", id, "err", err)
 		}

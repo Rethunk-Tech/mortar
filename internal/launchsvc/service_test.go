@@ -611,3 +611,21 @@ func TestSkipsPlayCheckFollowsTheGameAndProfileSetting(t *testing.T) {
 		t.Fatal("the profile's own setting skips the check for that profile only")
 	}
 }
+
+func TestProcsInReusesTheListThePollRead(t *testing.T) {
+	datadirtest.Use(t, t.TempDir())
+	_, profiles := testenv.Stores(t)
+	a := testenv.Profile(t, profiles, "stardew", "A")
+	mods, _ := profiles.ModsDir("stardew", a.ID)
+	svc := NewService(t.TempDir(), nil, profiles)
+	// A process table that cannot be read proves the list passed in is the only source.
+	svc.procDir = filepath.Join(t.TempDir(), "missing")
+	read := []gameproc.Process{
+		{PID: 1, Args: []string{"/g/StardewModdingAPI", "--mods-path", mods}},
+		{PID: 2, Args: []string{"/bin/unrelated"}},
+	}
+	got, err := svc.procsIn(game.Find("stardew"), mods, a.ID, read)
+	if err != nil || len(got) != 1 || got[0].PID != 1 {
+		t.Fatalf("procsIn = %v, %v; want pid 1 only", got, err)
+	}
+}
