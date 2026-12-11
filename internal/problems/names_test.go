@@ -21,6 +21,21 @@ func TestDependencyNamesUseTheNexusPage(t *testing.T) {
 	}
 }
 
+func BenchmarkDependencyNames(b *testing.B) {
+	m := fakeMeta{refs: map[string][]smapiweb.Ref{}, pages: map[int]smapiweb.Page{}}
+	ids := make([]string, 800)
+	for i := range ids {
+		local := fmt.Sprintf("Mod.N%d", i)
+		ids[i] = "smapi:" + local
+		m.refs[local] = []smapiweb.Ref{{Site: "Nexus", ID: i}}
+		m.pages[i] = smapiweb.Page{Name: local}
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		DependencyNames(context.Background(), m, ids)
+	}
+}
+
 type slowMeta struct {
 	fakeMeta
 	inFlight, peak atomic.Int32
