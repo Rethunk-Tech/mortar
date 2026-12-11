@@ -877,7 +877,7 @@ func packFolderPref() pref {
 		spec: PrefSpec{Key: "packFolder", Scope: ScopeApp, Type: TypeString},
 		get:  func(s Settings, _ string) string { return s.PackFolder },
 		set: func(s *Settings, _, raw string) error {
-			if raw != "" && !(galefile.HasDatabase(raw) || r2modman.IsDataFolder(raw)) {
+			if raw != "" && !galefile.HasDatabase(raw) && !r2modman.IsDataFolder(raw) {
 				return fmt.Errorf("%s has no r2modman or Gale data", raw)
 			}
 			s.PackFolder = raw
