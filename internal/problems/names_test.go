@@ -32,7 +32,7 @@ func BenchmarkDependencyNames(b *testing.B) {
 	}
 	b.ResetTimer()
 	for b.Loop() {
-		DependencyNames(context.Background(), m, ids)
+		DependencyNames(b.Context(), m, ids)
 	}
 }
 
