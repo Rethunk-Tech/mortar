@@ -41,7 +41,7 @@ import type { ConfigEntry } from './types.ts'
 import { EntryWidget } from './Widgets.tsx'
 
 const FILE_PICKER_WIDTH_PX = 260
-const EntryRow = memo(function EntryRow({
+function Row({
   section,
   entry,
   host,
@@ -151,7 +151,8 @@ const EntryRow = memo(function EntryRow({
       ) : null}
     </Box>
   )
-})
+}
+const EntryRow = memo(Row)
 
 // A shared setting's level as a small icon before its name: a crown when the host's value always wins, a thumbs-up when
 // the host only recommends it. The tooltip names it and says what it means.
