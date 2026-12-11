@@ -263,9 +263,16 @@ func fingerprint(env Environment, mods []framework.Mod, runID string) string {
 }
 
 func (s *Service) installed(gameID, id string) ([]framework.Mod, error) {
-	installed, err := s.profiles.Installed(gameID, id)
+	mods, _, err := s.installedWithUnreadable(gameID, id)
+	return mods, err
+}
+
+// installedWithUnreadable is installed plus a Damaged row for each mod whose manifest is gone or no longer parses,
+// both from one read of the manifests.
+func (s *Service) installedWithUnreadable(gameID, id string) ([]framework.Mod, []Damaged, error) {
+	installed, bad, err := s.profiles.InstalledWithUnreadable(gameID, id)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	mods := make([]framework.Mod, len(installed))
 	for i, m := range installed {
@@ -279,7 +286,7 @@ func (s *Service) installed(gameID, id string) ([]framework.Mod, error) {
 	if pkgs, err := s.profiles.Packages(gameID, id); err == nil {
 		withPluginDependencies(mods, pkgs)
 	}
-	return mods, nil
+	return mods, unreadableRows(bad), nil
 }
 
 // Problems checks the profile's mods and leaves out each conflict's evidence, which is most of the result and
@@ -357,7 +364,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 			slog.Warn("problems: repair folder entries", "game", gameID, "profile", id, "err", err)
 		}
 	}
-	mods, err := s.installed(gameID, id)
+	mods, unreadable, err := s.installedWithUnreadable(gameID, id)
 	if err != nil {
 		return Result{}, err
 	}
@@ -398,14 +405,14 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 		return s.longPathWalkOf(gameID, id, fp, func() []LongPath { return s.longPaths(gameID, id, mods) })
 	}
 	if ok && c.fresh(fp, time.Now()) {
-		return s.withDrift(gameID, id, fp, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
+		return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
 	}
 
 	checkKey := key + "\x00" + fp
 	s.mu.Lock()
 	if c, ok := s.cache[key]; ok && c.fresh(fp, time.Now()) {
 		s.mu.Unlock()
-		return s.withDrift(gameID, id, fp, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
+		return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, c.result), gameID, mods, c.sameJob))))
 	}
 	s.mu.Unlock()
 
@@ -425,7 +432,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 	}
 	s.cache[key] = entry
 	s.mu.Unlock()
-	return s.withDrift(gameID, id, fp, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, r), gameID, mods, entry.sameJob))))
+	return s.withDrift(gameID, id, fp, unreadable, s.withLongPaths(ctx, walk(), wait, s.withDismissed(gameID, id, s.withCompat(ctx, s.withSaveFarms(ctx, gameID, id, r), gameID, mods, entry.sameJob))))
 }
 
 // checkJob is what one full problems check reads, gathered before the check runs.
@@ -627,8 +634,8 @@ type driftScan struct {
 	drift []profile.Drift
 }
 
-func (s *Service) withDrift(gameID, id, fp string, r Result) (Result, error) {
-	r.Damaged = append(s.damagedMods(gameID, id), s.unreadableManifests(gameID, id)...)
+func (s *Service) withDrift(gameID, id, fp string, unreadable []Damaged, r Result) (Result, error) {
+	r.Damaged = append(s.damagedMods(gameID, id), unreadable...)
 	if s.settings != nil && !s.settings.Get().DriftChecksOn() {
 		r.Drift = []profile.Drift{}
 		return r, nil
@@ -1056,16 +1063,9 @@ func (s *Service) Pages(gameID, id string) (map[string]string, error) {
 	return Pages(mods, gameID), nil
 }
 
-// unreadableManifests is a Damaged row for each mod whose manifest is gone or no longer parses: without one the mod
-// is in no other list, and Repair fetches it again.
-func (s *Service) unreadableManifests(gameID, id string) []Damaged {
-	if s.profiles == nil {
-		return nil
-	}
-	bad, err := s.profiles.UnreadableManifests(gameID, id)
-	if err != nil {
-		return nil
-	}
+// unreadableRows is a Damaged row for each mod whose manifest is gone or no longer parses: without one the mod is in
+// no other list, and Repair fetches it again.
+func unreadableRows(bad []profile.UnreadableManifest) []Damaged {
 	out := make([]Damaged, 0, len(bad))
 	for _, b := range bad {
 		d := Damaged{Key: b.Key, Name: filepath.Base(b.Folder), Files: []string{smapimanifest.FileName}}

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestModFolderByKeyPicksTheCopy(t *testing.T) {
@@ -50,6 +51,44 @@ func TestInstalledReturnsModFolders(t *testing.T) {
 		if im.Folder != want {
 			t.Errorf("Installed(%s).Folder = %s, want %s", im.Key, im.Folder, want)
 		}
+	}
+}
+
+func TestInstalledKeepsAManifestWhileItsSizeAndTimeHold(t *testing.T) {
+	t.Parallel()
+	e, p := updEnv(t, map[string]string{"A/manifest.json": manifestJSON("me.a")}, nil)
+	folder, err := e.ModFolder("stardew", p.ID, "a-1", "smapi:me.a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(folder, "manifest.json")
+	first := func() string {
+		t.Helper()
+		got, err := e.Installed("stardew", p.ID)
+		if err != nil || len(got) != 1 {
+			t.Fatalf("Installed = %+v, %v", got, err)
+		}
+		return got[0].UniqueID
+	}
+	first()
+	fi, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Same size and time: only a re-read could notice the new id.
+	writeFile(t, folder, "manifest.json", manifestJSON("me.b"))
+	if err := os.Chtimes(file, fi.ModTime(), fi.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if got := first(); got != "me.a" {
+		t.Fatalf("manifest re-read although size and time held: %s", got)
+	}
+	later := fi.ModTime().Add(time.Hour)
+	if err := os.Chtimes(file, later, later); err != nil {
+		t.Fatal(err)
+	}
+	if got := first(); got != "me.b" {
+		t.Fatalf("manifest not re-read after its time changed: %s", got)
 	}
 }
 

@@ -257,11 +257,7 @@ func (Loader) SharesLog() {}
 func (Loader) Order(p loader.ProfileView) ([]loadorder.Row, error) {
 	var mods []smapimanifest.Mod
 	for _, dir := range p.Enabled {
-		b, err := safefs.ReadFile(filepath.Join(dir, smapimanifest.FileName))
-		if err != nil {
-			continue
-		}
-		mf, err := smapimanifest.Parse(b)
+		mf, err := smapimanifest.ReadCached(filepath.Join(dir, smapimanifest.FileName))
 		if err != nil {
 			continue
 		}

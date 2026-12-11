@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"errors"
 	"path/filepath"
 
 	tstore "github.com/Rethunk-Tech/go-thunderstore"
@@ -44,6 +45,11 @@ func (s *Store) Installed(game, id string) ([]Installed, error) {
 	return out, err
 }
 
+// InstalledWithUnreadable is Installed and UnreadableManifests from one pass over the manifests.
+func (s *Store) InstalledWithUnreadable(game, id string) ([]Installed, []UnreadableManifest, error) {
+	return s.installed(game, id)
+}
+
 // UnreadableManifests lists the profile's mods that Installed leaves out for their manifest.
 func (s *Store) UnreadableManifests(game, id string) ([]UnreadableManifest, error) {
 	_, bad, err := s.installed(game, id)
@@ -59,6 +65,7 @@ func (s *Store) installed(game, id string) ([]Installed, []UnreadableManifest, e
 	}
 	var out []Installed
 	var bad []UnreadableManifest
+	seen := map[string]bool{}
 	for _, e := range p.Entries {
 		if !e.hasFolder() {
 			out = append(out, s.packageInstalled(game, e)...)
@@ -74,17 +81,19 @@ func (s *Store) installed(game, id string) ([]Installed, []UnreadableManifest, e
 			if !enabled {
 				folder = dotted
 			}
-			b, err := safefs.ReadFile(filepath.Join(folder, smapimanifest.FileName))
+			path := filepath.Join(folder, smapimanifest.FileName)
+			seen[path] = true
+			mf, err := smapimanifest.ReadCached(path)
 			if err != nil {
+				var pe smapimanifest.ParseError
+				if errors.As(err, &pe) {
+					bad = append(bad, UnreadableManifest{Key: e.Key, Folder: folder})
+					continue
+				}
 				// A folder that is gone altogether is drift, which offers Restore.
 				if _, statErr := safefs.Stat(folder); statErr == nil {
 					bad = append(bad, UnreadableManifest{Key: e.Key, Folder: folder, Missing: true})
 				}
-				continue
-			}
-			mf, err := smapimanifest.Parse(b)
-			if err != nil {
-				bad = append(bad, UnreadableManifest{Key: e.Key, Folder: folder})
 				continue
 			}
 			out = append(out, Installed{
@@ -95,6 +104,7 @@ func (s *Store) installed(game, id string) ([]Installed, []UnreadableManifest, e
 			})
 		}
 	}
+	smapimanifest.ForgetFilesUnder(datadir.ModsDirOf(dir)+string(filepath.Separator), seen)
 	return out, bad, nil
 }
 
