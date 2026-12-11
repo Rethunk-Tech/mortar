@@ -84,8 +84,9 @@ export interface Case {
   name: string
   /** Puts the app where the case starts; not measured. */
   setup?: (page: Page) => Promise<void>
-  /** The measured action. */
-  run: (page: Page) => Promise<void>
+  run: (page: Page) => Promise<void> // the measured action
+  /** Asserts on what the case left, once the page is still after run; not measured. */
+  check?: (page: Page) => Promise<void>
   /** Undoes what setup changed for the cases after it, such as the window size. Runs even when the case fails. */
   teardown?: (page: Page) => Promise<void>
   budget?: Partial<Budget>
@@ -340,6 +341,7 @@ async function measure(
     await loading()
     // Background checks (a profile's badges) finish after the action; what they cause belongs to it, not to idle.
     await meter.untilStill(ACTION_QUIET_MS, QUIET_MAX_MS)
+    await c.check?.(page)
     const action = await meter.read()
     await meter.reset()
     const t2 = Date.now()

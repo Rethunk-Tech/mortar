@@ -6,7 +6,6 @@ import { nthOrLast } from './renderView.ts'
 import { failCalls } from './stateCases.ts'
 
 const READ_MS = 60_000
-const SETTLE_MS = 1500
 const DOWNLOADS_ARCHIVES = 3_675_410_420
 
 /**
@@ -111,12 +110,11 @@ export function swrCases(
         if (here === null) {
           return
         }
-        await p.waitForTimeout(SETTLE_MS)
+        await p.locator(SKELETON).first().waitFor({ state: 'detached', timeout: READ_MS })
         await switchTo(p, here)
         await watchFor(p, SKELETON)
-        await p.waitForTimeout(SETTLE_MS)
-        await expectNoneSeen(p, 'Problems after switching back')
       },
+      check: (p) => expectNoneSeen(p, 'Problems after switching back'),
     },
     {
       name: 'swr-load-order-toggle-a-mod',
@@ -134,9 +132,8 @@ export function swrCases(
         await toggleNinth(p)
         await watchFor(p, SKELETON)
         await tab(p, 'Load order')
-        await p.waitForTimeout(SETTLE_MS)
-        await expectNoneSeen(p, 'Load order after a mod was toggled')
       },
+      check: (p) => expectNoneSeen(p, 'Load order after a mod was toggled'),
       teardown: async (p) => {
         await toggleNinth(p)
       },
@@ -162,9 +159,8 @@ export function swrCases(
         await p.getByRole('menuitem', { name: 'The downloads folder…' }).click()
         const dialog = p.getByRole('dialog', { name: 'From the downloads folder' })
         await dialog.waitFor()
-        await p.waitForTimeout(SETTLE_MS)
-        await expectNoneSeen(p, 'The downloads dialog on its second open')
       },
+      check: (p) => expectNoneSeen(p, 'The downloads dialog on its second open'),
       teardown: async (p) => {
         await p.keyboard.press('Escape')
       },
@@ -192,9 +188,8 @@ export function swrCases(
           .getByText(/ used$/)
           .first()
           .waitFor()
-        await p.waitForTimeout(SETTLE_MS)
-        await expectNoneSeen(p, 'Storage after returning to it')
       },
+      check: (p) => expectNoneSeen(p, 'Storage after returning to it'),
     },
   ]
 }
