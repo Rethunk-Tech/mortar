@@ -1137,3 +1137,24 @@ func TestACatalogSignedOverFourteenDaysAgoIsStaleButStillDecodes(t *testing.T) {
 		t.Error("a manifest with no serial has no age to judge")
 	}
 }
+
+func TestManifestGameUsesIndex(t *testing.T) {
+	m, err := BundledManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.gameAt) != len(m.Games) {
+		t.Fatalf("index has %d of %d games", len(m.gameAt), len(m.Games))
+	}
+	last := m.Games[len(m.Games)-1]
+	if g, ok := m.game(last.ID); !ok || g.ID != last.ID {
+		t.Fatalf("game(%q) = %v, %v", last.ID, g.ID, ok)
+	}
+	if _, ok := m.game("no-such-game"); ok {
+		t.Fatal("found a game that is not listed")
+	}
+	hand := Manifest{Games: []GameInfo{{ID: "a"}}}
+	if _, ok := hand.game("a"); !ok {
+		t.Fatal("a manifest without an index must still scan")
+	}
+}
