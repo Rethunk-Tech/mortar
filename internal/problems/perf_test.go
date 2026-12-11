@@ -88,6 +88,19 @@ func perfService(t testing.TB) *Service {
 	return s
 }
 
+func BenchmarkProblemsNoWait(b *testing.B) {
+	s, id := benchmarkProfile(b)
+	if _, err := s.ProblemsNoWait(b.Context(), "stardew", id); err != nil {
+		b.Fatal(err)
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := s.ProblemsNoWait(b.Context(), "stardew", id); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
 // forgetCaches drops every Content Patcher cache, in memory and on disk, so the next check reads every pack.
 func forgetCaches(t testing.TB) {
 	t.Helper()
