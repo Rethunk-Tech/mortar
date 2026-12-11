@@ -28,6 +28,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/loader/smapi/smapimanifest"
 	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
+	"github.com/Rethunk-Tech/mortar/internal/nexussvc"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/settings"
 	"github.com/Rethunk-Tech/mortar/internal/source"
@@ -625,6 +626,7 @@ func (s *Service) ForgetCached() {
 	s.long = map[string]*longPathWalk{}
 	s.mu.Unlock()
 	framework.Forget()
+	nexussvc.ForgetDecoded()
 }
 
 // driftRescan is how long one drift scan answers repeated checks of an unchanged profile, such as the focus events
