@@ -5687,7 +5687,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.89.0
+lucide-react@1.90.0
 licence: MIT
 https://lucide.dev
 
@@ -6961,7 +6961,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-modernc.org/memory@v1.13.1
+modernc.org/memory@v1.13.2
 licence: BSD-3-Clause
 https://pkg.go.dev/modernc.org/memory
 

@@ -116,7 +116,7 @@ jobs:
       - name: Index the site for search
         env:
           SITE_FROM: ${{ inputs.site != '' && 'site-src/_site' || '_site' }}
-        run: bunx pagefind@1.5.2 --site "$SITE_FROM" --output-subdir pagefind
+        run: bunx pagefind@1.6.0 --site "$SITE_FROM" --output-subdir pagefind
 
       # The branch holds only the latest repository: one orphan commit, force-replaced, so its history never grows.
       - name: Publish the packages branch
