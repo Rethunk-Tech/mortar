@@ -13,7 +13,7 @@ func TestLastPlayedRecordsOnRunningOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), set, nil)
+	svc := newTestService(t, t.TempDir(), set, nil)
 	svc.set(Status{Game: "stardew", State: Launching, Profile: "p1"})
 	if len(set.Get().LastPlayed) != 0 {
 		t.Fatalf("Launching recorded %#v", set.Get().LastPlayed)

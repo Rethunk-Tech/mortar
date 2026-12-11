@@ -29,7 +29,7 @@ func steamRun(t *testing.T, timedOutFirst, exits bool, waitFails ...bool) (*Serv
 	data := t.TempDir()
 	_, profiles := testenv.StoresIn(t, data)
 	p := testenv.Profile(t, profiles, "lethal-company", "A")
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.procDir = t.TempDir()
 	svc.WaitPID = func(pid int) (launch.Exit, error) {
 		if len(waitFails) > 0 && waitFails[0] {
@@ -155,7 +155,7 @@ func TestABepInExGameIsTheProfileItsDoorstopTargetNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	g := game.Find("lethal-company")
 	for _, c := range []struct {
 		name    string

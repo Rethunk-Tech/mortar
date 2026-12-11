@@ -12,7 +12,7 @@ import (
 func TestALaunchStopsWhenTheArchiveOrderCannotBeRead(t *testing.T) {
 	datadirtest.Use(t, t.TempDir())
 	_, profiles := testenv.Stores(t)
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	if err := svc.deployREDmods(t.Context(), "cyberpunk-2077", game.Install{Dir: t.TempDir()}, "no-such-profile", nil, game.StartEnv{}); err == nil {
 		t.Fatal("the launch went on without its archive order")
 	}

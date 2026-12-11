@@ -122,7 +122,7 @@ func TestSwapModConfigUsesTheServerFolder(t *testing.T) {
 }
 
 func TestRecoverDeploysFindsALeftoverJournalWhenTheProcessIsGone(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	root := t.TempDir()
 	mj := mustModConfigJournal(t, svc.selectedSlot(game.Find("stardew")).inst)
@@ -142,7 +142,7 @@ func TestRecoverDeploysFindsALeftoverJournalWhenTheProcessIsGone(t *testing.T) {
 }
 
 func TestSharedFilesListsNotesWhoseFilesAreStillThere(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	sl := svc.selectedSlot(game.Find("stardew"))
 	journal, err := journalDir(sl.inst)

@@ -35,7 +35,7 @@ func sweepEnv(t *testing.T) (*Service, *profile.Store) {
 		t.Fatal(err)
 	}
 	_, profiles := testenv.Stores(t)
-	svc := NewService(t.TempDir(), set, profiles)
+	svc := newTestService(t, t.TempDir(), set, profiles)
 	svc.SweepVersions = func(string) (string, string, error) { return "1.6.15", "4.1.10", nil }
 	svc.SweepCompat = func(context.Context) (smapiweb.CompatIndex, error) {
 		return smapiweb.CompatIndex{ByID: map[string]smapiweb.CompatEntry{}}, nil

@@ -26,7 +26,7 @@ func TestRunProblemsReadTheBepInExRunAndItsOwnPlayerLog(t *testing.T) {
 		"[Error  :   BepInEx] Could not load [Foo 1.0.0] because it has missing dependencies: com.bar.lib\n" +
 		"[Message:   BepInEx] Chainloader startup complete\n"
 	writeBepInExLog(t, dir, logOutput)
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.record(game.Find("lethal-company"), p.ID, time.Now(), false)
 	runs, err := svc.Runs("lethal-company", p.ID)
 	if err != nil || len(runs) != 1 {

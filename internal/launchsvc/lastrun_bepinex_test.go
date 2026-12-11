@@ -36,7 +36,7 @@ func TestLastRunIssuesNameTheBepInExPackageBehindAPlugin(t *testing.T) {
 		"[Warning:com.fixture.plugin] careful\n" +
 		"[Error  :Someone Else] not ours\n"
 	writeBepInExLog(t, dir, body)
-	svc := NewService(t.TempDir(), nil, ps)
+	svc := newTestService(t, t.TempDir(), nil, ps)
 	svc.record(game.Find(lc), p.ID, time.Now(), false)
 
 	got, err := svc.LastRunIssues(lc, p.ID)

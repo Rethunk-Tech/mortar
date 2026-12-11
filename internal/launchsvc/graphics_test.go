@@ -67,7 +67,7 @@ func TestGraphicsMarkerAsksAgainOncePerFailureThenStops(t *testing.T) {
 func TestAnEarlyExitUnderVulkanBringsBackPlaysQuestion(t *testing.T) {
 	set, profiles := testenv.Env(t)
 	p := testenv.Profile(t, profiles, "peak", "A")
-	svc := NewService(t.TempDir(), set, profiles)
+	svc := newTestService(t, t.TempDir(), set, profiles)
 	g := game.Find("peak")
 	choose := func(id string) {
 		t.Helper()
@@ -115,7 +115,7 @@ func peakService(t *testing.T) (*Service, *settings.Store, string) {
 	t.Helper()
 	set, profiles := testenv.Env(t)
 	p := testenv.Profile(t, profiles, "peak", "A")
-	return NewService(t.TempDir(), set, profiles), set, p.ID
+	return newTestService(t, t.TempDir(), set, profiles), set, p.ID
 }
 
 func TestRecordedRunsMarkOrClearTheGraphicsRecord(t *testing.T) {

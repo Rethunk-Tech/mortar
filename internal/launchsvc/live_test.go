@@ -45,7 +45,7 @@ func TestABepInExGameReportsItsSceneOwnVersionAndWhichPackagesLoaded(t *testing.
 		`ok {"gameVersion":"v73","gameVersionSource":"game","scene":"MainMenu","plugins":[{"guid":"COM.FIXTURE.PLUGIN","version":"1.2.3"}]}`,
 	)
 
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	g := game.Find(lc)
 	svc.logs[keyOf(g)] = session{buf: &launch.Buffer{}, profile: p.ID}
 	st := Status{Game: lc, Install: installOf(g), State: Running, Profile: p.ID}
@@ -89,7 +89,7 @@ func TestABepInExRunRecordsTheVersionItsBridgeReported(t *testing.T) {
 	}
 	const body = "[Info   :   BepInEx] BepInEx 5.4.22 - Lethal Company\n"
 	writeBepInExLog(t, dir, body)
-	svc := NewService(t.TempDir(), nil, ps)
+	svc := newTestService(t, t.TempDir(), nil, ps)
 	g := game.Find(lc)
 	svc.logs[keyOf(g)] = session{buf: &launch.Buffer{}, profile: p.ID, gameVersion: "v73"}
 	svc.record(g, p.ID, time.Now(), false)
@@ -125,7 +125,7 @@ func followFixture(t *testing.T, reply string) (svc *Service, g game.Game, cance
 		}
 		bridgetest.FakeBridge(t, bridge.BepInEx, dir, reply)
 	}
-	svc = NewService(t.TempDir(), set, ps)
+	svc = newTestService(t, t.TempDir(), set, ps)
 	events = make(chan LiveRun, 16)
 	svc.App = liveHost{events: events}
 	g = game.Find(lc)

@@ -21,7 +21,7 @@ func TestARunStaysOpenWhileTheCrashedGameProcessLingers(t *testing.T) {
 	data := t.TempDir()
 	_, profiles := testenv.StoresIn(t, data)
 	a := testenv.Profile(t, profiles, "lethal-company", "A")
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.procDir = t.TempDir()
 	g := game.Find("lethal-company")
 	fakeProc(t, svc, "4242", "/proton/files/bin/wine64-preloader", protonGame)

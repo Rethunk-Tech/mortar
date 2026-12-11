@@ -85,7 +85,7 @@ func keepPlacedLaunch(t *testing.T, svc *Service) (install, dll, journal string)
 }
 
 func TestRecoverGameDeploysLeavesAKeptJournal(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	_, dll, journal := keepPlacedLaunch(t, svc)
 	found, err := svc.RecoverGameDeploys(t.Context(), "stardew")
 	if err != nil {
@@ -106,7 +106,7 @@ func TestRecoverGameDeploysLeavesAKeptJournal(t *testing.T) {
 }
 
 func TestStartDeployVanillaTakesBackKeptFiles(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	install, dll, journal := keepPlacedLaunch(t, svc)
 	plan := launchplan.New(launchplan.ModeVanilla)
 	plan.AddFile(launchplan.PlanFile{Src: dll, Dst: "winhttp.dll"})
@@ -124,7 +124,7 @@ func TestStartDeployVanillaTakesBackKeptFiles(t *testing.T) {
 }
 
 func TestRecoverGameDeploysPutsBackWhatACrashedLaunchChanged(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	c := leaveCrashedLaunch(t, svc)
 	found, err := svc.RecoverGameDeploys(t.Context(), "stardew")
@@ -146,7 +146,7 @@ func TestRecoverGameDeploysPutsBackWhatACrashedLaunchChanged(t *testing.T) {
 }
 
 func TestRecoverGameDeploysLeavesAnActiveLaunchAlone(t *testing.T) {
-	svc, p := startEnv(t)
+	svc, p := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	c := leaveCrashedLaunch(t, svc)
 	svc.set(Status{Game: "stardew", Install: svc.selectedSlot(game.Find("stardew")).inst, State: Launching, Profile: p.ID})
@@ -162,7 +162,7 @@ func TestRecoverGameDeploysLeavesAnActiveLaunchAlone(t *testing.T) {
 }
 
 func TestLeftoverJournalsNamesBothJournalsOfAnIdleInstall(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	if left := svc.LeftoverJournals("stardew"); len(left) != 0 {
 		t.Fatalf("leftovers with nothing crashed: %v", left)
@@ -178,7 +178,7 @@ func TestLeftoverJournalsNamesBothJournalsOfAnIdleInstall(t *testing.T) {
 }
 
 func TestUnwindTakesBackTheDeployAndTheSaveSwap(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	c := leaveCrashedLaunch(t, svc)
 	d := &deploy.Place{}
 	dep := &deployment{d: d, m: c.placed, saves: &c.swapped}
@@ -228,7 +228,7 @@ func TestRecoverGameDeploysFindsEitherJournal(t *testing.T) {
 
 func mustService(t *testing.T) *Service {
 	t.Helper()
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	return svc
 }
@@ -280,7 +280,7 @@ func TestAFailedDeployTakesBackWhatItPlaced(t *testing.T) {
 }
 
 func TestSwapSavesGivesTheProfileItsOwnAndUndoesIt(t *testing.T) {
-	svc, p := startEnv(t)
+	svc, p := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	g := game.Find("stardew")
 	if _, err := svc.profiles.SetSeparateSaves("stardew", p.ID, true, false); err != nil {
@@ -327,7 +327,7 @@ func TestSwapSavesGivesTheProfileItsOwnAndUndoesIt(t *testing.T) {
 }
 
 func TestLeftoverJournalsNamesTheModConfigSwap(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	root := t.TempDir()
 	mj, err := modConfigJournal(svc.selectedSlot(game.Find("stardew")).inst)

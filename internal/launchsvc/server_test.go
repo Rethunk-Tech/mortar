@@ -44,7 +44,7 @@ func serverEnv(t *testing.T) (svc *Service, profileID, installDir string, inst g
 		t.Fatal(err)
 	}
 	testfs.WriteAt(t, filepath.Join(dir, "Mods", "mod", "modinfo.json"), []byte("{}"))
-	svc = NewService(t.TempDir(), set, profiles)
+	svc = newTestService(t, t.TempDir(), set, profiles)
 	_, inst = svc.installs(game.Find(vsGame))
 	inst.Platform = "linux"
 	return svc, p.ID, installDir, inst

@@ -15,7 +15,7 @@ import (
 // bridgeFolder must find the companion entry, not the overlay bundle beside it: sending a console command into the
 // overlay's folder reaches no bridge.
 func TestBridgeFolderSkipsTheOverlayBundle(t *testing.T) {
-	svc, p := startEnv(t)
+	svc, p := envStartEnv(t)
 	items, err := store.Open()
 	if err != nil {
 		t.Fatal(err)

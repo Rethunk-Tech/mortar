@@ -72,7 +72,7 @@ func newSims4World(t *testing.T) *sims4World {
 	_, profiles := testenv.Stores(t)
 	profiles.TrayFolder = func(id, role string) (string, error) { return game.PathFor(home, set.Get(), id, "", role) }
 	p := testenv.Profile(t, profiles, sims4, "A")
-	w.svc, w.profiles, w.set, w.profileID = NewService(home, set, profiles), profiles, set, p.ID
+	w.svc, w.profiles, w.set, w.profileID = newTestService(t, home, set, profiles), profiles, set, p.ID
 	return w
 }
 

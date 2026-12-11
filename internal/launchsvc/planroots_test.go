@@ -57,7 +57,7 @@ func TestPlanRootsResolvesEachRoleOnceAndRefusesAnUnknownOne(t *testing.T) {
 	if err != nil || len(all) != 1 {
 		t.Fatalf("install = %v, %v", all, err)
 	}
-	svc := NewService(home, set, nil)
+	svc := newTestService(t, home, set, nil)
 
 	plan := launchplan.New(launchplan.ModeProfile)
 	plan.AddFile(launchplan.PlanFile{Src: "a", Dst: "a", Root: "mods"})

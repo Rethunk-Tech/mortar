@@ -33,7 +33,7 @@ func TestRunningFollowsProcessesAndLocksProfile(t *testing.T) {
 	b := testenv.Profile(t, profiles, "stardew", "B")
 	modsA, _ := profiles.ModsDir("stardew", a.ID)
 
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.procDir = t.TempDir()
 	profiles.Running = svc.Running
 	if svc.Running("stardew", a.ID) {
@@ -67,7 +67,7 @@ func TestLinesReadsTheProfilesLastLog(t *testing.T) {
 	_, profiles := testenv.Stores(t)
 	a := testenv.Profile(t, profiles, "stardew", "A")
 	b := testenv.Profile(t, profiles, "stardew", "B")
-	svc := NewService(home, nil, profiles)
+	svc := newTestService(t, home, nil, profiles)
 	if got, err := svc.Lines("stardew", a.ID); err != nil || got == nil || len(got) != 0 {
 		t.Fatalf("no log yet: %v, %v", got, err)
 	}
@@ -118,7 +118,7 @@ func TestGameClosingEndsTheConsoleWithAMortarLine(t *testing.T) {
 	_, profiles := testenv.Stores(t)
 	a := testenv.Profile(t, profiles, "stardew", "A")
 	mods, _ := profiles.ModsDir("stardew", a.ID)
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.procDir = t.TempDir()
 	pid := filepath.Join(svc.procDir, "42")
 	if err := os.MkdirAll(pid, 0o700); err != nil {
@@ -146,8 +146,17 @@ func TestGameClosingEndsTheConsoleWithAMortarLine(t *testing.T) {
 	}
 }
 
-// startEnv is a Stardew folder without SMAPI and one profile, so Start goes through EnsureLoader.
+// startEnv is a Stardew folder without SMAPI and one profile, so Start goes through EnsureLoader. It hands the
+// stores their folders instead of finding them through the environment, so the test runs in parallel; a test that
+// swaps a package variable uses serialStartEnv.
 func startEnv(t *testing.T) (*Service, profile.Profile) {
+	t.Helper()
+	t.Parallel()
+	return serialStartEnv(t)
+}
+
+// envStartEnv is startEnv for a test whose code under test finds the data folder through the environment.
+func envStartEnv(t *testing.T) (*Service, profile.Profile) {
 	t.Helper()
 	data := t.TempDir()
 	datadirtest.Use(t, data)
@@ -166,6 +175,14 @@ func startEnv(t *testing.T) (*Service, profile.Profile) {
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "A")
 	svc := NewService(t.TempDir(), set, profiles)
+	// No test on this service starts a real game, and every status read would otherwise scan the host's /proc.
+	svc.procDir = t.TempDir()
+	return svc, p
+}
+
+func serialStartEnv(t *testing.T) (*Service, profile.Profile) {
+	t.Helper()
+	svc, p := parallelStartEnv(t)
 	// No test on this service starts a real game, and every status read would otherwise scan the host's /proc.
 	svc.procDir = t.TempDir()
 	return svc, p
@@ -228,7 +245,7 @@ func TestSendRunsThroughTheBridgeAndEchoesTheCommand(t *testing.T) {
 	datadirtest.Use(t, t.TempDir())
 	items, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "A")
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	if err := svc.Send(t.Context(), "stardew", "help"); err == nil {
 		t.Fatal("Send while idle must fail")
 	}
@@ -542,7 +559,7 @@ func TestLaunchesDirectFollowsTheGameAndProfileLaunchMethod(t *testing.T) {
 }
 
 func TestRecoverSkipsAJournalOfALaunchStillPreparing(t *testing.T) {
-	svc, _ := startEnv(t)
+	svc, _ := envStartEnv(t)
 	svc.procDir = t.TempDir()
 	sl := svc.selectedSlot(game.Find("stardew"))
 	journal, err := savesJournal(sl.inst)

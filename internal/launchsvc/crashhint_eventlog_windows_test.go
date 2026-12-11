@@ -65,7 +65,7 @@ func TestCrashHintBlamesTheModTheEventLogNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	standInWevtutil(t, filepath.Join("testdata", "eventlog", "application-log.xml"))
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	// A symbol server names a frame only when it holds the module's PDB; an event log carries no frame to name anyway.
 	svc.Symbols = nil
 

@@ -3,7 +3,7 @@ package launchsvc
 import "testing"
 
 func TestIdleCallsUnlocked(t *testing.T) {
-	svc := NewService(t.TempDir(), nil, nil)
+	svc := newTestService(t, t.TempDir(), nil, nil)
 	var n int
 	svc.Unlocked = func() { n++ }
 	svc.set(Status{Game: "stardew", State: Launching, Profile: "p"})

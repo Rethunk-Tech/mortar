@@ -29,7 +29,7 @@ func TestOnlyTheCopyBepInExLoadedReadsLoaded(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	pkgs := svc.livePackages(lc, p.ID)()
 	a, b := mod.ID("thunderstore:Ns-DupA"), mod.ID("thunderstore:Ns-DupB")
 	loaded := func(plugins ...loader.LivePlugin) map[mod.ID]bool {

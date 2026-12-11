@@ -76,7 +76,7 @@ func TestRecentLaunchesSkipsAProfileThatNoLongerExists(t *testing.T) {
 }
 
 func TestRecentLaunchesUnknownGame(t *testing.T) {
-	svc := NewService(t.TempDir(), nil, nil)
+	svc := newTestService(t, t.TempDir(), nil, nil)
 	if _, err := svc.RecentLaunches("nope", 3); err == nil {
 		t.Fatal("expected error")
 	}

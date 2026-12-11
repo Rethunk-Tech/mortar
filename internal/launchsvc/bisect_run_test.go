@@ -22,7 +22,7 @@ func TestBisectRunStateMachine(t *testing.T) {
 		bisectSceneSettle, bisectStartupGrace = origSettle, origGrace
 	})
 
-	svc, p := startEnv(t)
+	svc, p := serialStartEnv(t)
 	g := game.Find("stardew")
 	sl := svc.profileSlot(g, p.ID)
 	writeRun := func(id string, exit *launch.Exit) {

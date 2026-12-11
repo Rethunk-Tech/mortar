@@ -37,7 +37,7 @@ func TestTestCopiesAddTheDevHelperAndOnlyTheyLaunchWithIt(t *testing.T) {
 	})
 
 	p := testenv.Profile(t, ps, lc, "Friends")
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	svc.procDir = t.TempDir()
 	svc.EnsureLoader = func(context.Context, string, string, bool) error { return errors.New("stop here") }
 	installs := 0
@@ -93,7 +93,7 @@ func TestStartInstancesTouchesNothingWhileTheInstallIsBusy(t *testing.T) {
 	set, ps := testenv.Env(t)
 	const lc = "lethal-company"
 	p := testenv.Profile(t, ps, lc, "Friends")
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	helped := false
 	svc.InstallPackage = func(context.Context, string, string, string) error { helped = true; return nil }
 	g := game.Find(lc)

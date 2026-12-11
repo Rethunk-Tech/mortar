@@ -20,7 +20,7 @@ func TestALaunchArmsTheBridgesIntroSkipFromTheSettingOrACrashCheck(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), set, profiles)
+	svc := newTestService(t, t.TempDir(), set, profiles)
 	g := game.Find(lc)
 	l, _ := svc.loaderOf(lc, p.ID)
 	request := func() string {

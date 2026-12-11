@@ -39,7 +39,7 @@ func TestCrashHintPrecedence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), nil, ps)
+	svc := newTestService(t, t.TempDir(), nil, ps)
 
 	setRuns := func(runs ...Run) {
 		t.Helper()

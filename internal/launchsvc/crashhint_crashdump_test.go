@@ -49,7 +49,7 @@ func crashDumpService(t *testing.T, fixture string) (*Service, string, string) {
 	}
 	reportDir := filepath.Join(profileDir, "BepInEx", "CatLib", "Crashes", "2026-11-08_15-00-00_4242")
 	copyTree(t, filepath.Join("testdata", "catlib", fixture), reportDir)
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	// A symbol server names a frame only when it holds the module's PDB, which a fixture dump does not.
 	svc.Symbols = nil
 	return svc, p.ID, reportDir
@@ -122,7 +122,7 @@ func TestCrashHintCallsADumpWithNoModFrameAGameCrash(t *testing.T) {
 func TestOpenCrashReportWithoutACrash(t *testing.T) {
 	set, ps := testenv.Env(t)
 	p := testenv.Profile(t, ps, "lethal-company", "A")
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	if err := svc.OpenCrashReport("lethal-company", p.ID); err == nil || err.Error() != "the last run left no crash report" {
 		t.Fatalf("err = %v", err)
 	}

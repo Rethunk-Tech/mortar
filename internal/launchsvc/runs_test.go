@@ -26,7 +26,7 @@ func runEnv(t *testing.T) (*Service, profile.Profile, string, string) {
 	datadirtest.Use(t, filepath.Join(home, "data"))
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "A")
-	return NewService(home, nil, profiles), p, cfg, home
+	return newTestService(t, home, nil, profiles), p, cfg, home
 }
 
 // writeBepInExLog gives the profile at dir a BepInEx folder holding LogOutput.log with body.
@@ -286,7 +286,7 @@ func TestRecordStoresTheBepInExLogOfTheProfile(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(logDir, "LogOutput.log"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	svc.record(game.Find("lethal-company"), p.ID, time.Now(), false)
 	runs, err := svc.Runs("lethal-company", p.ID)
 	if err != nil || len(runs) != 1 {

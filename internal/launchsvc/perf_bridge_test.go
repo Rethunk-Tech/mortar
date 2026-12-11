@@ -116,7 +116,7 @@ func TestMeasureInGameRefusesALoaderOrCompanionThatCannotMeasure(t *testing.T) {
 
 func TestPeekAndMeasureInGameReadTheCompanion(t *testing.T) {
 	set, ps := testenv.Env(t)
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	const lc = "lethal-company"
 	p := testenv.Profile(t, ps, lc, "A")
 	dir, err := ps.ProfileDir(lc, p.ID)
@@ -176,7 +176,7 @@ func TestPeekAndMeasureInGameReadTheCompanion(t *testing.T) {
 
 func TestStopInGameNeedsALoaderWhoseCompanionCanStop(t *testing.T) {
 	set, ps := testenv.Env(t)
-	svc := NewService(t.TempDir(), set, ps)
+	svc := newTestService(t, t.TempDir(), set, ps)
 	sv := testenv.Profile(t, ps, "stardew", "A")
 	if _, err := svc.StopInGame("stardew", sv.ID); err == nil {
 		t.Fatal("a profile with no bridge mod stopped a measurement")
@@ -216,7 +216,7 @@ func TestPeekInGameNamesSMAPIModsByInstalledID(t *testing.T) {
 	datadirtest.Use(t, t.TempDir())
 	items, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "A")
-	svc := NewService(t.TempDir(), nil, profiles)
+	svc := newTestService(t, t.TempDir(), nil, profiles)
 	src := filepath.Join(t.TempDir(), "MortarSmapiBridge")
 	if err := os.MkdirAll(src, 0o700); err != nil {
 		t.Fatal(err)

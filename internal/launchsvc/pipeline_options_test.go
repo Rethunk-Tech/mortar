@@ -57,7 +57,7 @@ func optionsEnv(t *testing.T, mode string) (svc *Service, profileID, target stri
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, optionsGame, "A")
 	home := t.TempDir()
-	svc = NewService(home, set, profiles)
+	svc = newTestService(t, home, set, profiles)
 	target = filepath.Join(home, "Documents", "G", "Options.ini")
 	return svc, p.ID, target
 }

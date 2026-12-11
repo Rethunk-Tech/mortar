@@ -46,7 +46,7 @@ func cachesEnv(t *testing.T) (svc *Service, profiles *profile.Store, dir string)
 	}
 	_, profiles = testenv.Stores(t)
 	home := t.TempDir()
-	return NewService(home, set, profiles), profiles, filepath.Join(home, "Documents", "G")
+	return newTestService(t, home, set, profiles), profiles, filepath.Join(home, "Documents", "G")
 }
 
 func install(t *testing.T, profiles *profile.Store, pid, name string) {

@@ -68,7 +68,7 @@ func TestSandboxReportReadsWritableFoldersAndDenials(t *testing.T) {
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "A")
 	home := t.TempDir()
-	svc := NewService(home, set, profiles)
+	svc := newTestService(t, home, set, profiles)
 	modsDir, err := profiles.ModsDir("stardew", p.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -125,7 +125,7 @@ func nosaveSandboxEnv(t *testing.T) (*Service, profile.Profile, game.Install) {
 	}
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "nosave-game", "A")
-	svc := NewService(t.TempDir(), set, profiles)
+	svc := newTestService(t, t.TempDir(), set, profiles)
 	inst := game.Install{ID: "folder", Dir: folder, Platform: "linux"}
 	return svc, p, inst
 }

@@ -28,7 +28,7 @@ func TestDisabledPackageOwnsNoLogNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := NewService(t.TempDir(), nil, ps)
+	svc := newTestService(t, t.TempDir(), nil, ps)
 	key := res.Profile.Entries[0].Key
 	installed, err := ps.Installed(lc, p.ID)
 	if err != nil || len(installed) != 1 {

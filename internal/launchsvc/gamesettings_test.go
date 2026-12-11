@@ -34,7 +34,7 @@ func newGameSettingsService(t *testing.T) (*Service, profile.Profile, string) {
 	}
 	_, profiles := testenv.Stores(t)
 	p := testenv.Profile(t, profiles, "stardew", "Settings")
-	return NewService(home, set, profiles), p, config
+	return newTestService(t, home, set, profiles), p, config
 }
 
 func TestProfilesWithGameSettings(t *testing.T) {
@@ -131,7 +131,7 @@ func TestGameSettingsLeftoverRestoreRunsAtStartup(t *testing.T) {
 	if _, _, err := svc.prepareGameSettings("stardew", p.ID, ""); err != nil {
 		t.Fatal(err)
 	}
-	svc2 := NewService("", nil, svc.profiles)
+	svc2 := newTestService(t, "", nil, svc.profiles)
 	if err := svc2.RecoverGameSettings(); err != nil {
 		t.Fatal(err)
 	}

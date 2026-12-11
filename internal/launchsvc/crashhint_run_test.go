@@ -26,7 +26,7 @@ func TestCrashHintReadsTheRunsOwnLogsNotTheLiveOnes(t *testing.T) {
 	const vs = "vintage-story"
 	a := testenv.Profile(t, profiles, vs, "A")
 	b := testenv.Profile(t, profiles, vs, "B")
-	svc := NewService(home, set, profiles)
+	svc := newTestService(t, home, set, profiles)
 
 	modsA, err := profiles.ModsDir(vs, a.ID)
 	if err != nil {
