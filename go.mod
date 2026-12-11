@@ -22,7 +22,7 @@ require (
 	github.com/Rethunk-Tech/go-larian v0.1.3
 	github.com/Rethunk-Tech/go-lenientjson v0.2.0
 	github.com/Rethunk-Tech/go-modio v0.2.0
-	github.com/Rethunk-Tech/go-modmanagers v0.3.1
+	github.com/Rethunk-Tech/go-modmanagers v0.4.0
 	github.com/Rethunk-Tech/go-modrinth v0.2.1
 	github.com/Rethunk-Tech/go-nettrace v0.2.1
 	github.com/Rethunk-Tech/go-nexusmods v0.7.0
@@ -106,4 +106,3 @@ require (
 )
 
 replace github.com/wailsapp/wails/v3 => github.com/Rethunk-AI/wails/v3 v3.1.0-mortar.8
-replace github.com/Rethunk-Tech/go-modmanagers => ../../../../go-modmanagers
