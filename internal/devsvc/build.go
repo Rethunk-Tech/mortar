@@ -119,6 +119,9 @@ func buildArgs(p settings.DevProject, config string) []string {
 // since Trash may have removed it while this build waited.
 func (s *Service) lockedBuild(ctx context.Context, gameID string, p settings.DevProject) (settings.DevProject, func(), error) {
 	dir := p.Dir
+	if s.beforeBuildLock != nil {
+		s.beforeBuildLock()
+	}
 	unlock := holdBuild(dir)
 	p, err := s.project(gameID, dir)
 	if err == nil {

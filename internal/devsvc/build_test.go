@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/Rethunk-Tech/go-dotnet"
 	"github.com/Rethunk-Tech/mortar/internal/settings"
@@ -133,11 +132,12 @@ func queuedBehindTrash(t *testing.T, call func(svc *Service, dir string) error) 
 		return nil, nil
 	}
 	release := holdBuild(dir)
+	reached := make(chan struct{})
+	svc.beforeBuildLock = func() { close(reached) }
 	done := make(chan error, 1)
 	go func() { done <- call(svc, dir) }()
-	// Nothing signals that the call has read the project and queued on the lock, so give it time to; a call that is
-	// late only reaches the project lookup after Forget and passes without exercising the lock.
-	time.Sleep(100 * time.Millisecond)
+	// The call is about to wait on the lock the test holds, so it cannot reach the project lookup before Forget.
+	<-reached
 	if err := os.RemoveAll(dir); err != nil {
 		t.Fatal(err)
 	}

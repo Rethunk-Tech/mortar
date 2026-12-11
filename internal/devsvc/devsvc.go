@@ -71,6 +71,8 @@ type Service struct {
 	ThunderstoreURL string
 	// githubAPI, when set, replaces https://api.github.com for releases (tests).
 	githubAPI string
+	// beforeBuildLock, when set, runs just before a build or pack waits on its project's lock (tests).
+	beforeBuildLock func()
 	// nexusAPI and curseForgeAPI, when set, replace the Nexus Mods API origin and the game's CurseForge upload host (tests).
 	nexusAPI, curseForgeAPI string
 	// LicensesURL, when set, replaces GitHub's licenses API (tests).
