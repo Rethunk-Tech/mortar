@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/datadir"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/store"
 )
@@ -43,6 +44,19 @@ func undoFixture(t *testing.T) (env, Profile) {
 		}
 	}
 	return e, p
+}
+
+// copyEnv opens a copy of e's data folder, so a test can change it without touching e.
+func copyEnv(t *testing.T, e env) env {
+	t.Helper()
+	base := t.TempDir()
+	if err := datadir.CopyTree(e.base, base); err != nil {
+		t.Fatal(err)
+	}
+	items := store.OpenAt(filepath.Join(base, "mortar", "store"))
+	st := &Store{root: filepath.Join(base, "profiles"), trash: filepath.Join(base, "trash"), dataDir: base, items: items}
+	t.Cleanup(st.WaitSyncs)
+	return env{st, items, base}
 }
 
 func sameState(a, b Profile) bool {
@@ -179,10 +193,12 @@ func TestEveryProfileChangeRecordsAnEventAndUndoesExactly(t *testing.T) {
 		}},
 		{"ResetConfig", func(e env, p Profile) error { return e.ResetConfig("stardew", p.ID, "local-a", "smapi:Me.A") }},
 	}
+	// The fixture is built once; each case works on its own copy of the data folder.
+	e0, p := undoFixture(t)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			e, p := undoFixture(t)
+			e := copyEnv(t, e0)
 			before, err := e.read("stardew", p.ID)
 			if err != nil {
 				t.Fatal(err)
