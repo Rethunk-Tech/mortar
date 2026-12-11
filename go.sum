@@ -30,8 +30,8 @@ github.com/Rethunk-Tech/go-fomod v0.2.1 h1:6ruGuXJiEp9GAq0ZWNx3dRybH0zTFxOHoZ8VZ
 github.com/Rethunk-Tech/go-fomod v0.2.1/go.mod h1:xa+cykD0x8KZg7w1qzFz+gc4+Dlv5xN9RMQvwHkiWZI=
 github.com/Rethunk-Tech/go-gamelocator v0.4.3 h1:SlOZmW7R6otjZn6KyyvXsXrZ2vk8jC6FkXCMu4CoDvM=
 github.com/Rethunk-Tech/go-gamelocator v0.4.3/go.mod h1:WohrWyFVFbdbkvu/mx6F3A7u+WgVDs7nmU6qUDHuob8=
-github.com/Rethunk-Tech/go-gameproc v0.1.3 h1:fAW/y52YkJIbtsyC3ZmDF2fcDF8pglSKvDCGNCoRr6w=
-github.com/Rethunk-Tech/go-gameproc v0.1.3/go.mod h1:+1YNKTBJPMS0Em5WwQrcXruz+oZLTXsdj8q/ix50ZPo=
+github.com/Rethunk-Tech/go-gameproc v0.1.4 h1:L1lF9eAcVxqrdvZIkSsV8WFoXhPEZwvFb6KbP9Xs9BE=
+github.com/Rethunk-Tech/go-gameproc v0.1.4/go.mod h1:loZAiRAvzg/seKVDxjRi4ZLogzE976t4MJgysycbq6w=
 github.com/Rethunk-Tech/go-github v0.3.1 h1:CxetCGpvrEqpxsEW9aeM5EHRYiV3v82Wh0HV+As6MFE=
 github.com/Rethunk-Tech/go-github v0.3.1/go.mod h1:MxsSTZn1Hx9nAVqihdatmgVXNPCvjt/PGlsBIzuZx6U=
 github.com/Rethunk-Tech/go-httpkit v0.3.2 h1:CgAqZ0zXhJv4t06MVeBzc6BuruaaoVm8hKxIpUI5tz8=
