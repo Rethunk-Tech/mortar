@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/Rethunk-Tech/go-nexusmods"
 
@@ -22,14 +23,34 @@ import (
 	"github.com/Rethunk-Tech/go-semverish"
 )
 
-// sourceUpdates offers the newer version each of the game's sources lists for the mods, one source after another, each
-// search taking its turn under the source's rate limit. Thunderstore also matches a mod installed elsewhere that it
+// sourceUpdates offers the newer version each of the game's sources lists for the mods. The Nexus pages, GitHub and
+// the catalog sources run at the same time, each search taking its turn under its own source's rate limit; the
+// catalog sources go one after another within their stage. Thunderstore also matches a mod installed elsewhere that it
 // lists under the same GitHub repo or the same name and author; any other source answers for the mods installed from
 // it. An update from a source other than the installed one is marked Switch. have holds the updates already found, so
-// a version they cover is not offered twice.
+// a version they cover is not offered twice; the stages' answers are merged in that order and an earlier stage's
+// update covers a later one's.
 func (s *Service) sourceUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) []Update {
-	out := s.nexusPageUpdates(ctx, gameID, mods, have)
-	out = append(out, s.githubUpdates(ctx, mods, append(slices.Clone(have), out...))...)
+	var nexus, gh, catalog []Update
+	var wg sync.WaitGroup
+	wg.Go(func() { nexus = s.nexusPageUpdates(ctx, gameID, mods, have) })
+	wg.Go(func() { gh = s.githubUpdates(ctx, mods, have) })
+	wg.Go(func() { catalog = s.catalogUpdates(ctx, gameID, mods, have) })
+	wg.Wait()
+	out := nexus
+	for _, stage := range [][]Update{gh, catalog} {
+		for _, u := range stage {
+			if !coveredBy(append(slices.Clone(have), out...), u.Key, u.Version) {
+				out = append(out, u)
+			}
+		}
+	}
+	return out
+}
+
+// catalogUpdates asks the game's catalog sources in turn.
+func (s *Service) catalogUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) []Update {
+	var out []Update
 	twins := s.thunderstoreTwins(gameID)
 	g, _ := components.Game(gameID)
 	for _, src := range g.Sources {

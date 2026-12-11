@@ -6,7 +6,9 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"slices"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/Rethunk-Tech/go-nexusmods"
 
@@ -289,5 +291,63 @@ func TestGitHubInstalledModsGetTheirRepositorysNewerRelease(t *testing.T) {
 	}
 	if again := s.githubUpdates(t.Context(), []framework.Mod{cc}, got); len(again) != 0 {
 		t.Fatalf("an update already offered was offered again: %+v", again)
+	}
+}
+
+// blockingSource answers a search only once every stage of the update check has begun.
+type blockingSource struct {
+	fakeThunderstore
+	arrive func()
+}
+
+func (b blockingSource) Search(ctx context.Context, q source.Query) (source.Page, error) {
+	b.arrive()
+	return b.fakeThunderstore.Search(ctx, q)
+}
+
+func TestSourceUpdateStagesOverlapAndMergeInTheSerialOrder(t *testing.T) {
+	var arrived atomic.Int32
+	all := make(chan struct{})
+	arrive := func() {
+		if arrived.Add(1) == 3 {
+			close(all)
+		}
+		select {
+		case <-all:
+		case <-time.After(30 * time.Second):
+			t.Error("a stage never overlapped the others")
+		}
+	}
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		arrive()
+		_, _ = w.Write([]byte("[]"))
+	}))
+	t.Cleanup(api.Close)
+	source.Register(fakeThunderstore{id: "nexus"})
+	source.Register(blockingSource{arrive: arrive, fakeThunderstore: fakeThunderstore{id: "thunderstore", items: []source.Item{
+		{ID: "Alice-Cool", Name: "Cool", Author: "Alice", Version: "2.0.0", URL: "https://t/cool"},
+		{ID: "Bob-Widget", Name: "Widget", Author: "Bob", Version: "3.0.0", URL: "https://t/widget"},
+	}}})
+	t.Cleanup(func() {
+		source.Register(thunderstore.Driver{})
+		source.Register(nexussource.Driver{})
+	})
+	s := &Service{
+		GitHub: &github.Client{HTTP: api.Client(), APIBase: api.URL, CacheDir: t.TempDir()},
+		NexusPages: func(context.Context, string, []int) (map[int]nexusmods.Page, error) {
+			arrive()
+			return map[int]nexusmods.Page{10: {Version: "3.0.0", Available: true}}, nil
+		},
+	}
+	// widget is on Nexus (page 3.0.0) and also listed by Thunderstore at 3.0.0, which the Nexus update covers.
+	widget := framework.Mod{Key: "nexus-10-1", SourceKind: profile.KindNexus, SourceModID: 10, SourceVersion: "1.0.0"}
+	widget.Name, widget.Author, widget.Version = "Widget", "Bob", "1.0.0"
+	cool := framework.Mod{Key: "a", SourceKind: profile.KindThunderstore, SourceName: "Alice-Cool", SourceVersion: "1.0.0"}
+	cool.Name, cool.Version = "Cool", "1.0.0"
+	repo := framework.Mod{Key: "gh-1", SourceKind: profile.KindGitHub, SourceRepo: "me/tool"}
+	repo.Name, repo.Version = "Tool", "1.0.0"
+	got := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{cool, widget, repo}, nil)
+	if len(got) != 2 || got[0].Key != widget.Key || got[0].Source != "Nexus" || got[1].Key != "a" || got[1].Version != "2.0.0" {
+		t.Fatalf("updates = %+v, want the Nexus update then Cool's", got)
 	}
 }
