@@ -63,6 +63,36 @@ type Service struct {
 	// running is the progress of a check from Settings; the background pass stays out of the way meanwhile.
 	running  bool
 	progress Progress
+	// busyAt and busyVal are the last busy answer the background pass asked for, reused for busyReuse.
+	busyAt  time.Time
+	busyVal bool
+
+// busyReuse is how long the background pass trusts a busy answer: reading every process costs more than hashing an item.
+const busyReuse = 10 * time.Second
+
+// ForgetBusy drops the cached busy answer; a launch Mortar starts calls it so the next item does not hash under a
+// game that is starting.
+func (s *Service) ForgetBusy() {
+	s.mu.Lock()
+	s.busyAt = time.Time{}
+	s.mu.Unlock()
+}
+
+func (s *Service) busyCached() bool {
+	s.mu.Lock()
+	if !s.busyAt.IsZero() && time.Since(s.busyAt) < busyReuse {
+		v := s.busyVal
+		s.mu.Unlock()
+		return v
+	}
+	s.mu.Unlock()
+	v := s.busy()
+	s.mu.Lock()
+	s.busyAt, s.busyVal = time.Now(), v
+	s.mu.Unlock()
+	return v
+}
+
 }
 
 func New(d Deps) *Service { return &Service{d: d} }
@@ -174,7 +204,7 @@ func (s *Service) pass(ctx context.Context) {
 		return
 	}
 	for _, r := range refs {
-		for s.busy() {
+		for s.busyCached() {
 			if !sleep(ctx, busyWait) {
 				return
 			}

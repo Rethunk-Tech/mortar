@@ -222,6 +222,8 @@ type Service struct {
 	Starter game.Starter
 	// WaitPID waits for a game process Mortar did not start (Steam relay). Tests replace it.
 	WaitPID  func(pid int) (launch.Exit, error)
+	// OnLaunching is called as a launch begins, so a cached busy answer elsewhere is dropped; main sets it.
+	OnLaunching func()
 	stopping map[string]bool
 	reaping  map[string]bool
 	// sampled is closed once a measured launch's sampler has stopped its session; the game must still be running then.
@@ -308,6 +310,9 @@ func (s *Service) set(st Status) {
 		stored = Status{Game: st.Game, Install: st.Install, State: Idle}
 	case Launching, Running:
 		slog.Info("launch: state", "game", st.Game, "profile", st.Profile, "state", st.State)
+		if st.State == Launching && s.OnLaunching != nil {
+			s.OnLaunching()
+		}
 	case Idle:
 	}
 	s.mu.Lock()

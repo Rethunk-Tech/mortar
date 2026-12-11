@@ -199,3 +199,19 @@ func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
 	}
 	t.Fatal("damaged copy not put back after the download failed")
 }
+
+func TestBusyAnswerIsReusedUntilALaunchForgetsIt(t *testing.T) {
+	s, _, _ := newService(t)
+	calls := 0
+	s.d.Busy = func() bool { calls++; return false }
+	s.busyCached()
+	s.busyCached()
+	if calls != 1 {
+		t.Fatalf("Busy asked %d times for two checks, want 1", calls)
+	}
+	s.ForgetBusy()
+	s.busyCached()
+	if calls != 2 {
+		t.Fatalf("Busy asked %d times after ForgetBusy, want 2", calls)
+	}
+}
