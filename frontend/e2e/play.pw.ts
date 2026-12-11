@@ -35,8 +35,18 @@ const profileId = (name: string) =>
       .find((line) => line.includes(name)) ?? ''
   ).split(/\s+/)[0] ?? ''
 
+let sharedUp = true
+
+/** Brings the shared server back only when a play test left it stopped. */
+async function ensureShared(page: Page) {
+  if (!sharedUp) {
+    await restartShared(page)
+  }
+}
+
 /** Starts the shared server again from its built binary, detached so init reaps it, and waits until it serves. */
 async function restartShared(page: Page) {
+  sharedUp = true
   const pid = execFileSync('sh', ['-c', 'nohup ./mortar-server >>server.log 2>&1 & echo $!'], {
     cwd: dir,
     env,
@@ -59,15 +69,15 @@ function stop(child: ChildProcess) {
   }
 }
 
-/** Runs `mortar` with a play request for the profile in place of the shared server, which is back up when this
- * returns. Steam shortcuts add --steam-session; desktop shortcuts do not. */
+/** Runs `mortar` with a play request for the profile in place of the shared server, which stays stopped until a test that needs it (ensureShared) or afterAll
+ * restarts it. Steam shortcuts add --steam-session; desktop shortcuts do not. */
 async function playing(
-  page: Page,
   profile: string,
   check: (exited: Promise<number | null>) => Promise<void>,
   steam = true,
 ) {
   selftest(dir, 'stop')
+  sharedUp = false
   const { child, exited } = mortar([
     `--play=stardew/${profile}`,
     ...(steam ? ['--steam-session'] : []),
@@ -76,7 +86,8 @@ async function playing(
     await check(exited)
   } finally {
     stop(child)
-    await restartShared(page)
+    // The next play start needs this child's port released.
+    await within(exited)
   }
 }
 
@@ -114,7 +125,7 @@ test.beforeAll(async ({ browser }) => {
 test('a Steam session with a blocked profile shows only the pre-Play prompt, and Cancel quits', async ({
   page,
 }) => {
-  await playing(page, blocked, async (exited) => {
+  await playing(blocked, async (exited) => {
     await served(page)
     const prompt = page.getByRole('dialog', { name: 'Before you play' })
     await expect(prompt).toBeVisible({ timeout: 15_000 })
@@ -127,7 +138,7 @@ test('a Steam session with a blocked profile shows only the pre-Play prompt, and
 test('a Steam session with a blocked profile turns into a normal session when the user picks a fix', async ({
   page,
 }) => {
-  await playing(page, blocked, async (exited) => {
+  await playing(blocked, async (exited) => {
     await served(page)
     const prompt = page.getByRole('dialog', { name: 'Before you play' })
     await prompt.getByRole('button', { name: 'Open Problems' }).click()
@@ -144,7 +155,7 @@ test('a Steam session with a fine profile launches the game and exits when it cl
   page,
 }) => {
   const before = runs().length
-  await playing(page, fine, async (exited) => {
+  await playing(fine, async (exited) => {
     await served(page)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await within(exited)).toBe(0)
@@ -158,7 +169,6 @@ test('a desktop shortcut plays in the full window, where Cancel leaves Mortar op
   page,
 }) => {
   await playing(
-    page,
     blocked,
     async (exited) => {
       await served(page)
@@ -173,6 +183,7 @@ test('a desktop shortcut plays in the full window, where Cancel leaves Mortar op
 })
 
 test('a Steam session sent to a running Mortar lasts until its game closes', async ({ page }) => {
+  await ensureShared(page)
   const before = runs().length
   await served(page)
   const { child, exited } = mortar([`--play=stardew/${fine}`, '--steam-session'])
@@ -188,6 +199,7 @@ test('a Steam session sent to a running Mortar lasts until its game closes', asy
 test('a play request the window already ran does not run again when the window reloads', async ({
   page,
 }) => {
+  await ensureShared(page)
   const before = runs().length
   await served(page)
   const { child, exited } = mortar([`--play=stardew/${fine}`])
@@ -202,4 +214,10 @@ test('a play request the window already ran does not run again when the window r
   } finally {
     stop(child)
   }
+})
+
+test.afterAll(async ({ browser }) => {
+  const page = await browser.newPage()
+  await ensureShared(page)
+  await page.close()
 })
