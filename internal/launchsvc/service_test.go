@@ -446,9 +446,21 @@ func parallelStartEnv(t *testing.T) (*Service, profile.Profile) {
 const fakeGameEnvLines = fakeGameEnv + "=1\nGORACE=atexit_sleep_ms=0"
 
 func TestMain(m *testing.M) {
-	if os.Getenv(fakeGameEnv) != "" {
-		time.Sleep(80 * time.Millisecond)
-		os.Exit(0)
+	if v := os.Getenv(fakeGameEnv); v != "" {
+		if v == "1" {
+			time.Sleep(80 * time.Millisecond)
+			os.Exit(0)
+		}
+		// A path: say the game is up, then run until the test creates that file.
+		if err := os.WriteFile(v+".alive", nil, 0o600); err != nil {
+			os.Exit(2)
+		}
+		for {
+			if _, err := os.Stat(v); err == nil {
+				os.Exit(0)
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
 	}
 	pollEvery = 10 * time.Millisecond
 	bisectPoll = 20 * time.Millisecond
@@ -480,9 +492,10 @@ func TestStartedGameIsNotCancelledWhenStartReturns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The test binary stands in for the game: the profile's launch environment sets fakeGameEnv, so it sleeps, then
-	// exits cleanly.
-	if _, err := svc.profiles.SetLaunchSettings("stardew", p.ID, "", fakeGameEnvLines); err != nil {
+	// The test binary stands in for the game: the profile's launch environment sets fakeGameEnv, so it runs until the
+	// release file exists, then exits cleanly.
+	release := filepath.Join(t.TempDir(), "release")
+	if _, err := svc.profiles.SetLaunchSettings("stardew", p.ID, "", fakeGameEnv+"="+release+"\nGORACE=atexit_sleep_ms=0"); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"StardewValley", "StardewValley-original", "StardewModdingAPI"} {
@@ -494,6 +507,10 @@ func TestStartedGameIsNotCancelledWhenStartReturns(t *testing.T) {
 	if err := svc.Start(t.Context(), "stardew", p.ID, true); err != nil {
 		t.Fatal(err)
 	}
+	waitFile(t, release+".alive")
+	if err := os.WriteFile(release, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		runs, err := svc.Runs("stardew", p.ID)
@@ -501,15 +518,28 @@ func TestStartedGameIsNotCancelledWhenStartReturns(t *testing.T) {
 			t.Fatal(err)
 		}
 		if len(runs) > 0 {
-			if runs[0].DurationMs < 40 {
-				text, _ := svc.RunLog("stardew", p.ID, runs[0].ID)
-				t.Fatalf("the game was stopped after %d ms: %q", runs[0].DurationMs, text)
+			text, _ := svc.RunLog("stardew", p.ID, runs[0].ID)
+			if !strings.Contains(text, "exited with code 0") {
+				t.Fatalf("the game did not exit cleanly after its release: %q", text)
 			}
 			return
 		}
 		time.Sleep(pollEvery)
 	}
 	t.Fatal("the run was never recorded")
+}
+
+// waitFile blocks until path exists.
+func waitFile(t *testing.T, path string) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
+		time.Sleep(pollEvery)
+	}
+	t.Fatalf("%s never appeared", path)
 }
 
 func TestStartPresetRefusesAnUnknownPreset(t *testing.T) {

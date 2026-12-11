@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -29,7 +28,6 @@ func TestRunStartsWhenLogRewritten(t *testing.T) {
 	run := func(dir, name string, args ...string) (<-chan error, error) {
 		got = append([]string{dir, name}, args...)
 		go func() {
-			time.Sleep(30 * time.Millisecond)
 			_ = os.WriteFile(log, []byte("SMAPI 4.5.2 with Stardew Valley 1.6.15\nLoading mods\npartial"), 0o600)
 		}()
 		return make(chan error), nil
@@ -84,16 +82,13 @@ func TestRunIgnoresStaleLog(t *testing.T) {
 func TestRunStartsWhenTheGameIsUpButItsLogIsLate(t *testing.T) {
 	t.Parallel()
 	log := filepath.Join(t.TempDir(), "LogOutput.log")
-	var up atomic.Bool
 	tm := Timing{Timeout: time.Minute, Slow: 50 * time.Millisecond, Poll: 5 * time.Millisecond}
-	go func() {
-		time.Sleep(100 * time.Millisecond)
-		up.Store(true)
-	}()
 	began := time.Now()
+	// The process comes up only once the launch is already slow, on the clock Run itself reads.
+	up := func() bool { return time.Since(began) >= 2*tm.Slow }
 	err := Run(t.Context(), func(string, string, ...string) (<-chan error, error) {
 		return make(chan error), nil
-	}, Command{LogFile: log, Failure: HintSteam, Relay: true, Alive: up.Load}, tm, func([]string) {})
+	}, Command{LogFile: log, Failure: HintSteam, Relay: true, Alive: up}, tm, func([]string) {})
 	if err != nil || time.Since(began) > 10*time.Second {
 		t.Fatalf("err = %v after %v, want a slow game whose process came up to count as started", err, time.Since(began))
 	}
@@ -184,10 +179,10 @@ func TestRunFailsWhenReadyNeverSeesAProcess(t *testing.T) {
 
 func TestRunIgnoresARelayExitingBeforeTheLog(t *testing.T) {
 	log := filepath.Join(t.TempDir(), "SMAPI-latest.txt")
-	done := make(chan error, 1)
-	done <- nil
+	// The log is written only after Run has received the relay's exit, so the exit is what it saw first.
+	done := make(chan error)
 	go func() {
-		time.Sleep(30 * time.Millisecond)
+		done <- nil
 		_ = os.WriteFile(log, []byte("[08:43:28 INFO  SMAPI] started\n"), 0o600)
 	}()
 	err := Run(t.Context(), func(string, string, ...string) (<-chan error, error) {
