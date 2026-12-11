@@ -6,6 +6,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"path/filepath"
@@ -470,6 +471,9 @@ func storeHero(ctx context.Context, appID string) string {
 	return hero
 }
 
+// maxScreenshot bounds a screenshot read to be shrunk; a larger one is not served shrunk.
+const maxScreenshot = 64 << 20
+
 // ScreenshotMiddleware serves /screenshot/<game>/<source>/<file>: a picture in one of the game's screenshot folders
 // (ScreenshotDirs), named by a bare file name.
 func ScreenshotMiddleware(home string, current func() settings.Settings) func(http.Handler) http.Handler {
@@ -504,6 +508,15 @@ func ScreenshotMiddleware(home string, current func() settings.Settings) func(ht
 			st, err := f.Stat()
 			if err != nil || !st.Mode().IsRegular() {
 				http.NotFound(w, r)
+				return
+			}
+			if artWidth(r) > 0 {
+				b, err := io.ReadAll(io.LimitReader(f, maxScreenshot))
+				if err != nil || len(b) == maxScreenshot {
+					http.NotFound(w, r)
+					return
+				}
+				writeArt(w, r, b, st.ModTime())
 				return
 			}
 			http.ServeContent(w, r, parts[2], st.ModTime(), f)

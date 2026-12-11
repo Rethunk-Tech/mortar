@@ -46,8 +46,10 @@ const overArt = {
   '&:hover': { bgcolor: 'var(--mortar-art-dim-65)' },
 } as const
 
-const shotUrl = (game: string, s: Shot) =>
-  `/screenshot/${encodeURIComponent(game)}/${s.source}/${encodeURIComponent(s.name)}`
+// A tile asks for a shrunk copy, three times its smallest width for dense screens; the viewer takes the file whole.
+const TILE_FETCH_PX = TILE_MIN_PX * 3
+const shotUrl = (game: string, s: Shot, w?: number) =>
+  `/screenshot/${encodeURIComponent(game)}/${s.source}/${encodeURIComponent(s.name)}${w ? `?w=${w}` : ''}`
 
 function Viewer({
   game,
@@ -214,7 +216,7 @@ export function ScreenshotsTab({ game }: { game: string }) {
           >
             <Box
               component="img"
-              src={shotUrl(game, s)}
+              src={shotUrl(game, s, TILE_FETCH_PX)}
               alt=""
               loading="lazy"
               sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }}
