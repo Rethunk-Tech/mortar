@@ -414,7 +414,7 @@ test.skipIf(!userMounts)(
           '-rm',
           'sh',
           '-c',
-          `mount --bind "$1" "$2/run/doc" && XDG_RUNTIME_DIR="$2/run" sleep 30 & sleep 0.2; "$3" "$2"`,
+          `mount --bind "$1" "$2/run/doc" && XDG_RUNTIME_DIR="$2/run" sleep 30 & i=0; until mountpoint -q "$2/run/doc"; do i=$((i+1)); [ "$i" -gt 200 ] && { echo "bind mount never appeared" >&2; exit 1; }; sleep 0.05; done; "$3" "$2"`,
           'sh',
           outside,
           box,
