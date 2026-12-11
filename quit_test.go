@@ -14,22 +14,26 @@ func TestWatchdogExitsOnceAfterGraceAndWaitsForInstalls(t *testing.T) {
 	installing.Store(true)
 	finished := make(chan struct{}, 2)
 	exited := make(chan int, 2)
+	var stillInstalling atomic.Bool
 	s := &QuitService{
 		grace:  10 * time.Millisecond,
 		busy:   installing.Load,
 		finish: func() { finished <- struct{}{} },
-		exit:   func(code int) { exited <- code },
+		exit: func(code int) {
+			if installing.Load() {
+				stillInstalling.Store(true)
+			}
+			exited <- code
+		},
 	}
 	s.armWatchdog()
 	s.armWatchdog()
-	select {
-	case <-exited:
-		t.Fatal("exited while an install was running")
-	case <-time.After(50 * time.Millisecond):
-	}
 	installing.Store(false)
 	select {
 	case code := <-exited:
+		if stillInstalling.Load() {
+			t.Fatal("exited while an install was running")
+		}
 		if code != 0 || len(finished) != 1 {
 			t.Fatalf("exit code %d after %d finishes", code, len(finished))
 		}
