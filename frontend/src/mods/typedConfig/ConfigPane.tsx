@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Alert, Box, Button, IconButton, MenuItem, TextField, Typography } from '@mui/material'
 import { CircleHelp, Crown, RotateCcw, ThumbsUp } from 'lucide-react'
 import {
+  memo,
   type RefObject,
   useCallback,
   useEffect,
@@ -40,7 +41,7 @@ import type { ConfigEntry } from './types.ts'
 import { EntryWidget } from './Widgets.tsx'
 
 const FILE_PICKER_WIDTH_PX = 260
-function EntryRow({
+const EntryRow = memo(function EntryRow({
   section,
   entry,
   host,
@@ -150,7 +151,7 @@ function EntryRow({
       ) : null}
     </Box>
   )
-}
+})
 
 // A shared setting's level as a small icon before its name: a crown when the host's value always wins, a thumbs-up when
 // the host only recommends it. The tooltip names it and says what it means.
