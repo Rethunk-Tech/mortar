@@ -652,6 +652,26 @@ func TestLoadFetchesAgainAManifestCachedWithoutThisBuildsStamp(t *testing.T) {
 	}
 }
 
+func TestCheckCachedReusesAMatchingParse(t *testing.T) {
+	public, private := newKey(t)
+	base := bundledSerial(t)
+	body, signature := signedManifest(t, base+1, private)
+	entry := cachedManifest{Manifest: body, Signature: signature}
+	bundled, err := BundledManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A sentinel serial no decode of body could give proves the parse was taken, not redone.
+	got, err := checkCached(entry, bundled, 0, public, parsedManifest{raw: body, m: Manifest{Serial: base + 9}})
+	if err != nil || got.Serial != base+9 {
+		t.Fatalf("matching known parse: serial %d, %v; want it reused", got.Serial, err)
+	}
+	got, err = checkCached(entry, bundled, 0, public, parsedManifest{raw: []byte("other"), m: Manifest{Serial: base + 9}})
+	if err != nil || got.Serial != base+1 {
+		t.Fatalf("different bytes: serial %d, %v; want a fresh decode", got.Serial, err)
+	}
+}
+
 func TestEveryBundledGameValidates(t *testing.T) {
 	m, err := BundledManifest()
 	if err != nil {
