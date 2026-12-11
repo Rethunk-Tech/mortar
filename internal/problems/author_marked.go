@@ -49,8 +49,7 @@ func readCachedNexusDetails(cache *diskcache.Cache, domain string, pageID int) (
 	if cache == nil {
 		return nexussvc.Details{}, false
 	}
-	e, ok := diskcache.Peek[nexussvc.Details](cache, nexussvc.DetailsName(domain, pageID))
-	return e.Value, ok
+	return nexussvc.PeekFullDetails(cache, domain, pageID)
 }
 
 func markedManifest(im framework.Mod, domain string) *Broken {

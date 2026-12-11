@@ -65,7 +65,7 @@ func (s *Service) Prime(ctx context.Context, gameID string, modIDs []int) (map[i
 			continue
 		}
 		seen[id] = true
-		if !diskcache.Fresh[Details](s.meta.Cache(), DetailsName(t.Domain, id), detailsTTL) && !diskcache.Fresh[Details](s.meta.Cache(), PageName(t.Domain, id), detailsTTL) &&
+		if !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id), detailsTTL) && !freshDetails(s.meta.Cache(), PageName(t.Domain, id), detailsTTL) &&
 			!diskcache.Fresh[absent](s.meta.Cache(), absentName(t.Domain, id), detailsTTL) {
 			missing = append(missing, id)
 		}
@@ -91,8 +91,8 @@ func PeekDetails(c *meta.Client, domain string, id int) (Details, bool) {
 
 // PeekDetailsIn is PeekDetails reading cache.
 func PeekDetailsIn(cache *diskcache.Cache, domain string, id int) (Details, bool) {
-	full, fullOK := diskcache.Peek[Details](cache, DetailsName(domain, id))
-	page, pageOK := diskcache.Peek[Details](cache, PageName(domain, id))
+	full, fullOK := peekDetails(cache, DetailsName(domain, id))
+	page, pageOK := peekDetails(cache, PageName(domain, id))
 	if fullOK && (!pageOK || !page.Fetched.After(full.Fetched)) {
 		return full.Value, true
 	}
