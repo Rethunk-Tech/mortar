@@ -652,7 +652,7 @@ func (s *Store) listOK(game string) ([]Profile, error) {
 	return skipDamaged(all), nil
 }
 
-// ListDamaged returns profiles whose profile.json could not be read.
+// ListDamaged returns profiles that need the player: profile.json could not be read, or the folder is missing.
 func (s *Store) ListDamaged(game string) ([]Profile, error) {
 	all, err := s.List(game)
 	if err != nil {
@@ -660,7 +660,7 @@ func (s *Store) ListDamaged(game string) ([]Profile, error) {
 	}
 	out := []Profile{}
 	for _, p := range all {
-		if p.Error != "" {
+		if !usable(p) {
 			out = append(out, p)
 		}
 	}

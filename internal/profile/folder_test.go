@@ -162,8 +162,8 @@ func TestCreateInAFolderAndRecoverAMissingOne(t *testing.T) {
 	if _, err := s.Rename("stardew", p.ID, "x"); err == nil {
 		t.Error("a missing profile was renamed")
 	}
-	if dam, _ := s.ListDamaged("stardew"); len(dam) != 0 {
-		t.Errorf("a missing profile listed as damaged: %+v", dam)
+	if dam, _ := s.ListDamaged("stardew"); len(dam) != 1 || dam[0].ID != p.ID {
+		t.Errorf("the needs-attention list = %+v", dam)
 	}
 
 	if _, err := s.LocateFolder("stardew", p.ID, t.TempDir()); err == nil {
