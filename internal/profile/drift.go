@@ -361,11 +361,34 @@ var (
 	listingSaveMu sync.Mutex
 	// listingsSaved, set by tests, is called when a background save ends.
 	listingsSaved func()
+	// listingSaves counts the background saves still writing, for WaitSyncs. A WaitGroup would do, but parallel
+	// tests Add while another test's cleanup Waits on the same package-level group, which WaitGroup forbids.
+	listingSaves   int
+	listingSavesMu sync.Mutex
+	listingsIdle   = sync.NewCond(&listingSavesMu)
 )
+
+// waitListingSaves returns once no background listing save is left.
+func waitListingSaves() {
+	listingSavesMu.Lock()
+	defer listingSavesMu.Unlock()
+	for listingSaves > 0 {
+		listingsIdle.Wait()
+	}
+}
 
 // saveListingsInBackground writes both listing caches after the scan, so the answer does not wait for the encode.
 func saveListingsInBackground() {
+	listingSavesMu.Lock()
+	listingSaves++
+	listingSavesMu.Unlock()
 	go func() {
+		defer func() {
+			listingSavesMu.Lock()
+			listingSaves--
+			listingsIdle.Broadcast()
+			listingSavesMu.Unlock()
+		}()
 		listingSaveMu.Lock()
 		defer listingSaveMu.Unlock()
 		saveStoreListings()

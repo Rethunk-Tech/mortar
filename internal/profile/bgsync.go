@@ -111,8 +111,12 @@ func (s *Store) SyncPackagesFor(gameID, id string, testCopies bool) error {
 	return s.syncPackages(gameID, id, testCopies)
 }
 
-// WaitSyncs returns once every background layout has finished.
-func (s *Store) WaitSyncs() { s.bg.waitAll() }
+// WaitSyncs returns once every background layout and listing-cache save has finished, so nothing writes into the
+// data folder after it.
+func (s *Store) WaitSyncs() {
+	s.bg.waitAll()
+	waitListingSaves()
+}
 
 // lockLayout waits out the profile's background layout and holds its layout lock and s.mu (in syncPackages' order) so
 // no layout recreates a folder the caller is about to move or remove. With checkRunning it also refuses while the
