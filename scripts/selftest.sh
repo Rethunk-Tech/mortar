@@ -330,7 +330,13 @@ stop_launches() {
   [ ${#live[@]} -gt 0 ] || return 0
   local p
   for p in "${live[@]}"; do kill "${p%%:*}" 2>/dev/null || true; done
-  sleep 2
+  local i alive
+  for i in $(seq 20); do
+    alive=
+    for p in "${live[@]}"; do kill -0 "${p%%:*}" 2>/dev/null && alive=1; done
+    [ -z "$alive" ] && break
+    sleep 0.1
+  done
   for p in "${live[@]}"; do
     [ "$(sed 's/.*) //' "/proc/${p%%:*}/stat" 2>/dev/null | cut -d' ' -f20)" = "${p#*:}" ] && kill -KILL "${p%%:*}" 2>/dev/null
   done
