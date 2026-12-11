@@ -80,7 +80,7 @@ func Game(id string) (GameInfo, bool) {
 	var ok bool
 	if c := active.Load(); c != nil && len(c.Manifest().Games) > 0 {
 		m := c.Manifest()
-		if g, ok = findGame(m.Games, id); !ok && slices.Contains(m.NeedsNewer, id) {
+		if g, ok = m.game(id); !ok && slices.Contains(m.NeedsNewer, id) {
 			g, ok = bundledGame(id)
 		}
 	} else {

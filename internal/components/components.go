@@ -1442,6 +1442,31 @@ type Manifest struct {
 	Pins []Pin `json:"pins,omitempty"`
 	// NeedsNewer lists the games Decode left out because their minVersion is newer than this Mortar.
 	NeedsNewer []string `json:"-"`
+	// gameAt maps a game id to its index in Games, built by Decode and SetManifest so a lookup is not a scan.
+	gameAt map[string]int
+}
+
+func (m Manifest) withGameIndex() Manifest {
+	m.gameAt = make(map[string]int, len(m.Games))
+	for i, g := range m.Games {
+		if _, dup := m.gameAt[g.ID]; !dup {
+			m.gameAt[g.ID] = i
+		}
+	}
+	return m
+}
+
+// game is findGame through the index, which a manifest built by hand or edited after Decode lacks (a scan then).
+func (m Manifest) game(id string) (GameInfo, bool) {
+	if len(m.gameAt) == len(m.Games) {
+		if i, ok := m.gameAt[id]; ok && i < len(m.Games) && m.Games[i].ID == id {
+			return m.Games[i], true
+		}
+		if len(m.Games) > 0 {
+			return GameInfo{}, false
+		}
+	}
+	return findGame(m.Games, id)
 }
 
 // PinFile is the committed list of release checksums cmd/components -refresh-pins writes and every signing merges
@@ -1662,7 +1687,7 @@ func Decode(data []byte) (Manifest, error) {
 		return Manifest{}, err
 	}
 	enableForSandbox(m.Games)
-	return m, nil
+	return m.withGameIndex(), nil
 }
 
 // withoutUnreadable is m less the components and games that fail validation, and how many games it left out.
@@ -1876,7 +1901,7 @@ func (c *Client) manifestURLs(ctx context.Context) ([]string, error) {
 
 // SetManifest selects the already verified manifest used by Component and Download.
 func (c *Client) SetManifest(m Manifest) {
-	c.manifest = m
+	c.manifest = m.withGameIndex()
 }
 
 // Manifest returns the currently selected manifest.
@@ -1910,7 +1935,7 @@ func findComponent(components []Component, game, name string) (Component, bool) 
 // Game returns a game's identity from the selected manifest, else from the bundled one, so a manifest that lacks a
 // game never leaves Mortar without it.
 func (c *Client) Game(id string) (GameInfo, bool) {
-	if g, ok := findGame(c.manifest.Games, id); ok {
+	if g, ok := c.manifest.game(id); ok {
 		return g, true
 	}
 	return bundledGame(id)
@@ -1921,7 +1946,7 @@ func bundledGame(id string) (GameInfo, bool) {
 	if err != nil {
 		return GameInfo{}, false
 	}
-	return findGame(m.Games, id)
+	return m.game(id)
 }
 
 func findGame(games []GameInfo, id string) (GameInfo, bool) {
