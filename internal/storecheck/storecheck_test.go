@@ -213,7 +213,7 @@ func TestRepairWaiterStopsAndRestoresWhenItsContextEnds(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	restored := make(chan struct{})
 	go func() {
-		s.restoreUnlessInstalled(ctx, []queue.Item{{ID: "q1"}}, func() error { close(restored); return nil })
+		s.restoreUnlessInstalled(ctx.Done(), []queue.Item{{ID: "q1"}}, func() error { close(restored); return nil })
 	}()
 	cancel()
 	<-restored
