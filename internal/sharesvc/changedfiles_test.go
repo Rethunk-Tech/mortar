@@ -78,6 +78,30 @@ func TestAPairedSendCarriesChangedCopiesAndTheReceiverKeepsThem(t *testing.T) {
 	}
 }
 
+// A profile kept in a folder of its own is exported like any other, and the receiver keeps its copy under its own data
+// folder: the link is per computer and travels with nothing.
+func TestAMovedProfileSendsItsFilesAndTheReceiverKeepsThemHome(t *testing.T) {
+	s, _ := newService(t, true)
+	src := changedSender(t, s)
+	if _, err := s.d.Profiles.MoveToFolder(changedGame, src, t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	payload, _, err := s.ExportBytes(changedGame, src, share.OwnInclude())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.ImportData(t.Context(), changedGame, base64.RawStdEncoding.EncodeToString(payload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, ok := readIn(t, s, got.Profile.ID, "Mods/mc/mc_settings.cfg"); !ok || b != "player=3" {
+		t.Errorf("setting on the receiver = %q (%v)", b, ok)
+	}
+	if listed, err := s.d.Profiles.Get(changedGame, got.Profile.ID); err != nil || listed.Folder != "" {
+		t.Errorf("the received profile = %+v, %v; want it under the data folder", listed, err)
+	}
+}
+
 // A share with other people carries them exactly when it carries configs.
 func TestAShareCarriesChangedCopiesOnlyWhenItCarriesConfigs(t *testing.T) {
 	s, _ := newService(t, true)

@@ -109,3 +109,99 @@ func TestMovesRefuseALinkToAFolderMortarDidNotMake(t *testing.T) {
 		t.Fatalf("the player's folder was touched: %v", err)
 	}
 }
+
+// A profile made in a chosen folder lives there behind a link; one whose folder goes missing still lists, refuses work
+// with the way out, and comes back by Locate (same id only) or leaves by Forget without touching the folder.
+func TestCreateInAFolderAndRecoverAMissingOne(t *testing.T) {
+	s := newStore(t)
+	parent := t.TempDir()
+	p, err := s.CreateIn("stardew", "Far", parent)
+	want := filepath.Join(parent, "stardew-"+p.ID)
+	if err != nil || p.Folder != want {
+		t.Fatalf("created = %+v, %v", p, err)
+	}
+	if _, err := os.Stat(filepath.Join(want, "profile.json")); err != nil {
+		t.Fatalf("profile.json is not in the chosen folder: %v", err)
+	}
+	other := mustCreate(t, s, "Other")
+	for name, bad := range map[string]string{
+		"data folder":     s.root,
+		"inside another":  filepath.Join(s.root, "stardew", other.ID),
+		"this one's own":  want,
+		"through a link":  linkTo(t, want),
+		"missing parent":  filepath.Join(parent, "nope"),
+		"relative parent": "rel",
+	} {
+		if _, err := s.CreateIn("stardew", "Bad", bad); err == nil {
+			t.Errorf("%s: a folder was accepted", name)
+		}
+	}
+	if list, _ := s.List("stardew"); len(list) != 2 {
+		t.Fatalf("a refused create left %d profiles", len(list))
+	}
+
+	if err := os.Rename(want, want+".away"); err != nil {
+		t.Fatal(err)
+	}
+	list, err := s.List("stardew")
+	if err != nil || len(list) != 2 {
+		t.Fatalf("list = %+v, %v", list, err)
+	}
+	var row Profile
+	for _, q := range list {
+		if q.ID == p.ID {
+			row = q
+		}
+	}
+	if !row.Missing || row.MissingReason == "" || row.Folder != want {
+		t.Fatalf("missing row = %+v", row)
+	}
+	if _, err := s.Get("stardew", p.ID); err == nil {
+		t.Error("a missing profile was read")
+	}
+	if _, err := s.Rename("stardew", p.ID, "x"); err == nil {
+		t.Error("a missing profile was renamed")
+	}
+	if dam, _ := s.ListDamaged("stardew"); len(dam) != 0 {
+		t.Errorf("a missing profile listed as damaged: %+v", dam)
+	}
+
+	if _, err := s.LocateFolder("stardew", p.ID, t.TempDir()); err == nil {
+		t.Error("a folder without the profile was accepted")
+	}
+	if _, err := s.LocateFolder("stardew", p.ID, filepath.Join(s.root, "stardew", other.ID)); err == nil {
+		t.Error("another profile's folder was accepted")
+	}
+	back, err := s.LocateFolder("stardew", p.ID, want+".away")
+	if err != nil || back.Missing || back.Folder != want+".away" {
+		t.Fatalf("located = %+v, %v", back, err)
+	}
+
+	keep := t.TempDir()
+	q, err := s.CreateIn("stardew", "Gone", keep)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := filepath.Join(keep, "stardew-"+q.ID)
+	if err := os.Rename(folder, folder+".away"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ForgetFolder("stardew", q.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(folder+".away", "profile.json")); err != nil {
+		t.Errorf("forgetting touched the folder: %v", err)
+	}
+	if err := s.ForgetFolder("stardew", other.ID); err == nil {
+		t.Error("a profile that is not missing was forgotten")
+	}
+}
+
+func linkTo(t *testing.T, dir string) string {
+	t.Helper()
+	l := filepath.Join(t.TempDir(), "via")
+	if err := os.Symlink(dir, l); err != nil {
+		t.Fatal(err)
+	}
+	return l
+}

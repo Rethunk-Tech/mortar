@@ -10,6 +10,7 @@ import (
 
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
+	"github.com/Rethunk-Tech/mortar/internal/game"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
@@ -24,6 +25,47 @@ func isProfileDir(path string, d fs.DirEntry) bool {
 	}
 	info, err := d.Info()
 	return err == nil && safefs.LinkedDir(path, info)
+}
+
+// isBrokenLink is whether the listed entry is a link whose folder is gone, a profile kept on a drive that is not
+// connected or in a folder that was moved away.
+func isBrokenLink(path string, d fs.DirEntry) bool {
+	if d.IsDir() || d.Type().IsRegular() {
+		return false
+	}
+	_, err := os.Stat(path)
+	return err != nil
+}
+
+// missingRow is the list item of a profile whose folder is not there.
+func (s *Store) missingRow(game, id string) Profile {
+	row := Profile{ID: id, Name: id, Missing: true}
+	if c, err := s.CheckFolder(game, id); err == nil {
+		row.Folder, row.MissingReason = c.Folder, c.Problem
+	}
+	return row
+}
+
+// refuseMissing is the error every action on a profile whose folder is not there returns, naming the way out.
+func (s *Store) refuseMissing(game, id, dir string) error {
+	if folderOf(dir) == "" || safefs.IsDir(dir) {
+		return nil
+	}
+	reason := "the folder is not there"
+	if c, err := s.CheckFolder(game, id); err == nil && c.Problem != "" {
+		reason = c.Problem
+	}
+	return usererr.New(usererr.Invalid, fmt.Sprintf("this profile cannot be used: %s. Connect the drive, or use Locate folder or Forget on the profile", reason))
+}
+
+// removeProfileDir removes a profile folder, and the folder behind its link when it has one.
+func removeProfileDir(dir string) error {
+	behind := folderOf(dir)
+	err := safefs.RemoveAll(dir)
+	if behind == "" {
+		return err
+	}
+	return errors.Join(err, safefs.RemoveAll(behind))
 }
 
 // folderOf is where the profile at its usual place really lives, empty when it lives there.
@@ -93,20 +135,162 @@ func (s *Store) MoveToFolder(game, id, parent string) (Profile, error) {
 	if err != nil {
 		return Profile{}, err
 	}
-	target := filepath.Join(parent, game+"-"+id)
-	if !safefs.IsDir(parent) {
-		return Profile{}, usererr.New(usererr.Invalid, "that folder does not exist")
-	}
-	if safefs.UnderRoot(s.dataDir, target) {
-		return Profile{}, usererr.New(usererr.Invalid, "choose a folder outside Mortar's data folder")
-	}
-	if _, err := os.Lstat(target); err == nil {
-		return Profile{}, usererr.New(usererr.Invalid, "that folder already holds a profile folder of this name")
+	target, err := s.folderTarget(game, id, parent)
+	if err != nil {
+		return Profile{}, err
 	}
 	if err := s.relocate(game, id, home, target); err != nil {
 		return Profile{}, err
 	}
 	return s.read(game, id)
+}
+
+// folderTarget is where a profile kept in parent lives, refused when parent is not a usable folder or the target would
+// sit inside the data folder, another profile's folder or a game's install folder, however a link leads there.
+func (s *Store) folderTarget(game, id, parent string) (string, error) {
+	if !filepath.IsAbs(parent) {
+		return "", usererr.New(usererr.Invalid, "choose a folder by its full path")
+	}
+	if !safefs.IsDir(parent) {
+		return "", usererr.New(usererr.Invalid, "that folder does not exist")
+	}
+	target := filepath.Join(parent, game+"-"+id)
+	real, err := safefs.EvalSymlinks(parent)
+	if err != nil {
+		return "", err
+	}
+	for _, guard := range s.guardedFolders() {
+		for _, root := range []string{guard.path, resolved(guard.path)} {
+			if safefs.UnderRoot(root, target) || safefs.UnderRoot(root, filepath.Join(real, filepath.Base(target))) {
+				return "", usererr.New(usererr.Invalid, "choose a folder outside "+guard.what)
+			}
+		}
+	}
+	if _, err := os.Lstat(target); err == nil {
+		return "", usererr.New(usererr.Invalid, "that folder already holds a profile folder of this name")
+	}
+	return target, nil
+}
+
+type guardedFolder struct{ path, what string }
+
+func resolved(p string) string {
+	if r, err := safefs.EvalSymlinks(p); err == nil {
+		return r
+	}
+	return p
+}
+
+// guardedFolders are the folders a profile may not be kept inside.
+func (s *Store) guardedFolders() []guardedFolder {
+	out := []guardedFolder{{s.dataDir, "Mortar's data folder"}}
+	if games, _, err := safefs.ReadDirIfExists(s.root); err == nil {
+		for _, g := range games {
+			list, err := s.List(g.Name())
+			if err != nil {
+				continue
+			}
+			for _, p := range list {
+				if p.Folder != "" {
+					out = append(out, guardedFolder{p.Folder, "another profile's folder"})
+				}
+			}
+		}
+	}
+	if s.settings != nil {
+		cur := s.settings.Get()
+		for _, id := range game.Implemented() {
+			if dir, err := game.InstallDir(s.home, cur, id); err == nil && dir != "" {
+				out = append(out, guardedFolder{dir, "a game's install folder"})
+			}
+		}
+	}
+	return out
+}
+
+// createLinked makes the folder a new profile is kept in under parent and links the profile's usual place to it.
+func (s *Store) createLinked(game, id, parent, home string) error {
+	target, err := s.folderTarget(game, id, parent)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(datadir.ModsDirOf(target), 0o700); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(home), 0o700); err != nil {
+		return errors.Join(err, safefs.RemoveAll(target))
+	}
+	if err := safefs.LinkDir(home, target); err != nil {
+		return errors.Join(usererr.Wrap(usererr.Invalid, err), safefs.RemoveAll(target))
+	}
+	return nil
+}
+
+// LocateFolder points a missing profile's link at folder, which must hold that profile's own profile.json.
+func (s *Store) LocateFolder(game, id, folder string) (Profile, error) {
+	unlock, err := s.lockLayout(game, id, false)
+	if err != nil {
+		return Profile{}, err
+	}
+	defer unlock()
+	home, err := s.profileDir(game, id)
+	if err != nil {
+		return Profile{}, err
+	}
+	if folderOf(home) == "" || safefs.IsDir(home) {
+		return Profile{}, usererr.New(usererr.Invalid, "this profile's folder is not missing")
+	}
+	if !filepath.IsAbs(folder) || !safefs.IsDir(folder) {
+		return Profile{}, usererr.New(usererr.Invalid, "choose the profile's folder by its full path")
+	}
+	if err := holdsProfile(folder, id); err != nil {
+		return Profile{}, usererr.New(usererr.Invalid, "that folder does not hold this profile (no profile.json with its id)")
+	}
+	if err := safefs.Remove(home); err != nil {
+		return Profile{}, err
+	}
+	if err := safefs.LinkDir(home, folder); err != nil {
+		return Profile{}, usererr.Wrap(usererr.Invalid, err)
+	}
+	forgetProfile(filepath.Join(home, fileName))
+	s.listChanged(game)
+	return s.read(game, id)
+}
+
+// ForgetFolder drops a missing profile: only the link under the data folder goes, never the folder it led to.
+func (s *Store) ForgetFolder(game, id string) error {
+	unlock, err := s.lockLayout(game, id, false)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	home, err := s.profileDir(game, id)
+	if err != nil {
+		return err
+	}
+	if folderOf(home) == "" || safefs.IsDir(home) {
+		return usererr.New(usererr.Invalid, "this profile's folder is not missing")
+	}
+	if err := safefs.Remove(home); err != nil {
+		return err
+	}
+	s.listChanged(game)
+	return nil
+}
+
+// holdsProfile is whether dir's profile.json names id.
+func holdsProfile(dir, id string) error {
+	b, err := safefs.ReadFile(filepath.Join(dir, fileName))
+	if err != nil {
+		return err
+	}
+	var head struct {
+		ID string `json:"id"`
+	}
+	if json.Unmarshal(b, &head) != nil || head.ID != id {
+		return errors.New("not this profile")
+	}
+	return nil
 }
 
 // MoveHome brings a profile kept in another folder back under the data folder.

@@ -318,6 +318,10 @@ type Profile struct {
 	// Folder is where the profile lives when that is not under the data folder (a profile moved to another drive). Set
 	// on a listed value from the link at the profile's usual place; never written to disk.
 	Folder string `json:"folder,omitempty"`
+	// Missing is set on a list item whose folder, kept elsewhere behind a link, is not there; MissingReason says why.
+	// Nothing else about the profile is known then: Locate or Forget is the way on.
+	Missing       bool   `json:"missing,omitempty"`
+	MissingReason string `json:"missingReason,omitempty"`
 	// Error is set on a list item whose profile.json could not be read.
 	Error string `json:"error,omitempty"`
 	// RepairError is why Repair is unavailable on a damaged list item.
@@ -572,6 +576,10 @@ func (s *Store) List(game string) ([]Profile, error) {
 	}
 	out := []Profile{}
 	for _, d := range dirs {
+		if idPattern.MatchString(d.Name()) && isBrokenLink(filepath.Join(dir, d.Name()), d) {
+			out = append(out, s.missingRow(game, d.Name()))
+			continue
+		}
 		if !idPattern.MatchString(d.Name()) || !isProfileDir(filepath.Join(dir, d.Name()), d) {
 			continue
 		}
@@ -616,7 +624,7 @@ func (s *Store) ProfileCounts() (map[string]int, error) {
 			continue
 		}
 		for _, d := range dirs {
-			if idPattern.MatchString(d.Name()) && isProfileDir(filepath.Join(dir, d.Name()), d) {
+			if idPattern.MatchString(d.Name()) && (isProfileDir(filepath.Join(dir, d.Name()), d) || isBrokenLink(filepath.Join(dir, d.Name()), d)) {
 				out[g.Name()]++
 			}
 		}
@@ -624,7 +632,7 @@ func (s *Store) ProfileCounts() (map[string]int, error) {
 	return out, nil
 }
 
-func usable(p Profile) bool { return p.Error == "" }
+func usable(p Profile) bool { return p.Error == "" && !p.Missing }
 
 func skipDamaged(all []Profile) []Profile {
 	out := make([]Profile, 0, len(all))
@@ -652,7 +660,7 @@ func (s *Store) ListDamaged(game string) ([]Profile, error) {
 	}
 	out := []Profile{}
 	for _, p := range all {
-		if !usable(p) {
+		if p.Error != "" {
 			out = append(out, p)
 		}
 	}
@@ -678,6 +686,9 @@ func (s *Store) read(game, id string) (Profile, error) {
 func (s *Store) readDir(game, id string) (Profile, string, error) {
 	dir, err := s.profileDir(game, id)
 	if err != nil {
+		return Profile{}, "", err
+	}
+	if err := s.refuseMissing(game, id, dir); err != nil {
 		return Profile{}, "", err
 	}
 	p, err := readAt(dir, id)
@@ -737,8 +748,11 @@ func readAt(dir, id string) (Profile, error) {
 }
 
 // Create adds a profile holding only the bundled mods, if any are installed, after the existing ones.
-func (s *Store) Create(game, name string) (Profile, error) {
-	p, err := s.createBundled(game, name)
+func (s *Store) Create(game, name string) (Profile, error) { return s.CreateIn(game, name, "") }
+
+// CreateIn is Create that keeps the new profile in <parent>/<game>-<id> when parent is not empty.
+func (s *Store) CreateIn(game, name, parent string) (Profile, error) {
+	p, err := s.createBundled(game, name, parent)
 	if err == nil && s.Created != nil {
 		s.Created(game)
 	}
@@ -754,8 +768,8 @@ func (s *Store) listChanged(game string) {
 	}
 }
 
-func (s *Store) createBundled(game, name string) (Profile, error) {
-	p, err := s.create(game, name)
+func (s *Store) createBundled(game, name, parent string) (Profile, error) {
+	p, err := s.create(game, name, parent)
 	if err != nil || s.Bundled == nil {
 		return p, err
 	}
@@ -769,13 +783,13 @@ func (s *Store) createBundled(game, name string) (Profile, error) {
 		}
 		if err != nil {
 			dir, _ := s.profileDir(game, p.ID)
-			return Profile{}, errors.Join(err, safefs.RemoveAll(dir))
+			return Profile{}, errors.Join(err, removeProfileDir(dir))
 		}
 	}
 	return s.Get(game, p.ID)
 }
 
-func (s *Store) create(game, name string) (Profile, error) {
+func (s *Store) create(game, name, parent string) (Profile, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	name, err := CleanName("profile", name)
@@ -791,7 +805,11 @@ func (s *Store) create(game, name string) (Profile, error) {
 	if err != nil {
 		return Profile{}, err
 	}
-	if err := os.MkdirAll(datadir.ModsDirOf(dir), 0o700); err != nil {
+	if parent != "" {
+		if err := s.createLinked(game, id, parent, dir); err != nil {
+			return Profile{}, err
+		}
+	} else if err := os.MkdirAll(datadir.ModsDirOf(dir), 0o700); err != nil {
 		return Profile{}, err
 	}
 	now := time.Now().UTC().Truncate(time.Second)
@@ -803,8 +821,9 @@ func (s *Store) create(game, name string) (Profile, error) {
 		p.Order = existing[len(existing)-1].Order + 1
 	}
 	if err := writeProfile(dir, p); err != nil {
-		return Profile{}, errors.Join(err, safefs.RemoveAll(dir))
+		return Profile{}, errors.Join(err, removeProfileDir(dir))
 	}
+	p.Folder = folderOf(dir)
 	return p, nil
 }
 

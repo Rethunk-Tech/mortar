@@ -234,6 +234,19 @@ func (s *Service) ModFacts(game, id string) (map[string]ModFact, error) {
 
 func (s *Service) Create(game, name string) (Profile, error) { return s.store.Create(game, name) }
 
+// CreateIn is Create for a profile kept in a folder of its own under parent.
+func (s *Service) CreateIn(game, name, parent string) (Profile, error) {
+	return s.store.CreateIn(game, name, parent)
+}
+
+// LocateFolder repoints a missing profile at folder, which must hold that profile's own profile.json.
+func (s *Service) LocateFolder(game, id, folder string) (Profile, error) {
+	return s.store.LocateFolder(game, id, folder)
+}
+
+// ForgetFolder drops a missing profile; the folder it pointed to is left alone.
+func (s *Service) ForgetFolder(game, id string) error { return s.store.ForgetFolder(game, id) }
+
 func (s *Service) Rename(game, id, name string) (Profile, error) {
 	return s.store.Rename(game, id, name)
 }
