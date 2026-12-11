@@ -56,6 +56,7 @@ import { reportUnexpected } from '../toasts/report.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { findModInProfiles, onFindAllFocus, openModInProfile } from './findMod.ts'
 import { ProfileRow } from './ProfileRow.tsx'
+import { RecentChanges } from './RecentChanges.tsx'
 import { useProfiles } from './store.ts'
 import { useBudgets } from './useBudgets.ts'
 
@@ -475,6 +476,7 @@ export function ProfilesPage() {
           }}
         >
           <SavedGroupsSection game={game} profiles={profiles} />
+          <RecentChanges game={game} />
           <Trash />
         </Box>
       </Box>

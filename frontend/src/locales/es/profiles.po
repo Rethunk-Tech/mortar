@@ -1315,6 +1315,10 @@ msgstr ""
 msgid "Not used by any profile"
 msgstr ""
 
+#: src/profiles/RecentChanges.tsx
+msgid "Recent changes"
+msgstr ""
+
 #: src/profiles/CompareTable.tsx
 #: src/profiles/ProfilesPage.tsx
 msgid "Enabled"

@@ -1321,6 +1321,10 @@ msgstr "Importing"
 msgid "Not used by any profile"
 msgstr "Not used by any profile"
 
+#: src/profiles/RecentChanges.tsx
+msgid "Recent changes"
+msgstr "Recent changes"
+
 #: src/profiles/CompareTable.tsx
 #: src/profiles/ProfilesPage.tsx
 msgid "Enabled"

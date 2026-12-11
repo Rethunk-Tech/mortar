@@ -98,6 +98,21 @@ export function screenCases(h: Helpers): Case[] {
           .first()
           .click(),
     },
+    {
+      name: 'profiles-recent-changes',
+      setup: async (p) => {
+        await toWorkspace(p)
+        await p.getByRole('button', { name: /^Switch profile/ }).click()
+        await p.getByRole('menuitem', { name: /^Manage profiles/ }).click()
+      },
+      // Opens the newest change's profile history; a copy with no change has no list and the case only opens the page.
+      run: async (p) => {
+        const rows = p.getByRole('region', { name: 'Recent changes' }).getByRole('button')
+        if ((await rows.count()) > 0) {
+          await rows.first().click()
+        }
+      },
+    },
     { name: 'downloads-sheet', setup: toWorkspace, run: (p) => p.keyboard.press('Control+j') },
     {
       // A short window: the sidebar's sections and Play all fit, with nothing to scroll.
