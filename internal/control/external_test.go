@@ -54,6 +54,9 @@ func TestExternalImportFindsAnotherManagersProfileByName(t *testing.T) {
 func TestExternalSourcesListsVortexProfileFromChosenFolder(t *testing.T) {
 	s := services(t)
 	t.Setenv("HOME", t.TempDir())
+	data := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", data)
+	t.Setenv("LOCALAPPDATA", data)
 	gameDir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(gameDir, "Stardew Valley.dll"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
