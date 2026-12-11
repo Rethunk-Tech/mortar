@@ -85,8 +85,7 @@ func (s *Store) installed(game, id string) ([]Installed, []UnreadableManifest, e
 			seen[path] = true
 			mf, err := smapimanifest.ReadCached(path)
 			if err != nil {
-				var pe smapimanifest.ParseError
-				if errors.As(err, &pe) {
+				if _, ok := errors.AsType[smapimanifest.ParseError](err); ok {
 					bad = append(bad, UnreadableManifest{Key: e.Key, Folder: folder})
 					continue
 				}

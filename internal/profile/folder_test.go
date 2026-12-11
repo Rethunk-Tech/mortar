@@ -96,10 +96,10 @@ func TestMovesRefuseALinkToAFolderMortarDidNotMake(t *testing.T) {
 	if err := safefs.LinkDir(home, install); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.bringHome("stardew", p.ID, home); err == nil {
+	if err := s.bringHome(p.ID, home); err == nil {
 		t.Error("bringHome followed a link to a folder with the wrong name")
 	}
-	if err := s.relocate("stardew", p.ID, home, filepath.Join(t.TempDir(), "stardew-"+p.ID)); err == nil {
+	if err := s.relocate(p.ID, home, filepath.Join(t.TempDir(), "stardew-"+p.ID)); err == nil {
 		t.Error("relocate followed a link to a folder with the wrong name")
 	}
 	if _, err := os.Stat(keep); err != nil {

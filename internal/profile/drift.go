@@ -660,22 +660,31 @@ func (s *Store) unplaceKeys(game, id string, keys []string) error {
 	return nil
 }
 
+// liveDrift is a profile's measured mods folder.
+type liveDrift struct {
+	p     Profile
+	dir   string
+	names map[string]string
+	stats map[string]FolderStat
+	peers map[string]string
+}
+
 // liveDriftState measures the profile's mods folder. peers are the store folders it asked for, by key, so a caller
 // does not ask the store again.
-func (s *Store) liveDriftState(game, id string) (p Profile, dir string, names map[string]string, stats map[string]FolderStat, peers map[string]string, err error) {
+func (s *Store) liveDriftState(game, id string) (liveDrift, error) {
 	defer saveListingsInBackground()
-	p, dir, err = s.readDir(game, id)
+	p, dir, err := s.readDir(game, id)
 	if err != nil {
-		return Profile{}, "", nil, nil, nil, err
+		return liveDrift{}, err
 	}
 	modsDir := datadir.ModsDirOf(dir)
 	held := holdDir(dir)
-	names, err = liveFolders(modsDir, held)
+	names, err := liveFolders(modsDir, held)
 	if err != nil {
-		return Profile{}, "", nil, nil, nil, err
+		return liveDrift{}, err
 	}
-	stats = make(map[string]FolderStat, len(names))
-	peers = make(map[string]string, len(names))
+	stats := make(map[string]FolderStat, len(names))
+	peers := make(map[string]string, len(names))
 	for key := range names {
 		peers[key] = storePeer(s, game, key)
 	}
@@ -703,9 +712,9 @@ func (s *Store) liveDriftState(game, id string) (p Profile, dir string, names ma
 	close(keys)
 	wg.Wait()
 	if err := errors.Join(errs...); err != nil {
-		return Profile{}, "", nil, nil, nil, err
+		return liveDrift{}, err
 	}
-	return p, dir, names, stats, peers, nil
+	return liveDrift{p: p, dir: dir, names: names, stats: stats, peers: peers}, nil
 }
 
 // repairSnapshot records the folders of entries profile.json lists that a recorded snapshot lacks: a kill after an
@@ -786,33 +795,33 @@ func reconcileSnapshot(snap ModsSnapshot, keys []string, stats, storeStats map[s
 
 // RecordModsSnapshot writes the cheap mods-folder fingerprint beside profile.json.
 func (s *Store) RecordModsSnapshot(game, id string) error {
-	p, dir, _, stats, _, err := s.liveDriftState(game, id)
+	live, err := s.liveDriftState(game, id)
 	if err != nil {
 		return err
 	}
 	folders := map[string]FolderStat{}
-	for _, key := range entryKeys(p) {
-		if st, ok := stats[key]; ok {
+	for _, key := range entryKeys(live.p) {
+		if st, ok := live.stats[key]; ok {
 			folders[key] = st
 		}
 	}
-	return writeSnapshot(dir, ModsSnapshot{Folders: folders})
+	return writeSnapshot(live.dir, ModsSnapshot{Folders: folders})
 }
 
 // ScanModsDrift compares the profile's mods folder with the last recorded snapshot.
 func (s *Store) ScanModsDrift(game, id string) ([]Drift, error) {
-	p, dir, names, stats, peers, err := s.liveDriftState(game, id)
+	live, err := s.liveDriftState(game, id)
 	if err != nil {
 		return nil, err
 	}
-	keys := entryKeys(p)
-	snap, err := loadSnapshot(dir)
+	keys := entryKeys(live.p)
+	snap, err := loadSnapshot(live.dir)
 	if err != nil {
 		return nil, err
 	}
 	storeStats := map[string]FolderStat{}
 	for _, key := range keys {
-		peer, ok := peers[key]
+		peer, ok := live.peers[key]
 		if !ok {
 			peer = storePeer(s, game, key)
 		}
@@ -825,33 +834,33 @@ func (s *Store) ScanModsDrift(game, id string) ([]Drift, error) {
 		}
 	}
 	before := maps.Clone(snap.Folders)
-	snap = reconcileSnapshot(snap, keys, stats, storeStats)
+	snap = reconcileSnapshot(snap, keys, live.stats, storeStats)
 	if !maps.Equal(before, snap.Folders) {
-		if err := writeSnapshot(dir, snap); err != nil {
+		if err := writeSnapshot(live.dir, snap); err != nil {
 			return nil, err
 		}
 	}
-	return scanDrift(names, stats, keys, snap), nil
+	return scanDrift(live.names, live.stats, keys, snap), nil
 }
 
 func (s *Store) refreshSnapshotKey(game, id, key string) error {
 	if key == "" {
 		return errors.New("empty key")
 	}
-	_, dir, _, stats, _, err := s.liveDriftState(game, id)
+	live, err := s.liveDriftState(game, id)
 	if err != nil {
 		return err
 	}
-	snap, err := loadSnapshot(dir)
+	snap, err := loadSnapshot(live.dir)
 	if err != nil {
 		return err
 	}
-	if st, ok := stats[key]; ok {
+	if st, ok := live.stats[key]; ok {
 		snap.Folders[key] = st
 	} else {
 		delete(snap.Folders, key)
 	}
-	return writeSnapshot(dir, snap)
+	return writeSnapshot(live.dir, snap)
 }
 
 func (s *Store) restoreDriftEntry(game, id, key string) (Profile, error) {

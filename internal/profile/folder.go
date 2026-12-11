@@ -139,7 +139,7 @@ func (s *Store) MoveToFolder(game, id, parent string) (Profile, error) {
 	if err != nil {
 		return Profile{}, err
 	}
-	if err := s.relocate(game, id, home, target); err != nil {
+	if err := s.relocate(id, home, target); err != nil {
 		return Profile{}, err
 	}
 	return s.read(game, id)
@@ -155,13 +155,13 @@ func (s *Store) folderTarget(game, id, parent string) (string, error) {
 		return "", usererr.New(usererr.Invalid, "that folder does not exist")
 	}
 	target := filepath.Join(parent, game+"-"+id)
-	real, err := safefs.EvalSymlinks(parent)
+	resolvedParent, err := safefs.EvalSymlinks(parent)
 	if err != nil {
 		return "", err
 	}
 	for _, guard := range s.guardedFolders() {
 		for _, root := range []string{guard.path, resolved(guard.path)} {
-			if safefs.UnderRoot(root, target) || safefs.UnderRoot(root, filepath.Join(real, filepath.Base(target))) {
+			if safefs.UnderRoot(root, target) || safefs.UnderRoot(root, filepath.Join(resolvedParent, filepath.Base(target))) {
 				return "", usererr.New(usererr.Invalid, "choose a folder outside "+guard.what)
 			}
 		}
@@ -304,7 +304,7 @@ func (s *Store) MoveHome(game, id string) (Profile, error) {
 	if err != nil {
 		return Profile{}, err
 	}
-	if err := s.bringHome(game, id, home); err != nil {
+	if err := s.bringHome(id, home); err != nil {
 		return Profile{}, err
 	}
 	return s.read(game, id)
@@ -313,7 +313,7 @@ func (s *Store) MoveHome(game, id string) (Profile, error) {
 // madeForProfile refuses a folder that is not this profile's own. A profile's link is followed and its target removed
 // afterwards, so a link the player pointed at some other folder must never reach that removal: the target must hold
 // this profile's own profile.json, the test LocateFolder applies, whatever the folder is named.
-func madeForProfile(dir, game, id string) error {
+func madeForProfile(dir, id string) error {
 	if holdsProfile(dir, id) != nil {
 		return usererr.New(usererr.Invalid, fmt.Sprintf("%s is not a folder Mortar made for this profile, so it was left alone", dir))
 	}
@@ -321,14 +321,14 @@ func madeForProfile(dir, game, id string) error {
 }
 
 // relocate copies the profile's folder to target, then makes home a link to it.
-func (s *Store) relocate(game, id, home, target string) error {
+func (s *Store) relocate(id, home, target string) error {
 	cur, err := safefs.EvalSymlinks(home)
 	if err != nil {
 		return err
 	}
 	linked := folderOf(home) != ""
 	if linked {
-		if err := madeForProfile(cur, game, id); err != nil {
+		if err := madeForProfile(cur, id); err != nil {
 			return err
 		}
 	}
@@ -362,12 +362,12 @@ func (s *Store) relocate(game, id, home, target string) error {
 }
 
 // bringHome copies a linked profile back to its usual place and removes the other folder.
-func (s *Store) bringHome(game, id, home string) error {
+func (s *Store) bringHome(id, home string) error {
 	cur := folderOf(home)
 	if cur == "" {
 		return nil
 	}
-	if err := madeForProfile(cur, game, id); err != nil {
+	if err := madeForProfile(cur, id); err != nil {
 		return err
 	}
 	tmp, err := copyBeside(cur, home)
