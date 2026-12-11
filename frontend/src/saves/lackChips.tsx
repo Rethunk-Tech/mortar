@@ -39,7 +39,7 @@ function LackChip({
   const locked = useLocked()
   const { data: source } = useLoaded<{ id: string; name: string } | null>(
     () =>
-      ProfilesWithMod(game, lack.id).then((rows) => {
+      withMod(game, lack.id).then((rows) => {
         const row = (rows ?? []).find((candidate) => candidate.profileId !== profile.id)
         const sourceName = useProfiles
           .getState()
@@ -89,6 +89,12 @@ function LackChip({
     </Box>
   )
 }
+
+const withModReads = shareInFlight<Awaited<ReturnType<typeof ProfilesWithMod>>>()
+
+// Chips for one mod across several saves ask once.
+const withMod = (game: string, modId: string) =>
+  withModReads(`${game}\n${modId}`, () => Promise.resolve(ProfilesWithMod(game, modId)))
 
 export function AddAll({ missing, profile }: { missing: Lack[]; profile: Profile }) {
   const { t } = useLingui()
