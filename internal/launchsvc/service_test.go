@@ -629,3 +629,16 @@ func TestProcsInReusesTheListThePollRead(t *testing.T) {
 		t.Fatalf("procsIn = %v, %v; want pid 1 only", got, err)
 	}
 }
+
+func TestAwaitReapReturnsWhenTheExitWaiterIsDone(t *testing.T) {
+	svc := NewService(t.TempDir(), nil, nil)
+	g := game.Find("stardew")
+	old := reapGrace
+	reapGrace = time.Hour
+	defer func() { reapGrace = old }()
+	svc.armReap(g)
+	done := make(chan struct{})
+	go func() { svc.awaitReap(g); close(done) }()
+	svc.clearReap(g)
+	<-done
+}

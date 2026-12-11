@@ -167,7 +167,6 @@ func TestCheckBaselinesANexusItemFromItsArchiveWhenTheMD5Matches(t *testing.T) {
 }
 
 func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
-	settlePoll = time.Millisecond
 	s, downloads, _ := newService(t)
 	key := store.NexusKey(12, 34)
 	if err := s.d.Items.AddArchiveKey(t.Context(), "stardew", key, zipFile(t, downloads, "n.zip", map[string]string{"Mod/a.txt": "a"})); err != nil {
@@ -175,11 +174,17 @@ func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
 	}
 	var mu sync.Mutex
 	state := queue.StateDownloading
+	changed := make(chan struct{})
 	s.d.Add = func(context.Context, []queue.Request) ([]queue.Item, error) { return []queue.Item{{ID: "q1"}}, nil }
 	s.d.State = func() queue.State {
 		mu.Lock()
 		defer mu.Unlock()
 		return queue.State{Items: []queue.Item{{ID: "q1", State: state}}}
+	}
+	s.d.Changes = func() <-chan struct{} {
+		mu.Lock()
+		defer mu.Unlock()
+		return changed
 	}
 	if _, err := s.Repair(t.Context(), "stardew", "p1", key); err != nil {
 		t.Fatal(err)
@@ -189,6 +194,7 @@ func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
 	}
 	mu.Lock()
 	state = queue.StateFailed
+	close(changed)
 	mu.Unlock()
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
@@ -198,6 +204,19 @@ func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
 		time.Sleep(5 * time.Millisecond)
 	}
 	t.Fatal("damaged copy not put back after the download failed")
+}
+
+func TestRepairWaiterStopsAndRestoresWhenItsContextEnds(t *testing.T) {
+	s, _, _ := newService(t)
+	s.d.State = func() queue.State { return queue.State{Items: []queue.Item{{ID: "q1", State: queue.StateDownloading}}} }
+	s.d.Changes = func() <-chan struct{} { return make(chan struct{}) }
+	ctx, cancel := context.WithCancel(t.Context())
+	restored := make(chan struct{})
+	go func() {
+		s.restoreUnlessInstalled(ctx, []queue.Item{{ID: "q1"}}, func() error { close(restored); return nil })
+	}()
+	cancel()
+	<-restored
 }
 
 func TestBusyAnswerIsReusedUntilALaunchForgetsIt(t *testing.T) {

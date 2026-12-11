@@ -224,8 +224,9 @@ type Service struct {
 	WaitPID  func(pid int) (launch.Exit, error)
 	// OnLaunching is called as a launch begins, so a cached busy answer elsewhere is dropped; main sets it.
 	OnLaunching func()
-	stopping map[string]bool
-	reaping  map[string]bool
+	stopping    map[string]bool
+	// reaping holds, per install, a channel closed when the exit waiter is done.
+	reaping map[string]chan struct{}
 	// sampled is closed once a measured launch's sampler has stopped its session; the game must still be running then.
 	sampled map[string]chan struct{}
 	// SweepVersions, SweepCompat and SweepHasUpdate are replaced in tests.
@@ -245,7 +246,7 @@ func NewService(home string, s *settings.Store, profiles *profile.Store) *Servic
 		home: home, settings: s, profiles: profiles, procDir: procDirRun, dataDir: datadir.Dir,
 		status: map[string]Status{}, watching: map[string]bool{},
 		logs: map[string]session{}, stop: map[string]context.CancelFunc{}, preparing: map[string]string{}, startFailed: map[string]string{}, closing: map[string]bool{}, lastFailure: map[string]string{},
-		stopping: map[string]bool{}, reaping: map[string]bool{}, sampled: map[string]chan struct{}{},
+		stopping: map[string]bool{}, reaping: map[string]chan struct{}{}, sampled: map[string]chan struct{}{},
 		EnsureLoader: func(context.Context, string, string, bool) error {
 			return errors.New("the loader cannot be installed here")
 		},

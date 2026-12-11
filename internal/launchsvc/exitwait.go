@@ -15,13 +15,18 @@ func waitOnChild(direct, vanilla bool) bool {
 
 func (s *Service) armReap(g game.Game) {
 	s.mu.Lock()
-	s.reaping[keyOf(g)] = true
+	if _, ok := s.reaping[keyOf(g)]; !ok {
+		s.reaping[keyOf(g)] = make(chan struct{})
+	}
 	s.mu.Unlock()
 }
 
 func (s *Service) clearReap(g game.Game) {
 	s.mu.Lock()
-	delete(s.reaping, keyOf(g))
+	if ch, ok := s.reaping[keyOf(g)]; ok {
+		close(ch)
+		delete(s.reaping, keyOf(g))
+	}
 	delete(s.stopping, keyOf(g))
 	s.mu.Unlock()
 }
@@ -29,7 +34,8 @@ func (s *Service) clearReap(g game.Game) {
 func (s *Service) reapArmed(g game.Game) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.reaping[keyOf(g)]
+	_, ok := s.reaping[keyOf(g)]
+	return ok
 }
 
 func (s *Service) waitPID(pid int) (launch.Exit, error) {
@@ -108,8 +114,16 @@ var reapGrace = 500 * time.Millisecond
 
 // awaitReap waits up to reapGrace for the exit waiter to finish.
 func (s *Service) awaitReap(g game.Game) {
-	deadline := time.Now().Add(reapGrace)
-	for s.reapArmed(g) && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
+	s.mu.Lock()
+	ch, ok := s.reaping[keyOf(g)]
+	s.mu.Unlock()
+	if !ok {
+		return
+	}
+	t := time.NewTimer(reapGrace)
+	defer t.Stop()
+	select {
+	case <-ch:
+	case <-t.C:
 	}
 }

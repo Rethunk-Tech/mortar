@@ -903,7 +903,7 @@ func (c *boot) dataServices() error {
 	c.queueSvc.Landed = func(gameID string) { c.profileSvc.FlagHealth(gameID) }
 	c.dataSvc.OnClearCache = c.problemsSvc.ForgetCached
 	c.checkSvc = storecheck.New(storecheck.Deps{
-		Items: c.items, Source: c.profiles.SourceOf, Add: c.queueSvc.Add, State: c.queueSvc.State,
+		Items: c.items, Source: c.profiles.SourceOf, Add: c.queueSvc.Add, State: c.queueSvc.State, Changes: c.queueSvc.Changes,
 		NexusMD5: func(ctx context.Context, gameID string, modID, fileID int) (string, error) {
 			t, err := game.NexusTitle(gameID)
 			if err != nil {
@@ -921,6 +921,7 @@ func (c *boot) dataServices() error {
 		Busy:       func() bool { return c.launches.AnyBusy() || c.queueSvc.Active() },
 		Emit:       c.emit,
 	})
+	c.launches.OnLaunching = c.checkSvc.ForgetBusy
 	c.problemsSvc.Damage = c.items.Damaged
 
 	return nil

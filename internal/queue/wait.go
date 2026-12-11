@@ -3,7 +3,6 @@ package queue
 import (
 	"context"
 	"fmt"
-	"time"
 )
 
 // AddAndWait queues reqs and returns once every queued item is installed, or the first one fails, is skipped or
@@ -17,9 +16,8 @@ func (s *Service) AddAndWait(ctx context.Context, reqs []Request) error {
 	for _, it := range items {
 		ids[it.ID] = true
 	}
-	tick := time.NewTicker(200 * time.Millisecond)
-	defer tick.Stop()
 	for {
+		changed := s.Changes()
 		pending := 0
 		for _, it := range s.State().Items {
 			if !ids[it.ID] {
@@ -41,7 +39,7 @@ func (s *Service) AddAndWait(ctx context.Context, reqs []Request) error {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-tick.C:
+		case <-changed:
 		}
 	}
 }

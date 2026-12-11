@@ -444,6 +444,8 @@ type Service struct {
 	// Landed is told which game a profile-tied item finished installing for; set once at startup, nil means nothing.
 	Landed func(game string)
 	kick   chan struct{}
+	// changed is closed and replaced (under mu) on every publish, so a waiter wakes on any queue change.
+	changed chan struct{}
 	// pub orders publishes, so queue.json and the window always end on the latest state.
 	pub sync.Mutex
 	// hist guards history, the download history kept in memory and written after a short delay (FlushHistory) or at once on clear.
@@ -536,7 +538,7 @@ func New(d Deps) (*Service, error) {
 	}
 	d.HTTP = secureClient(d.HTTP)
 	s := &Service{
-		d: d, kick: make(chan struct{}, 1), cancels: map[string]context.CancelFunc{},
+		d: d, kick: make(chan struct{}, 1), changed: make(chan struct{}), cancels: map[string]context.CancelFunc{},
 		premiumFetch: make(chan struct{}, 3), freeFetch: make(chan struct{}, 1),
 	}
 	b, found, err := safefs.ReadFileIfExists(filepath.Join(d.Dir, fileName))
@@ -808,6 +810,10 @@ func (s *Service) publish(persist bool) {
 		s.items = kept
 	}
 	st := s.snapshot()
+	if s.changed != nil {
+		close(s.changed)
+	}
+	s.changed = make(chan struct{})
 	s.mu.Unlock()
 	if persist {
 		// A queue that cannot be saved still runs; it only starts over after a restart.
@@ -825,6 +831,17 @@ func (s *Service) publish(persist bool) {
 	if s.d.Changed != nil {
 		s.d.Changed(st)
 	}
+}
+
+// Changes returns a channel closed by the next publish. Take it before reading State, so a change between the two
+// is not missed.
+func (s *Service) Changes() <-chan struct{} {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.changed == nil {
+		s.changed = make(chan struct{})
+	}
+	return s.changed
 }
 
 func (s *Service) find(id string) *Item {

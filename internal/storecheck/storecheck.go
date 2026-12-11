@@ -46,6 +46,8 @@ type Deps struct {
 	// State is the download queue's items; Repair uses it to put a damaged item back when its download fails or is
 	// cancelled. Nil leaves the item quarantined once queued.
 	State func() queue.State
+	// Changes is closed by the queue's next change; Repair waits on it instead of polling State.
+	Changes func() <-chan struct{}
 	// ArchiveDir is the downloads folder, where a local item's archive may still be.
 	ArchiveDir func() string
 	// NexusMD5 is Nexus's recorded MD5 of a mod file; nil, or an error, leaves an item without hashes to be baselined
@@ -63,9 +65,12 @@ type Service struct {
 	// running is the progress of a check from Settings; the background pass stays out of the way meanwhile.
 	running  bool
 	progress Progress
+	// life ends the background work a repair leaves behind; Run sets it.
+	life context.Context
 	// busyAt and busyVal are the last busy answer the background pass asked for, reused for busyReuse.
 	busyAt  time.Time
 	busyVal bool
+}
 
 // busyReuse is how long the background pass trusts a busy answer: reading every process costs more than hashing an item.
 const busyReuse = 10 * time.Second
@@ -91,8 +96,6 @@ func (s *Service) busyCached() bool {
 	s.busyAt, s.busyVal = time.Now(), v
 	s.mu.Unlock()
 	return v
-}
-
 }
 
 func New(d Deps) *Service { return &Service{d: d} }
@@ -186,6 +189,9 @@ func (s *Service) Check(ctx context.Context) (Summary, error) {
 // Run verifies due items one at a time until ctx ends, waiting while the game or a download is active and resting
 // between items. A check from Settings pauses it.
 func Run(ctx context.Context, s *Service) {
+	s.mu.Lock()
+	s.life = ctx
+	s.mu.Unlock()
 	if !sleep(ctx, startDelay) {
 		return
 	}
@@ -335,20 +341,27 @@ func (s *Service) refetch(ctx context.Context, gameID, key string, req queue.Req
 	if err != nil {
 		return RepairResult{}, joinRestore(err, restore)
 	}
-	if s.d.State != nil {
-		go s.restoreUnlessInstalled(items, restore)
+	if s.d.State != nil && s.d.Changes != nil {
+		go s.restoreUnlessInstalled(s.lifeCtx(), items, restore)
 	}
 	return RepairResult{Status: "queued"}, nil
 }
 
-// settlePoll is how often a queued repair is checked for an ending.
-var settlePoll = 2 * time.Second
+func (s *Service) lifeCtx() context.Context {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.life == nil {
+		return context.Background()
+	}
+	return s.life
+}
 
 // restoreUnlessInstalled waits for the queued repair to end and then puts the damaged copy back; restore does nothing
-// when the download installed a fresh copy under the key.
-func (s *Service) restoreUnlessInstalled(items []queue.Item, restore func() error) {
+// when the download installed a fresh copy under the key. When ctx ends first the copy is put back too, so a quit
+// never leaves it quarantined.
+func (s *Service) restoreUnlessInstalled(ctx context.Context, items []queue.Item, restore func() error) {
 	for {
-		time.Sleep(settlePoll)
+		changed := s.d.Changes()
 		open := false
 		for _, it := range s.d.State().Items {
 			if slices.ContainsFunc(items, func(q queue.Item) bool { return q.ID == it.ID }) {
@@ -356,10 +369,16 @@ func (s *Service) restoreUnlessInstalled(items []queue.Item, restore func() erro
 			}
 		}
 		if !open {
+			break
+		}
+		select {
+		case <-ctx.Done():
 			_ = joinRestore(nil, restore)
 			return
+		case <-changed:
 		}
 	}
+	_ = joinRestore(nil, restore)
 }
 
 func (s *Service) reextract(ctx context.Context, gameID, key string) (RepairResult, error) {
