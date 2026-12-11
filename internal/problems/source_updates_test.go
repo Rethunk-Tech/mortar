@@ -324,10 +324,10 @@ func TestSourceUpdateStagesOverlapAndMergeInTheSerialOrder(t *testing.T) {
 	}))
 	t.Cleanup(api.Close)
 	source.Register(fakeThunderstore{id: "nexus"})
-	source.Register(blockingSource{arrive: arrive, fakeThunderstore: fakeThunderstore{id: "thunderstore", items: []source.Item{
+	source.Register(blockingSource{arrive: arrive, id: "thunderstore", items: []source.Item{
 		{ID: "Alice-Cool", Name: "Cool", Author: "Alice", Version: "2.0.0", URL: "https://t/cool"},
 		{ID: "Bob-Widget", Name: "Widget", Author: "Bob", Version: "3.0.0", URL: "https://t/widget"},
-	}}})
+	}})
 	t.Cleanup(func() {
 		source.Register(thunderstore.Driver{})
 		source.Register(nexussource.Driver{})

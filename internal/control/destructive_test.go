@@ -161,6 +161,7 @@ func TestPackAndBackupVerbsRefuseAMissingPathOrProfile(t *testing.T) {
 		{"backup without a profile", func() (any, error) { return s.profileBackup(Params{Path: "x.backup"}) }, "name a profile"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			if _, err := tc.call(); err == nil || err.Error() != tc.want {
 				t.Fatalf("err = %v, want %q", err, tc.want)
 			}
