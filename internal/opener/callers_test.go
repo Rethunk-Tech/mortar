@@ -45,8 +45,8 @@ func TestOnlyTheGuardedCallersStartTheSystemHandler(t *testing.T) {
 		}
 		// tmp holds gitignored scratch (tens of thousands of files, none of it shipped code); walking it costs seconds
 		// and its churn keeps go test from caching this package. site is the built website, which the gate rebuilds
-		// while this runs.
-		if d.IsDir() && (d.Name() == "node_modules" || d.Name() == ".git" || d.Name() == ".claude" || d.Name() == "frontend" || rel0(root, path) == "tmp" || rel0(root, path) == "site") {
+		// while this runs, and _site is where it now builds.
+		if d.IsDir() && (d.Name() == "node_modules" || d.Name() == ".git" || d.Name() == ".claude" || d.Name() == "frontend" || rel0(root, path) == "tmp" || rel0(root, path) == "site" || rel0(root, path) == "_site") {
 			return fs.SkipDir
 		}
 		rel := rel0(root, path)
