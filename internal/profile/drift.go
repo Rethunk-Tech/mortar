@@ -198,6 +198,10 @@ type gobCache[V any] struct {
 	used   map[string]bool
 	loaded bool
 	dirty  bool
+	// swept is set once the gone keys were dropped in this process; sweptLen is the map's size then. Checking every
+	// key's folder is a stat each, so it repeats only when the map has grown a quarter since.
+	swept    bool
+	sweptLen int
 }
 
 // get returns the key's value, from the cache file or an earlier put, and remembers the key was wanted.
@@ -255,13 +259,16 @@ func (c *gobCache[V]) save() {
 		c.mu.Unlock()
 		return
 	}
-	for key := range c.byPath {
-		if c.keepUsed && c.used[key] {
-			continue
+	if !c.swept || len(c.byPath) > c.sweptLen+c.sweptLen/4 {
+		for key := range c.byPath {
+			if c.keepUsed && c.used[key] {
+				continue
+			}
+			if c.gone(key) {
+				delete(c.byPath, key)
+			}
 		}
-		if c.gone(key) {
-			delete(c.byPath, key)
-		}
+		c.swept, c.sweptLen = true, len(c.byPath)
 	}
 	var buf bytes.Buffer
 	err := gob.NewEncoder(&buf).Encode(c.byPath)
@@ -347,6 +354,26 @@ func listDir(dir string) (dirListing, error) {
 // saveDirListings writes the listings when any changed, dropping those of directories that are gone.
 func saveDirListings() {
 	dirListings.save()
+}
+
+var (
+	// listingSaveMu keeps two background saves from interleaving their writes.
+	listingSaveMu sync.Mutex
+	// listingsSaved, set by tests, is called when a background save ends.
+	listingsSaved func()
+)
+
+// saveListingsInBackground writes both listing caches after the scan, so the answer does not wait for the encode.
+func saveListingsInBackground() {
+	go func() {
+		listingSaveMu.Lock()
+		defer listingSaveMu.Unlock()
+		saveStoreListings()
+		saveDirListings()
+		if listingsSaved != nil {
+			listingsSaved()
+		}
+	}()
 }
 
 // storeListing is a store item's file list and stats. Store items do not change once installed, so a listing is
@@ -634,8 +661,7 @@ func (s *Store) unplaceKeys(game, id string, keys []string) error {
 }
 
 func (s *Store) liveDriftState(game, id string) (Profile, string, map[string]string, map[string]FolderStat, error) {
-	defer saveStoreListings()
-	defer saveDirListings()
+	defer saveListingsInBackground()
 	p, dir, err := s.readDir(game, id)
 	if err != nil {
 		return Profile{}, "", nil, nil, err

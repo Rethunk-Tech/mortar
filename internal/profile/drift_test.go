@@ -534,3 +534,54 @@ func TestKnownEntryFoldersOmitsOverlayAndPackage(t *testing.T) {
 		t.Fatalf("knownEntryFolders = %v, want %v", got, want)
 	}
 }
+
+func TestGobCacheSweepsGoneKeysOncePerProcessAndAfterAQuarterGrowth(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "c.gob")
+	checked := 0
+	c := &gobCache[int]{path: func() (string, error) { return file, nil }, gone: func(string) bool { checked++; return false }}
+	for i := range 8 {
+		c.put(strings.Repeat("k", i+1), i)
+	}
+	c.save()
+	if checked != 8 {
+		t.Fatalf("first save checked %d keys, want 8", checked)
+	}
+	c.put("kk", 100) // changed, not grown
+	c.save()
+	if checked != 8 {
+		t.Fatalf("second save checked again: %d", checked)
+	}
+	c.put("new1", 1)
+	c.put("new2", 1)
+	c.put("new3", 1) // 11 > 8 + 2
+	c.save()
+	if checked != 8+11 {
+		t.Fatalf("grown map checked %d keys in total, want 19", checked)
+	}
+}
+
+func TestListingsSaveInTheBackgroundAndEndsOnItsHook(t *testing.T) {
+	testfs.DataHome(t)
+	done := make(chan struct{}, 8)
+	listingsSaved = func() {
+		select {
+		case done <- struct{}{}:
+		default:
+		}
+	}
+	t.Cleanup(func() { listingsSaved = nil })
+	dirListings.put(t.TempDir(), dirListing{ModTime: 1})
+	saveListingsInBackground()
+	path, err := dirListingsPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A save another test started may end first; wait for the one that wrote this file.
+	for {
+		<-done
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
+	}
+}
