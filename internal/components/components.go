@@ -253,6 +253,11 @@ type ServerSpec struct {
 	// Clients is the id of the game whose profiles' mod lists the server runs, so a server profile can be filled from
 	// one of them.
 	Clients string `json:"clients"`
+	// ClientOnlyCategories are the community's package categories whose packages only a player's game runs; filling a
+	// server profile from a client's skips a package in one of them unless it is also in a ServerCategories one.
+	ClientOnlyCategories []string `json:"clientOnlyCategories,omitempty"`
+	// ServerCategories are the categories of packages meant for the server too.
+	ServerCategories []string `json:"serverCategories,omitempty"`
 	// Fixed are arguments every launch passes (-batchmode, -nographics).
 	Fixed []string `json:"fixed,omitempty"`
 	// ConfigFile is the slash path below the install of a file Mortar writes from the settings that have a Cvar, for a

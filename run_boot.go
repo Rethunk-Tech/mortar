@@ -934,6 +934,9 @@ func (c *boot) browseConfig() error {
 		c.emit(browse.RefreshedEvent, key)
 	})
 	c.packs = &packsvc.Service{Profiles: c.profiles, Queue: c.queueSvc, Folder: func() string { return c.store.Get().PackFolder }, Categories: c.tsClient.Categories}
+	c.packs.PackageCategories = func(gameID string, names []string) (map[string][]string, error) {
+		return c.tsDriver().CachedCategories(share.SourceKeys(gameID)["thunderstore"], names)
+	}
 	c.browseSvc.ShowAdult = func() bool { return c.store.Get().ShowAdultContent }
 	c.browseSvc.Installed = c.profiles.Installed
 	c.browseSvc.Compat = func(game string) func(ctx context.Context) (smapiweb.CompatIndex, error) {

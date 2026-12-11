@@ -1384,6 +1384,11 @@ msgstr ""
 msgid "Sparkles"
 msgstr ""
 
+#. placeholder {0}: skipped.join(', ')
+#: src/profiles/ServerSettings.tsx
+msgid "Left out as client-side only: {0}"
+msgstr ""
+
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not copy the older version"
 msgstr ""

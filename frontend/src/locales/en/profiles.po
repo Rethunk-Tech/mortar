@@ -1384,6 +1384,11 @@ msgstr "Changed the tags of {name}"
 msgid "Sparkles"
 msgstr "Sparkles"
 
+#. placeholder {0}: skipped.join(', ')
+#: src/profiles/ServerSettings.tsx
+msgid "Left out as client-side only: {0}"
+msgstr "Left out as client-side only: {0}"
+
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not copy the older version"
 msgstr "Could not copy the older version"

@@ -199,6 +199,44 @@ func TestMirrorClientQueuesTheClientsPackagesIntoTheServerProfile(t *testing.T) 
 	}
 }
 
+func TestMirrorClientSkipsClientOnlyPackages(t *testing.T) {
+	cats := map[string][]string{
+		"alice-hud":    {"Client-side"},
+		"alice-both":   {"Client-side", "Server-side"},
+		"alice-server": {"Server-side"},
+	}
+	for name, tc := range map[string]struct {
+		cats    map[string][]string
+		queued  []string
+		skipped []string
+	}{
+		"client-only skipped": {cats, []string{"Alice-Both", "Alice-Server", "Alice-Plain"}, []string{"Alice-Hud"}},
+		"no category data":    {nil, []string{"Alice-Hud", "Alice-Both", "Alice-Server", "Alice-Plain"}, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var entries []profile.Entry
+			for _, n := range []string{"Alice-Hud", "Alice-Both", "Alice-Server", "Alice-Plain"} {
+				entries = append(entries, profile.Entry{Source: profile.Source{Kind: profile.KindThunderstore, Name: n, Version: "1.0.0"}})
+			}
+			ps, q := &fakeProfiles{dir: t.TempDir(), list: []profile.Profile{{ID: "c1", Name: "Crew", Entries: entries}}}, &fakeQueue{}
+			s := &Service{Profiles: ps, Queue: q, PackageCategories: func(string, []string) (map[string][]string, error) { return tc.cats, nil }}
+			res, err := s.MirrorClient(t.Context(), "valheim-server", "srv", "c1")
+			if err != nil || !slices.Equal(res.Skipped, tc.skipped) {
+				t.Fatalf("MirrorClient = %+v, %v; want skipped %v", res, err, tc.skipped)
+			}
+			var got []string
+			for _, r := range q.got {
+				got = append(got, r.Package)
+			}
+			slices.Sort(got)
+			slices.Sort(tc.queued)
+			if !slices.Equal(got, tc.queued) {
+				t.Fatalf("queued %v, want %v", got, tc.queued)
+			}
+		})
+	}
+}
+
 func TestServerSettingsFormKeepsSecretsInsideMortar(t *testing.T) {
 	ps := &fakeProfiles{dir: t.TempDir()}
 	s := &Service{Profiles: ps}

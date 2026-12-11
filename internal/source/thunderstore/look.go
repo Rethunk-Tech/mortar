@@ -166,3 +166,30 @@ func (d Driver) CachedLooks(key string, names []string) (map[string]Look, error)
 	_ = datadir.WriteJSONCompact(markPath, mark)
 	return out, nil
 }
+
+// CachedCategories returns the categories of each package named (Namespace-Name, any case) that the community's cached
+// listing holds, keyed by the lower-case name. Unlike CachedLooks it answers every call in full; it never asks the
+// network.
+func (d Driver) CachedCategories(key string, names []string) (map[string][]string, error) {
+	if !communityKey.MatchString(key) {
+		return nil, errNotStored
+	}
+	c, err := d.client("")
+	if err != nil {
+		return nil, err
+	}
+	want := map[string]bool{}
+	for _, n := range names {
+		want[strings.ToLower(n)] = true
+	}
+	out := map[string][]string{}
+	stored, err := c.Stored(context.Background(), key, func(p *tstore.Package) {
+		if id := p.ID(); want[id] {
+			out[id] = slices.Clone(p.Categories)
+		}
+	})
+	if err != nil || !stored {
+		return nil, cmp.Or(err, errNotStored)
+	}
+	return out, nil
+}

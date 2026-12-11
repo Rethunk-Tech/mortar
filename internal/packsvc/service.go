@@ -56,6 +56,9 @@ type Service struct {
 	ThunderstoreURL string
 	// Categories lists a Thunderstore community's package categories; nil means the list is unavailable.
 	Categories func(ctx context.Context, community string) ([]tstore.Category, error)
+	// PackageCategories reads the categories of the named packages (lower-case keys) of a game from the cached
+	// listing; nil, or an error, means every package is taken as meant for the server.
+	PackageCategories func(game string, names []string) (map[string][]string, error)
 
 	catMu   sync.Mutex
 	catList map[string]catEntry
@@ -69,13 +72,15 @@ func (s *Service) folder() string {
 }
 
 // Result is what MirrorClient queued. Unsupported names packages from a source Mortar cannot install a pack's package
-// from; Disabled names packages the pack switched off, which install in the profile switched off too.
+// from; Disabled names packages the pack switched off, which install in the profile switched off too; Skipped names
+// packages a server profile left out because the community marks them client-side only.
 type Result struct {
 	Game        string   `json:"game"`
 	Profile     string   `json:"profile"`
 	Queued      int      `json:"queued"`
 	Unsupported []string `json:"unsupported"`
 	Disabled    []string `json:"disabled"`
+	Skipped     []string `json:"skipped"`
 }
 
 func (s *Service) read(ctx context.Context, path string) (pack.Draft, error) {

@@ -69,6 +69,7 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
   )
   const [from, setFrom] = useState('')
   const [queued, setQueued] = useState<number | null>(null)
+  const [skipped, setSkipped] = useState<string[]>([])
   const clientGame = form?.clients ?? ''
   const { data: clients } = useLoaded(
     clientGame
@@ -112,7 +113,10 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
           disabled={from === ''}
           onClick={() =>
             MirrorClient(gameId, profileId, from)
-              .then((r) => setQueued(r.queued))
+              .then((r) => {
+                setQueued(r.queued)
+                setSkipped(r.skipped ?? [])
+              })
               .catch(reportUnexpected)
           }
         >
@@ -125,6 +129,11 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
       {queued === null ? null : (
         <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
           {t`${queued} to install.`}
+        </Typography>
+      )}
+      {skipped.length === 0 ? null : (
+        <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
+          {t`Left out as client-side only: ${skipped.join(', ')}`}
         </Typography>
       )}
     </FormSection>

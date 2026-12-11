@@ -1378,6 +1378,11 @@ msgstr "更改了 {name} 的标签"
 msgid "Sparkles"
 msgstr "闪光"
 
+#. placeholder {0}: skipped.join(', ')
+#: src/profiles/ServerSettings.tsx
+msgid "Left out as client-side only: {0}"
+msgstr ""
+
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not copy the older version"
 msgstr "无法复制较旧版本"

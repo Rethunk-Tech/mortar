@@ -12988,6 +12988,8 @@
       ],
       "server": {
         "clients": "valheim",
+        "clientOnlyCategories": ["Client-side"],
+        "serverCategories": ["Server-side"],
         "fixed": ["-batchmode", "-nographics"],
         "args": [
           {

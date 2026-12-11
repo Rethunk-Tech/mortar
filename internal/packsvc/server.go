@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/Rethunk-Tech/mortar/internal/bridge"
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
+	"github.com/Rethunk-Tech/mortar/internal/pack"
 	"github.com/Rethunk-Tech/mortar/internal/queue"
 	"github.com/Rethunk-Tech/mortar/internal/serverargs"
 )
@@ -24,10 +27,15 @@ func (s *Service) MirrorClient(ctx context.Context, serverGame, serverProfile, c
 	if err != nil {
 		return Result{}, err
 	}
-	res := Result{Game: serverGame, Profile: serverProfile, Unsupported: []string{}, Disabled: []string{}}
+	res := Result{Game: serverGame, Profile: serverProfile, Unsupported: []string{}, Disabled: []string{}, Skipped: []string{}}
+	cats := s.packageCategories(info.Server, d.Packages)
 	var reqs []queue.Request
 	for _, r := range d.Packages {
 		if bridge.IsOwnListing(r.Native) || r.Native == info.LoaderPackage() {
+			continue
+		}
+		if clientOnly(*info.Server, cats[strings.ToLower(r.Native)]) {
+			res.Skipped = append(res.Skipped, r.Native)
 			continue
 		}
 		req := queue.Request{Kind: queue.KindInstall, Game: serverGame, Profile: serverProfile, Package: r.Native, Version: r.Version, InferReason: true}
@@ -43,6 +51,33 @@ func (s *Service) MirrorClient(ctx context.Context, serverGame, serverProfile, c
 	items, err := s.Queue.Add(ctx, reqs)
 	res.Queued = len(items)
 	return res, err
+}
+
+// packageCategories reads the categories of the packages from the client game's cached listing, only for a server
+// whose catalog entry names client-only categories.
+func (s *Service) packageCategories(spec *components.ServerSpec, pkgs []pack.Ref) map[string][]string {
+	if s.PackageCategories == nil || len(spec.ClientOnlyCategories) == 0 {
+		return nil
+	}
+	names := make([]string, len(pkgs))
+	for i, p := range pkgs {
+		names[i] = p.Native
+	}
+	cats, err := s.PackageCategories(spec.Clients, names)
+	if err != nil {
+		return nil
+	}
+	return cats
+}
+
+// clientOnly is whether a package's categories include a client-only one and no server one.
+func clientOnly(spec components.ServerSpec, cats []string) bool {
+	in := func(want []string) bool {
+		return slices.ContainsFunc(cats, func(c string) bool {
+			return slices.ContainsFunc(want, func(w string) bool { return strings.EqualFold(c, w) })
+		})
+	}
+	return in(spec.ClientOnlyCategories) && !in(spec.ServerCategories)
 }
 
 // ServerSetting is one launch setting of a dedicated server profile as the settings form shows it. A secret's value
