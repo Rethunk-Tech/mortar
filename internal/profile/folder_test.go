@@ -234,3 +234,33 @@ func TestALocatedRenamedFolderMovesHomeAndDeletes(t *testing.T) {
 		}
 	}
 }
+
+// A create that fails after making the folder removes both it and the link.
+func TestCreateInRollsBackItsFolder(t *testing.T) {
+	s := newStore(t)
+	parent := t.TempDir()
+	home := filepath.Join(s.root, "stardew", "0123456789abcdef")
+	if err := os.MkdirAll(home, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.createLinked("stardew", "0123456789abcdef", parent, home); err == nil {
+		t.Fatal("a link was made over a folder")
+	}
+	if left, _ := os.ReadDir(parent); len(left) != 0 {
+		t.Errorf("the failed create left %d entries behind", len(left))
+	}
+
+	p, err := s.CreateIn("stardew", "Far", parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(s.root, "stardew", p.ID)
+	if err := removeProfileDir(dir); err != nil {
+		t.Fatal(err)
+	}
+	for _, gone := range []string{dir, filepath.Join(parent, "stardew-"+p.ID)} {
+		if _, err := os.Lstat(gone); !os.IsNotExist(err) {
+			t.Errorf("%s survived the rollback: %v", gone, err)
+		}
+	}
+}
