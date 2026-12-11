@@ -40,8 +40,14 @@ function longTasks(page: Page): Promise<number[]> {
   )
 }
 
-async function settle(page: Page) {
-  await dwell(page, SETTLE_MS)
+/** The click's render has landed once its content shows and two frames have been drawn after it. */
+async function painted(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => done()))
+      }),
+  )
 }
 
 test('every tab and settings page opens without errors or long tasks', async ({ page }) => {
@@ -57,7 +63,7 @@ test('every tab and settings page opens without errors or long tasks', async ({ 
   })
   const errors = watch(page)
   await openSeedFarm(page)
-  await settle(page)
+  await dwell(page, SETTLE_MS)
   await longTasks(page)
 
   const slow: string[] = []
@@ -65,7 +71,8 @@ test('every tab and settings page opens without errors or long tasks', async ({ 
   for (let i = 0; i < (await tabs.count()); i++) {
     const name = (await tabs.nth(i).textContent()) ?? `tab ${i}`
     await tabs.nth(i).click()
-    await settle(page)
+    await expect(page.getByRole('tabpanel').first()).toBeVisible()
+    await painted(page)
     const long = (await longTasks(page)).filter((ms) => ms > LONG_TASK_MS)
     if (long.length > 0) {
       slow.push(`${name}: ${long.join(', ')} ms`)
@@ -77,7 +84,10 @@ test('every tab and settings page opens without errors or long tasks', async ({ 
   for (let i = 0; i < (await pages.count()); i++) {
     const label = (await pages.nth(i).textContent()) ?? `page ${i}`
     await pages.nth(i).click()
-    await settle(page)
+    await painted(page)
+    if (i === (await pages.count()) - 1) {
+      await dwell(page, SETTLE_MS)
+    }
     const long = (await longTasks(page)).filter((ms) => ms > LONG_TASK_MS)
     if (long.length > 0) {
       slow.push(`Settings › ${label}: ${long.join(', ')} ms`)
