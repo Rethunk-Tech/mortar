@@ -211,6 +211,10 @@ msgstr ""
 msgid "Moving copies the whole profile, then removes the old copy, so it needs room for both. On another drive the mods are copies, not links to the shared store, so the profile takes its full size there. Stop the game first."
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Protocol"
+msgstr ""
+
 #: src/profiles/HealthDialog.tsx
 msgid "Repair all"
 msgstr ""
@@ -258,6 +262,14 @@ msgstr ""
 
 #: src/profiles/historyLabel.ts
 msgid "Changed game install"
+msgstr ""
+
+#. placeholder {0}: uploads.length
+#. placeholder {1}: formatBytes(bytes)
+#. placeholder {2}: removals.length
+#. placeholder {3}: plan.unchanged
+#: src/profiles/RemoteDeploy.tsx
+msgid "Uploaded {0} files ({1}), removed {2}, left {3} unchanged."
 msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
@@ -330,6 +342,10 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Password"
+msgstr ""
+
 #: src/profiles/store.ts
 msgid "Repaired {name}"
 msgstr ""
@@ -388,6 +404,10 @@ msgstr ""
 
 #: src/profiles/ProfilesPage.tsx
 msgid "Delete permanently"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Host"
 msgstr ""
 
 #: src/profiles/HealthDialog.tsx
@@ -469,6 +489,10 @@ msgstr ""
 msgid "Pick what to compare {name} with"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust this host?"
+msgstr ""
+
 #: src/profiles/HistoryEventRow.tsx
 msgid "Revert this mod: {detail}"
 msgstr ""
@@ -538,6 +562,7 @@ msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Cancel"
 msgstr ""
 
@@ -583,6 +608,10 @@ msgstr ""
 msgid "Profile changes will appear here."
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Test connection"
+msgstr ""
+
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 msgid "Presets already copied into profiles stay."
 msgstr ""
@@ -617,6 +646,10 @@ msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "{count, plural, one {Revert # mod?} other {Revert # mods?}}"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Copies this profile to the remote folder."
 msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
@@ -672,6 +705,14 @@ msgstr ""
 msgid "Could not open the browser"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy to host…"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Connected."
+msgstr ""
+
 #: src/profiles/HealthDialog.tsx
 msgid "Files of {name} changed outside Mortar"
 msgstr ""
@@ -722,6 +763,7 @@ msgstr ""
 msgid "Gold"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
 #: src/profiles/ServerSettings.tsx
 msgid "Saved. Type to change it."
 msgstr ""
@@ -775,6 +817,10 @@ msgstr ""
 msgid "Download missing mods"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy"
+msgstr ""
+
 #: src/profiles/historyLabel.ts
 msgid "Changed the profile"
 msgstr ""
@@ -810,6 +856,10 @@ msgstr ""
 
 #: src/profiles/store.ts
 msgid "Deleted {name}"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Hide {title}"
 msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
@@ -850,6 +900,10 @@ msgstr ""
 
 #: src/profiles/store.ts
 msgid "Could not save the open profile"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Port"
 msgstr ""
 
 #: src/profiles/CrashHintCard.tsx
@@ -921,12 +975,20 @@ msgstr ""
 msgid "Folder of {name}"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Folder on the host"
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Updated {updated} in {name} from {profile}"
 msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
 msgid "Nothing to import"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Show {title}"
 msgstr ""
 
 #: src/profiles/HealthDialog.tsx
@@ -985,6 +1047,14 @@ msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Could not read the saved change {change} from {when}"
+msgstr ""
+
+#. placeholder {0}: uploads.length
+#. placeholder {1}: formatBytes(bytes)
+#. placeholder {2}: removals.length
+#. placeholder {3}: plan.unchanged
+#: src/profiles/RemoteDeploy.tsx
+msgid "{0} to upload ({1}), {2} to remove, {3} unchanged."
 msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
@@ -1058,6 +1128,10 @@ msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Checking the profile"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy to host"
 msgstr ""
 
 #: src/profiles/CompareDialog.tsx
@@ -1179,6 +1253,10 @@ msgstr ""
 msgid "{count, plural, one {Updated # mod} other {Updated # mods}}"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Remote host"
+msgstr ""
+
 #: src/profiles/SeparateSavesRow.tsx
 msgid "Enable"
 msgstr ""
@@ -1189,6 +1267,10 @@ msgstr ""
 
 #: src/profiles/GameVersionRows.tsx
 msgid "Installs from Browse and updates pick the newest version released on or before this date. Mods from sites that list no dates are not filtered."
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Check this fingerprint with your host before you trust it."
 msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
@@ -1222,6 +1304,10 @@ msgstr ""
 
 #: src/profiles/CompareDialog.tsx
 msgid "{identical} identical"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "The host shows a different key than the one you trusted. Trust it only if you changed the host or its provider did."
 msgstr ""
 
 #: src/profiles/GameSettings.tsx
@@ -1304,8 +1390,16 @@ msgstr ""
 msgid "Borderless"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "files to remove"
+msgstr ""
+
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Add from game presets…"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "files to upload"
 msgstr ""
 
 #: src/profiles/GameSettings.tsx
@@ -1395,6 +1489,10 @@ msgstr ""
 msgid "Sparkles"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "The host's key changed"
+msgstr ""
+
 #. placeholder {0}: skipped.join(', ')
 #: src/profiles/ServerSettings.tsx
 msgid "Left out as client-side only: {0}"
@@ -1426,6 +1524,7 @@ msgstr ""
 
 #: src/profiles/EditProfileDialog.tsx
 #: src/profiles/LaunchPresetDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Save"
 msgstr ""
 
@@ -1475,6 +1574,10 @@ msgstr ""
 
 #: src/profiles/historyLabel.ts
 msgid "{count, plural, one {Changed # mod} other {Changed # mods}}"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust host"
 msgstr ""
 
 #: src/profiles/LaunchPresetDialog.tsx
@@ -1708,11 +1811,16 @@ msgstr ""
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
 #: src/profiles/ProfileFolderDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Close"
 msgstr ""
 
 #: src/profiles/restoreBackup.ts
 msgid "Install by hand: {names}"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust the new key"
 msgstr ""
 
 #: src/profiles/historyTimeline.ts
@@ -1756,12 +1864,20 @@ msgstr ""
 msgid "Removed {name}"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy this profile to a rented or remote server over SFTP or FTPS. The password stays in your keyring."
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Could not add the mods to {name}"
 msgstr ""
 
 #: src/profiles/ProfileMenu.tsx
 msgid "Switch profile"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "User name"
 msgstr ""
 
 #: src/profiles/historyLabel.ts

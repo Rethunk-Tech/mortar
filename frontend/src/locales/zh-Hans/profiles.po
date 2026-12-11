@@ -211,6 +211,10 @@ msgstr "嫩芽"
 msgid "Moving copies the whole profile, then removes the old copy, so it needs room for both. On another drive the mods are copies, not links to the shared store, so the profile takes its full size there. Stop the game first."
 msgstr "移动会先复制整个配置档，再删除旧副本，因此需要同时容纳两者的空间。在其他驱动器上，模组是副本而非指向共享存储库的链接，所以该配置档会占用其完整大小。请先停止游戏。"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Protocol"
+msgstr ""
+
 #: src/profiles/HealthDialog.tsx
 msgid "Repair all"
 msgstr "全部修复"
@@ -259,6 +263,14 @@ msgstr "新建启动预设"
 #: src/profiles/historyLabel.ts
 msgid "Changed game install"
 msgstr "已更改游戏安装位置"
+
+#. placeholder {0}: uploads.length
+#. placeholder {1}: formatBytes(bytes)
+#. placeholder {2}: removals.length
+#. placeholder {3}: plan.unchanged
+#: src/profiles/RemoteDeploy.tsx
+msgid "Uploaded {0} files ({1}), removed {2}, left {3} unchanged."
+msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Launch presets"
@@ -330,6 +342,10 @@ msgstr "显示"
 msgid "Queued"
 msgstr "已排队"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Password"
+msgstr ""
+
 #: src/profiles/store.ts
 msgid "Repaired {name}"
 msgstr "已修复 {name}"
@@ -389,6 +405,10 @@ msgstr "外观"
 #: src/profiles/ProfilesPage.tsx
 msgid "Delete permanently"
 msgstr "永久删除"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Host"
+msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Check this profile"
@@ -469,6 +489,10 @@ msgstr "仅在 {name} 中"
 msgid "Pick what to compare {name} with"
 msgstr "选择要与 {name} 比较的对象"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust this host?"
+msgstr ""
+
 #: src/profiles/HistoryEventRow.tsx
 msgid "Revert this mod: {detail}"
 msgstr "还原此模组：{detail}"
@@ -538,6 +562,7 @@ msgstr "封面图片"
 
 #: src/profiles/GameModsDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Cancel"
 msgstr "取消"
 
@@ -583,6 +608,10 @@ msgstr ""
 msgid "Profile changes will appear here."
 msgstr "配置档更改将显示在这里。"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Test connection"
+msgstr ""
+
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 msgid "Presets already copied into profiles stay."
 msgstr "已复制到配置档中的预设会保留。"
@@ -618,6 +647,10 @@ msgstr "已从游戏的 Mods 文件夹移动 {count, plural, one {# 个模组} o
 #: src/profiles/HealthDialog.tsx
 msgid "{count, plural, one {Revert # mod?} other {Revert # mods?}}"
 msgstr "{count, plural, one {还原 # 个模组？} other {还原 # 个模组？}}"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Copies this profile to the remote folder."
+msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Duplicate"
@@ -672,6 +705,14 @@ msgstr "心形"
 msgid "Could not open the browser"
 msgstr "无法打开浏览器"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy to host…"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Connected."
+msgstr ""
+
 #: src/profiles/HealthDialog.tsx
 msgid "Files of {name} changed outside Mortar"
 msgstr "{name} 的文件在 Mortar 之外被更改"
@@ -722,6 +763,7 @@ msgstr "{game} 配置"
 msgid "Gold"
 msgstr "金币"
 
+#: src/profiles/RemoteDeploy.tsx
 #: src/profiles/ServerSettings.tsx
 msgid "Saved. Type to change it."
 msgstr "已保存。输入以更改。"
@@ -775,6 +817,10 @@ msgstr "将此配置的存档单独保留"
 msgid "Download missing mods"
 msgstr "下载缺少的模组"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy"
+msgstr ""
+
 #: src/profiles/historyLabel.ts
 msgid "Changed the profile"
 msgstr "更改了配置"
@@ -811,6 +857,10 @@ msgstr "无法取消合集链接"
 #: src/profiles/store.ts
 msgid "Deleted {name}"
 msgstr "已删除 {name}"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Hide {title}"
+msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
 msgid "{count, plural, one {# failed} other {# failed}}"
@@ -851,6 +901,10 @@ msgstr "尚无配置"
 #: src/profiles/store.ts
 msgid "Could not save the open profile"
 msgstr "无法保存当前打开的配置"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Port"
+msgstr ""
 
 #: src/profiles/CrashHintCard.tsx
 msgid "named in the crash log"
@@ -921,6 +975,10 @@ msgstr "编辑了 {name} 的设置"
 msgid "Folder of {name}"
 msgstr "{name} 的文件夹"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Folder on the host"
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Updated {updated} in {name} from {profile}"
 msgstr "已从 {profile} 更新 {name} 中的 {updated}"
@@ -928,6 +986,10 @@ msgstr "已从 {profile} 更新 {name} 中的 {updated}"
 #: src/profiles/GameModsDialog.tsx
 msgid "Nothing to import"
 msgstr "没有可导入的内容"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Show {title}"
+msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Revert"
@@ -986,6 +1048,14 @@ msgstr "使用默认"
 #: src/profiles/HealthDialog.tsx
 msgid "Could not read the saved change {change} from {when}"
 msgstr "无法读取 {when} 保存的更改 {change}"
+
+#. placeholder {0}: uploads.length
+#. placeholder {1}: formatBytes(bytes)
+#. placeholder {2}: removals.length
+#. placeholder {3}: plan.unchanged
+#: src/profiles/RemoteDeploy.tsx
+msgid "{0} to upload ({1}), {2} to remove, {3} unchanged."
+msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
 msgid "Import"
@@ -1059,6 +1129,10 @@ msgstr "没有配置"
 #: src/profiles/HealthDialog.tsx
 msgid "Checking the profile"
 msgstr "正在检查配置"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy to host"
+msgstr ""
 
 #: src/profiles/CompareDialog.tsx
 msgid "{onlyA} only in {name}"
@@ -1179,6 +1253,10 @@ msgstr "编辑…"
 msgid "{count, plural, one {Updated # mod} other {Updated # mods}}"
 msgstr "{count, plural, one {已更新 # 个模组} other {已更新 # 个模组}}"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Remote host"
+msgstr ""
+
 #: src/profiles/SeparateSavesRow.tsx
 msgid "Enable"
 msgstr "启用"
@@ -1190,6 +1268,10 @@ msgstr "已将 {profile} 中的 {added} 添加到 {name}"
 #: src/profiles/GameVersionRows.tsx
 msgid "Installs from Browse and updates pick the newest version released on or before this date. Mods from sites that list no dates are not filtered."
 msgstr "从“浏览”安装和更新时，会选择在此日期或之前发布的最新版本。来自未列出日期的站点的模组不会被筛选。"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Check this fingerprint with your host before you trust it."
+msgstr ""
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Set as default"
@@ -1223,6 +1305,10 @@ msgstr "创建配置以管理一组模组。"
 #: src/profiles/CompareDialog.tsx
 msgid "{identical} identical"
 msgstr "{identical} 个相同"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "The host shows a different key than the one you trusted. Trust it only if you changed the host or its provider did."
+msgstr ""
 
 #: src/profiles/GameSettings.tsx
 msgid "Zoom ({zoomLevel}%)"
@@ -1304,9 +1390,17 @@ msgstr "{count, plural, one {已将 # 个模组标记为隐式} other {已将 # 
 msgid "Borderless"
 msgstr "无边框"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "files to remove"
+msgstr ""
+
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Add from game presets…"
 msgstr "从游戏预设添加…"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "files to upload"
+msgstr ""
 
 #: src/profiles/GameSettings.tsx
 msgid "Copy from profile…"
@@ -1395,6 +1489,10 @@ msgstr "更改了 {name} 的标签"
 msgid "Sparkles"
 msgstr "闪光"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "The host's key changed"
+msgstr ""
+
 #. placeholder {0}: skipped.join(', ')
 #: src/profiles/ServerSettings.tsx
 msgid "Left out as client-side only: {0}"
@@ -1426,6 +1524,7 @@ msgstr "模组"
 
 #: src/profiles/EditProfileDialog.tsx
 #: src/profiles/LaunchPresetDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Save"
 msgstr "保存"
 
@@ -1476,6 +1575,10 @@ msgstr "已裁剪历史记录，丢弃 {count, plural, one {# 项较早的更改
 #: src/profiles/historyLabel.ts
 msgid "{count, plural, one {Changed # mod} other {Changed # mods}}"
 msgstr "{count, plural, one {已更改 # 个模组} other {已更改 # 个模组}}"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust host"
+msgstr ""
 
 #: src/profiles/LaunchPresetDialog.tsx
 msgid "Follow the setting"
@@ -1708,12 +1811,17 @@ msgstr "将在服务器下次启动时应用。密码保留在此配置的文件
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
 #: src/profiles/ProfileFolderDialog.tsx
+#: src/profiles/RemoteDeploy.tsx
 msgid "Close"
 msgstr "关闭"
 
 #: src/profiles/restoreBackup.ts
 msgid "Install by hand: {names}"
 msgstr "手动安装：{names}"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "Trust the new key"
+msgstr ""
 
 #: src/profiles/historyTimeline.ts
 msgid "{count, plural, one {Removed # mod} other {Removed # mods}}"
@@ -1756,6 +1864,10 @@ msgstr "比较两个…"
 msgid "Removed {name}"
 msgstr "已移除 {name}"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Deploy this profile to a rented or remote server over SFTP or FTPS. The password stays in your keyring."
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Could not add the mods to {name}"
 msgstr "无法将模组添加到 {name}"
@@ -1763,6 +1875,10 @@ msgstr "无法将模组添加到 {name}"
 #: src/profiles/ProfileMenu.tsx
 msgid "Switch profile"
 msgstr "切换配置"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "User name"
+msgstr ""
 
 #: src/profiles/historyLabel.ts
 msgid "Installed {name} although the antivirus flagged it: {detail}"

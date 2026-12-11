@@ -6,6 +6,7 @@ import { flatpakSdkCases } from './flatpakSdkCase.ts'
 import { flowCases } from './flowCases.ts'
 import { menuCases } from './menuCases.ts'
 import { noProjectCodeCases } from './noProjectCodeCases.ts'
+import { remoteDeployCases } from './remoteDeployCase.ts'
 import type { Case } from './render-budget.ts'
 import type { Helpers } from './renderCases.ts'
 import { closeAll, openGame, thunderstoreVisit } from './renderProfile.ts'
@@ -428,6 +429,7 @@ export function dialogCases(h: Helpers): Case[] {
     ...toolAndWizardCases(kit),
     ...stubbedCases(kit),
     ...uploadDialogCases(kit),
+    ...remoteDeployCases(kit),
     ...noProjectCodeCases(kit),
     ...flatpakSdkCases(kit),
     ...stateCases(kit, h.tabs, h.tab),

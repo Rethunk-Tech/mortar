@@ -12,6 +12,7 @@ import { FormSection, SelectField, TextInput } from '../shell/dialog/FormDialog.
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { listProfiles } from './listProfiles.ts'
+import { RemoteHostSection } from './RemoteDeploy.tsx'
 import { serverFieldChanged, serverFieldError } from './serverForm.ts'
 
 function ServerField({
@@ -88,54 +89,57 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
   const save = (id: string, value: string) =>
     SetServerSetting(gameId, profileId, id, value).then(reload).catch(reportUnexpected)
   return (
-    <FormSection
-      title={t`Server`}
-      description={t`Applied the next time the server starts. The password stays in this profile's folder.`}
-    >
-      {(form.settings ?? []).map((s) => (
-        <ServerField
-          key={`${s.id}:${s.value}:${s.set}`}
-          setting={s}
-          onSave={(v) => save(s.id, v)}
-        />
-      ))}
-      <Box sx={{ display: 'flex', gap: space.gap, alignItems: 'flex-end' }}>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <SelectField label={t`Use mods from…`} value={from} onChange={setFrom}>
-            {clients.map((c) => (
-              <MenuItem key={c.id} value={c.id}>
-                {c.name}
-              </MenuItem>
-            ))}
-          </SelectField>
+    <>
+      <FormSection
+        title={t`Server`}
+        description={t`Applied the next time the server starts. The password stays in this profile's folder.`}
+      >
+        {(form.settings ?? []).map((s) => (
+          <ServerField
+            key={`${s.id}:${s.value}:${s.set}`}
+            setting={s}
+            onSave={(v) => save(s.id, v)}
+          />
+        ))}
+        <Box sx={{ display: 'flex', gap: space.gap, alignItems: 'flex-end' }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <SelectField label={t`Use mods from…`} value={from} onChange={setFrom}>
+              {clients.map((c) => (
+                <MenuItem key={c.id} value={c.id}>
+                  {c.name}
+                </MenuItem>
+              ))}
+            </SelectField>
+          </Box>
+          <Button
+            disabled={from === ''}
+            onClick={() =>
+              MirrorClient(gameId, profileId, from)
+                .then((r) => {
+                  setQueued(r.queued)
+                  setSkipped(r.skipped ?? [])
+                })
+                .catch(reportUnexpected)
+            }
+          >
+            {t`Use mods`}
+          </Button>
         </Box>
-        <Button
-          disabled={from === ''}
-          onClick={() =>
-            MirrorClient(gameId, profileId, from)
-              .then((r) => {
-                setQueued(r.queued)
-                setSkipped(r.skipped ?? [])
-              })
-              .catch(reportUnexpected)
-          }
-        >
-          {t`Use mods`}
-        </Button>
-      </Box>
-      <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary', mt: -1 }}>
-        {t`Queues the mods of a ${{ clientName: form.clientName }} profile into this server profile.`}
-      </Typography>
-      {queued === null ? null : (
-        <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
-          {t`${queued} to install.`}
+        <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary', mt: -1 }}>
+          {t`Queues the mods of a ${{ clientName: form.clientName }} profile into this server profile.`}
         </Typography>
-      )}
-      {skipped.length === 0 ? null : (
-        <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
-          {t`Left out as client-side only: ${skipped.join(', ')}`}
-        </Typography>
-      )}
-    </FormSection>
+        {queued === null ? null : (
+          <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
+            {t`${queued} to install.`}
+          </Typography>
+        )}
+        {skipped.length === 0 ? null : (
+          <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
+            {t`Left out as client-side only: ${skipped.join(', ')}`}
+          </Typography>
+        )}
+      </FormSection>
+      <RemoteHostSection gameId={gameId} profileId={profileId} />
+    </>
   )
 }
