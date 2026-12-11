@@ -1842,7 +1842,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261207092506-5fc685c84086
+github.com/google/pprof@v0.0.0-20261211003111-86669d442c0a
 licence: Apache-2.0
 https://github.com/google/pprof
 
@@ -2879,7 +2879,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/ncruces/go-strftime@v1.2.0
+github.com/ncruces/go-strftime@v1.2.1
 licence: MIT
 https://github.com/ncruces/go-strftime
 
@@ -4883,7 +4883,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-Go standard library go1.27.4
+Go standard library go1.27.5
 licence: BSD-3-Clause
 https://go.dev/
 

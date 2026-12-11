@@ -1,6 +1,6 @@
 module github.com/Rethunk-Tech/mortar
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/Rethunk-Tech/go-archive v0.3.2
@@ -39,7 +39,7 @@ require (
 	github.com/Totative/go-keyring v0.3.0
 	github.com/andybalholm/brotli v1.3.0
 	github.com/godbus/dbus/v5 v5.2.4
-	github.com/google/pprof v0.0.0-20261207092506-5fc685c84086
+	github.com/google/pprof v0.0.0-20261211003111-86669d442c0a
 	github.com/hashicorp/mdns v1.0.7
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/syndtr/goleveldb v1.0.1-0.20220721030215-126854af5e6d
@@ -80,7 +80,7 @@ require (
 	github.com/miekg/dns v1.1.74 // indirect
 	github.com/minio/crc64nvme v1.1.1 // indirect
 	github.com/minio/md5-simd v1.1.2 // indirect
-	github.com/ncruces/go-strftime v1.2.0 // indirect
+	github.com/ncruces/go-strftime v1.2.1 // indirect
 	github.com/philhofer/fwd v1.2.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.35 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
