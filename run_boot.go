@@ -1312,6 +1312,7 @@ func (c *boot) catalogRefresh(ctx context.Context) error {
 				return
 			}
 		}
+		inUse := game.CatalogSerial()
 		start := time.Now()
 		m, err := c.componentClient.Load(ctx, c.modMeta, updateKey)
 		slog.Info("catalog: checked", "serial", m.Serial, "took", since(start))
@@ -1326,6 +1327,9 @@ func (c *boot) catalogRefresh(ctx context.Context) error {
 			return
 		}
 		_ = safefs.Remove(failurePath)
+		if m.Serial == inUse {
+			return
+		}
 		// What was built from the startup catalog follows the fetched one: save layouts, problems checked against it,
 		// a newer bridge than the one synced from the bundled copy, package looks, and the window's game list.
 		if err := c.savesSvc.Reload(); err != nil {
