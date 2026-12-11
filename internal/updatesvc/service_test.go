@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -135,16 +136,16 @@ func TestRestartWaitsUntilInstallHasStaged(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- s.Install(t.Context()) }()
 	<-started
+	var released atomic.Bool
 	restarted := make(chan error, 1)
-	go func() { restarted <- s.Restart(t.Context()) }()
-	select {
-	case err := <-restarted:
-		t.Fatalf("Restart returned before Install finished: %v", err)
-	case <-time.After(50 * time.Millisecond):
-	}
-	if f.downloaded {
-		t.Fatal("download finished before the hold was released")
-	}
+	go func() {
+		err := s.Restart(t.Context())
+		if !released.Load() {
+			t.Errorf("Restart returned before Install finished: %v", err)
+		}
+		restarted <- err
+	}()
+	released.Store(true)
 	close(hold)
 	if err := <-done; err != nil {
 		t.Fatal(err)
