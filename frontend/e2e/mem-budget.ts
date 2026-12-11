@@ -5,6 +5,7 @@ import { chromium, type Page } from '@playwright/test'
 import { openProfile } from './app.ts'
 import { browserBreakdown, goBreakdown } from './mem-breakdown.ts'
 import { browserRoot, cpuSeconds, MIB, pssKiB, sample, serverPid, tree } from './mem-proc.ts'
+import { untilPageQuiet, untilSteady } from './mem-wait.ts'
 import { destroySandbox, prepareRunSandbox, sandboxPort, selftest, serverEnv } from './sandbox.ts'
 
 // Measures the memory Mortar holds while it does its heaviest work: peak PSS of the Go server's process tree and of the
@@ -30,7 +31,6 @@ const BROWSE_QUERY = process.env.MORTAR_MEM_QUERY ?? 'content'
 const SCROLLS = 5
 const SCROLL_STEP_PX = 4000
 const SCROLL_WAIT_MS = 1200
-const SETTLE_MS = 3000
 // Enough wheel steps to pass every Game Selection row of a 280-game catalog (168 px each) quickly.
 const GAME_SCROLLS = 70
 const GAME_SCROLL_PX = 800
@@ -113,7 +113,7 @@ async function browserHeap(page: Page, scenario: string, browserPid: number): Pr
     // A critical pressure notice makes Chromium drop its reclaimable caches (decoded images, resource cache), so what
     // remains is memory the page itself holds.
     await cdp.send('Memory.simulatePressureNotification', { level: 'critical' })
-    await Bun.sleep(SETTLE_MS)
+    await untilSteady(web)
     const purged = web()
     return `Browser PSS ${held.toFixed(0)} MiB, ${purged.toFixed(0)} MiB after a pressure purge. ${await domStats(page)} JS heap after GC: ${(usedSize / MIB / 1024).toFixed(0)} MiB used of ${(totalSize / MIB / 1024).toFixed(0)} MiB.${saved}`
   } finally {
@@ -193,8 +193,14 @@ function pickProfile(): Profile {
   if (named) {
     return named
   }
-  const mods = (r: { id: string }) => cli('mods', 'stardew', r.id).stdout.split('\n').length
-  const best = rows.reduce((a, b) => (mods(b) > mods(a) ? b : a), rows[0] ?? { id: '', name: '' })
+  const counted = rows.map((row) => ({
+    row,
+    mods: cli('mods', 'stardew', row.id).stdout.split('\n').length,
+  }))
+  const best = counted.reduce((a, b) => (b.mods > a.mods ? b : a), counted[0])?.row ?? {
+    id: '',
+    name: '',
+  }
   if (!best.id) {
     throw new Error('the sandbox has no Stardew Valley profile')
   }
@@ -277,7 +283,7 @@ const scenarios: Scenario[] = [
     async run(page) {
       await page.getByRole('tab', { name: 'Browse' }).click()
       await page.getByRole('textbox').first().fill(BROWSE_QUERY)
-      await Bun.sleep(SETTLE_MS)
+      await untilPageQuiet(page)
       for (let n = 1; n <= SCROLLS; n++) {
         cli('browse', 'stardew', BROWSE_QUERY, '--source', 'all', '--page', String(n))
         await page.mouse.move(700, 500)
@@ -298,7 +304,7 @@ const scenarios: Scenario[] = [
       if (r.status !== 0) {
         throw new Error(`install failed: ${r.stderr || r.stdout}`)
       }
-      await Bun.sleep(SETTLE_MS)
+      await untilPageQuiet(page)
     },
   },
   {
@@ -309,7 +315,7 @@ const scenarios: Scenario[] = [
       if (r.status !== 0 && r.status !== 3) {
         throw new Error(`problems failed: ${r.stderr || r.stdout}`)
       }
-      await Bun.sleep(SETTLE_MS)
+      await untilPageQuiet(page)
     },
   },
   {
@@ -330,13 +336,13 @@ const scenarios: Scenario[] = [
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: /^(Switch game|Choose a game)/ }).click()
       await page.getByRole('menuitem', { name: 'All games' }).click()
-      await Bun.sleep(SETTLE_MS)
+      await untilPageQuiet(page)
       for (let n = 0; n < GAME_SCROLLS; n++) {
         await page.mouse.move(700, 500)
         await page.mouse.wheel(0, GAME_SCROLL_PX)
         await Bun.sleep(GAME_SCROLL_WAIT_MS)
       }
-      await Bun.sleep(SETTLE_MS)
+      await untilPageQuiet(page)
     },
   },
 ]
