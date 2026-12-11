@@ -10,6 +10,7 @@ import (
 
 	ga "github.com/Rethunk-Tech/go-archive"
 	"github.com/Rethunk-Tech/go-modmanagers/gale"
+	"github.com/Rethunk-Tech/go-modmanagers/galefile"
 	"github.com/Rethunk-Tech/go-modmanagers/r2modman"
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/deps"
@@ -152,5 +153,5 @@ func GaleDataDirs(extra string) []string {
 // IsManagerFolder reports a folder r2modman or Gale could keep its data in: Gale's database, or r2modman's per-game
 // folders each holding profiles.
 func IsManagerFolder(dir string) bool {
-	return gale.HasDatabase(dir) || r2modman.IsDataFolder(dir)
+	return galefile.HasDatabase(dir) || r2modman.IsDataFolder(dir)
 }

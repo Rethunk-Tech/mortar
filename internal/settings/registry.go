@@ -8,8 +8,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Rethunk-Tech/go-modmanagers/galefile"
+	"github.com/Rethunk-Tech/go-modmanagers/r2modman"
 	"github.com/Rethunk-Tech/go-safefs"
-	"github.com/Rethunk-Tech/mortar/internal/pack"
 )
 
 // Pref scopes: app (global), source (ScopeSource), loader (ScopeLoader), game (under Settings.Games[gameID]) and profile overrides.
@@ -876,7 +877,7 @@ func packFolderPref() pref {
 		spec: PrefSpec{Key: "packFolder", Scope: ScopeApp, Type: TypeString},
 		get:  func(s Settings, _ string) string { return s.PackFolder },
 		set: func(s *Settings, _, raw string) error {
-			if raw != "" && !pack.IsManagerFolder(raw) {
+			if raw != "" && !(galefile.HasDatabase(raw) || r2modman.IsDataFolder(raw)) {
 				return fmt.Errorf("%s has no r2modman or Gale data", raw)
 			}
 			s.PackFolder = raw
