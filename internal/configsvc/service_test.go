@@ -14,6 +14,8 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/modconfig"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
+	"github.com/Rethunk-Tech/mortar/internal/testenv"
+	"github.com/Rethunk-Tech/mortar/internal/testenv/modfixture"
 )
 
 type fakeProfiles struct {
@@ -67,6 +69,34 @@ func (fakeProfiles) PluginGUIDs(_, _ string, id mod.ID) []string {
 		return []string{"com.fixture.plugin"}
 	}
 	return nil
+}
+
+func BenchmarkSchema(b *testing.B) {
+	testfs.DataHome(b)
+	_, profiles := testenv.Stores(b)
+	shape := modfixture.Real
+	shape.FilesMedian, shape.FilesSpread = 1, 0
+	shape.PatchesMedian, shape.PatchesSpread = 1, 0
+	id := modfixture.Profile(b, profiles, shape)
+	mods, err := profiles.UserMods("stardew", id)
+	if err != nil || len(mods) == 0 {
+		b.Fatalf("mods: %v", err)
+	}
+	modID := mods[0].ID
+	folder, err := profiles.ModFolder("stardew", id, "", modID)
+	if err != nil {
+		b.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, "config.json"), []byte(`{"Speed":2}`), 0o600); err != nil {
+		b.Fatal(err)
+	}
+	s := &Service{Profiles: profiles}
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := s.Schema("stardew", id, string(modID), "config.json"); err != nil {
+			b.Fatal(err)
+		}
+	}
 }
 
 func TestFilesOfAPackageAreItsPluginsConfigs(t *testing.T) {
