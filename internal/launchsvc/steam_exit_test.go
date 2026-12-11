@@ -90,7 +90,7 @@ func TestASteamRunClosesOnceTheGameIsGone(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 			svc, g := steamRun(t, c.timedOutFirst, c.exits, c.waitFails)
-			time.Sleep(3 * pollEvery)
+			waitPolls(t, svc, 3)
 			if st := svc.current(g); st.State != Running {
 				t.Fatalf("the game still runs, state = %+v", st)
 			}

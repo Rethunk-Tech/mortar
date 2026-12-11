@@ -51,6 +51,9 @@ func (s *Service) followRunning(ctx context.Context, g game.Game) {
 			return
 		case <-tick.C:
 		}
+		if s.polled != nil {
+			s.polled()
+		}
 		st := s.current(g)
 		if st.State == Idle {
 			return

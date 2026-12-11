@@ -167,8 +167,8 @@ func TestFollowRunningAnnouncesTheSceneAndStopsWhenTheRunEnds(t *testing.T) {
 }
 
 func TestFollowRunningEmitsNothingWhileTheCompanionDoesNotAnswer(t *testing.T) {
-	_, _, cancel, events, done := followFixture(t, "")
-	time.Sleep(3 * pollEvery)
+	svc, _, cancel, events, done := followFixture(t, "")
+	waitPolls(t, svc, 3)
 	select {
 	case run := <-events:
 		t.Fatalf("emitted %+v with no companion to ask", run)

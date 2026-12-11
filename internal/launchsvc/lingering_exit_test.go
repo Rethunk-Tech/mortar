@@ -33,7 +33,7 @@ func TestARunStaysOpenWhileTheCrashedGameProcessLingers(t *testing.T) {
 
 	go svc.finishWait(g, launch.Exit{Code: 3221225477})
 	for range 5 {
-		time.Sleep(pollEvery)
+		waitPolls(t, svc, 1)
 		if st := svc.current(g); st.State != Running || st.Profile != a.ID || purged.Load() {
 			t.Fatalf("the run ended while the game process was alive: %+v, purged %v", st, purged.Load())
 		}

@@ -180,6 +180,9 @@ type Service struct {
 	settings *settings.Store
 	profiles *profile.Store
 	procDir  string
+	// polled, when set, is called after each process scan and at the start of each live-companion round; tests count them to know a loop
+	// has run without sleeping.
+	polled func()
 	dataDir  func() (string, error)
 
 	mu       sync.Mutex
@@ -504,6 +507,9 @@ func sinceOr(t time.Time) int64 {
 // gameProcs are the running processes of g's install.
 func (s *Service) gameProcs(g game.Game) ([]gameproc.Process, error) {
 	ps, err := gameproc.Processes(s.procDir, game.ProcessNames(g)...)
+	if s.polled != nil {
+		defer s.polled()
+	}
 	if err != nil {
 		return nil, err
 	}
