@@ -2,7 +2,7 @@ import type { I18n } from '@lingui/core'
 import { msg, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Checkbox, Skeleton } from '@mui/material'
-import { type ReactNode, useCallback, useState } from 'react'
+import { memo, type ReactNode, useCallback, useState } from 'react'
 import type { Preview } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/datasvc/models.ts'
 import {
   Cleanup,
@@ -187,6 +187,39 @@ function useCleanupData(open: boolean) {
   }
 }
 
+// Memoised with a stable `toggle`, so one click redraws the clicked row.
+function StoreItem({
+  s,
+  checked,
+  toggle,
+  older,
+}: {
+  s: Sel
+  checked: boolean
+  toggle: (id: string, on: boolean) => void
+  older: boolean
+}) {
+  const { t, i18n } = useLingui()
+  let detail: ReactNode = older ? t`a newer copy is kept` : ''
+  if (!older && s.item.lastUsed) {
+    detail = <When value={s.item.lastUsed} />
+  }
+  return (
+    <Row
+      checked={checked}
+      onToggle={(on) => toggle(s.id, on)}
+      title={
+        s.item.version
+          ? `${itemName(i18n, s.game, s.item)} ${s.item.version}`
+          : itemName(i18n, s.game, s.item)
+      }
+      detail={detail}
+      size={s.item.size}
+    />
+  )
+}
+const ItemRow = memo(StoreItem)
+
 function CleanupBody({
   store,
   leftovers,
@@ -210,20 +243,6 @@ function CleanupBody({
   }
   const items = [...store.unused, ...store.older]
   const allIds = [...items.map((s) => s.id), ...leftovers.map((g) => g.kind)]
-  const itemRow = (s: Sel, detail: ReactNode) => (
-    <Row
-      key={s.id}
-      checked={picked.has(s.id)}
-      onToggle={(on) => toggle(s.id, on)}
-      title={
-        s.item.version
-          ? `${itemName(i18n, s.game, s.item)} ${s.item.version}`
-          : itemName(i18n, s.game, s.item)
-      }
-      detail={detail}
-      size={s.item.size}
-    />
-  )
   const sum = (rows: Sel[]) => rows.reduce((n, s) => n + s.item.size, 0)
   if (allIds.length === 0) {
     return (
@@ -243,14 +262,16 @@ function CleanupBody({
       />
       {store.unused.length > 0 ? (
         <Section title={t`Mods no profile uses`} total={sum(store.unused)}>
-          {store.unused.map((s) =>
-            itemRow(s, s.item.lastUsed ? <When value={s.item.lastUsed} /> : ''),
-          )}
+          {store.unused.map((s) => (
+            <ItemRow key={s.id} s={s} checked={picked.has(s.id)} toggle={toggle} older={false} />
+          ))}
         </Section>
       ) : null}
       {store.older.length > 0 ? (
         <Section title={t`Older copies of the same mod`} total={sum(store.older)}>
-          {store.older.map((s) => itemRow(s, t`a newer copy is kept`))}
+          {store.older.map((s) => (
+            <ItemRow key={s.id} s={s} checked={picked.has(s.id)} toggle={toggle} older={true} />
+          ))}
         </Section>
       ) : null}
       {leftovers.length > 0 ? (
@@ -291,16 +312,19 @@ function CleanupDialog({
     setPicked(new Set())
     onClose()
   }
-  const toggle = (id: string, on: boolean) =>
-    setPicked((cur) => {
-      const next = new Set(cur)
-      if (on) {
-        next.add(id)
-      } else {
-        next.delete(id)
-      }
-      return next
-    })
+  const toggle = useCallback(
+    (id: string, on: boolean) =>
+      setPicked((cur) => {
+        const next = new Set(cur)
+        if (on) {
+          next.add(id)
+        } else {
+          next.delete(id)
+        }
+        return next
+      }),
+    [],
+  )
   const chosenItems = items.filter((s) => picked.has(s.id))
   const chosenLeftovers = leftovers.filter((g) => picked.has(g.kind))
   const bytes =
