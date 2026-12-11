@@ -138,6 +138,7 @@ export class Backend {
     return {
       'profile.List': ([game], recorded) => p.list(str(game), recorded()),
       'profile.Create': ([game, name]) => p.create(str(game), str(name)),
+      'profile.CreateIn': ([game, name]) => p.create(str(game), str(name)),
       'profile.Duplicate': ([game, id]) => {
         const from = p.byId(str(id))
         return p.add(str(game), from, `${str(from?.name)} (copy)`, str(id))
