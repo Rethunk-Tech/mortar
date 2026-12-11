@@ -26,3 +26,10 @@ test('a game the system will not let Mortar end gets its own wording, not the st
   toastError('Could not save', new Error('[permission] open settings.json'))
   expect(last()?.action?.label).toBe('Open storage settings')
 })
+
+test('a signed-out or outdated failure offers the fix its text names, even with a retry', () => {
+  toastError('Could not load', new Error('[signed_out] revoked'), { retry: () => null })
+  expect(last()?.action?.label).toBe('Open accounts')
+  toastError('Could not open', new Error('[outdated] newer'), { retry: () => null })
+  expect(last()?.action?.label).toBe('Check for updates')
+})

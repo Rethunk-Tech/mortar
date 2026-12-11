@@ -91,6 +91,12 @@ function nextStep(e: unknown, retry: (() => unknown) | undefined, log: LogSource
   if (kind === 'permission' || kind === 'disk_full') {
     return { label: i18n._(msg`Open storage settings`), run: () => openSettings('storage') }
   }
+  if (kind === 'signed_out') {
+    return { label: i18n._(msg`Open accounts`), run: () => openSettings('accounts') }
+  }
+  if (kind === 'outdated') {
+    return { label: i18n._(msg`Check for updates`), run: () => openSettings('updates') }
+  }
   if (retry !== undefined) {
     return { label: i18n._(msg`Retry`), run: retry }
   }
