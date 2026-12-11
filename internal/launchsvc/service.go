@@ -221,7 +221,7 @@ type Service struct {
 	// Starter starts launch plans; tests replace its runner and lookups.
 	Starter game.Starter
 	// WaitPID waits for a game process Mortar did not start (Steam relay). Tests replace it.
-	WaitPID  func(pid int) (launch.Exit, error)
+	WaitPID func(pid int) (launch.Exit, error)
 	// OnLaunching is called as a launch begins, so a cached busy answer elsewhere is dropped; main sets it.
 	OnLaunching func()
 	stopping    map[string]bool
