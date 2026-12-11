@@ -54,6 +54,16 @@ type RemoteTrust struct {
 	Changed     bool   `json:"changed"`
 }
 
+// RemoteProgressEvent carries RemoteProgress while DeployRemote runs.
+const RemoteProgressEvent = "remotedeploy:progress"
+
+// RemoteProgress is the files finished of the total and the one just finished.
+type RemoteProgress struct {
+	Done  int    `json:"done"`
+	Total int    `json:"total"`
+	Path  string `json:"path"`
+}
+
 // RemoteOutcome is the answer to a test, preview or deploy: Trust is set when the host is not trusted yet and nothing
 // else was done; otherwise Plan says what would change or did.
 type RemoteOutcome struct {
@@ -178,6 +188,10 @@ func (s *Service) DeployRemote(_ context.Context, gameID, profileID string) (Rem
 	if err != nil {
 		return RemoteOutcome{}, err
 	}
-	plan, err := remotedeploy.Deploy(cfg, dir, nil)
+	plan, err := remotedeploy.Deploy(cfg, dir, func(done, total int, path string) {
+		if s.App != nil {
+			s.App.Emit(RemoteProgressEvent, RemoteProgress{Done: done, Total: total, Path: path})
+		}
+	})
 	return remoteRun(err, plan)
 }

@@ -170,8 +170,8 @@ func Preview(cfg Config, dir string) (Plan, error) {
 
 // Deploy uploads each new or changed file under a temporary name and renames it into place, removes the files the
 // previous manifest listed that are gone locally, and writes the new manifest last. progress gets the files done and
-// the total.
-func Deploy(cfg Config, dir string, progress func(done, total int)) (Plan, error) {
+// the total, and the path just finished.
+func Deploy(cfg Config, dir string, progress func(done, total int, path string)) (Plan, error) {
 	s, err := open(cfg, dir)
 	if err != nil {
 		return Plan{}, err
@@ -179,10 +179,10 @@ func Deploy(cfg Config, dir string, progress func(done, total int)) (Plan, error
 	defer func() { _ = s.r.close() }()
 	total := len(s.plan.Uploads) + len(s.plan.Removals)
 	done := 0
-	step := func() {
+	step := func(path string) {
 		done++
 		if progress != nil {
-			progress(done, total)
+			progress(done, total, path)
 		}
 	}
 	if err := s.r.mkdirAll(cfg.Path); err != nil {
@@ -200,13 +200,13 @@ func Deploy(cfg Config, dir string, progress func(done, total int)) (Plan, error
 		if err := s.upload(s.local[u.Path].path, dst); err != nil {
 			return Plan{}, fmt.Errorf("uploading %s: %w", u.Path, err)
 		}
-		step()
+		step(u.Path)
 	}
 	for _, p := range s.plan.Removals {
 		if err := s.r.remove(joinRemote(cfg.Path, p)); err != nil && !isNotExist(err) {
 			return Plan{}, fmt.Errorf("removing %s: %w", p, err)
 		}
-		step()
+		step(p)
 	}
 	m := Manifest{Version: 1, Files: make(map[string]Entry, len(s.local))}
 	for p, f := range s.local {

@@ -189,8 +189,13 @@ func TestDeployBothProtocols(t *testing.T) {
 			if exists(filepath.Join(root, "a.txt")) {
 				t.Fatal("preview wrote to the host")
 			}
-			if _, err := Deploy(cfg, local, nil); err != nil {
+			var done, total int
+			var last string
+			if _, err := Deploy(cfg, local, func(d, tot int, path string) { done, total, last = d, tot, path }); err != nil {
 				t.Fatal(err)
+			}
+			if done != 2 || total != 2 || last == "" {
+				t.Fatalf("progress ended at %d of %d (%q)", done, total, last)
 			}
 			if b, _ := readFile(filepath.Join(root, "sub", "b.txt")); string(b) != "B1" {
 				t.Fatalf("b = %q", b)

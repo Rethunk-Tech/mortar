@@ -493,6 +493,13 @@ msgstr ""
 msgid "Trust this host?"
 msgstr ""
 
+#. placeholder {0}: progress.done
+#. placeholder {1}: progress.total
+#. placeholder {2}: progress.path
+#: src/profiles/RemoteDeploy.tsx
+msgid "{0} of {1}: {2}"
+msgstr ""
+
 #: src/profiles/HistoryEventRow.tsx
 msgid "Revert this mod: {detail}"
 msgstr ""

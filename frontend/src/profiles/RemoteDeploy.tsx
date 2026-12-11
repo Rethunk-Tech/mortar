@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, LinearProgress, MenuItem, Typography } from '@mui/material'
 import { useLoaded } from '@rethunk/react-load-hooks'
+import { Events } from '@wailsio/runtime'
 import { useEffect, useState } from 'react'
 import type {
   RemoteForm,
@@ -108,6 +109,9 @@ function DeployDialog({
   const [phase, setPhase] = useState<Phase>('loading')
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState('')
+  const [progress, setProgress] = useState<{ done: number; total: number; path: string } | null>(
+    null,
+  )
   const settle = (o: RemoteOutcome, next: Phase, retry: () => void) => {
     if (o.trust) {
       onClose()
@@ -121,6 +125,13 @@ function DeployDialog({
     setError(e instanceof Error ? e.message : String(e))
     setPhase('ready')
   }
+  useEffect(
+    () =>
+      Events.On('remotedeploy:progress', (e) =>
+        setProgress(e.data as NonNullable<typeof progress>),
+      ),
+    [],
+  )
   const load = () => {
     setPhase('loading')
     PreviewRemote(gameId, profileId)
@@ -134,6 +145,7 @@ function DeployDialog({
   const bytes = uploads.reduce((n, f) => n + f.size, 0)
   const deploy = () => {
     setPhase('deploying')
+    setProgress(null)
     setError('')
     DeployRemote(gameId, profileId)
       .then((o) => settle(o, 'done', deploy))
@@ -163,7 +175,20 @@ function DeployDialog({
       }
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: space.gap }}>
-        {phase === 'loading' || phase === 'deploying' ? <LinearProgress /> : null}
+        {phase === 'loading' ? <LinearProgress /> : null}
+        {phase === 'deploying' ? (
+          <>
+            <LinearProgress
+              variant={progress ? 'determinate' : 'indeterminate'}
+              value={progress && progress.total > 0 ? (100 * progress.done) / progress.total : 0}
+            />
+            {progress ? (
+              <Typography sx={{ fontSize: 'small.fontSize', wordBreak: 'break-all' }}>
+                {t`${progress.done} of ${progress.total}: ${progress.path}`}
+              </Typography>
+            ) : null}
+          </>
+        ) : null}
         {error ? <Typography color="error">{error}</Typography> : null}
         {plan === null ? null : (
           <>

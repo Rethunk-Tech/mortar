@@ -499,6 +499,13 @@ msgstr "Pick what to compare {name} with"
 msgid "Trust this host?"
 msgstr "Trust this host?"
 
+#. placeholder {0}: progress.done
+#. placeholder {1}: progress.total
+#. placeholder {2}: progress.path
+#: src/profiles/RemoteDeploy.tsx
+msgid "{0} of {1}: {2}"
+msgstr "{0} of {1}: {2}"
+
 #: src/profiles/HistoryEventRow.tsx
 msgid "Revert this mod: {detail}"
 msgstr "Revert this mod: {detail}"
