@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import { Camera, ChevronLeft, ChevronRight, FolderOpen, X } from 'lucide-react'
-import { type ReactNode, useId, useState } from 'react'
+import { memo, type ReactNode, useId, useState } from 'react'
 import {
   OpenScreenshotsFolder,
   ScreenshotFile,
@@ -157,6 +157,64 @@ function Viewer({
   )
 }
 
+// Memoised so the viewer's index changing redraws the viewer, not every tile.
+function Tiles({
+  game,
+  shots,
+  both,
+  onOpen,
+}: {
+  game: string
+  shots: Shot[]
+  both: boolean
+  onOpen: (index: number) => void
+}) {
+  return (
+    <Box sx={tileGrid}>
+      {shots.map((s, i) => (
+        <ButtonBase
+          key={`${s.source}/${s.name}`}
+          onClick={() => onOpen(i)}
+          aria-label={s.name}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            borderRadius: '8px',
+            overflow: 'hidden',
+            bgcolor: 'var(--mortar-paper-78)',
+            border: '1px solid var(--mortar-hairline-faint)',
+            '&:hover': { borderColor: 'var(--mortar-hairline-16)' },
+          }}
+        >
+          <Box
+            component="img"
+            src={shotUrl(game, s, TILE_FETCH_PX)}
+            alt=""
+            loading="lazy"
+            sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }}
+          />
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: space.gap,
+              px: 1,
+              py: 0.5,
+              fontSize: 'small.fontSize',
+              color: 'text.secondary',
+            }}
+          >
+            <When value={s.at} withTime={true} />
+            {both && s.source === STEAM ? <span>{storeName('steam')}</span> : null}
+          </Box>
+        </ButtonBase>
+      ))}
+    </Box>
+  )
+}
+const TileGrid = memo(Tiles)
+
 export function ScreenshotsTab({ game }: { game: string }) {
   const { t } = useLingui()
   const {
@@ -196,49 +254,7 @@ export function ScreenshotsTab({ game }: { game: string }) {
       </EmptyState>
     )
   } else {
-    body = (
-      <Box sx={tileGrid}>
-        {shots.map((s, i) => (
-          <ButtonBase
-            key={`${s.source}/${s.name}`}
-            onClick={() => setOpen(i)}
-            aria-label={s.name}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              borderRadius: '8px',
-              overflow: 'hidden',
-              bgcolor: 'var(--mortar-paper-78)',
-              border: '1px solid var(--mortar-hairline-faint)',
-              '&:hover': { borderColor: 'var(--mortar-hairline-16)' },
-            }}
-          >
-            <Box
-              component="img"
-              src={shotUrl(game, s, TILE_FETCH_PX)}
-              alt=""
-              loading="lazy"
-              sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }}
-            />
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: space.gap,
-                px: 1,
-                py: 0.5,
-                fontSize: 'small.fontSize',
-                color: 'text.secondary',
-              }}
-            >
-              <When value={s.at} withTime={true} />
-              {both && s.source === STEAM ? <span>{storeName('steam')}</span> : null}
-            </Box>
-          </ButtonBase>
-        ))}
-      </Box>
-    )
+    body = <TileGrid game={game} shots={shots} both={both} onOpen={setOpen} />
   }
   return (
     <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
