@@ -90,9 +90,6 @@ func TestMovesRefuseALinkToAFolderMortarDidNotMake(t *testing.T) {
 	if err := os.WriteFile(keep, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(install, "profile.json"), []byte(`{"id":"`+p.ID+`"}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
 	if err := os.RemoveAll(home); err != nil {
 		t.Fatal(err)
 	}
@@ -204,4 +201,36 @@ func linkTo(t *testing.T, dir string) string {
 		t.Fatal(err)
 	}
 	return l
+}
+
+// A profile located at a folder under another name is still the player's profile: it moves home and deletes like any,
+// and the renamed folder goes with it.
+func TestALocatedRenamedFolderMovesHomeAndDeletes(t *testing.T) {
+	s := newStore(t)
+	parent := t.TempDir()
+	for _, finish := range []string{"home", "delete"} {
+		p, err := s.CreateIn("stardew", "Far", parent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		made := filepath.Join(parent, "stardew-"+p.ID)
+		renamed := filepath.Join(parent, "my "+finish)
+		if err := os.Rename(made, renamed); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.LocateFolder("stardew", p.ID, renamed); err != nil {
+			t.Fatal(err)
+		}
+		if finish == "home" {
+			back, err := s.MoveHome("stardew", p.ID)
+			if err != nil || back.Folder != "" {
+				t.Fatalf("home = %+v, %v", back, err)
+			}
+		} else if err := s.Delete("stardew", p.ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(renamed); !os.IsNotExist(err) {
+			t.Errorf("%s left the renamed folder behind: %v", finish, err)
+		}
+	}
 }

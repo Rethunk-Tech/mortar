@@ -310,25 +310,12 @@ func (s *Store) MoveHome(game, id string) (Profile, error) {
 	return s.read(game, id)
 }
 
-// madeForProfile refuses a folder Mortar did not make for this profile. A profile's link is followed and its target
-// removed afterwards, so a link the player pointed at some other folder must never reach that removal: the target must
-// be named <game>-<id> and hold this profile's own profile.json.
+// madeForProfile refuses a folder that is not this profile's own. A profile's link is followed and its target removed
+// afterwards, so a link the player pointed at some other folder must never reach that removal: the target must hold
+// this profile's own profile.json, the test LocateFolder applies, whatever the folder is named.
 func madeForProfile(dir, game, id string) error {
-	refuse := func() error {
+	if holdsProfile(dir, id) != nil {
 		return usererr.New(usererr.Invalid, fmt.Sprintf("%s is not a folder Mortar made for this profile, so it was left alone", dir))
-	}
-	if filepath.Base(dir) != game+"-"+id {
-		return refuse()
-	}
-	b, err := safefs.ReadFile(filepath.Join(dir, fileName))
-	if err != nil {
-		return refuse()
-	}
-	var head struct {
-		ID string `json:"id"`
-	}
-	if json.Unmarshal(b, &head) != nil || head.ID != id {
-		return refuse()
 	}
 	return nil
 }
