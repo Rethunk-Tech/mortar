@@ -576,6 +576,9 @@ func (s *Store) List(game string) ([]Profile, error) {
 	}
 	out := []Profile{}
 	for _, d := range dirs {
+		if isNameSidecar(d.Name()) {
+			continue
+		}
 		if idPattern.MatchString(d.Name()) && isBrokenLink(filepath.Join(dir, d.Name()), d) {
 			out = append(out, s.missingRow(game, d.Name()))
 			continue
@@ -591,6 +594,9 @@ func (s *Store) List(game string) ([]Profile, error) {
 			}
 			out = append(out, row)
 			continue
+		}
+		if p.Folder != "" {
+			keepNameSidecar(filepath.Join(dir, d.Name()), d.Name(), p.Name)
 		}
 		out = append(out, p)
 	}
@@ -624,6 +630,9 @@ func (s *Store) ProfileCounts() (map[string]int, error) {
 			continue
 		}
 		for _, d := range dirs {
+			if isNameSidecar(d.Name()) {
+				continue
+			}
 			if idPattern.MatchString(d.Name()) && (isProfileDir(filepath.Join(dir, d.Name()), d) || isBrokenLink(filepath.Join(dir, d.Name()), d)) {
 				out[g.Name()]++
 			}
@@ -824,6 +833,9 @@ func (s *Store) create(game, name, parent string) (Profile, error) {
 		return Profile{}, errors.Join(err, removeProfileDir(dir))
 	}
 	p.Folder = folderOf(dir)
+	if p.Folder != "" {
+		_ = writeNameSidecar(dir, id, p.Name)
+	}
 	return p, nil
 }
 
@@ -838,6 +850,11 @@ func (s *Store) Rename(gameID, id, name string) (Profile, error) {
 		return nil
 	})
 	if err == nil {
+		if p.Folder != "" {
+			if home, derr := s.profileDir(gameID, id); derr == nil {
+				_ = writeNameSidecar(home, id, p.Name)
+			}
+		}
 		s.listChanged(gameID)
 	}
 	if err != nil || s.ShortcutRenamed == nil {

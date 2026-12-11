@@ -172,6 +172,18 @@ function MissingActions({
   )
 }
 
+function DamagedName({ item }: { item: Profile }) {
+  const { t } = useLingui()
+  const folder = item.folder ?? ''
+  const label =
+    item.missing && !item.name ? t`Profile in ${folder}` : item.name || baseName(item.id)
+  return (
+    <Typography noWrap={true} title={label} sx={{ fontSize: 'lead.fontSize', fontWeight: 600 }}>
+      {label}
+    </Typography>
+  )
+}
+
 // Memoised, like the page's other parts: profile sizes and badges arriving re-render the rows, not these.
 const Damaged = memo(function DamagedView() {
   const { t } = useLingui()
@@ -208,13 +220,7 @@ const Damaged = memo(function DamagedView() {
           }}
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography
-              noWrap={true}
-              title={item.id}
-              sx={{ fontSize: 'lead.fontSize', fontWeight: 600 }}
-            >
-              {baseName(item.id)}
-            </Typography>
+            <DamagedName item={item} />
             <Typography
               sx={{ fontSize: 'base.fontSize', color: 'text.secondary' }}
               title={item.missing ? item.folder : errorDetails(item.error)}

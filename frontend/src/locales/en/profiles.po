@@ -39,6 +39,10 @@ msgstr "Could not open the folder"
 msgid "Choose…"
 msgstr "Choose…"
 
+#: src/profiles/ProfilesPage.tsx
+msgid "Profile in {folder}"
+msgstr "Profile in {folder}"
+
 #: src/profiles/ServerModeRow.tsx
 msgid "Client"
 msgstr "Client"

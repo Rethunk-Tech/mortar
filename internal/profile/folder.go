@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
@@ -18,8 +19,47 @@ import (
 // path built from the profile's id reaches it. Mods are materialised into it as anywhere: clone and hardlink fall
 // back to a copy across filesystems (datadir.MaterializeTree).
 
+// isNameSidecar is a .<id>.name file kept beside a linked profile so its name is still known when the folder is gone.
+func isNameSidecar(name string) bool {
+	const suffix = ".name"
+	if !strings.HasPrefix(name, ".") || !strings.HasSuffix(name, suffix) {
+		return false
+	}
+	return idPattern.MatchString(strings.TrimSuffix(strings.TrimPrefix(name, "."), suffix))
+}
+
+func sidecarBeside(home, id string) string {
+	return filepath.Join(filepath.Dir(home), "."+id+".name")
+}
+
+func writeNameSidecar(home, id, name string) error {
+	return safefs.WriteFileAtomic(sidecarBeside(home, id), []byte(name), 0o600)
+}
+
+func readNameSidecar(home, id string) string {
+	b, err := safefs.ReadFile(sidecarBeside(home, id))
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
+func removeNameSidecar(home, id string) {
+	_ = safefs.Remove(sidecarBeside(home, id))
+}
+
+func keepNameSidecar(home, id, name string) {
+	if readNameSidecar(home, id) == name {
+		return
+	}
+	_ = writeNameSidecar(home, id, name)
+}
+
 // isProfileDir is whether the listed entry is a profile folder, either a real one or a link to one.
 func isProfileDir(path string, d fs.DirEntry) bool {
+	if isNameSidecar(d.Name()) {
+		return false
+	}
 	if d.IsDir() {
 		return true
 	}
@@ -30,7 +70,7 @@ func isProfileDir(path string, d fs.DirEntry) bool {
 // isBrokenLink is whether the listed entry is a link whose folder is gone, a profile kept on a drive that is not
 // connected or in a folder that was moved away.
 func isBrokenLink(path string, d fs.DirEntry) bool {
-	if d.IsDir() || d.Type().IsRegular() {
+	if isNameSidecar(d.Name()) || d.IsDir() || d.Type().IsRegular() {
 		return false
 	}
 	_, err := os.Stat(path)
@@ -39,7 +79,12 @@ func isBrokenLink(path string, d fs.DirEntry) bool {
 
 // missingRow is the list item of a profile whose folder is not there.
 func (s *Store) missingRow(game, id string) Profile {
-	row := Profile{ID: id, Name: id, Missing: true}
+	home, err := s.profileDir(game, id)
+	name := ""
+	if err == nil {
+		name = readNameSidecar(home, id)
+	}
+	row := Profile{ID: id, Name: name, Missing: true}
 	if c, err := s.CheckFolder(game, id); err == nil {
 		row.Folder, row.MissingReason = c.Folder, c.Problem
 	}
@@ -142,7 +187,12 @@ func (s *Store) MoveToFolder(game, id, parent string) (Profile, error) {
 	if err := s.relocate(id, home, target); err != nil {
 		return Profile{}, err
 	}
-	return s.read(game, id)
+	p, err := s.read(game, id)
+	if err != nil {
+		return p, err
+	}
+	_ = writeNameSidecar(home, id, p.Name)
+	return p, nil
 }
 
 // folderTarget is where a profile kept in parent lives, refused when parent is not a usable folder or the target would
@@ -274,6 +324,7 @@ func (s *Store) ForgetFolder(game, id string) error {
 	if err := safefs.Remove(home); err != nil {
 		return err
 	}
+	removeNameSidecar(home, id)
 	s.listChanged(game)
 	return nil
 }
@@ -307,6 +358,7 @@ func (s *Store) MoveHome(game, id string) (Profile, error) {
 	if err := s.bringHome(id, home); err != nil {
 		return Profile{}, err
 	}
+	removeNameSidecar(home, id)
 	return s.read(game, id)
 }
 

@@ -78,6 +78,7 @@ func (s *Store) Delete(gameID, id string) error {
 	if err := safefs.Rename(src, dst); err != nil {
 		return err
 	}
+	removeNameSidecar(src, id)
 	s.listChanged(gameID)
 	now := time.Now()
 	if err := os.Chtimes(dst, now, now); err != nil {

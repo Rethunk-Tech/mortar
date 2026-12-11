@@ -350,7 +350,7 @@ const codeEditorCase: Case = {
 function missingProfileCase({ toWorkspace }: Helpers): Case {
   const row = {
     id: '0000000000000000',
-    name: '0000000000000000',
+    name: 'Co-op farm',
     missing: true,
     missingReason: 'the folder /mnt/games/stardew-0000000000000000 is not there',
     folder: '/mnt/games/stardew-0000000000000000',
