@@ -168,6 +168,10 @@ msgstr "Rechecking the folder…"
 msgid "Find a mod in all profiles"
 msgstr "Find a mod in all profiles"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Uploaded {count} files ({size}), removed {removed}, left {unchanged} unchanged."
+msgstr "Uploaded {count} files ({size}), removed {removed}, left {unchanged} unchanged."
+
 #: src/profiles/historyLabel.ts
 msgid "Restored {name} from the store"
 msgstr "Restored {name} from the store"
@@ -270,14 +274,6 @@ msgstr "New launch preset"
 msgid "Changed game install"
 msgstr "Changed game install"
 
-#. placeholder {0}: uploads.length
-#. placeholder {1}: formatBytes(bytes)
-#. placeholder {2}: removals.length
-#. placeholder {3}: plan.unchanged
-#: src/profiles/RemoteDeploy.tsx
-msgid "Uploaded {0} files ({1}), removed {2}, left {3} unchanged."
-msgstr "Uploaded {0} files ({1}), removed {2}, left {3} unchanged."
-
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Launch presets"
 msgstr "Launch presets"
@@ -355,6 +351,10 @@ msgstr "Password"
 #: src/profiles/store.ts
 msgid "Repaired {name}"
 msgstr "Repaired {name}"
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
+msgstr "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
 
 #: src/profiles/GameVersionRows.tsx
 msgid "Game folder"
@@ -449,6 +449,10 @@ msgstr "Launch prefix"
 msgid "Left in the shared folder"
 msgstr "Left in the shared folder"
 
+#: src/profiles/ServerSettings.tsx
+msgid "Left out as client-side only: {skipped}"
+msgstr "Left out as client-side only: {skipped}"
+
 #: src/profiles/GameSettings.tsx
 msgid "Music volume ({musicVolumeLevel}%)"
 msgstr "Music volume ({musicVolumeLevel}%)"
@@ -498,13 +502,6 @@ msgstr "Pick what to compare {name} with"
 #: src/profiles/RemoteDeploy.tsx
 msgid "Trust this host?"
 msgstr "Trust this host?"
-
-#. placeholder {0}: progress.done
-#. placeholder {1}: progress.total
-#. placeholder {2}: progress.path
-#: src/profiles/RemoteDeploy.tsx
-msgid "{0} of {1}: {2}"
-msgstr "{0} of {1}: {2}"
 
 #: src/profiles/HistoryEventRow.tsx
 msgid "Revert this mod: {detail}"
@@ -899,6 +896,10 @@ msgstr "Restored {name} to before that change"
 msgid "Could not save the profile order"
 msgstr "Could not save the profile order"
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "{done} of {total}: {path}"
+msgstr "{done} of {total}: {path}"
+
 #: src/profiles/ProfileRow.tsx
 msgid "Edit profile…"
 msgstr "Edit profile…"
@@ -1061,14 +1062,6 @@ msgstr "Use default"
 #: src/profiles/HealthDialog.tsx
 msgid "Could not read the saved change {change} from {when}"
 msgstr "Could not read the saved change {change} from {when}"
-
-#. placeholder {0}: uploads.length
-#. placeholder {1}: formatBytes(bytes)
-#. placeholder {2}: removals.length
-#. placeholder {3}: plan.unchanged
-#: src/profiles/RemoteDeploy.tsx
-msgid "{0} to upload ({1}), {2} to remove, {3} unchanged."
-msgstr "{0} to upload ({1}), {2} to remove, {3} unchanged."
 
 #: src/profiles/GameModsDialog.tsx
 msgid "Import"
@@ -1505,11 +1498,6 @@ msgstr "Sparkles"
 #: src/profiles/RemoteDeploy.tsx
 msgid "The host's key changed"
 msgstr "The host's key changed"
-
-#. placeholder {0}: skipped.join(', ')
-#: src/profiles/ServerSettings.tsx
-msgid "Left out as client-side only: {0}"
-msgstr "Left out as client-side only: {0}"
 
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not copy the older version"

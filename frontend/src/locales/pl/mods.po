@@ -2109,6 +2109,10 @@ msgstr ""
 msgid "Add to group…"
 msgstr ""
 
+#: src/mods/Toolbar.tsx
+msgid "Show {title}"
+msgstr ""
+
 #: src/mods/problemFixButtons.tsx
 #: src/mods/typedConfig/TextFile.tsx
 msgid "Revert"
@@ -3860,10 +3864,6 @@ msgstr ""
 
 #: src/mods/updates.ts
 msgid "Could not check for mod updates"
-msgstr ""
-
-#: src/mods/Toolbar.tsx
-msgid "Show: {filter}"
 msgstr ""
 
 #: src/mods/Toolbar.tsx

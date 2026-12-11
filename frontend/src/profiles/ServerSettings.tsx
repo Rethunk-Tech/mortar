@@ -135,7 +135,7 @@ export function ServerSettings({ gameId, profileId }: { gameId: string; profileI
         )}
         {skipped.length === 0 ? null : (
           <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
-            {t`Left out as client-side only: ${skipped.join(', ')}`}
+            {t`Left out as client-side only: ${{ skipped: skipped.join(', ') }}`}
           </Typography>
         )}
       </FormSection>

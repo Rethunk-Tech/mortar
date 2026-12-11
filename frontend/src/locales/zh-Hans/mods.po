@@ -2103,6 +2103,10 @@ msgstr "添加自"
 msgid "Add to group…"
 msgstr "添加到分组…"
 
+#: src/mods/Toolbar.tsx
+msgid "Show {title}"
+msgstr ""
+
 #: src/mods/problemFixButtons.tsx
 #: src/mods/typedConfig/TextFile.tsx
 msgid "Revert"
@@ -3855,10 +3859,6 @@ msgstr "已损坏或过时的模组"
 #: src/mods/updates.ts
 msgid "Could not check for mod updates"
 msgstr "无法检查模组更新"
-
-#: src/mods/Toolbar.tsx
-msgid "Show: {filter}"
-msgstr "显示：{filter}"
 
 #: src/mods/Toolbar.tsx
 msgid "No mods yet"

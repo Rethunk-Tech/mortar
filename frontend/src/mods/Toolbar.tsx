@@ -130,7 +130,7 @@ const ShowFilterControl = memo(function ShowFilterMenu({
   const menu = usePopoverAnchor()
   const active = FILTERS.find((item) => item.id === filter)
   const tagged = selectedTags.length > 0
-  const showLabel = active ? t`Show: ${{ filter: active.label(i18n) }}` : t`Show`
+  const showLabel = active ? t`Show ${{ title: active.label(i18n) }}` : t`Show`
   const choose = (next: ModFilter) => {
     onFilter(next)
     menu.hide()

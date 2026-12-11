@@ -2109,6 +2109,10 @@ msgstr "Add from"
 msgid "Add to group…"
 msgstr "Add to group…"
 
+#: src/mods/Toolbar.tsx
+msgid "Show {title}"
+msgstr "Show {title}"
+
 #: src/mods/problemFixButtons.tsx
 #: src/mods/typedConfig/TextFile.tsx
 msgid "Revert"
@@ -3861,10 +3865,6 @@ msgstr "Broken or outdated mods"
 #: src/mods/updates.ts
 msgid "Could not check for mod updates"
 msgstr "Could not check for mod updates"
-
-#: src/mods/Toolbar.tsx
-msgid "Show: {filter}"
-msgstr "Show: {filter}"
 
 #: src/mods/Toolbar.tsx
 msgid "No mods yet"

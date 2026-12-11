@@ -168,6 +168,10 @@ msgstr ""
 msgid "Find a mod in all profiles"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "Uploaded {count} files ({size}), removed {removed}, left {unchanged} unchanged."
+msgstr ""
+
 #: src/profiles/historyLabel.ts
 msgid "Restored {name} from the store"
 msgstr ""
@@ -270,14 +274,6 @@ msgstr ""
 msgid "Changed game install"
 msgstr ""
 
-#. placeholder {0}: uploads.length
-#. placeholder {1}: formatBytes(bytes)
-#. placeholder {2}: removals.length
-#. placeholder {3}: plan.unchanged
-#: src/profiles/RemoteDeploy.tsx
-msgid "Uploaded {0} files ({1}), removed {2}, left {3} unchanged."
-msgstr ""
-
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Launch presets"
 msgstr ""
@@ -354,6 +350,10 @@ msgstr ""
 
 #: src/profiles/store.ts
 msgid "Repaired {name}"
+msgstr ""
+
+#: src/profiles/RemoteDeploy.tsx
+msgid "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
 msgstr ""
 
 #: src/profiles/GameVersionRows.tsx
@@ -449,6 +449,10 @@ msgstr ""
 msgid "Left in the shared folder"
 msgstr ""
 
+#: src/profiles/ServerSettings.tsx
+msgid "Left out as client-side only: {skipped}"
+msgstr ""
+
 #: src/profiles/GameSettings.tsx
 msgid "Music volume ({musicVolumeLevel}%)"
 msgstr ""
@@ -497,13 +501,6 @@ msgstr ""
 
 #: src/profiles/RemoteDeploy.tsx
 msgid "Trust this host?"
-msgstr ""
-
-#. placeholder {0}: progress.done
-#. placeholder {1}: progress.total
-#. placeholder {2}: progress.path
-#: src/profiles/RemoteDeploy.tsx
-msgid "{0} of {1}: {2}"
 msgstr ""
 
 #: src/profiles/HistoryEventRow.tsx
@@ -899,6 +896,10 @@ msgstr ""
 msgid "Could not save the profile order"
 msgstr ""
 
+#: src/profiles/RemoteDeploy.tsx
+msgid "{done} of {total}: {path}"
+msgstr ""
+
 #: src/profiles/ProfileRow.tsx
 msgid "Edit profile…"
 msgstr ""
@@ -1060,14 +1061,6 @@ msgstr ""
 
 #: src/profiles/HealthDialog.tsx
 msgid "Could not read the saved change {change} from {when}"
-msgstr ""
-
-#. placeholder {0}: uploads.length
-#. placeholder {1}: formatBytes(bytes)
-#. placeholder {2}: removals.length
-#. placeholder {3}: plan.unchanged
-#: src/profiles/RemoteDeploy.tsx
-msgid "{0} to upload ({1}), {2} to remove, {3} unchanged."
 msgstr ""
 
 #: src/profiles/GameModsDialog.tsx
@@ -1504,11 +1497,6 @@ msgstr ""
 
 #: src/profiles/RemoteDeploy.tsx
 msgid "The host's key changed"
-msgstr ""
-
-#. placeholder {0}: skipped.join(', ')
-#: src/profiles/ServerSettings.tsx
-msgid "Left out as client-side only: {0}"
 msgstr ""
 
 #: src/profiles/OlderVersionDialog.tsx

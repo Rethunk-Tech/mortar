@@ -184,7 +184,7 @@ function DeployDialog({
             />
             {progress ? (
               <Typography sx={{ fontSize: 'small.fontSize', wordBreak: 'break-all' }}>
-                {t`${progress.done} of ${progress.total}: ${progress.path}`}
+                {t`${{ done: progress.done }} of ${{ total: progress.total }}: ${{ path: progress.path }}`}
               </Typography>
             ) : null}
           </>
@@ -194,8 +194,8 @@ function DeployDialog({
           <>
             <Typography>
               {phase === 'done'
-                ? t`Uploaded ${uploads.length} files (${formatBytes(bytes)}), removed ${removals.length}, left ${plan.unchanged} unchanged.`
-                : t`${uploads.length} to upload (${formatBytes(bytes)}), ${removals.length} to remove, ${plan.unchanged} unchanged.`}
+                ? t`Uploaded ${{ count: uploads.length }} files (${{ size: formatBytes(bytes) }}), removed ${{ removed: removals.length }}, left ${{ unchanged: plan.unchanged }} unchanged.`
+                : t`${{ count: uploads.length }} to upload (${{ size: formatBytes(bytes) }}), ${{ removed: removals.length }} to remove, ${{ unchanged: plan.unchanged }} unchanged.`}
             </Typography>
             <FileList
               title={t`files to upload`}
