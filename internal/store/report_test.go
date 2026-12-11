@@ -1,6 +1,7 @@
 package store
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/testenv/testfs"
@@ -169,5 +170,28 @@ func TestReportNamesAndGroupsAPackageGamesItemsByTheirThunderstoreManifest(t *te
 	}
 	if len(got.Duplicates) != 1 || keysOf(got.Duplicates[0]) != "author-pkg,local-copy" {
 		t.Fatalf("duplicates = %+v", got.Duplicates)
+	}
+}
+
+func TestReportUsesRecordedSize(t *testing.T) {
+	const gameID = "stardew"
+	s := &Store{root: t.TempDir()}
+	addTestItem(t, s, gameID, testItem{key: "local-aaa", uniqueID: "A.Mod", version: "1.0.0", name: "Alpha"})
+	idx, err := s.loadIndex()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := idx[gameID]["local-aaa"]
+	dir, ok := s.listed(gameID, "local-aaa", r)
+	if !ok || r.Size <= 0 {
+		t.Fatalf("listed %v, recorded size %d", ok, r.Size)
+	}
+	testfs.WriteFile(t, dir, "extra.bin", strings.Repeat("x", 4096))
+	rep, err := s.Report(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rep[gameID].Unused[0].Size; got != r.Size {
+		t.Fatalf("size = %d, want the recorded %d without a walk", got, r.Size)
 	}
 }

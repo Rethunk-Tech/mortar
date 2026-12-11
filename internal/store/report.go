@@ -39,8 +39,8 @@ type tagged struct {
 // Report lists items no profile names, and groups whose mod id (read as the game's loader names it) and Version match.
 func (s *Store) Report(referenced map[string][]string) (Report, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
+	s.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +70,11 @@ func (s *Store) gameReport(game string, keys map[string]record, keep map[string]
 			info := modname.Of(game, dir)
 			name, id, version = info.Name, info.ID, info.Version
 		}
-		size, _ := safefs.Size(dir)
+		// An item never changes after it is stored, so the size the index recorded stands; an older record has none.
+		size := r.Size
+		if size == 0 {
+			size, _ = safefs.Size(dir)
+		}
 		entry := Item{Key: key, Name: name, Version: version, LastUsed: r.Used, Size: size, InUse: keep[key]}
 		if !keep[key] {
 			unused = append(unused, entry)
