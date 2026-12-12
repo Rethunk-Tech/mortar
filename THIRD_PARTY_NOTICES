@@ -6,7 +6,7 @@ licence and NOTICE text from each.
 
 ================================================================================
 
-@babel/runtime@7.29.17
+@babel/runtime@7.29.19
 licence: MIT
 https://babel.dev/docs/en/next/babel-runtime
 
@@ -583,7 +583,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@lingui/core@6.12.0
+@lingui/core@6.13.0
 licence: MIT
 https://lingui.dev
 
@@ -611,7 +611,7 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@lingui/message-utils@6.12.0
+@lingui/message-utils@6.13.0
 licence: MIT
 https://lingui.dev
 
@@ -639,7 +639,7 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@lingui/react@6.12.0
+@lingui/react@6.13.0
 licence: MIT
 https://lingui.dev
 
@@ -1842,7 +1842,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261211003111-86669d442c0a
+github.com/google/pprof@v0.0.0-20261211224611-a146631e369a
 licence: Apache-2.0
 https://github.com/google/pprof
 

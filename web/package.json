@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "7.5.0",
+    "astro": "7.5.1",
     "brotli-dec-wasm": "2.3.2",
     "satori": "0.64.3",
     "simple-icons": "16.40.0",
