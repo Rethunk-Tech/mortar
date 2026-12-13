@@ -33,14 +33,7 @@ function formatCardStats(stats: readonly CardStat[]): string {
 
 /** Which mark a stat shows; popularity's depends on what the hit's site counts. */
 type StatIcon =
-  | 'like'
-  | 'endorsement'
-  | 'star'
-  | 'follower'
-  | 'download'
-  | 'size'
-  | 'version'
-  | 'updated'
+  'like' | 'endorsement' | 'star' | 'follower' | 'download' | 'size' | 'version' | 'updated'
 
 /** How a source counts popularity: card icon, count copy, and the endorsements-sort label. */
 type PopularityKind = 'endorsement' | 'like' | 'star' | 'follower' | 'rating' | 'popular'

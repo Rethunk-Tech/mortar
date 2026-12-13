@@ -55,9 +55,7 @@ function overlayPageUrl(base: string, field?: string, labels = false): string {
 }
 
 type OverlayPreview =
-  | { kind: 'unreachable' }
-  | { kind: 'notInGame' }
-  | { kind: 'value'; text: string }
+  { kind: 'unreachable' } | { kind: 'notInGame' } | { kind: 'value'; text: string }
 
 function seasonLabel(season: unknown): string {
   const s = String(season ?? '')

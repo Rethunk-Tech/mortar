@@ -30,14 +30,7 @@ const KIND_OF: Partial<Record<HistoryChange, HistoryKind>> = {
 }
 
 export type HistoryKind =
-  | 'added'
-  | 'removed'
-  | 'updated'
-  | 'enabled'
-  | 'disabled'
-  | 'settings'
-  | 'knownGood'
-  | 'other'
+  'added' | 'removed' | 'updated' | 'enabled' | 'disabled' | 'settings' | 'knownGood' | 'other'
 
 // Which icon an entry gets.
 export const historyKind = (ev: Pick<HistoryEvent, 'change'>): HistoryKind =>

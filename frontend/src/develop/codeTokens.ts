@@ -2,14 +2,7 @@
 // line is read on its own.
 
 export type TokenKind =
-  | 'plain'
-  | 'comment'
-  | 'string'
-  | 'keyword'
-  | 'number'
-  | 'type'
-  | 'label'
-  | 'directive'
+  'plain' | 'comment' | 'string' | 'keyword' | 'number' | 'type' | 'label' | 'directive'
 
 export interface Token {
   kind: TokenKind

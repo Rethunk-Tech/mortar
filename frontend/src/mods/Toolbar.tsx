@@ -505,11 +505,4 @@ export function EmptyMods({ profileId }: { profileId: string }) {
 }
 
 export type ModFilter =
-  | 'all'
-  | 'disabled'
-  | 'update'
-  | 'problem'
-  | 'pinned'
-  | 'favourite'
-  | 'local'
-  | 'recent'
+  'all' | 'disabled' | 'update' | 'problem' | 'pinned' | 'favourite' | 'local' | 'recent'

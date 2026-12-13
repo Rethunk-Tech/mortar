@@ -16,14 +16,7 @@ export type PageHost =
   | 'web'
   | ''
 export type ModAction =
-  | 'toggle'
-  | 'details'
-  | 'page'
-  | 'files'
-  | 'pin'
-  | 'skip'
-  | 'reason'
-  | 'remove'
+  'toggle' | 'details' | 'page' | 'files' | 'pin' | 'skip' | 'reason' | 'remove'
 
 export interface MenuState {
   enabled: boolean
