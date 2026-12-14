@@ -164,3 +164,20 @@ func (r Releases) offered(pack, version string) error {
 	}
 	return usererr.New(usererr.Outdated, fmt.Sprintf("%s %s is newer than Mortar's signed catalog, which pins the files it installs. It becomes available with the next catalog update (weekly).", r.Name, version))
 }
+
+func (l Loader) releases() Releases { return Releases{Name: l.Name, Index: l.Index, HTTP: l.HTTP} }
+
+// Versions are the releases of the game's loader package in its community index, newest first.
+func (l Loader) Versions(ctx context.Context, g components.GameInfo) ([]string, error) {
+	return l.releases().Versions(ctx, g)
+}
+
+// Latest is the loader package's newest release.
+func (l Loader) Latest(ctx context.Context, g components.GameInfo) (string, error) {
+	return l.releases().Latest(ctx, g)
+}
+
+// Fetch downloads the game's loader package zip of version to dst.
+func (l Loader) Fetch(ctx context.Context, g components.GameInfo, version, dst string) error {
+	return l.releases().Fetch(ctx, g, version, dst)
+}

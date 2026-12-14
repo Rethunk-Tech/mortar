@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/components"
+	"github.com/Rethunk-Tech/mortar/internal/loader"
 	"github.com/Rethunk-Tech/mortar/internal/source/thunderstore"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
@@ -82,5 +83,19 @@ func TestAPackThatDiffersFromItsCatalogPinIsRefused(t *testing.T) {
 	}
 	if err := r.offered("Other-Pack", "1.0.0"); err != nil {
 		t.Fatalf("a package the catalog pins nothing of installs unverified: %v", err)
+	}
+}
+
+// Every loader the specs register is offered and installed from its Thunderstore package: one that lacks Releases
+// fails with "does not list loader versions".
+func TestEverySpecLoaderListsReleases(t *testing.T) {
+	for _, s := range specs {
+		l, ok := loader.Get(s.LoaderID)
+		if !ok {
+			t.Fatalf("%s is not registered", s.LoaderID)
+		}
+		if _, ok := l.(loader.Releases); !ok {
+			t.Errorf("%s does not implement loader.Releases", s.LoaderID)
+		}
 	}
 }
