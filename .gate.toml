@@ -1,3 +1,4 @@
+inert = ["LICENSE", "CODEOWNERS"]
 go-test-cache = true
 
 # bindings-fresh does not -clean, so the race tests can start at once beside it (scripts/gate.sh does the same).
