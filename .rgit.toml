@@ -1,0 +1,7 @@
+[release]
+# cmd/version copies info.version into the other files and opens the new metainfo <release>; notes.sh fills it.
+prepare = [
+  "go run ./cmd/version",
+  "build/release/notes.sh --metainfo build/linux/tech.rethunk.Mortar.metainfo.xml \"$RGIT_RELEASE_TAG\" HEAD",
+]
+hook = ["build/windows/winget/release.sh"]

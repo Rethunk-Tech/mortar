@@ -30,9 +30,9 @@ A tag run attests every file in the release (the packages, installers, `manifest
 
 1. **Check it.** Gate-green is not QA: run `bun run renders:release` at the commit to tag and look at the pictures it saves under `shots` ([AGENTS.md](../AGENTS.md) § Testing).
 2. **Player notes** go in `build/release/notes/v1.2.3.md` ("## New", "## Changed" and "## Fixed" lists, written for players); `build/release/notes.sh` prefers them to the commit list, for the GitHub release, the metainfo and the Discord post.
-3. **Version.** Set `info.version` in `build/config.yml` (the only place), then `go run ./cmd/version`. Run `build/release/notes.sh --metainfo build/linux/tech.rethunk.Mortar.metainfo.xml v1.2.3 HEAD` on the day of the tag to write the notes into that version's `<release><description>` and date it today. Gate, commit and push `main`.
-4. **News post and pictures,** in the same commit: `web/src/content/news/mortar-1-2-3.md` with two or three highlights, each with a picture from `bun frontend/e2e/screens.ts --set site --only <scenes>` against a `--copy-data` sandbox, after `scripts/selftest.sh prep-shots` (the maintainer's Nexus, itch.io and mod.io keys, so signed-in checks run, and no update notices). The site check refuses a version with no post. An earlier post keeps the picture it shipped with: before retaking a picture an older post shows, copy it to a versioned name and point that post at it.
-5. **Tag:** `git tag v1.2.3 && git push origin v1.2.3`. `release.yml` publishes the site with the packages, and `release-discord.yml` posts the notes.
+3. **Version and notes.** `rgit release v1.2.3` sets `info.version` in `build/config.yml`, then its `prepare` commands (`.rgit.toml`) run `go run ./cmd/version` and `build/release/notes.sh --metainfo` so the copies and the metainfo's `<release>` description land in the release commit. Do not hand-edit those.
+4. **News post and pictures,** committed before the release: `web/src/content/news/mortar-1-2-3.md` with two or three highlights, each with a picture from `bun frontend/e2e/screens.ts --set site --only <scenes>` against a `--copy-data` sandbox, after `scripts/selftest.sh prep-shots` (the maintainer's Nexus, itch.io and mod.io keys, so signed-in checks run, and no update notices). The post is written by hand: `rgit release` does not create it, and the site check refuses a version with no post. An earlier post keeps the picture it shipped with: before retaking a picture an older post shows, copy it to a versioned name and point that post at it.
+5. **Release:** `rgit release v1.2.3` bumps, runs the gate, pushes, tags and pushes the tag, then runs the winget hook. `release.yml` publishes the site with the packages, and `release-discord.yml` posts the notes.
 6. **Between releases,** a site fix publishes through Actions › Package repository with the latest release's tag and `site` set to the ref to build; that ref's app frontend is the site's demo.
 
 ## Flathub
@@ -43,7 +43,7 @@ Each release attaches those four files with a `flathub-` prefix. The maintainer 
 
 ## winget
 
-After a release publishes, `build/windows/winget/bump.sh 1.2.3 <winget-pkgs checkout>` writes `manifests/r/RethunkTech/Mortar/1.2.3/` and rewrites the templates in `build/windows/winget/` to match. Run `winget validate`, send the update to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) as a PR, and commit the templates. Scoop and the Homebrew tap update themselves from the release.
+`rgit release` runs `build/windows/winget/release.sh` once the release publishes; it runs `bump.sh` and commits the rewritten templates. By hand, `build/windows/winget/bump.sh 1.2.3 <winget-pkgs checkout>` writes `manifests/r/RethunkTech/Mortar/1.2.3/` and rewrites the templates in `build/windows/winget/` to match. Then run `winget validate` and send the update to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) as a PR (manual). Scoop and the Homebrew tap update themselves from the release.
 
 ## AUR mortar-bin
 
