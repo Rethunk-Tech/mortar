@@ -1,5 +1,5 @@
 msgid ""
-msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2026.12.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-11-15 14:51+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/mods/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2027.1.0.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-12-14 17:27+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/mods/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: src/mods/describe.ts
 msgid "Its {source} page summary"
@@ -784,7 +784,7 @@ msgstr "尚无分组"
 
 #: src/mods/REDmodItems.tsx
 msgid "{done, plural, one {Converted # mod to a REDmod} other {Converted # mods to REDmods}}"
-msgstr ""
+msgstr "{done, plural, one {已将 # 个模组转换为 REDmod} other {已将 # 个模组转换为 REDmods}}"
 
 #: src/mods/DuplicateDialog.tsx
 msgid "Bundled with {loader}"
@@ -1093,7 +1093,7 @@ msgstr "需要更新的加载器"
 
 #: src/mods/REDmodItems.tsx
 msgid "{done, plural, one {Reverted # mod to an archive mod} other {Reverted # mods to archive mods}}"
-msgstr ""
+msgstr "{done, plural, one {已将 # 个模组恢复为归档模组} other {已将 # 个模组恢复为归档模组}}"
 
 #: src/mods/describe.ts
 msgid "{who} both load {target}.{winner}"
@@ -1631,7 +1631,7 @@ msgstr "其他值"
 
 #: src/mods/Toolbar.tsx
 msgid "Mod parts"
-msgstr ""
+msgstr "模组部件"
 
 #: src/mods/NewFoldersCallout.tsx
 msgid "Do not ask about these"
@@ -1843,7 +1843,7 @@ msgstr "{name} 为启动增加 {time}（通过 {framework}）"
 
 #: src/mods/REDmodItems.tsx
 msgid "It loads with the archive mods again."
-msgstr ""
+msgstr "它将再次随归档模组一起加载。"
 
 #: src/mods/LoadOrderTab.tsx
 msgid "Could not read load order"
@@ -2105,7 +2105,7 @@ msgstr "添加到分组…"
 
 #: src/mods/Toolbar.tsx
 msgid "Show {title}"
-msgstr ""
+msgstr "显示 {title}"
 
 #: src/mods/problemFixButtons.tsx
 #: src/mods/typedConfig/TextFile.tsx
@@ -2437,7 +2437,7 @@ msgstr "其文件夹已从此配置中移除。你可以撤销此操作。"
 
 #: src/mods/Translatable.tsx
 msgid "Show original"
-msgstr ""
+msgstr "显示原文"
 
 #: src/mods/updateReview/UpdateBar.tsx
 msgid "{count, plural, one {# update ready} other {# updates ready}}"
@@ -2839,7 +2839,7 @@ msgstr "无法重命名分组"
 
 #: src/mods/Translatable.tsx
 msgid "Translate"
-msgstr ""
+msgstr "翻译"
 
 #: src/mods/OldFilesCallouts.tsx
 msgid "Could not keep the old files"
@@ -2990,7 +2990,7 @@ msgstr "取消隐藏"
 
 #: src/mods/REDmodItems.tsx
 msgid "It loads through REDmod now, after the archive mods. Check its place in the order."
-msgstr ""
+msgstr "它现在会在归档模组之后通过 REDmod 加载。请检查它在顺序中的位置。"
 
 #: src/mods/LoadOrderTab.tsx
 msgid "Filter load order"
@@ -3287,7 +3287,7 @@ msgstr "保存"
 
 #: src/mods/REDmodItems.tsx
 msgid "Convert to REDmod"
-msgstr ""
+msgstr "转换为 REDmod"
 
 #: src/mods/ChangeVersionDialog.tsx
 msgid "Its versions come from your account on the site."
@@ -3448,7 +3448,7 @@ msgstr "打开替代项"
 
 #: src/mods/REDmodItems.tsx
 msgid "Revert to archive mod"
-msgstr ""
+msgstr "恢复为归档模组"
 
 #: src/mods/SlowStartupSection.tsx
 msgid "Checked {when}"
@@ -3817,7 +3817,7 @@ msgstr "已跳过此版本"
 
 #: src/mods/Toolbar.tsx
 msgid "Shown"
-msgstr ""
+msgstr "已显示"
 
 #: src/mods/ChangeVersionDialog.tsx
 msgid "Install a version of {name}"
