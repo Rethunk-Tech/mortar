@@ -4656,7 +4656,7 @@ Apache License
 
 --------------------------------------------------------------------------------
 
-github.com/Totative/go-keyring@v0.4.0
+github.com/Totative/go-keyring@v0.4.1
 licence: Apache-2.0
 https://github.com/Totative/go-keyring
 
@@ -4925,7 +4925,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-github.com/zalando/go-keyring@v0.2.8
+github.com/zalando/go-keyring@v0.2.9
 licence: MIT
 https://github.com/zalando/go-keyring
 

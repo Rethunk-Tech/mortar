@@ -36,7 +36,7 @@ require (
 	github.com/Rethunk-Tech/go-winsym v0.2.2
 	github.com/Totative/go-avscan v0.4.0
 	github.com/Totative/go-codepair v0.3.0
-	github.com/Totative/go-keyring v0.4.0
+	github.com/Totative/go-keyring v0.4.1
 	github.com/andybalholm/brotli v1.3.0
 	github.com/fclairamb/ftpserverlib v0.35.0
 	github.com/godbus/dbus/v5 v5.2.4
@@ -48,7 +48,7 @@ require (
 	github.com/spf13/afero v1.16.1
 	github.com/syndtr/goleveldb v1.0.1-0.20220721030215-126854af5e6d
 	github.com/wailsapp/wails/v3 v3.1.0
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/crypto v0.61.0
 	golang.org/x/image v0.49.0
