@@ -99,6 +99,9 @@ const LEFT_OUT = new Set([
   'r5flowstate',
   // Neither r2modman nor Gale lists it, and no store Mortar reads sells it.
   '3dash',
+  // The schema gives it no r2modman section, and its mods are for a Shadow Fight 2 build: no store Mortar reads sells it
+  // and no loader pack is listed.
+  'project-eclipse',
 ])
 
 const missing = results

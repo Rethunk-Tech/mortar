@@ -6437,6 +6437,11 @@
         {
           "id": "thunderstore",
           "key": "lucky-shot"
+        },
+        {
+          "id": "nexus",
+          "key": "luckyshot",
+          "gameId": 11464
         }
       ]
     },
@@ -12263,7 +12268,10 @@
           ]
         }
       ],
-      "sources": [{ "id": "thunderstore", "key": "grain-rot" }]
+      "sources": [
+        { "id": "thunderstore", "key": "grain-rot" },
+        { "id": "nexus", "key": "grainrot", "gameId": 9852 }
+      ]
     },
     {
       "id": "meccha-chameleon",
@@ -12351,7 +12359,10 @@
           ]
         }
       ],
-      "sources": [{ "id": "thunderstore", "key": "rv-there-yet" }]
+      "sources": [
+        { "id": "thunderstore", "key": "rv-there-yet" },
+        { "id": "nexus", "key": "rvthereyet", "gameId": 8319 }
+      ]
     },
     {
       "id": "windrose",
@@ -13845,6 +13856,11 @@
         {
           "id": "thunderstore",
           "key": "voices-of-the-void"
+        },
+        {
+          "id": "nexus",
+          "key": "voicesofthevoid",
+          "gameId": 6789
         }
       ]
     },
@@ -14075,6 +14091,11 @@
         {
           "id": "thunderstore",
           "key": "approximately-up"
+        },
+        {
+          "id": "nexus",
+          "key": "approximatelyup",
+          "gameId": 9805
         }
       ]
     },
@@ -14214,6 +14235,11 @@
         {
           "id": "thunderstore",
           "key": "casualties-unknown"
+        },
+        {
+          "id": "nexus",
+          "key": "scavprototype",
+          "gameId": 8391
         }
       ]
     },
