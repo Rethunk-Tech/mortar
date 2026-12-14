@@ -1,5 +1,5 @@
 msgid ""
-msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2026.12.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-11-13 05:00+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/settings/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2027.1.0.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-12-14 17:27+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/settings/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: src/settings/sections/Notifications.tsx
 msgid "{name}: desktop notification"
@@ -371,7 +371,7 @@ msgstr "钓鱼技能"
 
 #: src/settings/prefCopyGame.ts
 msgid "Stop and show the files, and offer to place the mod as packed. An old core mod and a mod that writes to config files ask too."
-msgstr ""
+msgstr "停止并显示文件，并提供按打包放置该模组。旧核心模组和会写入配置文件的模组也会询问。"
 
 #: src/settings/sections/GameSettings.tsx
 msgid "Enable scheduled save backups first."
@@ -459,7 +459,7 @@ msgstr "正在查找启动器…"
 
 #: src/settings/prefCopyModsView.ts
 msgid "Whether the extra mods a download brings beside its main mod appear in the mod list"
-msgstr ""
+msgstr "下载内容除主模组外附带的额外模组是否显示在模组列表中"
 
 #: src/settings/sections/DataHistory.tsx
 msgid "Trimmed {profile}'s history, freed {size}"
@@ -746,7 +746,7 @@ msgstr "加载存档以查看数值"
 
 #: src/settings/prefCopyGame.ts
 msgid "Place as packed"
-msgstr ""
+msgstr "按打包放置"
 
 #: src/settings/sections/General.tsx
 msgid "Nearby computers cannot reach Mortar. Set the network to Private in {os} network settings."
@@ -852,7 +852,7 @@ msgstr "所有游戏共享"
 
 #: src/settings/prefCopyGame.ts
 msgid "Do not install a mod with no layout. The others still ask."
-msgstr ""
+msgstr "不安装没有布局的模组。其他情况仍会询问。"
 
 #: src/settings/nexus.ts
 msgid "{source} API requests are running low"
@@ -1395,7 +1395,7 @@ msgstr "游戏运行时暂停下载"
 
 #: src/settings/prefCopyGame.ts
 msgid "What installing a mod does when the game's installer cannot tell where its files go"
-msgstr ""
+msgstr "当游戏安装程序无法判断文件应放在哪里时，安装模组会如何处理"
 
 #: src/settings/SettingsShell.tsx
 msgid "Try another word, or clear the search."
@@ -1403,7 +1403,7 @@ msgstr "请尝试其他词，或清除搜索。"
 
 #: src/settings/prefCopyModsView.ts
 msgid "Mod parts"
-msgstr ""
+msgstr "模组部件"
 
 #: src/settings/prefCopy.ts
 msgid "Automatic tries {source}'s hosts in turn when one fails or stalls; choosing one uses only that host."
@@ -2170,7 +2170,7 @@ msgstr "分组"
 
 #: src/settings/prefCopyGame.ts
 msgid "Mods with no known layout"
-msgstr ""
+msgstr "没有已知布局的模组"
 
 #: src/settings/sections/About.tsx
 msgid "Version {version}"
@@ -2660,7 +2660,7 @@ msgstr "存在 {count} 个设置临时文件或副本文件"
 
 #: src/settings/prefCopyGame.ts
 msgid "Refuse"
-msgstr ""
+msgstr "拒绝"
 
 #: src/settings/sections/AboutDiagnostics.tsx
 msgid "Report copied"
@@ -3551,7 +3551,7 @@ msgstr "运行崩溃"
 
 #: src/settings/prefCopyGame.ts
 msgid "Place every file as the archive has it and note it in Problems."
-msgstr ""
+msgstr "按归档文件原样放置每个文件，并在问题中注明。"
 
 #: src/settings/sections/NxmReclaim.tsx
 msgid "Leave them"
@@ -3627,7 +3627,7 @@ msgstr "显示"
 
 #: src/settings/prefCopyModsView.ts
 msgid "Shown"
-msgstr ""
+msgstr "已显示"
 
 #: src/settings/prefCopy.ts
 msgid "Show adult mods in browse"
