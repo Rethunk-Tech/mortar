@@ -36,7 +36,7 @@ require (
 	github.com/Rethunk-Tech/go-winsym v0.2.2
 	github.com/Totative/go-avscan v0.4.0
 	github.com/Totative/go-codepair v0.3.0
-	github.com/Totative/go-keyring v0.3.0
+	github.com/Totative/go-keyring v0.4.0
 	github.com/andybalholm/brotli v1.3.0
 	github.com/fclairamb/ftpserverlib v0.35.0
 	github.com/godbus/dbus/v5 v5.2.4

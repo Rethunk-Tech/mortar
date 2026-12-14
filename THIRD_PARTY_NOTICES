@@ -4656,7 +4656,7 @@ Apache License
 
 --------------------------------------------------------------------------------
 
-github.com/Totative/go-keyring@v0.3.0
+github.com/Totative/go-keyring@v0.4.0
 licence: Apache-2.0
 https://github.com/Totative/go-keyring
 
@@ -4848,7 +4848,7 @@ Apache License
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
 
-   Copyright 2026 Rethunk.Tech, LLC
+   Copyright 2026 Damon Blais
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.

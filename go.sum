@@ -76,8 +76,8 @@ github.com/Totative/go-avscan v0.4.0 h1:2NhOS0rG165HLMykcRJYB2vYc/ivwWPUi6xrn1um
 github.com/Totative/go-avscan v0.4.0/go.mod h1:zqgiv69ms4amhFPPrx0gs8bWOsOtojLpY9s4Sh6rsq8=
 github.com/Totative/go-codepair v0.3.0 h1:27k4TDFtooxLbswKNMCpB7sab4S3NWj4mruMXCWkq/I=
 github.com/Totative/go-codepair v0.3.0/go.mod h1:QUtnfGqMsa6AIMSJdQ1GYOBZZ3QOf3IyC5jA/JeOCC8=
-github.com/Totative/go-keyring v0.3.0 h1:5VYcyTd10unpGjuhJgP2EjBsIOItbtipj1qn+MBOwOw=
-github.com/Totative/go-keyring v0.3.0/go.mod h1:q1h9jXCz+ivzMCpqkqywE88CqEIsnGcv0Svr5rR+pXc=
+github.com/Totative/go-keyring v0.4.0 h1:NhEWWvU9hEys3vtrkU5DKejdwSGv/h7yUxm28WpoglU=
+github.com/Totative/go-keyring v0.4.0/go.mod h1:QdzK01G3d7pdkYzoW+1xtkfwhxtt7Uv8AdzmiNfOOjM=
 github.com/andybalholm/brotli v1.3.0 h1:IdkhjSe/+34U+fP7FSR2Q6Poj1hnHUa2GoWmzXJd6qY=
 github.com/andybalholm/brotli v1.3.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/bodgit/plumbing v1.3.0 h1:pf9Itz1JOQgn7vEOE7v7nlEfBykYqvUYioC61TwWCFU=
