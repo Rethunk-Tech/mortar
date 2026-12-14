@@ -22,8 +22,8 @@ test('the sidebar lists every group for a loader with all capabilities, in order
   const groups = sidebarGroups(full, { updates: 0, problems: 0 })
   expect(groups.map((g) => [g.id, g.entries.map((e) => e.id)])).toEqual([
     ['library', ['config', 'mods', 'load-order']],
-    ['play', ['saves', 'screenshots']],
     ['get', ['browse']],
+    ['play', ['saves', 'screenshots']],
     ['health', ['problems', 'performance', 'console']],
     ['create', ['develop']],
   ])

@@ -43,6 +43,7 @@ function sidebarGroups(caps: SidebarCaps, counts: SidebarCounts): SidebarGroup[]
         ...(caps.order ? [{ id: 'load-order' as const, badge: null }] : []),
       ],
     },
+    { id: 'get', entries: [{ id: 'browse', badge: null }] },
     {
       id: 'play',
       entries: [
@@ -50,7 +51,6 @@ function sidebarGroups(caps: SidebarCaps, counts: SidebarCounts): SidebarGroup[]
         ...(caps.screenshots ? [{ id: 'screenshots' as const, badge: null }] : []),
       ],
     },
-    { id: 'get', entries: [{ id: 'browse', badge: null }] },
     {
       id: 'health',
       entries: [
