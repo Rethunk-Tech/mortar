@@ -245,6 +245,8 @@ func TestStartInstallsAMissingLoaderBeforeLaunching(t *testing.T) {
 func TestSendRunsThroughTheBridgeAndEchoesTheCommand(t *testing.T) {
 	datadirtest.Use(t, t.TempDir())
 	items, profiles := testenv.Stores(t)
+	// Listing-cache saves can otherwise race the data directory cleanup.
+	t.Cleanup(profiles.WaitSyncs)
 	p := testenv.Profile(t, profiles, "stardew", "A")
 	svc := newTestService(t, t.TempDir(), nil, profiles)
 	if err := svc.Send(t.Context(), "stardew", "help"); err == nil {
