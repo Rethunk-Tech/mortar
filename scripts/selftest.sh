@@ -96,24 +96,26 @@ build() {
   flock 9
   local key
   key=$(tree_key)
-  if [ -f "$BUILD_CACHE/$key" ]; then
+  if [ "$(cat "$BUILD_CACHE/key" 2>/dev/null || true)" = "$key" ]; then
     echo "server-mode binary unchanged since the last build; reusing it"
-    cp "$BUILD_CACHE/$key" "$ROOT/mortar-server.new"
   else
     echo "building frontend and server-mode binary"
+    rm -rf "$BUILD_CACHE"
+    mkdir -p "$BUILD_CACHE"
     # The frontend build imports the generated bindings, which go stale the moment a Go type the window reads
     # changes; bindings-fresh regenerates them whenever a Go source or the generator changed.
     (cd "$REPO" && scripts/bindings-fresh.sh >"$ROOT/bindings.log" 2>&1)
     (cd "$REPO" && bun run --cwd frontend build >"$ROOT/frontend-build.log" 2>&1)
     # Stamped past the release like build/linux/Taskfile.yml, so entries for the next release (minVersion) are read.
     since=$(cd "$REPO" && git rev-list --count "v$(sed -n 's/^  version: "\([^"]*\)".*/\1/p' build/config.yml)..HEAD" 2>/dev/null || true)
-    (cd "$REPO" && go build -tags server ${since:+-ldflags "-X github.com/Rethunk-Tech/mortar/internal/appversion.pastRelease=$since"} -o "$ROOT/mortar-server.new" .)
+    (cd "$REPO" && go build -tags server ${since:+-ldflags "-X github.com/Rethunk-Tech/mortar/internal/appversion.pastRelease=$since"} -o "$BUILD_CACHE/server.new" .)
     # Filed under the key taken before the build: the tree can change while it runs (another worker's edit), and a
     # key taken after would file an older binary under the newer tree.
-    rm -rf "$BUILD_CACHE"
-    mkdir -p "$BUILD_CACHE"
-    cp "$ROOT/mortar-server.new" "$BUILD_CACHE/$key"
+    mv "$BUILD_CACHE/server.new" "$BUILD_CACHE/server"
+    echo "$key" >"$BUILD_CACHE/key"
   fi
+  # One copy out of the cache for both paths: a copy each way trips nomad-hud's guard, which cannot read a copy cycle.
+  cp "$BUILD_CACHE/server" "$ROOT/mortar-server.new"
   exec 9>&-
   mv "$ROOT/mortar-server.new" "$ROOT/mortar-server"
 }
