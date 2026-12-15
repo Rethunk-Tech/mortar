@@ -15,7 +15,7 @@ import {
 } from './renderProfile.ts'
 
 const SEARCHABLE_SOURCES = 2_448_717_962
-const LIST_DAMAGED = 2_100_362_138
+export const LIST_DAMAGED = 2_100_362_138
 const PROBLEMS = 2_301_867_050
 const PROBLEMS_NO_WAIT = 1_691_579_924
 const TABS = ['Home', 'Mods', 'Config', 'Problems', 'Browse', 'Develop']

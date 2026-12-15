@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test'
-import { loadOrderStub, releaseEverywhereGoodRun, skippedPluginPatch } from './renderStubbed.ts'
+import { LIST_DAMAGED, patchCalls } from './renderCoverage.ts'
+import {
+  loadOrderStub,
+  releaseEverywhereGoodRun,
+  skippedPluginPatch,
+  stubCalls,
+} from './renderStubbed.ts'
 
 interface Helpers {
   click: (
@@ -23,7 +29,7 @@ interface Helpers {
 /** The news posts' scenes: 0.3.13's Change version, Add a game and Multiplayer mod list, and 0.3.14's Develop tab and
  * Preferred source, 0.5.0's mod.io sign-in, Load order and Release everywhere, 0.6.0's Manual sort, 0.7.0's
  * Notifications and mod details, 0.8.0's Translate and skipped load-order row, and 0.9.0's Cyberpunk 2077 tools and
- * Convert to REDmod, and 0.10.0's Recent changes and Get mods group. */
+ * Convert to REDmod, and 0.10.0's Recent changes, Get mods group, Deploy to host and profile folders. */
 // Asks every site once, so each row of the picture shows the site answering.
 async function testEveryAccount(page: Page, stepMs: number) {
   const main = page.getByRole('main')
@@ -228,6 +234,98 @@ const getModsScene = (h: Helpers) => ({
   },
 })
 
+// Deploy to host…: the host is stubbed as set in Settings and the preview as the server would answer.
+const deployScene = (h: Helpers) => ({
+  name: 'deploy-to-host',
+  file: 'deploy-to-host-0-10-0.png',
+  ...h.desk,
+  profile: h.profile,
+  steps: async (page: Page) => {
+    await page.route(
+      '**/wails/runtime',
+      stubCalls({
+        523252337: { clients: 'lethal-company', clientName: 'Lethal Company', settings: [] },
+        60782312: {
+          host: 'host.example',
+          port: 22,
+          protocol: 'sftp',
+          username: 'lethal',
+          path: '/srv/lethal',
+          passwordSet: true,
+          pinned: true,
+        },
+        3695516343: {
+          trust: null,
+          plan: {
+            uploads: [
+              { path: 'BepInEx/plugins/Example/Example.dll', size: 48_128 },
+              { path: 'BepInEx/config/example.cfg', size: 512 },
+            ],
+            removals: ['BepInEx/plugins/Old/Old.dll'],
+            unchanged: 31,
+          },
+        },
+      }),
+    )
+    await h.click(page, 'button', /^Switch profile/u)
+    await h.click(page, 'menuitem', /^Edit profile…/u)
+    await h.click(page, 'tab', 'Launch')
+    await h.click(page, 'button', 'Deploy to host…')
+    await page.getByText(/2 to upload/u).waitFor({ timeout: h.stepMs })
+  },
+})
+
+// The new-profile dialog after Choose folder…: the native picker's answer is a folder on another drive.
+const profileFolderScene = (h: Helpers) => ({
+  name: 'profile-folder',
+  file: 'profile-folder-0-10-0.png',
+  ...h.desk,
+  profile: h.profile,
+  steps: async (page: Page) => {
+    await page.route('**/wails/runtime', (route) =>
+      route.request().postData()?.includes('Choose where the new profile lives')
+        ? route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify('/mnt/games/mortar-profiles'),
+          })
+        : route.fallback(),
+    )
+    await h.click(page, 'button', /^Switch profile/u)
+    await h.click(page, 'menuitem', /^New profile…/u)
+    const dialog = page.getByRole('dialog').last()
+    await dialog.getByRole('textbox').first().fill('Co-op run')
+    await dialog.getByRole('button', { name: /^Choose/u }).click({ timeout: h.stepMs })
+    await dialog.getByText('/mnt/games/mortar-profiles').waitFor({ timeout: h.stepMs })
+  },
+})
+
+// Profiles listing a profile whose folder is gone, with Locate and Forget.
+const missingProfileScene = (h: Helpers) => ({
+  name: 'profile-missing',
+  file: 'profile-missing-0-10-0.png',
+  ...h.desk,
+  profile: h.profile,
+  steps: async (page: Page) => {
+    await page.route(
+      '**/wails/runtime',
+      patchCalls<Record<string, unknown>[] | null>([LIST_DAMAGED], (damaged) => [
+        ...(damaged ?? []),
+        {
+          id: '0000000000000000',
+          name: 'Co-op run',
+          missing: true,
+          missingReason: 'the folder /mnt/games/mortar-profiles/co-op-run is not there',
+          folder: '/mnt/games/mortar-profiles/co-op-run',
+        },
+      ]),
+    )
+    await page.reload()
+    await h.click(page, 'button', /^Switch profile/u)
+    await h.click(page, 'menuitem', /^Manage profiles/u)
+    await page.getByRole('button', { name: 'Locate folder…' }).waitFor({ timeout: h.stepMs })
+  },
+})
+
 // The rows are stubbed and the profile empty, so the counts are told to match what the picture shows.
 const showStubbedModCount = (page: Page) =>
   page.evaluate(() => {
@@ -238,7 +336,14 @@ const showStubbedModCount = (page: Page) =>
     }
   })
 
-const pictureScenes = (h: Helpers) => [configNamedScene(h), recentChangesScene(h), getModsScene(h)]
+const pictureScenes = (h: Helpers) => [
+  configNamedScene(h),
+  recentChangesScene(h),
+  getModsScene(h),
+  deployScene(h),
+  profileFolderScene(h),
+  missingProfileScene(h),
+]
 
 export const releaseScenes = (h: Helpers) => [
   {
