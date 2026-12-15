@@ -268,6 +268,7 @@ const deployScene = (h: Helpers) => ({
       }),
     )
     await h.click(page, 'button', /^Switch profile/u)
+    await page.getByRole('menuitemradio').first().click({ button: 'right', timeout: h.stepMs })
     await h.click(page, 'menuitem', /^Edit profile…/u)
     await h.click(page, 'tab', 'Launch')
     await h.click(page, 'button', 'Deploy to host…')
@@ -294,7 +295,7 @@ const profileFolderScene = (h: Helpers) => ({
     await h.click(page, 'menuitem', /^New profile…/u)
     const dialog = page.getByRole('dialog').last()
     await dialog.getByRole('textbox').first().fill('Co-op run')
-    await dialog.getByRole('button', { name: /^Choose/u }).click({ timeout: h.stepMs })
+    await dialog.getByRole('button', { name: /^Keep in a folder/u }).click({ timeout: h.stepMs })
     await dialog.getByText('/mnt/games/mortar-profiles').waitFor({ timeout: h.stepMs })
   },
 })
