@@ -23,7 +23,7 @@ interface Helpers {
 /** The news posts' scenes: 0.3.13's Change version, Add a game and Multiplayer mod list, and 0.3.14's Develop tab and
  * Preferred source, 0.5.0's mod.io sign-in, Load order and Release everywhere, 0.6.0's Manual sort, 0.7.0's
  * Notifications and mod details, 0.8.0's Translate and skipped load-order row, and 0.9.0's Cyberpunk 2077 tools and
- * Convert to REDmod. */
+ * Convert to REDmod, and 0.10.0's Recent changes and Get mods group. */
 // Asks every site once, so each row of the picture shows the site answering.
 async function testEveryAccount(page: Page, stepMs: number) {
   const main = page.getByRole('main')
@@ -204,6 +204,32 @@ const configNamedScene = (h: Helpers) => ({
   },
 })
 
+// The Profiles page of the open profile's game, listing recent changes across its profiles.
+const recentChangesScene = (h: Helpers) => ({
+  name: 'recent-changes',
+  file: 'recent-changes-0-10-0.png',
+  ...h.desk,
+  profile: h.profile,
+  steps: async (page: Page) => {
+    await h.click(page, 'button', /^Switch profile/u)
+    await h.click(page, 'menuitem', /^Manage profiles/u)
+    await page
+      .getByRole('region', { name: 'Recent changes' })
+      .waitFor({ timeout: h.stepMs })
+  },
+})
+
+// The sidebar's Get mods group, open on a profile's Browse tab.
+const getModsScene = (h: Helpers) => ({
+  name: 'get-mods',
+  file: 'get-mods-0-10-0.png',
+  ...h.desk,
+  profile: h.profile,
+  steps: async (page: Page) => {
+    await h.click(page, 'tab', 'Browse')
+  },
+})
+
 // The rows are stubbed and the profile empty, so the counts are told to match what the picture shows.
 const showStubbedModCount = (page: Page) =>
   page.evaluate(() => {
@@ -317,6 +343,8 @@ export const releaseScenes = (h: Helpers) => [
   gameToolsScene(h),
   convertRedmodScene(h),
   configNamedScene(h),
+  recentChangesScene(h),
+  getModsScene(h),
   {
     name: 'load-order',
     file: 'load-order-0-5-0.png',
