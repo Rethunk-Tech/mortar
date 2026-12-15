@@ -4,6 +4,18 @@ version: 0.10.0
 title: "Deploy a server profile to a remote host, and profiles in folders you choose"
 summary: "A server profile deploys over SFTP or FTPS with a preview, a new profile can live in a folder you choose, and Profiles lists recent changes across a game's profiles."
 highlights:
+  - area: Servers
+    title: Deploy a server profile to another computer
+    text: The deploy dialog lists what will be uploaded and removed over SFTP or FTPS before anything is sent.
+    image: /img/deploy-to-host-0-10-0.webp
+  - area: Profiles
+    title: Keep a new profile in a folder you choose
+    text: New profile can start in a folder on another drive, picked with the folder button.
+    image: /img/profile-folder-0-10-0.webp
+  - area: Profiles
+    title: A missing profile folder is listed, not lost
+    text: Profiles shows the profile as damaged, with Locate folder and Forget.
+    image: /img/profile-missing-0-10-0.webp
   - area: Profiles
     title: Recent changes across a game's profiles
     text: The Profiles page lists the latest changes from every profile of the game, and each row opens that profile's history.
