@@ -1,6 +1,6 @@
 {
-  "r2modman_count": 307,
-  "gale_count": 237,
+  "r2modman_count": 362,
+  "gale_count": 247,
   "vortex_count": 250,
   "mo2full_count": 10,
   "mo2basic_count": 17,
@@ -9,8 +9,8 @@
   "cflinux_count": 3,
   "mo2_release": "v2.5.2",
   "mo2_released": "August 2024",
-  "vortex_release": "v2.9.0",
-  "vortex_released": "October 2026",
-  "stardrop_release": "v1.10.4",
-  "stardrop_released": "September 2026"
+  "vortex_release": "v2.12.0",
+  "vortex_released": "December 2026",
+  "stardrop_release": "v1.11.0",
+  "stardrop_released": "November 2026"
 }
