@@ -1,5 +1,5 @@
 {
-  "serial": 1797238923,
+  "serial": 1797327173,
   "components": [
     {
       "game": "melonloader",
@@ -53,10 +53,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-smapi-bridge"
       },
-      "tag": "v0.4.0",
-      "asset": "MortarSmapiBridge-0.4.0.zip",
-      "version": "0.4.0",
-      "sha256": "7156db2eae8b2f40936971eb5cae5111308c19b7c63b5b67ff5508a6b832ffaf"
+      "tag": "v0.4.1",
+      "asset": "MortarSmapiBridge-0.4.1.zip",
+      "version": "0.4.1",
+      "sha256": "7e0898ab4ded55ca8e9ef5c98395616976e6d4191bfca8ba35120cb604bab35b"
     },
     {
       "game": "stardew",
@@ -95,10 +95,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "lethal-company",
@@ -137,10 +137,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "core-keeper",
@@ -165,10 +165,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge_IL2CPP-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "685abcdbdc1e954eeab055e53ea9d34ae987daec48829cf827da4704b7a89046"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge_IL2CPP-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "c9e62fcfb2b8e6269a4befc71ca0aeb87881246423e366d2420b3bd7642a7b4f"
     },
     {
       "game": "repo",
@@ -193,10 +193,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "peak",
@@ -221,10 +221,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "riskofrain2",
@@ -249,10 +249,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "content-warning",
@@ -277,10 +277,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "inscryption",
@@ -291,10 +291,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "cult-of-the-lamb",
@@ -305,10 +305,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "sun-haven",
@@ -319,10 +319,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "potion-craft",
@@ -333,10 +333,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "across-the-obelisk",
@@ -347,10 +347,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "against-the-storm",
@@ -361,10 +361,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "atlyss",
@@ -375,10 +375,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "bomb-rush-cyberfunk",
@@ -389,10 +389,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "bopl-battle",
@@ -403,10 +403,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "burglin-gnomes",
@@ -417,10 +417,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "chrono-ark",
@@ -431,10 +431,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "distance",
@@ -445,10 +445,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "enter-the-gungeon",
@@ -459,10 +459,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "erenshor",
@@ -473,10 +473,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "gamble-with-your-friends",
@@ -487,10 +487,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "how-to-fish",
@@ -501,10 +501,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "lethal-league-blaze",
@@ -515,10 +515,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "mage-arena",
@@ -529,10 +529,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "monster-train-2",
@@ -543,10 +543,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "muck",
@@ -557,10 +557,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "mycopunk",
@@ -571,10 +571,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "nine-sols",
@@ -585,10 +585,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "old-market-simulator",
@@ -599,10 +599,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "outward",
@@ -613,10 +613,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "receiver-2",
@@ -627,10 +627,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "rounds",
@@ -641,10 +641,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "sailwind",
@@ -655,10 +655,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "skul-the-hero-slayer",
@@ -669,10 +669,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "straftat",
@@ -683,10 +683,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "super-battle-golf",
@@ -697,10 +697,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "supermarket-together",
@@ -711,10 +711,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "talespire",
@@ -725,10 +725,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "techtonica",
@@ -739,10 +739,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "totally-accurate-battle-simulator",
@@ -753,10 +753,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "touhou-lost-branch-of-legend",
@@ -767,10 +767,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "trombone-champ",
@@ -781,10 +781,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "ultimate-chicken-horse",
@@ -795,10 +795,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "void-crew",
@@ -809,10 +809,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "white-knuckle",
@@ -823,10 +823,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "yapyap",
@@ -837,10 +837,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "20-minutes-till-dawn",
@@ -851,10 +851,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "stick-fight-the-game",
@@ -865,10 +865,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "rogue-tower",
@@ -879,10 +879,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "h3vr",
@@ -893,10 +893,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "ultrakill",
@@ -907,10 +907,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "nasb",
@@ -921,10 +921,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "subnautica",
@@ -935,10 +935,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "subnautica-below-zero",
@@ -949,10 +949,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "timberborn",
@@ -963,10 +963,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "against",
@@ -977,10 +977,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "a-gentlemens-dispute",
@@ -991,10 +991,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     },
     {
       "game": "mine-mogul",
@@ -1005,10 +1005,10 @@
         "owner": "Rethunk-Tech",
         "repo": "mortar-bepinex-bridge"
       },
-      "tag": "v0.7.1",
-      "asset": "MortarBepInExBridge-0.7.1.zip",
-      "version": "0.7.1",
-      "sha256": "78f3bd40b0e4503e92ac8f1bf11aa88f96baa80f5dc1dd5025b67dea87506e5a"
+      "tag": "v0.7.2",
+      "asset": "MortarBepInExBridge-0.7.2.zip",
+      "version": "0.7.2",
+      "sha256": "4c62f633b1b7aca3f0c2f8214c4a1d33fbe6d638ed3ae092eca9641cf42e17e5"
     }
   ],
   "games": [
@@ -16207,6 +16207,1012 @@
         {
           "id": "nexus",
           "key": "mountandblade2bannerlord"
+        }
+      ]
+    },
+    {
+      "id": "stacklands",
+      "name": "Stacklands",
+      "enabled": true,
+      "marker": "Stacklands.exe",
+      "r2modmanFolder": "Stacklands",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1948280"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "stacklands"
+        }
+      ]
+    },
+    {
+      "id": "wrestling-empire",
+      "name": "Wrestling Empire",
+      "enabled": true,
+      "marker": "Wrestling Empire.exe",
+      "r2modmanFolder": "WrestlingEmpire",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1620340"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "wrestling-empire"
+        }
+      ]
+    },
+    {
+      "id": "a-short-hike",
+      "name": "A Short Hike",
+      "enabled": true,
+      "marker": "AShortHike.exe",
+      "linuxMarker": "AShortHike.x86_64",
+      "r2modmanFolder": "AShortHike",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1055540"
+        },
+        "epic": {
+          "appNames": ["d6407c9e6fd54cb492b8c6635480d792"]
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "a-short-hike"
+        }
+      ]
+    },
+    {
+      "id": "alterum",
+      "name": "Alterum",
+      "enabled": true,
+      "marker": "Alterum.exe",
+      "r2modmanFolder": "Alterum",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4424420"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "alterum"
+        }
+      ]
+    },
+    {
+      "id": "flipping-is-hard",
+      "name": "Flipping is Hard",
+      "enabled": true,
+      "marker": "Flipping is Hard.exe",
+      "r2modmanFolder": "FlippingIsHard",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "3826670"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "flipping-is-hard"
+        }
+      ]
+    },
+    {
+      "id": "for-the-king-ii",
+      "name": "For The King II",
+      "enabled": true,
+      "marker": "For The King II.exe",
+      "r2modmanFolder": "ForTheKingII",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1676840"
+        },
+        "xbox": {
+          "package": "CurveDigital.ForTheKingII"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "for-the-king-ii"
+        }
+      ]
+    },
+    {
+      "id": "graveyard-orbit",
+      "name": "Graveyard Orbit",
+      "enabled": true,
+      "marker": "GraveyardOrbit.exe",
+      "r2modmanFolder": "GraveyardOrbit",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4654120"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "graveyard-orbit"
+        }
+      ]
+    },
+    {
+      "id": "grilluminati",
+      "name": "Grilluminati",
+      "enabled": true,
+      "marker": "grilluminati.exe",
+      "r2modmanFolder": "Grilluminati",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "5368860"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "grilluminati"
+        }
+      ]
+    },
+    {
+      "id": "hands-over",
+      "name": "HANDS OVER",
+      "enabled": true,
+      "marker": "Hands Over.exe",
+      "r2modmanFolder": "HandsOver",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4661070"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "hands-over"
+        }
+      ]
+    },
+    {
+      "id": "iracing-arcade",
+      "name": "iRacing Arcade",
+      "enabled": true,
+      "marker": "iracing-arcade.exe",
+      "r2modmanFolder": "IRacingArcade",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "3226450"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "iracing-arcade"
+        }
+      ]
+    },
+    {
+      "id": "jousting-around",
+      "name": "Jousting Around",
+      "enabled": true,
+      "marker": "Jousting Around.exe",
+      "linuxMarker": "Jousting Around.x86_64",
+      "r2modmanFolder": "JoustingAround",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4983950"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "jousting-around"
+        }
+      ]
+    },
+    {
+      "id": "little-witch-in-the-woods",
+      "name": "Little Witch in the Woods",
+      "enabled": true,
+      "marker": "LWIW.exe",
+      "r2modmanFolder": "LittleWitchInTheWoods",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1594940"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "little-witch-in-the-woods"
+        }
+      ]
+    },
+    {
+      "id": "madness-melee",
+      "name": "Madness Melee",
+      "enabled": true,
+      "marker": "MadnessMelee.exe",
+      "r2modmanFolder": "MadnessMelee",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {},
+      "manualFolder": true,
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "madness-melee"
+        }
+      ]
+    },
+    {
+      "id": "saturnalia",
+      "name": "Saturnalia",
+      "enabled": true,
+      "marker": "Saturnalia.exe",
+      "r2modmanFolder": "Saturnalia",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "916350"
+        },
+        "epic": {
+          "appNames": ["Cobia"]
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "saturnalia"
+        }
+      ]
+    },
+    {
+      "id": "slots-and-daggers",
+      "name": "Slots & Daggers",
+      "enabled": true,
+      "marker": "Slots and Daggers.exe",
+      "r2modmanFolder": "SlotsDaggers",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "3631290"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "slots-and-daggers"
+        }
+      ]
+    },
+    {
+      "id": "the-alto-collection",
+      "name": "The Alto Collection",
+      "enabled": true,
+      "marker": "The Alto Collection.exe",
+      "r2modmanFolder": "TheAltoCollection",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2837600"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "the-alto-collection"
+        }
+      ]
+    },
+    {
+      "id": "trust-your-gut",
+      "name": "Trust Your Gut",
+      "enabled": true,
+      "marker": "Trust Your Gut.exe",
+      "r2modmanFolder": "TrustYourGut",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4066520"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "trust-your-gut"
+        }
+      ]
+    },
+    {
+      "id": "voidwrought",
+      "name": "Voidwrought",
+      "enabled": true,
+      "marker": "Voidwrought.exe",
+      "r2modmanFolder": "Voidwrought",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2014550"
+        },
+        "epic": {
+          "appNames": ["270094e9e9da4cdcadbeef8d59e9e444"]
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "voidwrought"
+        }
+      ]
+    },
+    {
+      "id": "bigfoot",
+      "name": "BIGFOOT",
+      "enabled": true,
+      "minVersion": "0.3.8",
+      "marker": "Bigfoot.exe",
+      "r2modmanFolder": "Bigfoot",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "509980"
+        }
+      },
+      "loaders": [
+        {
+          "id": "shimloader",
+          "name": "Shimloader",
+          "package": "Thunderstore-unreal_shimloader",
+          "routes": [
+            {
+              "dir": "shimloader/mod",
+              "track": "subdir",
+              "default": true
+            },
+            {
+              "dir": "shimloader/pak",
+              "track": "subdir"
+            },
+            {
+              "dir": "shimloader/cfg"
+            },
+            {
+              "dir": "shimloader/overlay",
+              "track": "subdir"
+            }
+          ],
+          "placeDir": "Bigfoot/Binaries/Win64"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "bigfoot"
+        }
+      ]
+    },
+    {
+      "id": "dread-hunger",
+      "name": "Dread Hunger",
+      "enabled": true,
+      "minVersion": "0.3.8",
+      "marker": "DreadHunger.exe",
+      "r2modmanFolder": "DreadHunger",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "1418630"
+        }
+      },
+      "loaders": [
+        {
+          "id": "shimloader",
+          "name": "Shimloader",
+          "package": "Thunderstore-unreal_shimloader",
+          "routes": [
+            {
+              "dir": "shimloader/mod",
+              "track": "subdir",
+              "default": true
+            },
+            {
+              "dir": "shimloader/pak",
+              "track": "subdir"
+            },
+            {
+              "dir": "shimloader/cfg"
+            },
+            {
+              "dir": "shimloader/overlay",
+              "track": "subdir"
+            }
+          ],
+          "placeDir": "DreadHunger/Binaries/Win64"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "dread-hunger"
+        }
+      ]
+    },
+    {
+      "id": "escape-from-playtime",
+      "name": "Escape from Playtime",
+      "enabled": true,
+      "minVersion": "0.3.8",
+      "marker": "EscapeFromPlaytime.exe",
+      "r2modmanFolder": "EscapeFromPlaytime",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2087540"
+        }
+      },
+      "loaders": [
+        {
+          "id": "shimloader",
+          "name": "Shimloader",
+          "package": "Thunderstore-unreal_shimloader",
+          "routes": [
+            {
+              "dir": "shimloader/mod",
+              "track": "subdir",
+              "default": true
+            },
+            {
+              "dir": "shimloader/pak",
+              "track": "subdir"
+            },
+            {
+              "dir": "shimloader/cfg"
+            },
+            {
+              "dir": "shimloader/overlay",
+              "track": "subdir"
+            }
+          ],
+          "placeDir": "EscapeFromPlaytime/Binaries/Win64"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "escape-from-playtime"
+        }
+      ]
+    },
+    {
+      "id": "goat-simulator-3",
+      "name": "Goat Simulator 3",
+      "enabled": true,
+      "minVersion": "0.3.8",
+      "marker": "Goat2.exe",
+      "r2modmanFolder": "GoatSimulator3",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "850190"
+        },
+        "epic": {
+          "appNames": ["69f916aead6e4947aa3587ea234268be"]
+        }
+      },
+      "loaders": [
+        {
+          "id": "shimloader",
+          "name": "Shimloader",
+          "package": "Thunderstore-unreal_shimloader",
+          "routes": [
+            {
+              "dir": "shimloader/mod",
+              "track": "subdir",
+              "default": true
+            },
+            {
+              "dir": "shimloader/pak",
+              "track": "subdir"
+            },
+            {
+              "dir": "shimloader/cfg"
+            },
+            {
+              "dir": "shimloader/overlay",
+              "track": "subdir"
+            }
+          ],
+          "placeDir": "Goat2/Binaries/Win64"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "goat-simulator-3"
+        }
+      ]
+    },
+    {
+      "id": "permafrost",
+      "name": "Permafrost",
+      "enabled": true,
+      "minVersion": "0.3.8",
+      "marker": "Permafrost.exe",
+      "r2modmanFolder": "Permafrost",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2254990"
+        }
+      },
+      "loaders": [
+        {
+          "id": "shimloader",
+          "name": "Shimloader",
+          "package": "Thunderstore-unreal_shimloader",
+          "routes": [
+            {
+              "dir": "shimloader/mod",
+              "track": "subdir",
+              "default": true
+            },
+            {
+              "dir": "shimloader/pak",
+              "track": "subdir"
+            },
+            {
+              "dir": "shimloader/cfg"
+            },
+            {
+              "dir": "shimloader/overlay",
+              "track": "subdir"
+            }
+          ],
+          "placeDir": "Permafrost/Binaries/Win64"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "permafrost"
+        }
+      ]
+    },
+    {
+      "id": "airframe-ultra",
+      "name": "Airframe Ultra",
+      "enabled": true,
+      "marker": "AirframeUltra.exe",
+      "r2modmanFolder": "AirframeUltra",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2522120"
+        }
+      },
+      "loaders": [
+        {
+          "id": "melonloader",
+          "name": "MelonLoader",
+          "package": "LavaGang-MelonLoader"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "airframe-ultra"
+        }
+      ]
+    },
+    {
+      "id": "over-the-hill",
+      "name": "Over the Hill",
+      "enabled": true,
+      "marker": "over the hill.exe",
+      "linuxMarker": "over the hill.x86_64",
+      "r2modmanFolder": "OverTheHill",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2929250"
+        }
+      },
+      "loaders": [
+        {
+          "id": "melonloader",
+          "name": "MelonLoader",
+          "package": "LavaGang-MelonLoader"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "over-the-hill"
+        }
+      ]
+    },
+    {
+      "id": "wanderburg",
+      "name": "Wanderburg",
+      "enabled": true,
+      "marker": "Wanderburg.exe",
+      "r2modmanFolder": "Wanderburg",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "3624140"
+        }
+      },
+      "loaders": [
+        {
+          "id": "melonloader",
+          "name": "MelonLoader",
+          "package": "LavaGang-MelonLoader"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "wanderburg"
+        }
+      ]
+    },
+    {
+      "id": "pair-a-dice",
+      "name": "Pair A Dice",
+      "enabled": true,
+      "minVersion": "0.5.0",
+      "marker": "PairADice.exe",
+      "r2modmanFolder": "PairADice",
+      "metadata": null,
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "mods",
+          "root": "{profileMods}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "2842150"
+        }
+      },
+      "loaders": [
+        {
+          "id": "godotml",
+          "name": "GodotModLoader",
+          "package": "GodotModding-GodotModLoader"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "pair-a-dice"
         }
       ]
     },
