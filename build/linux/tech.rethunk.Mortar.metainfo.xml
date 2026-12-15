@@ -52,6 +52,28 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
   <releases>
+    <release version="0.10.0" date="2026-12-14">
+      <description>
+        <p>New</p>
+        <ul>
+          <li>A server profile deploys to a remote host over SFTP or FTPS: set the host in Settings, see a preview of what changes, and watch the progress in the dialog</li>
+          <li>A new profile can live in a folder you choose; a profile whose folder has gone is listed as missing, and you can locate it or forget it</li>
+          <li>Profiles shows the recent changes across all of a game's profiles</li>
+          <li>A server profile leaves out Thunderstore packages made for the client only</li>
+          <li>The sidebar has a Get mods group above Play data</li>
+          <li>Nexus sources for more games, including Casualties: Unknown and Frozen Ship</li>
+        </ul>
+        <p>Fixed</p>
+        <ul>
+          <li>Thunderstore loaders such as GDWeave, Lovely and Rivet list and fetch their releases, so they install</li>
+          <li>Linked profiles keep their names</li>
+          <li>Nexus sign-in says so when the system has no Secret Service, instead of failing without a reason</li>
+          <li>A profile moved to another folder under a different name moves home and deletes cleanly</li>
+          <li>Errors for a signed-out or outdated Nexus account offer Open accounts or Check for updates</li>
+          <li>Mortar is faster to start, to scan problems and to redraw large Config, Compare, Screenshots and queue lists</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.1" date="2026-11-25">
       <description>
         <p>Fixed</p>
