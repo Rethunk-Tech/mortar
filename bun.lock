@@ -23,7 +23,7 @@
         "@lingui/core": "6.13.0",
         "@lingui/react": "6.13.0",
         "@mui/material": "9.6.0",
-        "@rethunk/dom-input-nav": "^0.3.0",
+        "@rethunk/dom-input-nav": "^0.3.2",
         "@rethunk/react-load-hooks": "^0.9.1",
         "@tanstack/react-virtual": "3.15.0",
         "@wailsio/runtime": "3.1.0",
@@ -510,7 +510,7 @@
 
     "@resvg/resvg-js-win32-x64-msvc": ["@resvg/resvg-js-win32-x64-msvc@2.6.2", "", { "os": "win32", "cpu": "x64" }, "sha512-ZXtYhtUr5SSaBrUDq7DiyjOFJqBVL/dOBN7N/qmi/pO0IgiWW/f/ue3nbvu9joWE5aAKDoIzy/CxsY0suwGosQ=="],
 
-    "@rethunk/dom-input-nav": ["@rethunk/dom-input-nav@0.3.0", "", { "peerDependencies": { "@playwright/test": "^1.65.0" }, "optionalPeers": ["@playwright/test"] }, "sha512-QxHth6rYK3kPN0X4jMaRhZc5DERPTThw8cYGQgi4oYiIZTnFNmNJQboarEQjTmHieTgA4/x+KI7LxK4a5SE28A=="],
+    "@rethunk/dom-input-nav": ["@rethunk/dom-input-nav@0.3.2", "", { "peerDependencies": { "@playwright/test": "^1.65.0" }, "optionalPeers": ["@playwright/test"] }, "sha512-vNMYDsHGWFhZyAUiaT4WU646Umm0errGSrnGl3fziT/SowRVxchlggJcMBAc/GurVSRk0rmuXx+RzSCbdkDyuA=="],
 
     "@rethunk/react-load-hooks": ["@rethunk/react-load-hooks@0.9.1", "", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-UeMJ3uDX58UKkhMFFmJbfc4zKqXQkANJbHFsq+2wV6kOirbjZ2cdrNbwwuPOQVn5okHMxb/Vm1AAkgd8YS3oOA=="],
 
@@ -1030,7 +1030,7 @@
 
     "lz-string": ["lz-string@1.5.0", "", { "bin": { "lz-string": "bin/bin.js" } }, "sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ=="],
 
-    "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
+    "magic-string": ["magic-string@1.5.0", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-BwC5l3uC6a3G0/UsDKnicfm5ZMaXbvHxwxqMuAlJ4mhdEMgkYA/+1MhKTXEbhFYfbXfiaBUHHnf0Ye0r7mTXaw=="],
 
     "magicast": ["magicast@0.5.5", "", { "dependencies": { "@babel/parser": "^7.29.7", "@babel/types": "^7.29.7", "source-map-js": "^1.2.1" } }, "sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA=="],
 
