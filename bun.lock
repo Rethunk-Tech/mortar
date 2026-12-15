@@ -24,7 +24,7 @@
         "@lingui/react": "6.13.0",
         "@mui/material": "9.6.0",
         "@rethunk/dom-input-nav": "^0.3.0",
-        "@rethunk/react-load-hooks": "^0.9.0",
+        "@rethunk/react-load-hooks": "^0.9.1",
         "@tanstack/react-virtual": "3.15.0",
         "@wailsio/runtime": "3.1.0",
         "lucide-react": "1.92.0",
@@ -512,7 +512,7 @@
 
     "@rethunk/dom-input-nav": ["@rethunk/dom-input-nav@0.3.0", "", { "peerDependencies": { "@playwright/test": "^1.65.0" }, "optionalPeers": ["@playwright/test"] }, "sha512-QxHth6rYK3kPN0X4jMaRhZc5DERPTThw8cYGQgi4oYiIZTnFNmNJQboarEQjTmHieTgA4/x+KI7LxK4a5SE28A=="],
 
-    "@rethunk/react-load-hooks": ["@rethunk/react-load-hooks@0.9.0", "", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-LG0ggORrUjGtuH0wWwDwKSwuqo5jDPwq/OWWGPenqTxws1nE9OF3qhrYLkUst4FAyBzsjNYOZmhwCAifKjRXaw=="],
+    "@rethunk/react-load-hooks": ["@rethunk/react-load-hooks@0.9.1", "", { "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-UeMJ3uDX58UKkhMFFmJbfc4zKqXQkANJbHFsq+2wV6kOirbjZ2cdrNbwwuPOQVn5okHMxb/Vm1AAkgd8YS3oOA=="],
 
     "@rethunk/react-render-audit": ["@rethunk/react-render-audit@0.6.4", "", { "peerDependencies": { "@playwright/test": "^1.64.0", "react": "^19.0.0", "react-dom": "^19.0.0" }, "bin": { "render-diff": "dist/cli.js", "render-shot": "dist/cli-shot.js", "render-shotdiff": "dist/cli-shotdiff.js" } }, "sha512-ypGa1KAxb6p2yt5ykvCX+LblVyIEHDtUid9tXECfAPnIuTJQYj0JXQD5jNKlXjLHzNe1i+MrA4XXCm4NfUZWcQ=="],
 
