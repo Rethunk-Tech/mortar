@@ -213,9 +213,7 @@ const recentChangesScene = (h: Helpers) => ({
   steps: async (page: Page) => {
     await h.click(page, 'button', /^Switch profile/u)
     await h.click(page, 'menuitem', /^Manage profiles/u)
-    await page
-      .getByRole('region', { name: 'Recent changes' })
-      .waitFor({ timeout: h.stepMs })
+    await page.getByRole('region', { name: 'Recent changes' }).waitFor({ timeout: h.stepMs })
   },
 })
 
@@ -239,6 +237,8 @@ const showStubbedModCount = (page: Page) =>
       }
     }
   })
+
+const pictureScenes = (h: Helpers) => [configNamedScene(h), recentChangesScene(h), getModsScene(h)]
 
 export const releaseScenes = (h: Helpers) => [
   {
@@ -342,9 +342,7 @@ export const releaseScenes = (h: Helpers) => [
   skippedLoadOrderScene(h),
   gameToolsScene(h),
   convertRedmodScene(h),
-  configNamedScene(h),
-  recentChangesScene(h),
-  getModsScene(h),
+  ...pictureScenes(h),
   {
     name: 'load-order',
     file: 'load-order-0-5-0.png',
