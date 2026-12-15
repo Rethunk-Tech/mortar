@@ -17,7 +17,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/share"
@@ -362,16 +361,17 @@ func TestGuessesAreCountedBeforeTheyAreChecked(t *testing.T) {
 	if _, err := host.PairCode(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Now()
-	host.pairing.mu.Lock()
-	defer host.pairing.mu.Unlock()
-	for range maxFailures {
-		if err := host.pairChargeLocked("192.0.2.9", now); err != nil {
-			t.Fatal(err)
+	const addr = "192.0.2.9:1"
+	for i := range maxFailures {
+		if code := pairBeginFrom(t, host, addr); code != http.StatusOK {
+			t.Fatalf("guess %d: %d", i+1, code)
 		}
+		host.pairing.mu.Lock()
+		clear(host.pairing.sessions)
+		host.pairing.mu.Unlock()
 	}
-	if err := host.pairChargeLocked("192.0.2.9", now); err == nil {
-		t.Fatal("a sixth guess was allowed")
+	if code := pairBeginFrom(t, host, addr); code != http.StatusForbidden {
+		t.Fatalf("a sixth guess: %d, want 403", code)
 	}
 }
 

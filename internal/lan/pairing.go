@@ -321,18 +321,21 @@ func (s *Service) handlePairBegin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "pairing is busy", http.StatusTooManyRequests)
 		return
 	}
-	// The reply lets the sender test one guess at the code, so the guess is counted before it is answered.
-	if err := s.pairChargeLocked(remote, now); err != nil {
-		http.Error(w, err.Error(), http.StatusForbidden)
-		return
-	}
 	host, err := pairConfig().NewHost(h.code, hostID, cleanName(s.deviceName()))
 	if err != nil {
 		http.Error(w, "could not start pairing", http.StatusInternalServerError)
 		return
 	}
-	reply, err := host.Accept(msg)
+	// Accept counts the guess before it replies, since the reply lets the sender test one.
+	reply, err := host.Accept(msg, h.limiter, remote, now)
 	if err != nil {
+		if refusal := pairRefusal(err); refusal != nil {
+			if errors.Is(err, codepair.ErrBurned) {
+				h.code = ""
+			}
+			http.Error(w, refusal.Error(), http.StatusForbidden)
+			return
+		}
 		// A message the host refuses tested no guess.
 		s.pairRefundLocked(remote)
 		http.Error(w, "invalid pairing request", http.StatusBadRequest)
@@ -412,16 +415,13 @@ func pairSaveError(w http.ResponseWriter, err error) {
 	http.Error(w, "could not save the pairing", http.StatusInternalServerError)
 }
 
-// pairChargeLocked counts one guess from remote, or refuses it when remote is locked out or the code's budget is
-// spent, which also closes the code. The caller holds h.mu.
-func (s *Service) pairChargeLocked(remote string, now time.Time) error {
-	h := &s.pairing
-	locked, burned := h.limiter.Charge(remote, now)
-	if burned {
-		h.code = ""
+// pairRefusal is the answer for a remote the limiter turned away (locked out, or the code's budget is spent, which
+// also closes the code), and nil for any other Accept error.
+func pairRefusal(err error) error {
+	switch {
+	case errors.Is(err, codepair.ErrBurned):
 		return errors.New("pairing is not open")
-	}
-	if locked {
+	case errors.Is(err, codepair.ErrLocked):
 		return errors.New("too many wrong codes from this computer; try again later")
 	}
 	return nil
