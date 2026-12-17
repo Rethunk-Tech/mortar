@@ -944,7 +944,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-virtual@3.15.1
+@tanstack/react-virtual@3.15.3
 licence: MIT
 https://tanstack.com/virtual
 
@@ -972,7 +972,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/virtual-core@3.21.1
+@tanstack/virtual-core@3.22.1
 licence: MIT
 https://tanstack.com/virtual
 
@@ -5847,7 +5847,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.93.0
+lucide-react@1.94.0
 licence: MIT
 https://lucide.dev
 
