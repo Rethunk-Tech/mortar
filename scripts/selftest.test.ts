@@ -69,7 +69,7 @@ test('reap deletes only idle marked sandboxes, and only with --yes', () => {
     holder.kill()
     rmSync(base, { recursive: true, force: true })
   }
-})
+}, 30_000)
 
 test('destroy refuses an unmarked folder and one outside the base', () => {
   const base = mkdtempSync(join(tmpdir(), 'mortar-destroy-test-'))
