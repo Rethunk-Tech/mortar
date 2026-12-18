@@ -16,9 +16,9 @@
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.5.2",
     "brotli-dec-wasm": "2.3.2",
-    "satori": "0.67.0",
+    "satori": "0.67.1",
     "simple-icons": "16.41.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "devDependencies": {
     "@types/bun": "1.4.5"
