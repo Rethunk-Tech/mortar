@@ -6,8 +6,8 @@ change that lands it. Design text lives in [docs/design.md](docs/design.md).
 
 ## Mortar pins a Wails fork instead of an upstream release
 
-`go.mod` still `replace`s Wails with `Rethunk-AI/wails` branch `mortar/v3.1.0-combined`
-(tags `v3.1.0-mortar.N`).
+`go.mod` still `replace`s Wails with `Rethunk-AI/wails` branch `mortar/v3.2.0-combined`
+(tags `v3.2.0-mortar.N`).
 Every Mortar build, the AppImage path and the GTK4 window rest on that fork, so
 an upstream Wails v3 tag cannot be taken until it carries the same hooks. The
 cost is a private pin that has to be rebased onto each Wails move, and a

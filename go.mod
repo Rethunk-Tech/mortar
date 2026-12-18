@@ -106,4 +106,4 @@ require (
 	modernc.org/memory v1.13.2 // indirect
 )
 
-replace github.com/wailsapp/wails/v3 => github.com/Rethunk-AI/wails/v3 v3.1.0-mortar.8
+replace github.com/wailsapp/wails/v3 => github.com/Rethunk-AI/wails/v3 v3.2.0-mortar.1
