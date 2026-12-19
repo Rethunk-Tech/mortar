@@ -342,11 +342,7 @@ function ComparePair({
         }}
       >
         {view.groups.length === 0 ? (
-          <EmptyState
-            compact={true}
-            icon={<ListChecks size={28} />}
-            title={emptyTitle}
-          >
+          <EmptyState compact={true} icon={<ListChecks size={28} />} title={emptyTitle}>
             {needle ? t`Neither profile has a mod that matches the filter.` : ''}
           </EmptyState>
         ) : (
