@@ -4,6 +4,7 @@
     "appstreamcli",
     "bwrap",
     "cwebp",
+    "gate",
     "go",
     "govulncheck",
     "ss",

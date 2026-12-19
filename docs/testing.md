@@ -29,12 +29,12 @@ Threat-model guards and the test that proves each: [security.md](security.md).
 ## Default run
 
 ```sh
-bun run gate       # everything CI runs except e2e
+gate -C .          # everything CI runs except e2e
 bun run test       # go test -race ./... and bun test, in parallel
 go test -race ./internal/<pkg>
 ```
 
-The default suite is `scripts/gate.sh` (its header lists the steps).
+The default suite is `gate -C .` (`gate -C . --list` shows the gates; `.gate.toml` declares them).
 
 ## Opt-in runs
 

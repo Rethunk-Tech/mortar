@@ -122,7 +122,7 @@ jobs:
           lint-tools: "true"
 
       - name: Offline gate
-        run: bun run gate --profile
+        run: gate -C . --profile --timeout 20m --skip canon --skip gitleaks --skip workflows --skip fuzz
 
   release:
     needs: prebuilt

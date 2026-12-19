@@ -1,17 +1,17 @@
 inert = ["LICENSE", "CODEOWNERS"]
 go-test-cache = true
 
-# bindings-fresh does not -clean, so the race tests can start at once beside it (scripts/gate.sh does the same).
+# bindings-fresh does not -clean, so the race tests can start at once beside it.
 [gates.typecheck]
 run = "bun run --cwd frontend catalogs && scripts/bindings-fresh.sh"
 
 [gates.go]
-run = "go test -race -vet=off ./..."
+run = "GORACE=atexit_sleep_ms=0 go test -race -vet=off ./..."
 timeout = "3m"
 
 # Its own gate, so it runs beside the race tests rather than after them.
-# The memory cap and GOGC are scripts/gate.sh's: an eighth of the machine's memory per golangci-lint. The second pass
-# is gate.sh's updatetest build tag, which the first never compiles.
+# GOGC and an eighth of the machine's memory per golangci-lint keep two cold lints beside the race tests inside a 16 GB
+# runner. The second pass is the updatetest build tag, which the first never compiles.
 [gates.lint-go]
 run = "export GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); golangci-lint run --allow-parallel-runners && golangci-lint run --allow-parallel-runners --build-tags updatetest ./internal/updatesvc/..."
 timeout = "3m"
@@ -55,7 +55,8 @@ timeout = "2m"
 # Bindings-fresh does not -clean, and a warm tree already has bindings and catalogs (HUMANS.md generates them
 # before a first gate), so tsc and the JS tests start at once beside it.
 [gates.test]
-run = "bun run --cwd frontend tsc --noEmit & tsc=$!; bun run test:js; js=$?; wait $tsc; t=$?; [ $js -eq 0 ] && [ $t -eq 0 ]"
+# A random file order, so a test that leaks shared state fails here; CI's few cores need bun's timeout raised.
+run = "bun run --cwd frontend tsc --noEmit & tsc=$!; bun test --randomize ${CI:+--timeout 20000}; js=$?; wait $tsc; t=$?; [ $js -eq 0 ] && [ $t -eq 0 ]"
 
 [gates.e2e]
 run = "bun run --cwd frontend e2e"

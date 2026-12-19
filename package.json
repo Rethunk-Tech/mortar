@@ -14,7 +14,7 @@
     "test:js": "bun test",
     "version:check": "go run ./cmd/version -check",
     "metainfo": "appstreamcli validate --strict --no-net build/linux/tech.rethunk.Mortar.metainfo.xml",
-    "gate": "scripts/gate.sh",
+    "gate": "gate -C .",
     "e2e:updater": "go test -count=1 -tags updatetest -run TestUpdaterE2E ./internal/updatesvc",
     "perf": "MORTAR_PERF=1 go test -count=1 -run '^TestPerfBudgets$' ./internal/problems && MORTAR_PERF=1 bun test frontend/src/mods/useModGroups.test.ts",
     "mem": "scripts/mem-budget.sh",

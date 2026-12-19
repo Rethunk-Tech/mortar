@@ -42,7 +42,7 @@ source <(mortar completion bash)
 ## Gate
 
 ```sh
-bun run gate    # scripts/gate.sh: bindings first, then every other check in parallel; prints each failing step's log
+gate -C .    # .gate.toml plus the gates it detects, in parallel; prints each failing gate's log
 ```
 
 - govulncheck reruns locally only when `go.mod`, `go.sum` or `bun.lock` changed since its last passing run (stamp in `tmp/gate/`); CI and `MORTAR_GATE_VULNCHECK=1` always run it. A vulnerability database that stops answering fails the step after `MORTAR_VULNCHECK_TIMEOUT` seconds instead of holding the gate.
