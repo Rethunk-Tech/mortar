@@ -281,6 +281,7 @@
             "noConsole": "off",
             "noMisplacedAssertion": "off",
             "noSkippedTests": "off",
+            "noTemplateCurlyInString": "off",
             "useAwait": "off"
           }
         }

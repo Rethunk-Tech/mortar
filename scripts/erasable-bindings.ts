@@ -3,13 +3,13 @@
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// The generated bindings sit under frontend/ when this script is at the repo root, beside it otherwise.
+// This script lives in a scripts/ directory beside frontend/ (which holds bindings/) or beside bindings/.
 const nested = join(import.meta.dirname, '../frontend/bindings')
 const ROOT = existsSync(nested) ? nested : join(import.meta.dirname, '../bindings')
 
 export function rewriteEnums(src: string): string {
   return src.replace(/export enum (\w+) \{([\s\S]*?)\n\};?/g, (_, name: string, body: string) => {
-    const members = body.replace(/(\w+) = /g, '$1: ')
+    const members = body.replace(/^(\s*\$?\w+) = /gm, '$1: ')
     return `export const ${name} = {${members}} as const\nexport type ${name} = (typeof ${name})[keyof typeof ${name}]`
   })
 }
