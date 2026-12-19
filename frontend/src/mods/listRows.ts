@@ -32,7 +32,7 @@ const useListData = create<{
   costs: Readonly<Record<string, Readonly<Record<string, number>>>>
   wins: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>
 }>(() => ({ sizes: {}, costs: {}, wins: {} }))
-const NONE: Readonly<Record<string, never>> = {}
+export const NONE: Readonly<Record<string, never>> = {}
 
 function keyed<T>(field: 'costs' | 'wins', key: string, next: T) {
   useListData.setState((s) =>

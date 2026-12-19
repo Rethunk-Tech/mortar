@@ -24,7 +24,7 @@ export type Figures = {
 
 type FactsById = Readonly<Record<string, ModFact | undefined>>
 
-const NONE: FactsById = {}
+export const NONE: FactsById = {}
 
 export const useModFacts = create<{
   key: string

@@ -18,8 +18,14 @@ import {
   sanitizeListGroupBy,
 } from './group.ts'
 import { compareListRows, MANUAL_SORT, sanitizeListSort } from './listColumns.ts'
-import { useProfileModFacts } from './listFigures.ts'
-import { toListRows, useEntrySizes, usePackageOverrides, useStartupCosts } from './listRows.ts'
+import { NONE as FACTS_NONE, useProfileModFacts } from './listFigures.ts'
+import {
+  NONE as ROW_NONE,
+  toListRows,
+  useEntrySizes,
+  usePackageOverrides,
+  useStartupCosts,
+} from './listRows.ts'
 import { modId, modStatusProblem, nexusIdOf, updateFor } from './lookup.ts'
 import { manualRank } from './manualOrderLogic.ts'
 import { foldLibraries, nestImplicit } from './nestImplicit.ts'
@@ -64,6 +70,48 @@ export function buildModGroups(
   return view.fold ? foldLibraries(nestImplicit(built)) : nestImplicit(built)
 }
 
+// The per-mod data sets (facts, startup costs, package wins) each redraw every row when they arrive, so on a profile's
+// first open they are held at their empty value until all expected ones have arrived, or the cap passes so a slow or
+// failing one never blocks the list. Once released, a later change to one set applies on its own.
+export const ARRIVAL_CAP_MS = 400
+export function holdArrivals<T extends readonly unknown[]>(
+  current: T,
+  empty: T,
+  expected: readonly boolean[],
+  released: boolean,
+): { out: T; released: boolean } {
+  if (released || current.every((v, i) => !expected[i] || v !== empty[i])) {
+    return { out: current, released: true }
+  }
+  return { out: empty, released: false }
+}
+
+function useArrivals<T extends readonly unknown[]>(
+  scope: string,
+  current: T,
+  empty: T,
+  expected: readonly boolean[],
+): T {
+  const releasedFor = useRef('')
+  const [, tick] = useState(0)
+  const r = holdArrivals(current, empty, expected, releasedFor.current === scope)
+  if (r.released) {
+    releasedFor.current = scope
+  }
+  const held = !r.released
+  useEffect(() => {
+    if (!held) {
+      return
+    }
+    const t = setTimeout(() => {
+      releasedFor.current = scope
+      tick((n) => n + 1)
+    }, ARRIVAL_CAP_MS)
+    return () => clearTimeout(t)
+  }, [held, scope])
+  return r.out
+}
+
 // buildModGroups by the user's settings, rebuilt only when an input changes.
 // With fold, a nested implicit mod rides on the card of the mod that needs it instead of having a row of its own.
 export function useModGroups(mods: Mod[], profile: Profile, fold = false) {
@@ -87,9 +135,17 @@ export function useModGroups(mods: Mod[], profile: Profile, fold = false) {
   const customCategories = useCustomCategories((s) => s.categories)
   const customById = useMemo(() => customCategoryById(customCategories), [customCategories])
   const sizes = useEntrySizes()
-  const costs = useStartupCosts(gameId, profile.id)
-  const wins = usePackageOverrides(gameId, profile, useProfiles((s) => s.game?.deploy) ?? '')
-  const facts = useProfileModFacts(gameId, profile)
+  const deploy = useProfiles((s) => s.game?.deploy) ?? ''
+  const [costs, wins, facts] = useArrivals(
+    `${gameId}/${profile.id}`,
+    [
+      useStartupCosts(gameId, profile.id),
+      usePackageOverrides(gameId, profile, deploy),
+      useProfileModFacts(gameId, profile),
+    ] as const,
+    [ROW_NONE, ROW_NONE, FACTS_NONE] as const,
+    [true, deploy === 'profile', true],
+  )
   const problems = useMods((s) => s.problems)
   const updates = useUpdates((s) => s.updates)
   const nested = useSettings((s) => s.implicitModsView) === 'nested'

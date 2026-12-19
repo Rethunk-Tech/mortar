@@ -18,7 +18,7 @@ i18n.activate('en')
 const { customCategoryById } = await import('./group.ts')
 const { DEFAULT_LIST_COLUMN_SORT } = await import('./listColumns.ts')
 const { modId } = await import('./lookup.ts')
-const { buildModGroups } = await import('./useModGroups.ts')
+const { buildModGroups, holdArrivals } = await import('./useModGroups.ts')
 const { flattenModGroups } = await import('./virtualRows.ts')
 
 // A profile the size of the maintainer's: 671 entries holding 811 mods, 40 asset conflicts and 30 updates.
@@ -145,4 +145,21 @@ test('the Mods list builds its rows for an 811-mod profile within budget', () =>
     best = Math.min(best, (used.user + used.system) / 1000)
   }
   expect(best).toBeLessThan(BUDGET_MS)
+})
+
+test('holdArrivals draws the expected sets in one pass, and a later change applies alone', () => {
+  const none = {}
+  const empty = [none, none] as const
+  const facts = { a: 1 }
+  const costs = { b: 2 }
+  expect(holdArrivals([facts, none], empty, [true, true], false)).toEqual({
+    out: empty,
+    released: false,
+  })
+  expect(holdArrivals([facts, costs], empty, [true, true], false)).toEqual({
+    out: [facts, costs],
+    released: true,
+  })
+  expect(holdArrivals([facts, none], empty, [true, false], false).released).toBe(true)
+  expect(holdArrivals([none, costs], empty, [true, true], true).out).toEqual([none, costs])
 })
