@@ -27,7 +27,7 @@ func TestSearchQueryAndPaging(t *testing.T) {
 		_, _ = w.Write([]byte(`{"total_count":3,"items":[{"full_name":"Pathoschild/SMAPI","name":"SMAPI","description":"d","html_url":"https://github.com/Pathoschild/SMAPI","stargazers_count":9,"updated_at":"u","owner":{"login":"Pathoschild","avatar_url":"a"}}]}`))
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL}
 	page, err := d.Search(t.Context(), source.Query{Key: "stardew-valley-mod", Text: "smapi tools", Page: 2})
 	if err != nil {
 		t.Fatal(err)
@@ -66,7 +66,7 @@ func TestSearchRateLimit(t *testing.T) {
 		w.WriteHeader(http.StatusForbidden)
 	}))
 	t.Cleanup(srv.Close)
-	_, err := (&Driver{URL: srv.URL, Web: srv.URL}).Search(t.Context(), source.Query{Key: "k", Text: "x", Page: 1})
+	_, err := (&Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL}).Search(t.Context(), source.Query{Key: "k", Text: "x", Page: 1})
 	if !errors.Is(err, source.ErrBusy) || usererr.KindOf(err) != usererr.RateLimited {
 		t.Fatalf("got %v", err)
 	}
@@ -91,7 +91,7 @@ func TestSearchWaitsOutARefusal(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	now := time.Unix(1_700_000_000, 0).UTC()
-	d := &Driver{URL: srv.URL, Web: srv.URL, Now: func() time.Time { return now }, Topics: func(string) []string { return []string{"a", "b", "c"} }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Now: func() time.Time { return now }, Topics: func(string) []string { return []string{"a", "b", "c"} }}
 	q := source.Query{Key: "a", Text: "x y", Page: 1}
 	for range 3 {
 		if _, err := d.Search(t.Context(), q); !errors.Is(err, source.ErrBusy) {
@@ -148,7 +148,7 @@ func TestSearchCaches(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	now := time.Unix(1_700_000_000, 0).UTC()
-	d := &Driver{URL: srv.URL, Now: func() time.Time { return now }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Now: func() time.Time { return now }}
 	for _, q := range []source.Query{{Key: "k", Text: "x y", Page: 1}, {Key: "k", Text: "x y", Page: 1}, {Text: "x y", Page: 1}} {
 		if _, err := d.Search(t.Context(), q); err != nil {
 			t.Fatal(err)
@@ -179,7 +179,7 @@ func TestSearchMergesTopicsOnceEachByStars(t *testing.T) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL, Web: srv.URL, Topics: func(string) []string { return []string{"a", "b"} }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Topics: func(string) []string { return []string{"a", "b"} }}
 	page, err := d.Search(t.Context(), source.Query{Key: "a", Page: 1})
 	if err != nil {
 		t.Fatal(err)
@@ -195,14 +195,14 @@ func TestSearchMergesTopicsOnceEachByStars(t *testing.T) {
 	mu.Lock()
 	refuse["topic:b"] = true
 	mu.Unlock()
-	d = &Driver{URL: srv.URL, Web: srv.URL, Topics: d.Topics}
+	d = &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Topics: d.Topics}
 	if page, err := d.Search(t.Context(), source.Query{Key: "a", Page: 1}); err != nil || len(page.Items) != 2 || fmt.Sprint(page.Failed) != "[topic:b]" {
 		t.Fatalf("one topic refused: %d items, failed %v, err %v", len(page.Items), page.Failed, err)
 	}
 	mu.Lock()
 	refuse["topic:a"] = true
 	mu.Unlock()
-	d = &Driver{URL: srv.URL, Web: srv.URL, Topics: d.Topics}
+	d = &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Topics: d.Topics}
 	if _, err := d.Search(t.Context(), source.Query{Key: "a", Page: 1}); !errors.Is(err, source.ErrBusy) {
 		t.Fatalf("every topic refused: %v", err)
 	}
@@ -221,7 +221,7 @@ func TestSearchTakesAWordAsAnOwnerToo(t *testing.T) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL, Web: srv.URL, Topics: func(string) []string { return []string{"a", "b"} }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Topics: func(string) []string { return []string{"a", "b"} }}
 	page, err := d.Search(t.Context(), source.Query{Key: "a", Text: "Org", Page: 1})
 	if err != nil || len(page.Items) != 1 || page.Items[0].ID != "Org/mod" {
 		t.Fatalf("owner search: %+v, %v", page.Items, err)
@@ -283,7 +283,7 @@ func TestSearchFallsBackToTheSearchPageAsMortar(t *testing.T) {
 		fmt.Fprintf(w, `{"payload":{"blackbirdSearchRoute":{"result_count":12,"results":[%s]}}}`, strings.Join(rows, ","))
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL, Web: srv.URL, webGap: time.Nanosecond}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, webGap: time.Nanosecond}
 	page, err := d.Search(t.Context(), source.Query{Key: "a", Text: "x y", Page: 1})
 	if err != nil {
 		t.Fatal(err)
@@ -308,7 +308,7 @@ func TestSearchGraphQLRateLimitFallsBackToREST(t *testing.T) {
 		_, _ = w.Write([]byte(`{"total_count":1,"items":[{"full_name":"o/r","name":"r","html_url":"https://github.com/o/r","stargazers_count":1,"owner":{"login":"o"}}]}`))
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL, LoggedIn: func(context.Context) bool { return true }, Topics: func(string) []string { return []string{"a"} }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, LoggedIn: func(context.Context) bool { return true }, Topics: func(string) []string { return []string{"a"} }}
 	page, err := d.Search(t.Context(), source.Query{Key: "a", Page: 1})
 	if err != nil || len(page.Items) != 1 || page.Items[0].ID != "o/r" {
 		t.Fatalf("%+v %v", page, err)
@@ -352,7 +352,7 @@ func TestSearchAsksGraphQLOnceForEveryTopicAndCachesItsPages(t *testing.T) {
 			strings.Join(a, ","), node("b", 1000))
 	}))
 	t.Cleanup(srv.Close)
-	d := &Driver{URL: srv.URL, LoggedIn: func(context.Context) bool { return true }, Topics: func(string) []string { return []string{"a", "b"} }}
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, LoggedIn: func(context.Context) bool { return true }, Topics: func(string) []string { return []string{"a", "b"} }}
 	page, err := d.Search(t.Context(), source.Query{Key: "a", Page: 1})
 	if err != nil {
 		t.Fatal(err)
