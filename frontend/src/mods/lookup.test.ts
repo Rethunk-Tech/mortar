@@ -12,6 +12,7 @@ import { testProfile } from '../profiles/testProfile.ts'
 import {
   entryHasDrift,
   installableUpdate,
+  installableUpdateOf,
   kindLabel,
   listedAgainstNexus,
   missingCount,
@@ -240,6 +241,25 @@ test('a removed Nexus page and unofficial versions are not installed by Update a
   expect(listedAgainstNexus(row, { status: 'deleted', available: true })).toBe(false)
   expect(installableUpdate({ ...row, unofficial: true, githubRepo: 'a/b', nexusId: 0 })).toBe(false)
   expect(installableUpdate({ ...row, unofficial: false, githubRepo: 'a/b', nexusId: 0 })).toBe(true)
+})
+
+test('Update in all profiles skips an update the queue cannot download', () => {
+  const row = {
+    key: 'k',
+    id: 'me.a',
+    name: 'A',
+    installed: '1',
+    version: '2',
+    url: 'https://x',
+    nexusId: 0,
+    githubRepo: '',
+    source: '',
+    unofficial: false,
+    want,
+  }
+  const ok = { ...row, nexusId: 7 }
+  expect(installableUpdateOf([row, ok], 'me.a')).toBe(ok)
+  expect(installableUpdateOf([row, { ...ok, pickFile: true }], 'me.a')).toBeUndefined()
 })
 
 test('review updates use the same Nexus-filtered list as the count', () => {

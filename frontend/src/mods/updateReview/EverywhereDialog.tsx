@@ -19,7 +19,7 @@ import { space } from '../../theme/density.ts'
 import { type InlineError, inlineError } from '../../toasts/report.ts'
 import { useToasts } from '../../toasts/store.ts'
 import { usePending } from '../../toasts/usePending.ts'
-import { sameId, updatesForReview } from '../lookup.ts'
+import { installableUpdateOf, updatesForReview } from '../lookup.ts'
 import { detailsFor, useNexusDetails } from '../nexusDetails.ts'
 import { useUpdates } from '../updates.ts'
 import { mergePreviews } from './mergePreviews.ts'
@@ -137,7 +137,7 @@ export function EverywhereDialog({
     )
     const wants = await Promise.all(
       mods.map(async (m) => {
-        const update = updates.find((u) => sameId(u.id, m.id))
+        const update = installableUpdateOf(updates, m.id)
         if (!update) {
           return []
         }

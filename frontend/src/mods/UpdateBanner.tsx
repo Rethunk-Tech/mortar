@@ -8,7 +8,7 @@ import { OfflineGate } from '../shell/OfflineGate.tsx'
 import { updateSources, useOfflineReason } from '../shell/offlineText.ts'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
-import { nexusIdOf, sameId, visibleUpdates } from './lookup.ts'
+import { installableUpdate, nexusIdOf, sameId, visibleUpdates } from './lookup.ts'
 import { openPage } from './menu.ts'
 import { useNexusEntry } from './nexusDetails.ts'
 import { offersNexusDownload } from './nexusMark.ts'
@@ -83,7 +83,7 @@ export function UpdateBanner({ mod }: { mod: Mod }) {
             {t`Skip this update`}
           </Button>
         ) : null}
-        {update && installedCaution(update) === '' ? (
+        {official && installableUpdate(official) && installedCaution(official) === '' ? (
           <OfflineGate reason={offline}>
             <Button size="small" variant="outlined" onClick={() => setEverywhere(true)}>
               {t`Update in all profiles that have it`}

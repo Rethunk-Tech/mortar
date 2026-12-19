@@ -337,6 +337,11 @@ export const installableUpdate = (u: Update): boolean =>
   (!u.unofficial || gamePrefs(useSettings.getState()).smapiBuilds === 'include') &&
   (u.githubRepo !== '' || u.nexusId > 0 || Boolean(u.package))
 
+/** The mod's update that "Update in all profiles" can queue: an unqueueable one (no Nexus file, repo or package)
+ * would reach the queue with no mod to download. */
+export const installableUpdateOf = (updates: readonly Update[], id: string): Update | undefined =>
+  updates.find((u) => sameId(u.id, id) && installableUpdate(u))
+
 export const updateCount = (
   result: UpdatesResult | null,
   profile?: Profile | null,
