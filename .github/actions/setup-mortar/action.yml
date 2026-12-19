@@ -157,7 +157,7 @@ runs:
       if: inputs.frontend == 'true'
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: "24"
+        node-version: "26"
 
     # main.go embeds frontend/dist, so Go's typecheck in the gate needs it built.
     - name: Install dependencies and build the frontend
