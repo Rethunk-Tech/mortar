@@ -73,7 +73,7 @@ export function buildModGroups(
 // The per-mod data sets (facts, startup costs, package wins) each redraw every row when they arrive, so on a profile's
 // first open they are held at their empty value until all expected ones have arrived, or the cap passes so a slow or
 // failing one never blocks the list. Once released, a later change to one set applies on its own.
-export const ARRIVAL_CAP_MS = 400
+const ARRIVAL_CAP_MS = 400
 export function holdArrivals<T extends readonly unknown[]>(
   current: T,
   empty: T,
@@ -103,11 +103,11 @@ function useArrivals<T extends readonly unknown[]>(
     if (!held) {
       return
     }
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       releasedFor.current = scope
       tick((n) => n + 1)
     }, ARRIVAL_CAP_MS)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [held, scope])
   return r.out
 }
