@@ -70,8 +70,8 @@ export function launchScreenCases(): Case[] {
     await p.getByRole('dialog', { name: /Launching|did not start/u }).waitFor({ state: 'detached' })
   }
   let cyberpunk: ((route: Route) => Promise<void>) | undefined
-  // The marks' arcs and the elapsed clock tick while a launch waits, so its idle watch is never quiet.
-  const ticking = { idleUpdates: 5500, idleCommits: 25 }
+  // The elapsed clock ticks once a second while a launch waits: one commit per 0.5 s watch is 20 per ten seconds.
+  const ticking = { idleUpdates: 100, idleCommits: 25 }
   return [
     {
       name: 'launch-screen-launching',
