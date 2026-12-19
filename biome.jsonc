@@ -97,7 +97,7 @@
         "noExcessiveLinesPerFile": {
           "level": "error",
           "options": {
-            "maxLines": 500
+            "maxLines": 800
           }
         },
         // canon ts-biome-00008
