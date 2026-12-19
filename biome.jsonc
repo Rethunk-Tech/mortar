@@ -219,10 +219,7 @@
   "overrides": [
     {
       "includes": [
-        "**/*.test.ts",
-        "**/*.test.tsx",
-        "**/*.spec.ts",
-        "**/*.spec.tsx",
+        "**/*.{spec,test}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
         "**/*.pw.ts",
         "**/__tests__/**",
         "**/test/**",
@@ -233,11 +230,8 @@
     // canon ts-biome-00015 — test files
     {
       "includes": [
-        "**/*.spec.ts",
-        "**/*.spec.tsx",
+        "**/*.{spec,test}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
         "**/*.pw.ts",
-        "**/*.test.ts",
-        "**/*.test.tsx",
         "**/__tests__/**",
         "**/test/**"
       ],
@@ -322,10 +316,11 @@
     // canon ts-biome-00017 — build scripts, tooling and config files
     {
       "includes": [
-        "**/*.config.js",
-        "**/*.config.mjs",
-        "**/*.config.ts",
+        "**/*.config.{js,mjs,cjs,ts,mts,cts}",
+        "**/*.mjs",
+        "**/bin/**",
         "**/scripts/**",
+        "build/**",
         "tools/**"
       ],
       "linter": {
@@ -400,14 +395,12 @@
     // The site's pages and data modules run at build time in Bun, reading the repo's files; the Flathub package
     // resolver runs under node or bun before `yarn install`.
     {
-      "includes": [
-        "web/src/lib/**",
-        "web/src/pages/**",
-        "web/src/content.config.ts",
-        "build/linux/flathub/app-packages.ts",
-        "build/linux/flathub/yarn-lock.ts"
-      ],
+      "includes": ["web/src/lib/**", "web/src/pages/**", "web/src/content.config.ts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
+    {
+      "includes": ["**/content-collections.ts", "**/plugins/index.ts", "**/*-extension/index.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     }
   ]
 }
