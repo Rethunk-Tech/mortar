@@ -371,7 +371,9 @@
     // canon ts-biome-00027 — ambient declarations
     {
       "includes": ["**/*.d.ts"],
-      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+      "linter": {
+        "rules": { "style": { "noDefaultExport": "off", "useConsistentTypeDefinitions": "off" } }
+      }
     },
     // canon ts-biome-00028 — program entry points and loggers
     {
