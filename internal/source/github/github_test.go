@@ -127,7 +127,8 @@ func TestSearchSecondaryLimitWaitsAMinute(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	now := time.Unix(1_700_000_000, 0).UTC()
-	d := &Driver{URL: srv.URL, Web: srv.URL, Now: func() time.Time { return now }, Topics: func(string) []string { return []string{"a", "b", "c"} }}
+	// Its own client: a nil one shares http.DefaultTransport, which a sibling test's srv.Close tears down mid-request.
+	d := &Driver{HTTP: srv.Client(), URL: srv.URL, Web: srv.URL, Now: func() time.Time { return now }, Topics: func(string) []string { return []string{"a", "b", "c"} }}
 	q := source.Query{Key: "a", Text: "x y", Page: 1}
 	if _, err := d.Search(t.Context(), q); !errors.Is(err, source.ErrBusy) {
 		t.Fatalf("got %v", err)
