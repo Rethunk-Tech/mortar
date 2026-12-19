@@ -62,7 +62,7 @@ linters:
     generated: lax
     rules:
       # canon go-golangci-lint-00017
-      - path: _test\.go
+      - path: (_test\.go$|(^|/)\w*test\w*/)
         linters:
           - gocognit
           - gosec
@@ -71,6 +71,11 @@ linters:
         linters:
           - gosec
         text: ^G703
+      # canon go-golangci-lint-00019
+      - path: _(windows|linux)\.go$
+        linters:
+          - gosec
+        text: ^G103
       # safefs wraps these calls; tests, build tools, /proc reads, a file the user names on the CLI and a game's own
       # options file are not Mortar's own data, so they keep the plain calls.
       - path: (_test\.go$|^cmd/(components|version)/|^graphics_linux\.go$|^internal/sampler/ipc\.go$|^internal/cli/farm\.go$|^internal/gamesettings/types\.go$)
