@@ -119,7 +119,7 @@ function FixedRow({ launcher, heading }: { launcher: StoreApp; heading: Heading 
   )
 }
 
-function LauncherRow({
+const LauncherRow = memo(function LauncherRowView({
   launcher,
   refresh,
   open,
@@ -271,7 +271,7 @@ function LauncherRow({
       </AccordionDetails>
     </Accordion>
   )
-}
+})
 
 // The launchers Mortar reads, one row each. When the list is wide enough for two columns they stack independently,
 // so opening a row only pushes down the rows below it in its own column; otherwise one column in order. Each row is
