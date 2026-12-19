@@ -6,14 +6,17 @@ go-test-cache = true
 run = "bun run --cwd frontend catalogs && scripts/bindings-fresh.sh"
 
 [gates.go]
-run = "GORACE=atexit_sleep_ms=0 go test -race -vet=off ./..."
+# One shard per core up to 8, 16 packages each: every shard holds race-instrumented test binaries in memory, so a
+# runner with few cores (and little memory) gets fewer. The lint below runs with GOFLAGS=-race so both load packages
+# from the same instrumented compile in GOCACHE and it is built once, not once per shard.
+run = "export GORACE=atexit_sleep_ms=0; n=$(nproc); [ $n -le 8 ] || n=8; go list ./... | tr '\\n' '\\0' | xargs -0 -n 16 -P $n go test -race -vet=off"
 timeout = "3m"
 
 # Its own gate, so it runs beside the race tests rather than after them.
 # GOGC and an eighth of the machine's memory per golangci-lint keep two cold lints beside the race tests inside a 16 GB
 # runner. The second pass is the updatetest build tag, which the first never compiles.
 [gates.lint-go]
-run = "export GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); golangci-lint run --allow-parallel-runners && golangci-lint run --allow-parallel-runners --build-tags updatetest ./internal/updatesvc/..."
+run = "export GOFLAGS=-race GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); golangci-lint run --allow-parallel-runners && golangci-lint run --allow-parallel-runners --build-tags updatetest ./internal/updatesvc/..."
 timeout = "3m"
 
 [gates.lint-go-windows]
