@@ -474,6 +474,7 @@ async function main(): Promise<number> {
       for (const id of STAND_IN_GAMES) {
         selftest(dir, 'fake-install', id)
       }
+      startRenderServer(dir, seeded)
       // Without it every Lethal Company case stops on its setup screen and the cases after cascade into timeouts.
       if (
         !(seeded || existsSync(`${dir}/home/.local/share/Steam/steamapps/common/Lethal Company`))
@@ -482,7 +483,6 @@ async function main(): Promise<number> {
           'the sandbox has no Lethal Company: Steam does not list it as installed (no appmanifest_1966720.acf); install or verify it in Steam',
         )
       }
-      startRenderServer(dir, seeded)
       ;({ results, breaks } = await walk(`http://127.0.0.1:${sandboxPort()}`, dir, chosen, shots))
     } finally {
       keepServerLogs(dir, `${out}/sandbox-server`)
