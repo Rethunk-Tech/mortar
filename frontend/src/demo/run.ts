@@ -5,7 +5,7 @@ import type { Recording, Reply, TimedEvent } from './replay.ts'
 
 type Phase = 'before' | 'running' | 'ended'
 
-interface WailsWindow {
+type WailsWindow = {
   _wails?: { dispatchWailsEvent?: (event: { name: string; data: unknown }) => void }
 }
 

@@ -16,7 +16,7 @@ import { i18n } from '../i18n/index.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 
-interface IncomingState {
+type IncomingState = {
   items: Arrival[]
   progress: Record<number, TransferProgress>
   add: (arrival: Arrival) => void

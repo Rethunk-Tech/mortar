@@ -1,7 +1,7 @@
 import { typedKey } from '@rethunk/dom-input-nav'
 import { cmpText } from '../mods/cmpText.ts'
 
-interface Listed {
+type Listed = {
   id: string
   name: string
 }

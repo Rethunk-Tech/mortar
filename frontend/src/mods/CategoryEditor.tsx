@@ -166,7 +166,7 @@ function CategoryEditorDialog({ open, onClose }: { open: boolean; onClose: () =>
   )
 }
 
-interface SetCategoryDialogProps {
+type SetCategoryDialogProps = {
   open: boolean
   onClose: () => void
   modKey: string

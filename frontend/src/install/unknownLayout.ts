@@ -6,7 +6,7 @@ import { i18n } from '../i18n/index.ts'
 import { useToasts } from '../toasts/store.ts'
 
 /** An archive the game's installer has no layout for, as the install error's `detail` (profile.UnknownLayoutError) carries it. */
-export interface UnknownLayout {
+export type UnknownLayout = {
   game: string
   key: string
   /** What stopped it: `unrecognised`, `deprecatedCore` or `protectedPaths` (profile.UnknownLayoutError). */
@@ -35,7 +35,7 @@ export function unknownLayoutOf(e: unknown): UnknownLayout | null {
 }
 
 /** An install waiting for the player's choice to place an unrecognised archive as packed. */
-export interface LayoutAsk {
+export type LayoutAsk = {
   title: string
   layout: UnknownLayout
   confirm: () => unknown

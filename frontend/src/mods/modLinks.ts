@@ -1,6 +1,6 @@
 import type { Row } from './problemGroups.ts'
 
-export interface ModLink {
+export type ModLink = {
   name: string
   key: string
   id: string

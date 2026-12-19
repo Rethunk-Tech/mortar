@@ -102,7 +102,7 @@ function useStats(item: BrowseItem): string {
 }
 
 /** One stat on a Browse card: an icon, a short figure, and the whole wording for its tooltip and screen readers. */
-interface CardStatPart {
+type CardStatPart = {
   id: CardStat
   icon: StatIcon
   short: string

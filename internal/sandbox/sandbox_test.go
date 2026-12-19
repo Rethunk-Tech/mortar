@@ -302,7 +302,7 @@ func TestAFileWrittenInsideAnRWFolderLandsOnTheHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	a, _ := Argv(bw, Spec{Home: home, RW: []string{data}}, "sh", []string{"-c", "echo log > " + data + "/ErrorLogs/SMAPI-latest.txt; echo save > " + data + "/Saves-x"})
-	if out, err := exec.CommandContext(t.Context(), a[0], a[1:]...).CombinedOutput(); err != nil { //nolint:gosec // G204: bwrap found on PATH, arguments built by Argv
+	if out, err := exec.CommandContext(t.Context(), a[0], a[1:]...).CombinedOutput(); err != nil {
 		t.Skipf("bwrap cannot run here: %v %s", err, out)
 	}
 	for _, f := range []string{"ErrorLogs/SMAPI-latest.txt", "Saves-x"} {
@@ -407,7 +407,7 @@ func TestSandboxedProcessSeesNeitherSSHNorARealHomeCanary(t *testing.T) {
 	t.Cleanup(func() { _ = os.Remove(canary.Name()) })
 	script := `test ! -e "$1" && test ! -e "$2/.ssh" && test ! -e "$2/.config"`
 	a, _ := Argv(bw, Spec{Home: home}, "sh", []string{"-c", script, "sh", canary.Name(), home})
-	if out, err := exec.CommandContext(t.Context(), a[0], a[1:]...).CombinedOutput(); err != nil { //nolint:gosec // G204: bwrap found on PATH, arguments built by Argv
+	if out, err := exec.CommandContext(t.Context(), a[0], a[1:]...).CombinedOutput(); err != nil {
 		var exit *exec.ExitError
 		if errors.As(err, &exit) && exit.ExitCode() == 1 {
 			t.Fatalf("the sandboxed process saw the canary or a credential folder: %s", out)

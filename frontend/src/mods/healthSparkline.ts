@@ -3,7 +3,7 @@ const HEALTH_SPARKLINE_WIDTH = 120
 const HEALTH_SPARKLINE_HEIGHT = 28
 const HEALTH_SPARKLINE_PAD = 2
 
-interface SparklinePoint {
+type SparklinePoint = {
   problems: number
   updates: number
 }

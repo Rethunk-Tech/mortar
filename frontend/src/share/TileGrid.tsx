@@ -7,7 +7,7 @@ import { gridColumns } from './methods.ts'
 
 const DISABLED_OPACITY = 0.45
 
-export interface Tile<Id extends string> {
+export type Tile<Id extends string> = {
   id: Id
   icon: ReactNode
   name: string

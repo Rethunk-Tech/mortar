@@ -17,7 +17,7 @@ import { type GameStatus, installedVersion, loaderCaption, loadGameStatus } from
 
 type Game = GameInfo
 
-interface GameState {
+type GameState = {
   profiles: Profile[]
   lastPlayedId: string
   lastPlayedAt: string

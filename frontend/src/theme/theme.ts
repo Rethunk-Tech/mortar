@@ -454,6 +454,7 @@ function createMortarTheme(
 export { BUTTON_RADIUS_PX, BUTTON_SMALL_HEIGHT, createMortarTheme, MONO, PAD_FOCUS }
 
 declare module '@mui/material/Alert' {
+  // biome-ignore lint/style/useConsistentTypeDefinitions: augmenting an existing declaration only merges as an interface
   interface AlertPropsVariantOverrides {
     compact: true
   }

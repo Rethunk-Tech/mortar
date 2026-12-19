@@ -1,11 +1,11 @@
 type SegmentId = 'profiles' | 'store' | 'cache' | 'backups' | 'trash' | 'other'
 
-interface Segment {
+type Segment = {
   id: SegmentId
   size: number
 }
 
-interface UsageTotals {
+type UsageTotals = {
   profiles?: { size: number }[] | null
   store: number
   cache: number

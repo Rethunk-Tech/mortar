@@ -13,7 +13,7 @@ import type { ListRow } from './listColumns.ts'
 import { useUpdates } from './updates.ts'
 
 /** What a mod's own source says about it, whichever source that is. */
-export interface Figures {
+export type Figures = {
   latest: string
   /** When the installed version was published. */
   released: string

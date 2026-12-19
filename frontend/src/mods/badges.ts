@@ -12,7 +12,7 @@ import { groupConflicts } from './fileConflicts.ts'
 import { missingCount, problemCount, updateCount } from './lookup.ts'
 import { detailsFor, useNexusDetails } from './nexusDetails.ts'
 
-export interface Counts {
+export type Counts = {
   updates: number
   problems: number
   missing: number

@@ -1,4 +1,4 @@
-export interface SetupState {
+export type SetupState = {
   installed: boolean
   profileCount: number
 }

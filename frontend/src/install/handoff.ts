@@ -10,7 +10,7 @@ import { i18n } from '../i18n/index.ts'
 import { openWeb } from '../shell/openWeb.ts'
 import { askHandoff } from './handoffConfirm.ts'
 
-export interface HandoffRef {
+export type HandoffRef = {
   /** The source the page is on: 'patreon' or 'itch'. */
   kind: string
   id: string

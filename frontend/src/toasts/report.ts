@@ -109,7 +109,7 @@ export function logAction(): ToastAction {
 }
 
 /** A failure shown in place: the plain sentence to read, the cause for its title tooltip. */
-export interface InlineError {
+export type InlineError = {
   message: string
   details: string
   /** The failure was a missing sign-in, which Retry cannot fix. */

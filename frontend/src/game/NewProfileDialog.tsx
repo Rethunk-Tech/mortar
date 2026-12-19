@@ -140,7 +140,7 @@ async function createFromStarter(
   })
 }
 
-interface Start {
+type Start = {
   template?: Template | undefined
   copyOf: string
   starter?: StarterTemplate | undefined
@@ -256,7 +256,7 @@ function useStartingPoints(game: string, open: boolean) {
   ).data
 }
 
-interface Picked {
+type Picked = {
   starter?: StarterTemplate | undefined
   group?: SavedGroup | undefined
 }

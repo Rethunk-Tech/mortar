@@ -32,7 +32,7 @@ function estimateVirtualSize<T>(row: VirtualRow<T>, lanePx: number): number {
   return LIST_ROW_PX
 }
 
-interface Scroller {
+type Scroller = {
   scrollToIndex: (index: number, opts?: { align: 'auto' }) => void
 }
 
@@ -41,7 +41,7 @@ export const GROUP_HEADER_PX = 36
 export const LIST_ROW_PX = 36
 
 /** An optional file laid over a mod's main file, listed under the main file's row. */
-export interface OverlayRow {
+export type OverlayRow = {
   key: string
   baseKey: string
   label: string
@@ -229,7 +229,7 @@ export function typeaheadQuery(prev: string, at: number, key: string, now: numbe
 
 export const listRowId = (row: ListRow) => modId(row.mod)
 
-export interface ModView<T> {
+export type ModView<T> = {
   items: readonly VirtualRow<T>[]
   idOf: (item: T) => string
   virtualizer: Scroller
@@ -250,7 +250,7 @@ function focusModAt<T>(view: ModView<T>, id: string) {
   })
 }
 
-interface RevealOpts<T> {
+type RevealOpts<T> = {
   detailId: string
   groups: readonly { key: string; items: readonly T[] }[]
   items: readonly VirtualRow<T>[]
@@ -375,7 +375,7 @@ export function useModTypeahead<T>(opts: {
   }, [idOf, items, nameOf, parentRef, virtualizer])
 }
 
-export interface ModGroupChrome {
+export type ModGroupChrome = {
   collapsed: Record<string, boolean>
   gameId: string
   setCollapsed: (fn: (cur: Record<string, boolean>) => Record<string, boolean>) => void

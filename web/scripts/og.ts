@@ -39,7 +39,7 @@ const decodeEntities = (s: string) =>
 const meta = (html: string, property: string) =>
   new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(html)?.[1]
 
-interface Node {
+type Node = {
   type: string
   props: {
     style?: Record<string, string | number>

@@ -28,14 +28,14 @@ func install(t *testing.T, out string, code int) string {
 	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$0.args\"\ncat \"${6#-modlist=}\" > \"$0.modlist\"\nprintf '%s' '" + out + "'\nexit " + strconv.Itoa(code) + "\n"
 	tool := Tool(dir)
 	testfs.WriteAt(t, tool, []byte(script))
-	if err := os.Chmod(tool, 0o700); err != nil { //nolint:gosec // G302: the stand-in tool must be executable, in the test's own temp folder
+	if err := os.Chmod(tool, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return dir
 }
 
 func run(ctx context.Context, exe string, args []string) (int, string, error) {
-	out, err := exec.CommandContext(ctx, exe, args...).CombinedOutput() //nolint:gosec // G204: the test's own stand-in tool under t.TempDir(), arguments built by Args
+	out, err := exec.CommandContext(ctx, exe, args...).CombinedOutput()
 	if x, ok := errors.AsType[*exec.ExitError](err); ok {
 		return x.ExitCode(), string(out), nil
 	}

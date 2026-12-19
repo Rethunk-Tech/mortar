@@ -16,7 +16,7 @@ import { LockedReason } from './LockedReason.tsx'
 import { entryOf } from './lookup.ts'
 import { useLocked } from './useLocked.ts'
 
-interface Target {
+type Target = {
   game: string
   profileId: string
   modKey: string

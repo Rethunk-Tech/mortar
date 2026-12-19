@@ -51,7 +51,7 @@ export const useShareDialog = create<{
 export const openShare = (profileId: string, keys: string[] = [], destination?: Destination) =>
   useShareDialog.getState().open(profileId, keys, destination)
 
-export interface ImportOptions {
+export type ImportOptions = {
   // The profile "Add to" would fill, when the import was opened from one.
   profileId?: string
   // A link or a .mortar file's path to preview at once.
@@ -66,7 +66,7 @@ export interface ImportOptions {
   managers?: boolean
 }
 
-export interface ImportRequest {
+export type ImportRequest = {
   profileId: string
   // `choose` opens on the grid of places a profile can come from, when nothing was handed to the dialog.
   tab: 'choose' | 'link' | 'file' | 'data' | 'manager'

@@ -31,7 +31,7 @@ interface ButtonProfile extends Pick<Profile, 'color' | 'icon'> {
   count: number
 }
 
-interface Position {
+type Position = {
   top: number
   left: number
 }
@@ -113,7 +113,7 @@ function ProfileButton({
   )
 }
 
-interface MenuListProps {
+type MenuListProps = {
   game: string
   gameName: string
   openId: string

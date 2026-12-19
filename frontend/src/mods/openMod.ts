@@ -6,7 +6,7 @@ import { useDetail } from './detail.ts'
 import { sameId } from './lookup.ts'
 import { useMods } from './store.ts'
 
-interface Target {
+type Target = {
   id: string
   // key narrows to one entry when the same mod id sits in several.
   key?: string

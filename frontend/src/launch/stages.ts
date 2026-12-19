@@ -5,7 +5,7 @@ export type StageId = 'via' | 'game' | 'loader'
 
 type StageState = 'pending' | 'active' | 'done' | 'failed'
 
-export interface Stage {
+export type Stage = {
   id: StageId
   state: StageState
 }

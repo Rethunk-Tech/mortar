@@ -3,7 +3,7 @@ import { LogRenderError } from '../../bindings/github.com/Rethunk-Tech/mortar/in
 const MAX_STACKS = 20
 const seen = new Set<string>()
 
-interface Info {
+type Info = {
   componentStack?: string | undefined
 }
 

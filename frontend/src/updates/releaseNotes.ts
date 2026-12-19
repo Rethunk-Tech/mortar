@@ -3,14 +3,14 @@ import { parseInstructions } from '../share/instructions.ts'
 export type NoteLine = ReturnType<typeof parseInstructions>[number]
 export type NoteKind = 'new' | 'changed' | 'fixed'
 
-interface NoteItem {
+type NoteItem = {
   kind: NoteKind
   line: NoteLine
 }
 
 /** A group of a release's notes: an area ("### Games") holding new and fixed lines, or, for notes written without
  * areas, one of the New, Changed and Fixed lists (byKind). */
-export interface NoteArea {
+export type NoteArea = {
   title: string
   byKind: boolean
   items: NoteItem[]

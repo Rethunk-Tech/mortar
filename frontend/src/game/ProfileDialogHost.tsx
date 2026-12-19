@@ -19,7 +19,7 @@ import { BackupProfileDialog } from './BackupMenuItems.tsx'
 import { FarmDialog } from './FarmMenuItem.tsx'
 import { closeProfileDialog, type ProfileDialogKind, useProfileDialog } from './profileDialog.ts'
 
-interface DialogProps {
+type DialogProps = {
   profile: Profile
   game: string
   open: boolean

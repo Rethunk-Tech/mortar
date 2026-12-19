@@ -11,7 +11,7 @@ export function pushUndoToast(
   return push({ kind: 'success', title, action })
 }
 
-export interface UndoEntry {
+export type UndoEntry = {
   key: string
   previousKey?: string
   extraStoreKeys?: string[] | null
@@ -34,7 +34,7 @@ export interface UndoEntry {
   }
 }
 
-export interface EntryFieldsPayload {
+export type EntryFieldsPayload = {
   key: string
   pinned: boolean
   skipVersion: string
@@ -43,7 +43,7 @@ export interface EntryFieldsPayload {
   implicit: boolean
 }
 
-export interface RevertWant {
+export type RevertWant = {
   kind: 'install'
   implicit?: boolean
   name: string

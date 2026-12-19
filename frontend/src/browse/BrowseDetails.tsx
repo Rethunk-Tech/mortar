@@ -77,7 +77,7 @@ function Chips({ title, names }: { title: string; names: string[] }) {
 }
 
 /** What every source's page comes down to; empty parts are left out. */
-interface Page {
+type Page = {
   categories: string[]
   description: ReactNode
   versions: string[]

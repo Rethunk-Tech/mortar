@@ -4,14 +4,14 @@ import { cmpText } from './cmpText.ts'
 import { idKey } from './dependents.ts'
 import { sameId } from './lookup.ts'
 
-interface AuthorModProfile {
+type AuthorModProfile = {
   profileId: string
   profileName: string
   version: string
   enabled: boolean
 }
 
-interface AuthorModRow {
+type AuthorModRow = {
   id: string
   name: string
   profiles: AuthorModProfile[]

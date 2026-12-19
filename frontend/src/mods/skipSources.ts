@@ -4,7 +4,7 @@ import type {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { entryOf } from './lookup.ts'
 
-interface SourceGroups {
+type SourceGroups = {
   ignore: Map<string, Mod[]>
   use: Map<string, Mod[]>
 }

@@ -32,7 +32,7 @@ export function ilOwner(line: string, name: string): string {
 }
 
 // A name right-clicked in a code view: where, on which line (from 0) and that line's text, in C# or IL.
-export interface SymbolClick {
+export type SymbolClick = {
   name: string
   x: number
   y: number

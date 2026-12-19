@@ -6,7 +6,7 @@ import { reportError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 
 /** A Browse pick waiting for the player to say how the project depends on it. */
-export interface DependencyAsk {
+export type DependencyAsk = {
   game: string
   dir: string
   project: string

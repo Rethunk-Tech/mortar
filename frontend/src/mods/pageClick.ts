@@ -1,4 +1,4 @@
-interface Press {
+type Press = {
   button: number
   ctrlKey: boolean
   metaKey: boolean

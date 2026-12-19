@@ -79,12 +79,12 @@ function extendPath(text: string, minEnd: number): number {
   return end
 }
 
-interface InstalledMod {
+type InstalledMod = {
   name: string
   id: string
 }
 
-interface ConsoleLinkRoots {
+type ConsoleLinkRoots = {
   modsDir: string
   gameDir: string
   // A stack frame links to Game code, which reads a code project's assemblies.
@@ -97,7 +97,7 @@ function frameLinks(text: string, roots: ConsoleLinkRoots): ConsoleLink[] {
   return frame ? [{ kind: 'frame', start: frame.start, end: frame.end }] : []
 }
 
-interface ModIndex {
+type ModIndex = {
   // Longest first, so a longer name wins an overlap; one entry per distinct (id, key).
   names: { key: string; id: string }[]
   // First mod per name or local id, as a linear find would pick.

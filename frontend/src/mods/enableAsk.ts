@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Mod } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 
-export interface EnableAskOffer {
+export type EnableAskOffer = {
   dependentName: string
   mods: Mod[]
 }

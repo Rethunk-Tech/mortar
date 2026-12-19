@@ -55,7 +55,7 @@ const PROFILE_ONLY = new Set([
   ].map((tab) => `tab:${tab}`),
 ])
 
-export interface PaletteLabels {
+export type PaletteLabels = {
   play: string
   downloads: string
   downloadsFolder: string

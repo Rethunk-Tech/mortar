@@ -1,10 +1,10 @@
-interface SmapiAction {
+type SmapiAction = {
   kind: 'install' | 'update' | 'reinstall'
   version: string
   confirm: boolean
 }
 
-interface SmapiState {
+type SmapiState = {
   installed: boolean
   broken: boolean
   version: string

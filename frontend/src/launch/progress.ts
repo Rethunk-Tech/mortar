@@ -40,7 +40,7 @@ export function nextPhase(phase: Phase, state: State, progress: Progress | null)
 const LOADING_IDLE_MS = 60_000
 let idle: ReturnType<typeof setTimeout> | undefined
 
-interface LaunchView {
+type LaunchView = {
   game: string
   phase: Phase
   progress: Progress | null

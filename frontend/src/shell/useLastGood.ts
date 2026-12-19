@@ -11,7 +11,7 @@ import { type InlineError, inlineError } from '../toasts/report.ts'
 import { peekLast, putLast, subscribeLast } from './lastGood.ts'
 import { createSignal } from './signal.ts'
 
-export interface LastGoodOptions<T> {
+export type LastGoodOptions<T> = {
   /** A cheap read of a saved snapshot, shown while the first live read of a key runs. */
   seed?: () => Promise<T | null | undefined>
   /** Merges a fresh answer into the shown one so unchanged parts keep their identity. */

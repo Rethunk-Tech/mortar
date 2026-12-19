@@ -35,7 +35,7 @@ import { useNxmHandler } from './nxmHandler.tsx'
 import { WatchFolders } from './WatchFolders.tsx'
 
 // Nexus links carry no profile, so the target profile is per game: one row for each game Nexus serves.
-interface Named {
+type Named = {
   id: string
   name: string
 }

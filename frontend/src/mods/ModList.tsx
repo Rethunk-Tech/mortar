@@ -301,7 +301,7 @@ function cellsFor(id: ListColumnId, row: ListRow, locale: string, profile: Profi
   }
 }
 
-interface ModRowProps {
+type ModRowProps = {
   row: ListRow
   cols: readonly ListColumnId[]
   locale: string
@@ -390,7 +390,7 @@ function ModRowView({ row, cols, locale, first, orderedRef, profile, onArrow }: 
   )
 }
 
-interface RowCellsProps {
+type RowCellsProps = {
   row: ListRow
   cols: readonly ListColumnId[]
   locale: string

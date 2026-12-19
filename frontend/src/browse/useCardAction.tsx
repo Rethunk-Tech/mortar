@@ -17,7 +17,7 @@ type ActionProps = Pick<
   'premium' | 'openUrl' | 'downloadNexus' | 'addGitHub' | 'addPackage' | 'addDirect' | 'profileID'
 >
 
-interface CardActionState {
+type CardActionState = {
   // The hit as the picked source sees it.
   shownItem: BrowseItem
   url: string

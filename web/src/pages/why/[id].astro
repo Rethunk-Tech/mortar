@@ -7,9 +7,9 @@ import { playableGames } from '../../lib/games.ts'
 export const getStaticPaths = (() =>
   whyPages().map((why) => ({ params: { id: why.id }, props: { w: why } }))) satisfies GetStaticPaths
 
-interface Props {
+type Props = {
   w: Why
-}
+};
 
 const { w } = Astro.props
 const games = playableGames()

@@ -16,7 +16,7 @@ import { type InlineError, inlineError, reportUnexpected } from '../toasts/repor
 import { useToasts } from '../toasts/store.ts'
 import { dropMissing } from './dropMissing.ts'
 
-interface State {
+type State = {
   key: string
   fits: Fit[]
   status: 'idle' | 'loading' | 'ready' | 'error'

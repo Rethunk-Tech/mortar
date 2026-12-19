@@ -17,7 +17,7 @@ import { ALL } from './browseConstants.ts'
 import { DEBOUNCE_MS } from './browseState.ts'
 import { useBrowseView } from './view.ts'
 
-interface SourceOption {
+type SourceOption = {
   value: string
   label: string
   unavailable?: string | undefined

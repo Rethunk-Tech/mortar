@@ -117,7 +117,7 @@ function Clipped({ label, value, lines = 1, accented = false }: ClippedProps) {
   )
 }
 
-interface ClippedProps {
+type ClippedProps = {
   label: string
   value: string
   lines?: number

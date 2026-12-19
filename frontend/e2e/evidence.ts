@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 /** What teardown knows about the sandbox's server when it decides whether to keep the sandbox's evidence. */
-export interface ServerState {
+export type ServerState = {
   /** A test failed in this run. */
   failed: boolean
   /** The recorded server process still runs the sandbox's own binary. */

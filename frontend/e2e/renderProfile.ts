@@ -83,7 +83,7 @@ async function closeAndCheck(page: Page, workspaceTabs: Locator) {
   )
 }
 
-interface ProfileFacts {
+type ProfileFacts = {
   game: string
   id: string
   name: string

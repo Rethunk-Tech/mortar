@@ -3,7 +3,7 @@ import type { Case } from './render-budget.ts'
 import { routeGameAs } from './renderCoverage.ts'
 import { biggestProfileIds, renderDataDir } from './renderProfile.ts'
 
-interface Wails {
+type Wails = {
   _wails: { dispatchWailsEvent: (e: { name: string; data: unknown }) => void }
 }
 

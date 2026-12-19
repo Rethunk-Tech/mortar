@@ -4,13 +4,13 @@ const KEY = 'mortar.lanResume'
 
 // Where a share came from: the sending computer and its profile, so a later share of the same profile can update
 // what this computer made of the first.
-interface LanOrigin {
+type LanOrigin = {
   game: string
   senderId: string
   profileId: string
 }
 
-interface Listed {
+type Listed = {
   id: string
   name: string
 }

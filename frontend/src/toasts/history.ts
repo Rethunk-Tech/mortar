@@ -3,7 +3,7 @@ import { i18n } from '../i18n/index.ts'
 
 export const HISTORY_CAP = 200
 
-export interface HistoryActionState {
+export type HistoryActionState = {
   disabled: boolean
   reason?: string
 }

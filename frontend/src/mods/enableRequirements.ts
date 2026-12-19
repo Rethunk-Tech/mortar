@@ -1,6 +1,6 @@
 import { idKey, requiredIdsOf } from './dependents.ts'
 
-export interface RequirementSeed {
+export type RequirementSeed = {
   id: string
   name: string
   enabled?: boolean

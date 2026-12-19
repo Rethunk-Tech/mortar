@@ -1,4 +1,4 @@
-export interface TrackedMod {
+export type TrackedMod = {
   modId: number
   domainName: string
 }

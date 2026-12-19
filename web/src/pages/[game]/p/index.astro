@@ -10,9 +10,9 @@ import '../../../styles/share.css'
 
 export const getStaticPaths = gameStaticPaths
 
-interface Props {
+type Props = {
   game: Game
-}
+};
 
 // The page a shared profile link opens (/<game>/p#<payload>): /share/app.js reads the payload in the browser, so the
 // profile never reaches a server.

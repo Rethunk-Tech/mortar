@@ -9,7 +9,7 @@ import { sameId } from '../mods/lookup.ts'
 import { matchesQuery } from '../mods/modSearch.ts'
 import { userModEntries } from './count.ts'
 
-interface CompareSide {
+type CompareSide = {
   id: string
   name: string
   version: string
@@ -18,14 +18,14 @@ interface CompareSide {
   source: Source
 }
 
-interface ComparePair {
+type ComparePair = {
   id: string
   name: string
   a: CompareSide
   b: CompareSide
 }
 
-interface ProfileCompare {
+type ProfileCompare = {
   onlyA: CompareSide[]
   onlyB: CompareSide[]
   differentVersion: ComparePair[]
@@ -148,7 +148,7 @@ function compareProfiles(a: Profile, b: Profile): ProfileCompare {
 
 type GroupKind = 'version' | 'onlyB' | 'onlyA' | 'enabled' | 'source' | 'identical'
 
-interface CompareRow {
+type CompareRow = {
   id: string
   name: string
   kind: GroupKind
@@ -156,14 +156,14 @@ interface CompareRow {
   b: CompareSide | null
 }
 
-interface CompareGroup {
+type CompareGroup = {
   kind: GroupKind
   rows: CompareRow[]
 }
 
 type HideableKind = Extract<GroupKind, 'onlyA' | 'identical'>
 
-interface CompareView {
+type CompareView = {
   groups: CompareGroup[]
   /** Distinct mods that differ and exist in both profiles or only in B: what a bare compare is about. */
   differences: number
@@ -216,7 +216,7 @@ function compareView(
   return { groups, differences: differing.size, onlyA: onlyA.length, identical: identical.length }
 }
 
-interface ApplyPlan {
+type ApplyPlan = {
   copy: string[]
   moves: { oldKey: string; newKey: string }[]
 }

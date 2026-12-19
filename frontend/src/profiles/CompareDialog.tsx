@@ -228,7 +228,7 @@ function CompareFrame({
   )
 }
 
-interface Picks {
+type Picks = {
   onPick: (id: string) => void
   onFriend: () => void
   onHost: () => void

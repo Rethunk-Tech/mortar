@@ -1,7 +1,7 @@
 package modio
 
 import (
-	"crypto/md5" //nolint:gosec // G501: MD5 is the only hash mod.io publishes for a file
+	"crypto/md5"
 	"encoding/hex"
 	"io"
 	"net/http"
@@ -85,7 +85,7 @@ func TestLive(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer func() { _ = res.Body.Close() }()
-		sum := md5.New() //nolint:gosec // G401: MD5 is the only hash mod.io publishes for a file
+		sum := md5.New()
 		n, err := io.Copy(sum, res.Body)
 		if err != nil {
 			t.Fatal(err)

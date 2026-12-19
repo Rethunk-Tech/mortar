@@ -151,7 +151,7 @@ func TestNextSerial(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if now := time.Now().Unix(); got == 0 || int64(got) > now+1 { //nolint:gosec // G115: a serial is a Unix time, far below int64's range
+		if now := time.Now().Unix(); got == 0 || int64(got) > now+1 {
 			t.Fatalf("got serial %d", got)
 		}
 	})

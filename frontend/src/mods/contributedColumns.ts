@@ -3,7 +3,7 @@ import { useSettings } from '../settings/store.ts'
 import type { ListColumnId } from './listColumns.ts'
 import { useModFacts } from './listFigures.ts'
 
-interface Offer {
+type Offer = {
   deploy: string
   startup: boolean
   sources: ReadonlySet<string>

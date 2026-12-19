@@ -1,7 +1,7 @@
 import type { Diff } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/syncsvc/models.ts'
 
 /** A diff and the revision of the offer it was read for. */
-export interface ShownDiff {
+export type ShownDiff = {
   diff: Diff
   revision: string
 }

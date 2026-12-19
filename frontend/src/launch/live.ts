@@ -7,7 +7,7 @@ import {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/models.ts'
 import { idKey } from '../mods/dependents.ts'
 
-interface Live {
+type Live = {
   game: string
   profile: string
   // Whether each package that ships plugins has any of them loaded, by idKey of its mod id. The game's plugins are

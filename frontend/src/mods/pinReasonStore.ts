@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Mod } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 
-export interface PinTarget {
+export type PinTarget = {
   mods: Mod[]
   pinned: boolean
 }

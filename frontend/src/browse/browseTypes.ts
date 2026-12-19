@@ -3,7 +3,7 @@ import type { BrowseModes } from './browseModes.ts'
 
 type BrowseItem = Item
 
-interface BrowsePageResult {
+type BrowsePageResult = {
   total: number
   items: Item[]
   // A search across every source sets pages (its largest source's page count) and names sources that did not answer.
@@ -13,7 +13,7 @@ interface BrowsePageResult {
   hidden?: number
 }
 
-interface BrowseSource {
+type BrowseSource = {
   id: string
   name: string
   // Why the source cannot be searched now, such as a missing API key; empty when it can.
@@ -22,7 +22,7 @@ interface BrowseSource {
   sorts?: string[] | null
 }
 
-interface BrowseQuery {
+type BrowseQuery = {
   game: string
   source: string
   text: string
@@ -31,7 +31,7 @@ interface BrowseQuery {
   filter: BrowseFilter
 }
 
-interface BrowseFilter {
+type BrowseFilter = {
   include: string[]
   exclude: string[]
   sort: string
@@ -43,7 +43,7 @@ interface BrowseFilter {
 type BrowseSearch = (query: BrowseQuery) => Promise<BrowsePageResult>
 
 // What a result can do: open its page or add it to the profile.
-interface BrowseActions {
+type BrowseActions = {
   openUrl: (url: string) => void
   downloadNexus: (modID: string) => void
   addGitHub: (repo: string) => void

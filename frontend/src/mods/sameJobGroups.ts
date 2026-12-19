@@ -1,4 +1,4 @@
-export interface RedundantItem {
+export type RedundantItem = {
   kind: string
   key: string
   id: string

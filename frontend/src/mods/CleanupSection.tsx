@@ -16,7 +16,7 @@ import { LinkedText } from './ModLinks.tsx'
 import { useMods } from './store.ts'
 import { useLocked } from './useLocked.ts'
 
-interface CleanupItem {
+type CleanupItem = {
   key: string
   id: string
   name: string

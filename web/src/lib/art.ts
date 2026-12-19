@@ -13,7 +13,7 @@ const BATCH = 50
 const CACHE_BUSTER = /\?t=\d+$/
 const FILENAME_TOKEN = /\$\{FILENAME\}/
 
-export interface SteamArt {
+export type SteamArt = {
   header: string
   hero?: string
   capsule?: string
@@ -31,7 +31,7 @@ export function steamArt(): Record<string, SteamArt> {
   return cached
 }
 
-interface StoreItem {
+type StoreItem = {
   appid: number
   assets?: {
     asset_url_format?: string

@@ -23,7 +23,7 @@ import { modId, reshow } from './lookup.ts'
 import { useMods } from './store.ts'
 import { openTarget } from './storeView.ts'
 
-interface Extras {
+type Extras = {
   id: string
   relations: Relations
   state: ModState

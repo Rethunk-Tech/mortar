@@ -5,14 +5,14 @@ import { space } from '../theme/density.ts'
 const STRONG = 600
 const PLAIN = 400
 
-export interface SectionAction {
+export type SectionAction = {
   label: string
   icon?: ReactNode
   onClick: () => void
   disabled?: boolean
 }
 
-export interface ProblemTab {
+export type ProblemTab = {
   id: string
   label: string
   count: number

@@ -60,7 +60,7 @@ function ensureListed(
 }
 
 // How a copy of a profile is made, and what is said when it fails.
-interface ProfileCopy {
+type ProfileCopy = {
   copy: (game: string, id: string) => Promise<Profile>
   failure: () => string
 }

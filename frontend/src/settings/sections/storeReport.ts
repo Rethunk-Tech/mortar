@@ -9,7 +9,7 @@ import type {
 
 const SELECT_SEP = '\u0000'
 
-export interface Sel {
+export type Sel = {
   id: string
   game: string
   item: Item
@@ -17,7 +17,7 @@ export interface Sel {
 
 type LeftoverKind = 'nexus' | 'github' | 'cache' | 'temp'
 
-export interface LeftoverGroup {
+export type LeftoverGroup = {
   kind: LeftoverKind
   items: LeftoverItem[]
   size: number

@@ -39,7 +39,7 @@ import { useMods } from './store.ts'
 import { openTarget } from './storeView.ts'
 import { useLocked } from './useLocked.ts'
 
-interface KindProps<K extends Problem['kind']> {
+type KindProps<K extends Problem['kind']> = {
   problem: Extract<Problem, { kind: K }>
   dismissedToken?: string | undefined
   button: WarningButton

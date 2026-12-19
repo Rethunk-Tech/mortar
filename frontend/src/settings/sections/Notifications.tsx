@@ -15,7 +15,7 @@ const CHANNEL_WIDTH = 96
 // settings.UpdateDigestOff: the background check sends no notice.
 const DIGEST_OFF = 'off'
 
-interface EventRow {
+type EventRow = {
   label: string
   toast: string
   desktop: string

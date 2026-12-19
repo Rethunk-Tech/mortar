@@ -18,12 +18,12 @@ import { LockedReason } from '../LockedReason.tsx'
 import { arrangeFixes, type FixWeight } from './arrangeFixes.ts'
 import { type Put, SplitContext } from './splitContext.ts'
 
-interface FixChoice {
+type FixChoice = {
   label: string
   onClick: () => void
 }
 
-export interface FixSpec {
+export type FixSpec = {
   label: string
   // Shown beside the label when the fix lists in the split button's menu.
   icon?: ReactNode

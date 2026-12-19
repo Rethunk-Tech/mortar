@@ -2,9 +2,9 @@
 // A post's kind, date, title and summary, as every news list shows them.
 import { longDate, type Post } from '../lib/news.ts'
 
-interface Props {
+type Props = {
   post: Post
-}
+};
 
 const { post } = Astro.props
 ---

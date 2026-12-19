@@ -165,7 +165,7 @@ function classifyLicenceText(text: string): string {
   return hit.id
 }
 
-interface NoticeEntry {
+type NoticeEntry = {
   name: string
   licence: string
   url: string
@@ -373,7 +373,7 @@ function goStdlibNotice(goroot: string, version: string): NoticeEntry {
 }
 
 /** What the notices are built from: the Go toolchain, the linked Go modules and the bundled files. */
-interface NoticeSources {
+type NoticeSources = {
   goroot: string
   goVersion: string
   goDeps: string[]

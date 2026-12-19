@@ -2,12 +2,12 @@
 import type { SteamArt } from '../lib/art.ts'
 import { artOf, facts, type Game } from '../lib/games.ts'
 
-interface Props {
+type Props = {
   game: Game
   art: Record<string, SteamArt>
   /** Filter data for /games/. */
   data?: Record<string, string>
-}
+};
 
 const { game, art, data = {} } = Astro.props
 const a = artOf(game, art)

@@ -5,7 +5,7 @@ import { gameSetupNeeded } from '../firstrun/needed.ts'
 import { isGameId, useNav } from '../nav/store.ts'
 import { reportError } from '../toasts/report.ts'
 
-interface OpenDeps {
+type OpenDeps = {
   remember: (id: string) => Promise<void>
   setupNeeded: (game: GameInfo) => Promise<boolean>
   onError: (title: string) => (err: unknown) => void

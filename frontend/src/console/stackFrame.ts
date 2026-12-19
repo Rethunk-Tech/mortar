@@ -1,5 +1,5 @@
 /** One frame of a .NET stack as a log prints it, with where its "Type.Method" sits in the line. */
-export interface StackFrame {
+export type StackFrame = {
   type: string
   method: string
   // How many arguments the frame lists, which tells overloads apart.

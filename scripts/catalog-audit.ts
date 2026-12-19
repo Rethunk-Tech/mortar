@@ -32,13 +32,13 @@ async function fetchRetry(url: string, init?: RequestInit): Promise<Response> {
   }
 }
 
-interface Game {
+type Game = {
   id: string
   name: string
   sources?: { id: string; key?: string }[]
   loaders?: { id: string; package?: string }[]
 }
-interface Community {
+type Community = {
   identifier: string
   name: string
   is_listed: boolean
@@ -215,7 +215,7 @@ async function nexus<T>(query: string): Promise<T> {
   return ((await res.json()) as { data: T }).data
 }
 
-interface NexusGame {
+type NexusGame = {
   id: number
   domainName: string
   name: string

@@ -4,7 +4,7 @@ import { ConfirmQuit, PendingQuit } from '../bindings/github.com/Rethunk-Tech/mo
 import { Replay } from '../bindings/github.com/Rethunk-Tech/mortar/uiintentservice.ts'
 import { useQueue } from './queue/store.ts'
 
-interface QuitState {
+type QuitState = {
   message: string
   resolve: ((confirmed: boolean) => void) | null
 }

@@ -20,7 +20,7 @@ import { csArity, ilArity, ilOwner, type SymbolClick } from './symbolAt.ts'
 // Members a right-click menu lists, at most.
 const MENU_MEMBERS = 6
 
-interface Found {
+type Found = {
   owner: string
   members: Member[]
 }
@@ -31,7 +31,7 @@ const lookups = new Map<string, Found>()
 const LOOKUPS_MAX = 500
 
 // Where a right-click landed: the assembly and the type open in the view.
-interface Scope {
+type Scope = {
   game: string
   dir: string
   assembly: string

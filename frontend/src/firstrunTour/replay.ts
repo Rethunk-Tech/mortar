@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-interface TourReplayState {
+type TourReplayState = {
   pending: boolean
   request: () => void
   clear: () => void

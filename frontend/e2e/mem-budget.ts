@@ -230,12 +230,12 @@ with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
   return path
 }
 
-interface Profile {
+type Profile = {
   id: string
   name: string
 }
 
-interface Scenario {
+type Scenario = {
   name: string
   /** Runs before sampling starts, so the figure is what is held afterwards rather than the peak of getting there. */
   settle?: (page: Page) => Promise<string>

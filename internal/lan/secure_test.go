@@ -41,10 +41,10 @@ func relay(t *testing.T, target string, seen *relayed) string {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
-		out, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+target+r.URL.RequestURI(), bytes.NewReader(body)) //nolint:gosec // G704: the target is the test rig's own listener
+		out, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+target+r.URL.RequestURI(), bytes.NewReader(body))
 		out.Header = r.Header.Clone()
 		out.Host = r.Host
-		resp, err := http.DefaultClient.Do(out) //nolint:gosec // G704: the target is the test rig's own listener
+		resp, err := http.DefaultClient.Do(out)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return
@@ -145,9 +145,9 @@ func TestARelayThatChangesTheDialedHostFailsTheHandshake(t *testing.T) {
 	t.Parallel()
 	rig := newPairRig(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		out, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+rig.receiverAddr+r.URL.RequestURI(), r.Body) //nolint:gosec // G704: the target is the test rig's own listener
+		out, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+rig.receiverAddr+r.URL.RequestURI(), r.Body)
 		out.Header = r.Header.Clone()
-		resp, err := http.DefaultClient.Do(out) //nolint:gosec // G704: the target is the test rig's own listener
+		resp, err := http.DefaultClient.Do(out)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return

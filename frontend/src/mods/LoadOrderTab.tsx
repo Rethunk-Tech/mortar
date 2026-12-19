@@ -47,7 +47,7 @@ const ROW_ESTIMATE_PX = 44
 
 type Move = (entry: string, delta: -1 | 1) => void
 
-interface RowBodyProps {
+type RowBodyProps = {
   row: Row
   names: Map<string, string>
   onScroll: (id: string) => boolean

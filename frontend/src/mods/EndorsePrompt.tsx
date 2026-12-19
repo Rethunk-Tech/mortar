@@ -26,7 +26,7 @@ import type { NexusById } from './nexusDetails.ts'
 import { useGameNexusDetails } from './nexusDetails.ts'
 import { useMods } from './store.ts'
 
-interface Prompt {
+type Prompt = {
   modId: number
   name: string
   version: string

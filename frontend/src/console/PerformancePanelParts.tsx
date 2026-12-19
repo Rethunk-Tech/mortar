@@ -36,7 +36,7 @@ function callsLabel(value: number, locale: string) {
 
 const SEPARATOR = ' · '
 
-interface HeaderProps {
+type HeaderProps = {
   running: boolean
   busy: PanelBusy
   measuring: boolean

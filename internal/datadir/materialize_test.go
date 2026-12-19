@@ -191,7 +191,7 @@ func TestScriptsNeverShareAnInodeWithTheStore(t *testing.T) {
 		if linked(t, from, to) {
 			t.Fatalf("tier %d linked a script", tier)
 		}
-		if err := os.WriteFile(to, []byte("mine"), 0o700); err != nil { //nolint:gosec // the edit is the point
+		if err := os.WriteFile(to, []byte("mine"), 0o700); err != nil {
 			t.Fatal(err)
 		}
 		if got := testfs.Read(t, from); got != "shipped" {

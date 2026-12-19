@@ -2,7 +2,7 @@ import type { I18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { CLAMAV, LINUX, WINDOWS } from '../brand/productNames.ts'
 
-export interface PrefCopy {
+export type PrefCopy = {
   label: string
   description?: string
   placeholder?: string

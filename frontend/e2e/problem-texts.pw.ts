@@ -18,7 +18,7 @@ const cli = sandboxCli(
   () => env,
 )
 
-interface Pack {
+type Pack = {
   author?: string
   content: object
   files?: Record<string, string>

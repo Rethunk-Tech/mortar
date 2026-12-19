@@ -51,7 +51,7 @@ function notesHtml(md: string): string {
     .join('\n')
 }
 
-export interface Release {
+export type Release = {
   version: string
   date: string
   md: string

@@ -92,7 +92,7 @@ export async function dropFakeQueue(page: Page, name: string) {
 
 /** A piece of text on a render's picture, in CSS pixels of the screenshot. A label is an aria-label, title, placeholder or
  * alt that the picture does not show, such as an icon button's tooltip; its box is the element that carries it. */
-interface ShotText {
+type ShotText = {
   text: string
   kind: 'text' | 'label'
   x: number

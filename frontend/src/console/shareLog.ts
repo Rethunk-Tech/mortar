@@ -2,7 +2,7 @@ import type { I18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { formatBytes } from '../i18n/bytes.ts'
 
-interface LogReaders {
+type LogReaders = {
   live: () => Promise<string>
   run: (id: string) => Promise<string>
   runs: () => Promise<{ id: string }[] | null>

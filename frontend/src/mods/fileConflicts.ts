@@ -6,7 +6,7 @@ import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 
 /** The files one winner takes from the same set of mods, so a hundred shared files read as one row. */
-export interface ConflictGroup {
+export type ConflictGroup = {
   winner: string
   beaten: string[]
   paths: string[]

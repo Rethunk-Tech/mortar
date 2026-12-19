@@ -80,7 +80,7 @@ function toggleExcluded(previous: ReadonlySet<string>, key: string): ReadonlySet
   return next
 }
 
-interface PreviewState {
+type PreviewState = {
   latest: { current: number }
   setPreviewBusy: (busy: boolean) => void
   setError: (error: string) => void

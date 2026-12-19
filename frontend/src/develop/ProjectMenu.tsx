@@ -182,7 +182,7 @@ function MenuRows({
   )
 }
 
-interface Openers {
+type Openers = {
   edit: () => void
   release: () => void
   upload: (version: string) => void

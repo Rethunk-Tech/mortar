@@ -62,7 +62,7 @@ describe('lastGood', () => {
   })
 
   test('keep merges a list so unchanged rows keep identity', () => {
-    interface Row {
+    type Row = {
       id: string
       v: number
     }

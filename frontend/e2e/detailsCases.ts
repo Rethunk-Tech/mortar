@@ -11,7 +11,7 @@ const SAVED_AT = '2026-11-01T09:30:00Z'
 const SITE_TAGS = ['Tools', 'Mods', 'Libraries']
 
 /** A saved profile, as the list's answer carries the entries whose game the case measures. */
-interface StubbedProfile {
+type StubbedProfile = {
   entries?: { key: string; source: Record<string, unknown>; mods?: { id: string }[] }[]
 }
 

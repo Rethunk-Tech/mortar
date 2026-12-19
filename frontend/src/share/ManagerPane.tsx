@@ -29,7 +29,7 @@ import { reportUnexpected, toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { showImported } from './useImportFlow.ts'
 
-interface Found {
+type Found = {
   key: string
   source: string
   name: string
@@ -96,7 +96,7 @@ const toFound = (found: Awaited<ReturnType<typeof LocalProfiles>>): Found[] =>
     imported: p.imported,
   }))
 
-interface Listed {
+type Listed = {
   folders: Found[]
   vortex: boolean
   mo2: boolean

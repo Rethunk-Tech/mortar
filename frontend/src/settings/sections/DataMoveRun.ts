@@ -10,7 +10,7 @@ import { useToasts } from '../../toasts/store.ts'
 
 const MOVE_PROGRESS_INTERVAL = 200
 
-export interface MoveState {
+export type MoveState = {
   dest: string
   estimate: MoveEstimate
 }

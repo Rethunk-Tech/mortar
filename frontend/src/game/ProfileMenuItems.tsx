@@ -158,7 +158,7 @@ function CheckProfileMenuItem({ profile, close }: { profile: Profile; close: () 
   )
 }
 
-interface Item {
+type Item = {
   profile: Profile
   close: () => void
 }

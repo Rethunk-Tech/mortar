@@ -15,7 +15,7 @@ const STARDEW = 'stardew'
 
 type Stub = (route: Route) => Promise<void>
 
-interface LoaderState {
+type LoaderState = {
   installed: boolean
   broken: boolean
   shared: boolean
@@ -105,7 +105,7 @@ function emit(p: Page, events: { name: string; data: unknown }[]) {
   }, events)
 }
 
-interface Kit {
+type Kit = {
   reload: (p: Page) => Promise<void>
   under: (...stubs: Stub[]) => (p: Page, on: boolean) => Promise<void>
   stardew: (p: Page) => Promise<void>

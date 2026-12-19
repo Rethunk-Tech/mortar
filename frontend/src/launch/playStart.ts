@@ -29,19 +29,19 @@ import {
 import { answerTargets } from './graphicsAsk.ts'
 import { gatherPlayIssues, type PlayIssueGroup } from './playIssues.ts'
 
-interface UpdateContext {
+type UpdateContext = {
   restorePoint: AutoUpdateRestorePoint
   previousRunId: string
   previousErrors: number | null
 }
 
-interface UpdateRollback {
+type UpdateRollback = {
   context: UpdateContext
   game: string
   profile: string
 }
 
-interface UpdateWarn {
+type UpdateWarn = {
   game: string
   profile: string
   direct: boolean
@@ -51,7 +51,7 @@ interface UpdateWarn {
   update?: UpdateContext
 }
 
-interface SaveWarn {
+type SaveWarn = {
   game: string
   profile: string
   direct: boolean
@@ -59,7 +59,7 @@ interface SaveWarn {
   update?: UpdateContext
 }
 
-interface PlayCheck {
+type PlayCheck = {
   game: string
   profile: string
   direct: boolean
@@ -67,7 +67,7 @@ interface PlayCheck {
   skipPlayCheck: boolean
 }
 
-interface GraphicsPrompt {
+type GraphicsPrompt = {
   game: string
   profile: string
   direct: boolean

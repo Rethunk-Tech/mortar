@@ -5,7 +5,7 @@ import { errorKind } from '../../toasts/errorKind.ts'
 import { errorMessage } from '../../toasts/report.ts'
 
 /** The refusal's `detail` (configsvc's valueError); min and max are absent for a bound the setting does not have. */
-interface ValueDetail {
+type ValueDetail = {
   problem: string
   min?: number | undefined
   max?: number | undefined

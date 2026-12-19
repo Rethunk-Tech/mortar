@@ -1,4 +1,4 @@
-export interface CollectionLink {
+export type CollectionLink = {
   linked: boolean
   name: string
   revision: number
@@ -6,7 +6,7 @@ export interface CollectionLink {
   url: string
 }
 
-export interface CollectionHeaderView {
+export type CollectionHeaderView = {
   line: { name: string; revision: number; url: string } | null
   review: number | null
 }

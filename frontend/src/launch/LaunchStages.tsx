@@ -35,7 +35,7 @@ const perimeter = SIDES * (straight + corner)
 const RIGHT = ((straight + corner + straight / HALF) / perimeter) * FULL
 const LEFT = ((TO_LEFT * (straight + corner) + straight / HALF) / perimeter) * FULL
 
-export interface StageMark {
+export type StageMark = {
   name: string
   art: ReactNode
   text: string

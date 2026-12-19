@@ -44,7 +44,7 @@ func TestWritePinsSorts(t *testing.T) {
 	if err := writePins(path, pins); err != nil {
 		t.Fatal(err)
 	}
-	body, err := os.ReadFile(path) //nolint:gosec // G304: path is under t.TempDir
+	body, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}

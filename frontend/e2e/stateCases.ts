@@ -38,12 +38,12 @@ export function failCalls(failures: Record<number, { kind: string; detail?: unkn
   }
 }
 
-interface LoaderEdit {
+type LoaderEdit = {
   id: string
   order?: boolean
   perf?: boolean
 }
-interface ListedGame {
+type ListedGame = {
   loaderId: string
   loaders: (LoaderEdit & Record<string, unknown>)[] | null
 }

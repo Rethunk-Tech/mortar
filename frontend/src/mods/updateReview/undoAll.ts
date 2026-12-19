@@ -10,7 +10,7 @@ import { i18n } from '../../i18n/index.ts'
 import { useProfiles } from '../../profiles/store.ts'
 import { useToasts } from '../../toasts/store.ts'
 
-export interface UndoAllTarget {
+export type UndoAllTarget = {
   game: string
   profileId: string
   /** The history event holding the profile as it stood before the batch. */

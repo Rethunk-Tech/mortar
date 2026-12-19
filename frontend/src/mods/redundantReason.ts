@@ -4,7 +4,7 @@ import { listNames } from '../i18n/list.ts'
 import { type RedundantItem, sameJobGroups } from './sameJobGroups.ts'
 import { useMods } from './store.ts'
 
-export interface RedundantRow {
+export type RedundantRow = {
   key: string
   id: string
   name: string

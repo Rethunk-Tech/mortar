@@ -13,7 +13,7 @@ const ROOT = '/internal/'
 const BINDING =
   /export function (\w+)\([^)]*\): \$CancellablePromise<(.+)> \{\s+return \$Call\.ByID\((\d+)/g
 
-interface Method {
+type Method = {
   /** The service folder and method, as `profile.Rename`. */
   name: string
   result: string

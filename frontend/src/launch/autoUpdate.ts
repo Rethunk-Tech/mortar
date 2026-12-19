@@ -30,7 +30,7 @@ import { useSettings } from '../settings/store.ts'
 import { errorDetails } from '../toasts/errorKind.ts'
 import { delay } from './delay.ts'
 
-interface AutoUpdatePlan {
+type AutoUpdatePlan = {
   updates: Update[]
   wants: Want[]
 }
@@ -45,7 +45,7 @@ function planAutoUpdates(updates: Update[], pinned: ReadonlySet<string>): AutoUp
   }
 }
 
-interface AutoUpdateRestorePoint {
+type AutoUpdateRestorePoint = {
   game: string
   profileId: string
   historyId: string
@@ -66,7 +66,7 @@ function withRestorePoint(error: unknown, restorePoint: AutoUpdateRestorePoint):
   return failure as AutoUpdateError
 }
 
-interface AutoUpdateResult {
+type AutoUpdateResult = {
   restorePoint: AutoUpdateRestorePoint | null
   previousRunId: string
   previousErrors: number | null

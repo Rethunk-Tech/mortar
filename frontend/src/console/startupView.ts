@@ -7,7 +7,7 @@ import { formatNumber } from '../i18n/numberFormat.ts'
 
 type PhaseId = 'smapi' | 'entry' | 'content' | 'firstTicks' | 'intro' | 'afterTitle'
 
-interface PhaseSegment {
+type PhaseSegment = {
   id: PhaseId
   ms: number
 }
@@ -52,7 +52,7 @@ function slowStartups(report: StartupReport): SlowStartup[] {
   return out.sort((a, b) => b.ms - a.ms)
 }
 
-interface StartupRegression {
+type StartupRegression = {
   name: string
   version: string
   addedMs: number

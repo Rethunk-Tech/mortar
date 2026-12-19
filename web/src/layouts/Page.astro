@@ -6,7 +6,7 @@ import Crumbs from '../components/Crumbs.astro'
 import type { Crumb } from '../lib/seo.ts'
 import Base from './Base.astro'
 
-interface Props {
+type Props = {
   title: string
   description: string
   /** The page's own heading, when it differs from the document title. */
@@ -19,7 +19,7 @@ interface Props {
   unlisted?: boolean
   /** Full width instead of the reading column. */
   full?: boolean
-}
+};
 
 const {
   title,

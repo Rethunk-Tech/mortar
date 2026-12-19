@@ -57,7 +57,7 @@ function rank(query: string, item: PaletteItem): number {
 
 type PaletteKind = 'profile' | 'mod' | 'settings' | 'action' | 'shortcut'
 
-export interface PaletteItem {
+export type PaletteItem = {
   id: string
   kind: PaletteKind
   label: string

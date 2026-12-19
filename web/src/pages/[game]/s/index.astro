@@ -10,9 +10,9 @@ import '../../../styles/share.css'
 
 export const getStaticPaths = gameStaticPaths
 
-interface Props {
+type Props = {
   game: Game
-}
+};
 
 // The page a hosted short share opens (/<game>/s/<code>): /share/app.js fetches GET /api/shares/<code> and hands the
 // app mortar://<game>/s/<code>. Codes are not known at build; the site server serves this page for those paths.

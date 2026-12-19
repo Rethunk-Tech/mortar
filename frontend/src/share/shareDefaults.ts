@@ -1,4 +1,4 @@
-export interface ShareInclude {
+export type ShareInclude = {
   disabledMods: boolean
   fomodChoices: boolean
   notes: boolean

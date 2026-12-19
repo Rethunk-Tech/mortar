@@ -14,12 +14,12 @@ export const getStaticPaths = (() => {
   }))
 }) satisfies GetStaticPaths
 
-interface Props {
+type Props = {
   s: Section
   prev: Section | undefined
   next: Section | undefined
   all: Section[]
-}
+};
 
 const MIN_FIRST_LINE = 40
 const DESCRIPTION_MAX = 155

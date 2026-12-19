@@ -4,7 +4,7 @@ const DEBOUNCE_MS = 300
 // The hits one source page holds; a screen of results is cut from these.
 const PAGE_SIZE = 20
 
-interface Paging {
+type Paging = {
   page: number
   total: number
   size?: number

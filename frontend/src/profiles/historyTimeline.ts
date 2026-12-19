@@ -60,7 +60,7 @@ export function historySummary(
   return parts.join(' · ')
 }
 
-export interface HistoryDay<T> {
+export type HistoryDay<T> = {
   // The local calendar day, as YYYY-MM-DD.
   day: string
   label: 'today' | 'yesterday' | 'date'

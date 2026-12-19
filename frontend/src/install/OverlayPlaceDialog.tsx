@@ -9,7 +9,7 @@ import { reportUnexpected } from '../toasts/report.ts'
 import { chooseOverlay } from './overlayPlace.ts'
 import { useInstall } from './store.ts'
 
-interface FolderOption {
+type FolderOption = {
   path: string
   name: string
   depth: number

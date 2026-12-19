@@ -7,7 +7,7 @@ const driftRows = (result: Result | null): Row[] =>
   (result?.drift ?? []).map((drift) => ({ kind: 'drift' as const, drift }))
 
 export type Row = Problem | { kind: 'drift'; drift: Drift }
-export interface DismissedRow {
+export type DismissedRow = {
   row: Problem
   token: string
 }
@@ -44,7 +44,7 @@ export type ProblemSectionId =
   | 'cosmetic'
   | 'dismissed'
 
-export interface ProblemSection {
+export type ProblemSection = {
   id: ProblemSectionId
   rows: (Row | DismissedRow)[]
 }

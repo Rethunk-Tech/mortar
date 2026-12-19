@@ -42,7 +42,7 @@ export function rememberPicked(id: string): void {
   writeStored(RECENT_KEY, [id, ...readRecent().filter((x) => x !== id)].slice(0, MAX_RECENT))
 }
 
-export interface PaletteRow {
+export type PaletteRow = {
   item: PaletteItem
   section: PaletteSection
 }

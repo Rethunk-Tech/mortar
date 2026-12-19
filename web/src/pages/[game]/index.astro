@@ -24,9 +24,9 @@ import '../../styles/page-lists.css'
 
 export const getStaticPaths = gameStaticPaths
 
-interface Props {
+type Props = {
   game: Game
-}
+};
 
 const { game } = Astro.props
 const games = playableGames()

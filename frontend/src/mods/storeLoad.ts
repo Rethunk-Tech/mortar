@@ -29,7 +29,7 @@ import { useUpdates } from './updates.ts'
 // replaces the newer list.
 let latestLoad = 0
 
-interface ProblemsPatch {
+type ProblemsPatch = {
   problems: Result | null
   problemsFor?: string
   problemsAt?: number
@@ -39,7 +39,7 @@ interface ProblemsPatch {
 const problemsKey = (id: string) => `problems:${id}`
 const modsKey = (id: string) => `mods:${id}`
 
-interface RememberedMods {
+type RememberedMods = {
   mods: Mod[]
   pages: Record<string, string | undefined>
 }

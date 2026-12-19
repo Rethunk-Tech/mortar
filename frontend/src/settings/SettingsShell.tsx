@@ -85,7 +85,7 @@ function SearchStatus({ related }: { related: Related }) {
   )
 }
 
-export interface ShellPage<Id extends string> {
+export type ShellPage<Id extends string> = {
   id: Id
   label: string
   icon: LucideIcon

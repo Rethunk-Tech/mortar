@@ -6,7 +6,7 @@ import { listed, repo } from './site.ts'
 
 const CATALOG = repo('internal/components/components.json')
 
-export interface Game {
+export type Game = {
   id: string
   name: string
   enabled: boolean

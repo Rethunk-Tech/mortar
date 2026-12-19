@@ -28,7 +28,7 @@ function textToArgs(text: string): string[] {
   return out
 }
 
-interface Props {
+type Props = {
   open: boolean
   initial: Tool | null
   onClose: () => void

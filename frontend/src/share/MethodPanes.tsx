@@ -84,7 +84,7 @@ function Meter({ info }: { info: ShownInfo }) {
   )
 }
 
-interface IncludeProps {
+type IncludeProps = {
   info: ShownInfo
   total: number
   include: ShareInclude

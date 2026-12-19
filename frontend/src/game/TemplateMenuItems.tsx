@@ -7,7 +7,7 @@ import { MenuAction } from '../shell/MenuAction.tsx'
 import { useTemplates } from '../templates/useTemplates.ts'
 import { openProfileDialog, type ProfileDialogKind } from './profileDialog.ts'
 
-interface Props {
+type Props = {
   profile: Pick<Profile, 'id'>
   close: () => void
 }

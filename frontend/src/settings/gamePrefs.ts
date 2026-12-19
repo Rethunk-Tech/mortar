@@ -14,7 +14,7 @@ function on(v: boolean | null | undefined, fallback: boolean): boolean {
   return v
 }
 
-export interface GamePrefBlock {
+export type GamePrefBlock = {
   backupBeforePlay: string
   saveBackupsKept: number
   saveBackupHours: number

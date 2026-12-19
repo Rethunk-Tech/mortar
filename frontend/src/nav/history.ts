@@ -3,12 +3,12 @@ import { create } from 'zustand'
 import { type TabId, useTab } from '../game/tab.ts'
 import { type Route, useNav } from './store.ts'
 
-interface Visit {
+type Visit = {
   route: Route
   tab: TabId
 }
 
-interface History {
+type History = {
   visits: Visit[]
   at: number
 }

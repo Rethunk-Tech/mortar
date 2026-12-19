@@ -107,7 +107,7 @@ async function configOf(page: Page, mod: RegExp) {
     .click({ timeout: STEP_MS })
 }
 
-interface Scene {
+type Scene = {
   name: string
   file?: string
   width: number

@@ -9,7 +9,7 @@ const INCOMPATIBLE_GAME = 'this version of SMAPI is only compatible up to Starde
 
 export const LEVELS = [Level.Trace, Level.Debug, Level.Info, Level.Warn, Level.Error, Level.Alert]
 
-export interface Filters {
+export type Filters = {
   search: string
   levels: Level[]
   mods: string[]

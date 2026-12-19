@@ -71,7 +71,7 @@ const TYPE_DELAY_MS = 120
 const STEP_TIMEOUT_MS = 15_000
 
 /** Limits per case. An update is a component that rendered again; a mount is new UI and costs what the screen holds. */
-interface Budget {
+type Budget = {
   updates: number
   idleUpdates: number
   idleCommits: number
@@ -80,7 +80,7 @@ interface Budget {
 
 const DEFAULT_BUDGET: Budget = { updates: 1000, idleUpdates: 0, idleCommits: 0, idleCalls: 2 }
 
-export interface Case {
+export type Case = {
   name: string
   /** Puts the app where the case starts; not measured. */
   setup?: (page: Page) => Promise<void>
@@ -290,7 +290,7 @@ async function land(page: Page): Promise<number | null> {
   return shownMs
 }
 
-export interface Result {
+export type Result = {
   name: string
   action?: Sample
   idle?: Sample

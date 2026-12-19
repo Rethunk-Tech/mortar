@@ -1,6 +1,6 @@
 import { cmpText } from '../mods/cmpText.ts'
 
-export interface OrderableProfile {
+export type OrderableProfile = {
   id: string
   name: string
   favourite?: boolean | undefined

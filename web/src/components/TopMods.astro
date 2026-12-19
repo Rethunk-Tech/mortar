@@ -2,10 +2,10 @@
 import { SOURCE_NAMES } from '../lib/games.ts'
 import type { TopMod } from '../lib/topmods.ts'
 
-interface Props {
+type Props = {
   /** The game's top mods by source id. */
   lists: Record<string, TopMod[]>
-}
+};
 
 const { lists } = Astro.props
 const count = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })

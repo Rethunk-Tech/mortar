@@ -1,4 +1,4 @@
-export interface ShortShare {
+export type ShortShare = {
   game: string
   code: string
   version: number

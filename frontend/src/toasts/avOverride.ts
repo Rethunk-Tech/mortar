@@ -9,7 +9,7 @@ const isDetected = (d: unknown): d is DetectedFile =>
   typeof (d as Record<string, unknown>).removed === 'boolean'
 
 /** What the antivirus flagged, as the malware error's `detail` (store.DetectedError) carries it. */
-export interface DetectedFile {
+export type DetectedFile = {
   game: string
   key: string
   scanner: string
@@ -29,7 +29,7 @@ export function detectionOf(e: unknown): DetectedFile | null {
 }
 
 /** A refused install waiting for the player's "Install anyway" answer. */
-export interface Override {
+export type Override = {
   title: string
   scanner: string
   name: string

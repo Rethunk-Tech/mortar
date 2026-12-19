@@ -11,7 +11,7 @@ type ThemeMode = 'light' | 'dark'
 const DARK_BASE = 'rgb(25,25,30)'
 const MIN_CONTRAST = 4.5
 
-interface Surfaces {
+type Surfaces = {
   hairline: string
   hairlineMuted: string
   hairlineFaint: string

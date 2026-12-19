@@ -36,7 +36,7 @@ const isStoredSort = (value: unknown): value is { column: SortColumn; direction:
   SORT_COLUMNS.includes(value.column) &&
   (value.direction === 'asc' || value.direction === 'desc')
 
-interface Source {
+type Source = {
   running: boolean
   busy: PanelBusy
   measuring: boolean

@@ -14,7 +14,7 @@ import { sandboxPort } from './sandbox.ts'
 
 export { browserRoot, byRole, cpuSeconds, MIB, mappings, pssKiB, tree }
 
-export interface Peak {
+export type Peak = {
   go: number
   browser: number
   game: number
@@ -32,7 +32,7 @@ export function serverPid(): number {
   return Number(m[1])
 }
 
-interface Proc {
+type Proc = {
   pid: number
   comm: string
   mib: number

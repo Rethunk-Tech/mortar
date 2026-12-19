@@ -19,7 +19,7 @@ import { reportUnexpected } from '../toasts/report.ts'
 
 let watching = false
 
-interface FomodSession {
+type FomodSession = {
   game: string
   profileId: string
   key: string

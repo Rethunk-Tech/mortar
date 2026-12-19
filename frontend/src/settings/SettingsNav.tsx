@@ -50,7 +50,7 @@ function NavSearch() {
   )
 }
 
-interface NavItemProps<Id extends string> {
+type NavItemProps<Id extends string> = {
   id: Id
   label: string
   icon: ShellPage<Id>['icon']

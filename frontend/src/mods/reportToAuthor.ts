@@ -1,7 +1,7 @@
 import type { Input } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/modreport/models.ts'
 import type { Source } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 
-export interface ReportParts {
+export type ReportParts = {
   game: string
   modName: string
   modVersion: string

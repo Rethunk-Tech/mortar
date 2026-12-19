@@ -12,7 +12,7 @@ export function showProblemBadge(mode: string): boolean {
 
 export type HealthTone = 'red' | 'amber' | 'none'
 
-export interface HealthLabels {
+export type HealthLabels = {
   missing: (n: number) => string
   problems: (n: number) => string
   updates: (n: number) => string

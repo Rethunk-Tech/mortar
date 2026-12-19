@@ -42,7 +42,7 @@ const cli = sandboxCli(dir, () => env)
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
-interface Listed {
+type Listed = {
   id: string
   version: string
 }
@@ -128,7 +128,7 @@ const pad = (level: string) => `${level}:`.padEnd(8)
 const line = (level: string, source: string, text: string) =>
   `[${pad(level)}${source.padStart(10)}] ${text}`
 
-interface Plugin {
+type Plugin = {
   guid: string
   name: string
   version: string

@@ -143,7 +143,7 @@ function frameworkGroupKey(
   return name === '' ? packFor : name
 }
 
-interface Group<T> {
+type Group<T> = {
   key: string
   items: T[]
 }
@@ -240,7 +240,7 @@ function resolvedCategoryLabel(
   return nexusCategory?.trim() ?? ''
 }
 
-interface GroupRow {
+type GroupRow = {
   source: string
   tags: readonly string[]
   categoryOverride?: string
@@ -405,7 +405,7 @@ function orderedGroupKeys(by: GroupBy, keys: readonly string[]): string[] {
   return [...named, ...tail]
 }
 
-interface HeadingCopy {
+type HeadingCopy = {
   category: string
   source: string
   tag: string

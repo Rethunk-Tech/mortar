@@ -100,7 +100,7 @@ function failureBody(status: Status): string {
   }
   return errorDetails(status.error)
 }
-interface Failure {
+type Failure = {
   profile: string
   body: string
   hint: Hint
@@ -163,7 +163,7 @@ async function checkUpdatedRun(
   }
 }
 
-interface DirectAsk {
+type DirectAsk = {
   game: string
   profile: string
   update?: UpdateContext

@@ -2,11 +2,11 @@
 // A mod site, store or platform mark from /img/brands.svg in its brand colour, or the artwork that stands for it.
 import { ART, MARKS, rgb } from '../lib/brands.ts'
 
-interface Props {
+type Props = {
   site: string
   label: string
   class?: string
-}
+};
 
 const { site, label, class: cls = 'mark' } = Astro.props
 const mark = MARKS[site]

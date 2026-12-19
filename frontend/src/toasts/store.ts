@@ -70,14 +70,14 @@ const changesOf = (
 
 export type ToastKind = 'info' | 'success' | 'warning' | 'error'
 
-export interface ToastAction {
+export type ToastAction = {
   label: string
   run: () => unknown
   profileId?: string
   live?: () => HistoryActionState
 }
 
-export interface ToastInput {
+export type ToastInput = {
   kind: ToastKind
   title: string
   body?: string
@@ -98,7 +98,7 @@ export interface Toast extends ToastInput {
   id: number
 }
 
-export interface ToastHistoryItem {
+export type ToastHistoryItem = {
   id: number
   // Shown in the panel only. The order of the list is the store's own push order, never this clock reading.
   at: number

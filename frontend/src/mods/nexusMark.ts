@@ -1,4 +1,4 @@
-export interface NexusPageMark {
+export type NexusPageMark = {
   kind: 'removed' | 'hidden' | ''
   date: string
 }

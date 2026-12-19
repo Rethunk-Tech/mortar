@@ -1,6 +1,6 @@
 import type { ReasonText } from '../i18n/reasonText.ts'
 
-export interface GameModRow {
+export type GameModRow = {
   name: string
   version?: string
   source?: string

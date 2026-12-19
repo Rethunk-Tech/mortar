@@ -53,7 +53,7 @@ function sendPeerView(
   return 'list'
 }
 
-interface SendTarget {
+type SendTarget = {
   id: string
   name: string
   paired?: boolean
@@ -62,7 +62,7 @@ interface SendTarget {
 // Room the row's text leaves for the Pair button, which sits over the row's right edge.
 const PAIR_RESERVE = 10
 
-interface PeerRowProps {
+type PeerRowProps = {
   peer: Peer
   sharedName: boolean
   disabled: boolean

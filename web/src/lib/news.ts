@@ -3,7 +3,7 @@
 import { type CollectionEntry, getCollection } from 'astro:content'
 import { type Release, releases } from './changelog.ts'
 
-export interface Post {
+export type Post = {
   slug: string
   kind: 'release' | 'howto'
   title: string

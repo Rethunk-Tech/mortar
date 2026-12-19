@@ -114,7 +114,7 @@ function FindSourcesButton() {
   )
 }
 
-interface HeaderRowProps {
+type HeaderRowProps = {
   groupKey: string
   count: number
   label: string

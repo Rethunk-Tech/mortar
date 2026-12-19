@@ -28,7 +28,7 @@ import {
   type VirtualRow,
 } from './virtualRows.ts'
 
-interface HeaderProps {
+type HeaderProps = {
   grid: string
   cols: readonly ListColumnId[]
   sort: ReturnType<typeof sanitizeListSort>

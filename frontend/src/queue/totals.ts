@@ -5,7 +5,7 @@ import { sourceLabel } from '../brand/sources/sourceLabel.ts'
 
 const PERCENT = 100
 
-interface Totals {
+type Totals = {
   done: number
   active: number
   failed: number

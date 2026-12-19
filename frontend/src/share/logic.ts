@@ -65,7 +65,7 @@ export type ModState = (typeof MOD_STATES)[number]
 
 export const isModState = (s: string): s is ModState => MOD_STATES.some((x) => x === s)
 
-export interface Summary {
+export type Summary = {
   counts: Record<ModState, number>
   leftOut: number
   // Mods the import would queue.

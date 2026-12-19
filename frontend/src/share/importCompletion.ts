@@ -4,7 +4,7 @@ import type { Result } from '../../bindings/github.com/Rethunk-Tech/mortar/inter
 import { i18n } from '../i18n/index.ts'
 import { useToasts } from '../toasts/store.ts'
 
-interface ImportBatch {
+type ImportBatch = {
   name: string
   watch: BatchWatch
   pendingSettings: number
@@ -30,7 +30,7 @@ function importCountsLine(counts: SettledImportCounts) {
     .join(', ')
 }
 
-interface SettledImportCounts {
+type SettledImportCounts = {
   installed: number
   failed: number
   skipped: number

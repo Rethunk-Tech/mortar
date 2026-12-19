@@ -8,14 +8,14 @@ import type { ConflictGroup } from './fileConflicts.ts'
 import type { ProblemSectionId, Row } from './problemGroups.ts'
 import { isDismissedRow } from './problemText.ts'
 
-interface ProblemReportSection {
+type ProblemReportSection = {
   title: string
   count: number
   whyKeys?: readonly string[]
   lines?: readonly string[]
 }
 
-interface WhyEvidence {
+type WhyEvidence = {
   packId?: string
   target?: string
 }

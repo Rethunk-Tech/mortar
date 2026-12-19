@@ -28,7 +28,7 @@ type Phase =
   | 'restarting'
   | 'error'
 
-interface Failure {
+type Failure = {
   phase: Phase
   error: string
   // What to try, shown after the headline.

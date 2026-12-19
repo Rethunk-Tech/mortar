@@ -14,7 +14,7 @@ export function browseKeysOwned(target: EventTarget | null): boolean {
 
 const hitKey = (item: Pick<BrowseItem, 'source' | 'id'>) => `${item.source}:${item.id}`
 
-interface Picked {
+type Picked = {
   item: BrowseItem
   // The source the card had picked when it was opened; the panel's own badges pick from there.
   source: string

@@ -27,7 +27,7 @@ import {
 } from '../toasts/undo.ts'
 import { getProfile, useProfiles } from './store.ts'
 
-interface RevertOutcome {
+type RevertOutcome = {
   events: HistoryEvent[]
   error: string
   missingEvent: string

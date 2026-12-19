@@ -45,7 +45,7 @@ export type ShortcutId =
   | 'help'
   | 'vanilla-play'
 
-export interface Shortcut {
+export type Shortcut = {
   id: ShortcutId
   keys: string
   always: boolean

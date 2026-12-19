@@ -5,7 +5,7 @@ function clickRow(id: string): SelectionState {
   return { ids: [id], anchor: id }
 }
 
-export interface SelectionState {
+export type SelectionState = {
   ids: readonly string[]
   anchor: string | null
 }

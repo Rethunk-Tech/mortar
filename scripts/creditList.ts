@@ -1,6 +1,6 @@
 // The shape of frontend/src/settings/generated/credits.json, shared by its generator and its test.
 
-export interface CreditEntry {
+export type CreditEntry = {
   name: string
   licence: string
   url: string

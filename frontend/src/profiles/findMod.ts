@@ -11,7 +11,7 @@ type Listener = () => void
 const findAllListeners = new Set<Listener>()
 let findAllPending = false
 
-export interface ModHit {
+export type ModHit = {
   profileId: string
   profileName: string
   key: string

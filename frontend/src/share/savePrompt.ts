@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export interface Target {
+export type Target = {
   game: string
   profileId: string
   name: string

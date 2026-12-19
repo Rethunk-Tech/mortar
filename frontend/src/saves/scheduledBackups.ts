@@ -12,7 +12,7 @@ import { reportUnexpected, toastError } from '../toasts/report.ts'
 const EVENT = 'saves:scheduled'
 const HOUR_MS = 3_600_000
 
-interface ScheduledRun {
+type ScheduledRun = {
   at: number
   saved: number
   unchanged: number

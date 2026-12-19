@@ -26,7 +26,7 @@ const TOGGLE_CHOICES = 3
 export type SetDraft = (next: Partial<Draft>) => void
 
 /** Whether the mod has code, shown as the first content tile when it may go without. */
-export interface CodeTile {
+export type CodeTile = {
   on: boolean
   set: (on: boolean) => void
 }

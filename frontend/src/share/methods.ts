@@ -18,7 +18,7 @@ export const isDestination = (v: unknown): v is Destination => DESTINATIONS.some
 // What Mortar sends: a link, or a .mortar file with the mod settings.
 export type MortarFormat = 'link' | 'file'
 
-export interface DestinationEntry {
+export type DestinationEntry = {
   id: Destination
   // The tile stays in place when disabled so the grid does not shift.
   disabled: boolean

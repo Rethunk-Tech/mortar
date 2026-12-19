@@ -16,7 +16,7 @@ import { SkeletonRows } from '../shell/SkeletonRows.tsx'
 import { usePending } from '../toasts/usePending.ts'
 import { useSavedGroups } from './useSavedGroups.ts'
 
-interface SavedGroupNameDialogProps {
+type SavedGroupNameDialogProps = {
   open: boolean
   title: string
   initialName?: string
@@ -94,7 +94,7 @@ function SavedGroupPickList({
   )
 }
 
-interface ApplySavedGroupDialogProps {
+type ApplySavedGroupDialogProps = {
   open: boolean
   game: string
   profileName: string

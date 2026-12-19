@@ -6,7 +6,7 @@ import type {
 // The backend resolves this name to the profile's own launch settings.
 const BASE_PRESET = 'Standard'
 
-interface PlayPreset {
+type PlayPreset = {
   /** What to pass to the backend: the preset's id, or BASE_PRESET. */
   key: string
   name: string

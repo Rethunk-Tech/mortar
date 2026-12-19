@@ -11,7 +11,7 @@ import { useConsole } from '../console/store.ts'
 import { useTab } from '../game/tab.ts'
 import { isProjectRow } from './projectRow.ts'
 
-interface Costs {
+type Costs = {
   startupMs?: number
   startupAt?: string
   frameMs?: number

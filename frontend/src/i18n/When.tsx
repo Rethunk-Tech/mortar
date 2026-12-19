@@ -3,7 +3,7 @@ import { absoluteWhen, useNowValue } from '@rethunk/react-load-hooks'
 import type { ReactNode } from 'react'
 import { formatWhen } from './formatWhen.ts'
 
-interface WhenProps {
+type WhenProps = {
   value: string | number | Date
   withTime?: boolean
 }

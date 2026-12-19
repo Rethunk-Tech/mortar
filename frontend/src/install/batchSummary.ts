@@ -34,7 +34,7 @@ async function undoBatchInstall(game: string, profileId: string, landed: Landed[
 }
 
 // One mod of a multi-item install that landed; the batch reports them in a single toast.
-export interface Landed {
+export type Landed = {
   key: string
   updated: boolean
   names: string[]

@@ -26,7 +26,7 @@ const TILE_COMMENT = /<!-- tile: (.+?) -->/
 const RIVAL_TOKEN = /\b[A-Z0-9]+_(?:COUNT|RELEASED?)\b/g
 const TABLE_ROW = /<tr><td>(.*?)<\/td>(.*?)<\/tr>/g
 
-export interface Why {
+export type Why = {
   id: string
   /** The other manager's name, from the page's first heading "# Why Mortar? (vs <name>)". */
   name: string
@@ -245,7 +245,7 @@ export function rivalFacts(): Record<string, number | string> {
 }
 
 /** Mortar's own counts, filled into a comparison page's GAME_COUNT and THUNDERSTORE_COUNT. */
-export interface Counts {
+export type Counts = {
   games: number
   thunderstore: number
 }

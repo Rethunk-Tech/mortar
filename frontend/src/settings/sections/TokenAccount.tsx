@@ -8,7 +8,7 @@ import { type InlineError, inlineError, reportUnexpected } from '../../toasts/re
 import { SettingRow } from '../SettingsSection.tsx'
 import { AccountRow, ServiceBlock } from './AccountRow.tsx'
 
-interface Account {
+type Account = {
   signedIn: boolean
   name: string
 }

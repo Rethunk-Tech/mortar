@@ -161,7 +161,7 @@ async function installOne(
   })
 }
 
-interface RemapSession {
+type RemapSession = {
   game: string
   profileId: string
   profileName: string

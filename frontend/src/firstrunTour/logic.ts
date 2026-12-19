@@ -11,7 +11,7 @@ function tourOnLastStep(step: number, shown: number[]): boolean {
   return step >= (shown.at(-1) ?? 0)
 }
 
-interface TourRect {
+type TourRect = {
   top: number
   left: number
   width: number

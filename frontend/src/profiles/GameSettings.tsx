@@ -29,18 +29,18 @@ const PERCENT_MIN = 0
 const PERCENT_MAX = 100
 const PERCENT_DEFAULT = 100
 
-interface GameSettingsProps {
+type GameSettingsProps = {
   profileId: string
   value: GameSettingsValues | null
   onChange: (value: GameSettingsValues | null) => void
 }
 
-interface CopySource {
+type CopySource = {
   id: string
   name: string
 }
 
-interface CopyFromProfileProps {
+type CopyFromProfileProps = {
   gameId: string
   profileId: string
   onCopy: (value: GameSettingsValues) => void
@@ -129,7 +129,7 @@ type NumberSettingsField =
   | 'fullscreenResolutionX'
   | 'fullscreenResolutionY'
 
-interface NumberFieldProps {
+type NumberFieldProps = {
   disabled: boolean
   label: string
   field: NumberSettingsField
@@ -162,7 +162,7 @@ function NumberField({ disabled, label, field, value, onChange }: NumberFieldPro
   )
 }
 
-interface WindowModeFieldProps {
+type WindowModeFieldProps = {
   disabled: boolean
   value: WindowMode | undefined
   onChange: (value: WindowMode | undefined) => void
@@ -198,7 +198,7 @@ function WindowModeField({ disabled, value, onChange }: WindowModeFieldProps) {
 
 type PercentageSettingsField = 'zoomLevel' | 'uiScale' | 'musicVolumeLevel' | 'soundVolumeLevel'
 
-interface PercentageFieldProps {
+type PercentageFieldProps = {
   disabled: boolean
   label: string
   field: PercentageSettingsField
@@ -228,7 +228,7 @@ function PercentageField({ disabled, label, field, value, onChange }: Percentage
   )
 }
 
-interface ProfileGameSettingsFieldsProps {
+type ProfileGameSettingsFieldsProps = {
   disabled: boolean
   value: GameSettingsValues | null
   onChange: (value: GameSettingsValues | null) => void
@@ -384,7 +384,7 @@ export function GameSettings({ profileId, value, onChange }: GameSettingsProps) 
   )
 }
 
-export interface GameSettingsValues {
+export type GameSettingsValues = {
   windowMode?: WindowMode
   displayIndex?: number
   preferredResolutionX?: number

@@ -59,7 +59,7 @@ const known = new Set([
   ...dropped,
 ])
 
-interface Open {
+type Open = {
   name: string
   href?: string | undefined
   // For [url]address[/url]: where the link's own text starts.
@@ -67,7 +67,7 @@ interface Open {
 }
 
 // Id is the position, fixed once parsed, for React keys.
-interface Run {
+type Run = {
   id: number
   text: string
   bold?: boolean
@@ -75,7 +75,7 @@ interface Run {
   href?: string
 }
 
-interface Block {
+type Block = {
   id: number
   kind: 'paragraph' | 'heading' | 'item'
   runs: Run[]

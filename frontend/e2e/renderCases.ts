@@ -8,7 +8,7 @@ import type { Case } from './render-budget.ts'
 import { VIEWPORT } from './renderViewport.ts'
 
 /** What the render budget's own cases already define, which the cases of the newer screens reuse. */
-export interface Helpers {
+export type Helpers = {
   toWorkspace: (page: Page) => Promise<void>
   tab: (page: Page, name: string) => Promise<void>
   view: (page: Page, which: 'List view' | 'Grid view') => Promise<void>

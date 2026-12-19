@@ -7,7 +7,7 @@ import {
   stubCalls,
 } from './renderStubbed.ts'
 
-interface Helpers {
+type Helpers = {
   click: (
     page: Page,
     role: Parameters<Page['getByRole']>[0],

@@ -7,7 +7,7 @@ import { openTarget } from './storeView.ts'
 
 const FOCUS_DEBOUNCE_MS = 400
 
-interface ProblemsChanged {
+type ProblemsChanged = {
   game: string
   profile: string
 }

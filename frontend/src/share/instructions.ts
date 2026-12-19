@@ -1,11 +1,11 @@
-interface InstructionPart {
+type InstructionPart = {
   // Offset in the line, a stable key for the part.
   at: number
   text: string
   url?: string
 }
 
-interface InstructionLine {
+type InstructionLine = {
   // Offset in the whole text, a stable key for the line.
   at: number
   parts: InstructionPart[]

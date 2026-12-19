@@ -8,9 +8,9 @@ import { REPO, SITE } from '../../lib/site.ts'
 export const getStaticPaths = (async () =>
   (await posts()).map((post) => ({ params: { slug: post.slug }, props: { p: post } }))) satisfies GetStaticPaths
 
-interface Props {
+type Props = {
   p: Post
-}
+};
 
 const { p } = Astro.props
 const { Content } = p.entry ? await render(p.entry) : { Content: undefined }

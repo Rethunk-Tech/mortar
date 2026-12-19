@@ -14,7 +14,7 @@ type UpdateNoteKind =
   | 'listed'
   | 'elsewhere'
 
-interface UpdateNote {
+type UpdateNote = {
   kind: UpdateNoteKind
   have?: string
 }

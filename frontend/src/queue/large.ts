@@ -1,7 +1,7 @@
 import type { Item } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/models.ts'
 
 /** The download the large-download modal asks about: the first one held, and how many more wait behind it. */
-export interface LargeAsk {
+export type LargeAsk = {
   item: Item
   more: number
 }

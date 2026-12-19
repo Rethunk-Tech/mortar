@@ -4,13 +4,13 @@ export type Reply = { status: number; json: unknown } | { status: number; text: 
 export type Calls = Record<string, Reply>
 
 /** A backend event, as the server's event socket sends it, `at` milliseconds into a recorded run. */
-export interface TimedEvent {
+export type TimedEvent = {
   at: number
   name: string
   data: unknown
 }
 
-export interface TimedCall {
+export type TimedCall = {
   at: number
   key: string
   reply: Reply
@@ -21,7 +21,7 @@ export interface TimedCall {
  * empty profile's answers; one recorded play of the demo profile, timed from its start call; and the answers once
  * that run has ended.
  */
-export interface Recording {
+export type Recording = {
   calls: Calls
   states: Record<string, Calls>
   blank: { id: string; profile: unknown; calls: Calls }

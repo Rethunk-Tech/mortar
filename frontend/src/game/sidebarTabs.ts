@@ -3,7 +3,7 @@ import type { TabId } from './tab.ts'
 type SidebarGroupId = 'library' | 'play' | 'get' | 'health' | 'create'
 
 // What the open profile's loader supports; a section the loader lacks has no entry.
-interface SidebarCaps {
+type SidebarCaps = {
   order: boolean
   console: boolean
   startup: boolean
@@ -13,18 +13,18 @@ interface SidebarCaps {
   develop: boolean
 }
 
-interface SidebarCounts {
+type SidebarCounts = {
   updates: number
   // Null until the problems are first read.
   problems: number | null
 }
 
-interface SidebarEntry {
+type SidebarEntry = {
   id: TabId
   badge: { n: number } | null
 }
 
-interface SidebarGroup {
+type SidebarGroup = {
   id: SidebarGroupId
   entries: SidebarEntry[]
 }

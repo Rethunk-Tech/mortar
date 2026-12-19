@@ -12,7 +12,7 @@ const BUNDLED = new Set(['smapi', 'mortar'])
 
 type ModListFormat = 'markdown' | 'plain' | 'discord' | 'thunderstore'
 
-interface ModListItem {
+type ModListItem = {
   name: string
   version: string
   url: string
@@ -21,7 +21,7 @@ interface ModListItem {
   dependency?: string
 }
 
-interface GroupLabels {
+type GroupLabels = {
   enabled: string
   disabled: string
 }
@@ -229,7 +229,7 @@ function formatModList(
   return numbered([formatMarkdown(items, labels)])
 }
 
-interface DiscordPart {
+type DiscordPart = {
   id: string
   n: number
   text: string

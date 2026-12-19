@@ -59,6 +59,8 @@
       "preset": "all",
 
       "style": {
+        "noJsxLiterals": "error",
+        "useConsistentTypeDefinitions": { "level": "on", "options": { "style": "type" } },
         "useNamedCaptureGroup": "off",
         "useUnicodeRegex": "off",
         "noExportedImports": "off",
@@ -177,6 +179,7 @@
       },
 
       "suspicious": {
+        "noArrayIndexKey": "off",
         // canon ts-biome-00035
         "noBitwiseOperators": "off",
         // canon ts-biome-00021

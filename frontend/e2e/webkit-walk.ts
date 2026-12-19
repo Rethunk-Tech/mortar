@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { type Screen, type Step, webkitWalk as walk } from '@rethunk/react-render-audit'
 
-export interface Walk {
+export type Walk = {
   sandbox: string
   url: string
   shots?: string | undefined

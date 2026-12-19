@@ -1,6 +1,6 @@
 import { History } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/service.ts'
 
-export interface HistoryEntry {
+export type HistoryEntry = {
   name: string
   version: string
   source: string
@@ -22,7 +22,7 @@ export interface HistoryEntry {
   error?: string
 }
 
-export interface HistoryFilters {
+export type HistoryFilters = {
   outcome: string
   profileId: string
   batchId: string

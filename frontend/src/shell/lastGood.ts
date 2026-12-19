@@ -3,7 +3,7 @@ import { createSignal } from './signal.ts'
 
 /** What a view last drew for a key: the answer, when it was read, and whether it is only a saved snapshot that the
  * live read has not yet confirmed. */
-export interface LastGood<T> {
+export type LastGood<T> = {
   readonly value: T
   readonly at: number
   readonly seed: boolean

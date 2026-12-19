@@ -26,7 +26,7 @@ const NO_EXCLUDE: string[] = []
 
 type Status = 'idle' | 'loading' | 'done' | 'error'
 
-interface BrowseResult {
+type BrowseResult = {
   total: number
   items: BrowseItem[]
   pages?: number
@@ -81,7 +81,7 @@ function joinPages(parts: BrowseResult[], skip: number, size: number): BrowseRes
   }
 }
 
-interface Fetched {
+type Fetched = {
   key: string
   pages: Map<number, Promise<BrowseResult>>
   // The source pages that have answered, so a screen made only of those shows without a loading pass.
@@ -101,7 +101,7 @@ function remember(query: string, done: Map<number, BrowseResult>) {
   }
 }
 
-interface Screen {
+type Screen = {
   next: BrowseResult
   whole: boolean
 }

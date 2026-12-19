@@ -19,13 +19,13 @@ import { bisectFailure } from './bisectBlock.ts'
 
 const pollDelayMs = 500
 
-interface ModResult {
+type ModResult = {
   key: string
   id: string
   name: string
 }
 
-interface BisectStatus {
+type BisectStatus = {
   state: string
   step: number
   total: number
@@ -36,7 +36,7 @@ interface BisectStatus {
   error?: string
 }
 
-interface Props {
+type Props = {
   game: string
   profile: string
   jobID: string | null

@@ -13,7 +13,7 @@ import Nav from '../components/Nav.astro'
 import { appLd, breadcrumbLd, type Crumb, ogPath } from '../lib/seo.ts'
 import { currentVersion, SITE } from '../lib/site.ts'
 
-interface Props {
+type Props = {
   title: string
   description: string
   /** The nav link this page belongs under. */
@@ -25,7 +25,7 @@ interface Props {
   jsonLd?: object[] | undefined
   /** The footer's "Ready to mod?" band; the download page is already that. */
   band?: boolean
-}
+};
 
 const {
   title,

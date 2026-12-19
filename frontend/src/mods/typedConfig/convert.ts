@@ -2,7 +2,7 @@ import type { ConfigEntry, ConfigSection, ConfigValue, EntryType } from './types
 
 // The backend writes every value as text in the file's own syntax: true/false, a number, a member, a string, or
 // compact JSON for a list.
-interface WireEntry {
+type WireEntry = {
   key: string
   label?: string
   type: string
@@ -21,7 +21,7 @@ interface WireEntry {
   sync?: string
 }
 
-interface WireSection {
+type WireSection = {
   name: string
   entries: WireEntry[] | null
 }

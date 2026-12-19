@@ -176,7 +176,7 @@ function usePlayLast(game: Game, lastPlayedId: string) {
   }
 }
 
-interface RowProps {
+type RowProps = {
   game: Game
   openable: boolean
   // Available but never opened: the tile offers Set up where a set-up game offers Play.

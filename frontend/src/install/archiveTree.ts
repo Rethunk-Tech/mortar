@@ -3,7 +3,7 @@ import type {
   PreviewManifest,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/archive/models.ts'
 
-interface TreeRow {
+type TreeRow = {
   path: string
   name: string
   depth: number
@@ -12,7 +12,7 @@ interface TreeRow {
   manifest?: PreviewManifest
 }
 
-interface TreeGroup {
+type TreeGroup = {
   // The archive's top-level folder; '' collects files that sit at the archive's root.
   folder: string
   rows: TreeRow[]

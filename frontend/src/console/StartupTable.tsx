@@ -60,7 +60,7 @@ function Share({ part, largest }: { part: number; largest: number }) {
 
 type ModSort = 'name' | 'total' | 'why' | 'change'
 
-interface StoredSort {
+type StoredSort = {
   column: ModSort
   direction: 'asc' | 'desc'
 }

@@ -5,7 +5,7 @@
 import { rivalFacts } from './faq.ts'
 import { modSites, playableGames } from './games.ts'
 
-export interface Manager {
+export type Manager = {
   id: string
   name: string
   logo: string

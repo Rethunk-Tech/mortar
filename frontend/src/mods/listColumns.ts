@@ -61,7 +61,7 @@ type ListSortDir = 'asc' | 'desc'
 /** The sort the player drags into: the order of the profile's `modOrder`. It has no direction. */
 const MANUAL_SORT = 'manual'
 
-interface ListColumnSort {
+type ListColumnSort = {
   column: ListColumnId | typeof MANUAL_SORT
   dir: ListSortDir
 }
@@ -101,7 +101,7 @@ const LIST_COLUMN_WIDTH: Record<ListColumnId, string> = {
   order: '72px',
 }
 
-interface ListRow {
+type ListRow = {
   mod: Mod
   added: string
   /** When the mod was last switched off; empty while it is on or when the time was not recorded. */
@@ -330,7 +330,7 @@ function compareLastRun(a: ListRow, b: ListRow, dir: ListSortDir): number {
   return primary
 }
 
-interface SortValue {
+type SortValue = {
   missing: boolean
   key: string | number
 }

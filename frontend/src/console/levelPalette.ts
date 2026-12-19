@@ -7,7 +7,7 @@ const ROW_ALERT = 0.1
 const TRACE_ALPHA = 0.9
 const DEBUG_ALPHA = 0.95
 
-interface LevelChrome {
+type LevelChrome = {
   color: string
   bar: string
   row: string

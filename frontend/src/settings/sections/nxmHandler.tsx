@@ -13,7 +13,7 @@ import { toastError } from '../../toasts/report.ts'
 import { useSettings } from '../store.ts'
 
 // 'offer' comes right after the first sign-in; 'takeover' when the switch would take the links from another app.
-interface Prompt {
+type Prompt = {
   mode: 'offer' | 'takeover'
   owner: string
 }

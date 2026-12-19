@@ -9,7 +9,7 @@ const LOCALES = resolve(import.meta.dir, '../frontend/src/locales')
 const OUT = join(LOCALES, 'completeness.ts')
 const SOURCE_LOCALE = 'en'
 
-export interface Count {
+export type Count = {
   translated: number
   total: number
 }

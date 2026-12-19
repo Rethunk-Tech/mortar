@@ -4,7 +4,7 @@ import { currentVersion, SITE } from './site.ts'
 const EDGE_SLASHES = /^\/|\/$/g
 const HTML_EXT = /\.html$/
 
-export interface Crumb {
+export type Crumb = {
   name: string
   href: string
 }

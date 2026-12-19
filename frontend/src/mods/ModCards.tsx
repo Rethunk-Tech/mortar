@@ -85,7 +85,7 @@ function cardHeightPx(size: string): number {
 
 const ARROWS: Record<string, string | undefined> = { ArrowLeft: 'left', ArrowRight: 'right' }
 
-interface ModCardProps {
+type ModCardProps = {
   mod: Mod
   row: ListRow
   // The order, for the first card only (see useTabStop).

@@ -100,7 +100,7 @@ function FieldsTabs({
   )
 }
 
-interface ProfileFieldsProps {
+type ProfileFieldsProps = {
   profile: Profile
   gameId: string
   color: string
@@ -236,7 +236,7 @@ function touching<A>(setTouched: (touched: boolean) => void, set: (value: A) => 
   }
 }
 
-interface EditProfileDialogProps {
+type EditProfileDialogProps = {
   profile: Profile
   open: boolean
   onClose: () => void

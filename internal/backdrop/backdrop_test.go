@@ -272,7 +272,7 @@ func TestImageMagickShrinksJXL(t *testing.T) {
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "src.jxl")
-	out, err := exec.CommandContext(t.Context(), magick, "-size", "2000x2000", "gradient:", src).CombinedOutput() //nolint:gosec // G204: the test's own magick, fixed arguments, path under t.TempDir()
+	out, err := exec.CommandContext(t.Context(), magick, "-size", "2000x2000", "gradient:", src).CombinedOutput()
 	if err != nil {
 		t.Skipf("ImageMagick cannot write JPEG XL: %v %s", err, out)
 	}

@@ -39,7 +39,7 @@ import { REDmodItems } from './REDmodItems.tsx'
 import type { SourceGroups } from './skipSources.ts'
 import { useMods } from './store.ts'
 
-interface Row {
+type Row = {
   label: string
   icon: ReactNode
   run: () => void

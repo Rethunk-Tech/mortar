@@ -86,7 +86,7 @@ function AddButton({ pending, onAdd }: { pending: boolean; onAdd: () => void }) 
   )
 }
 
-interface CardActionProps {
+type CardActionProps = {
   item: BrowseItem
   source: string
   state: CardState

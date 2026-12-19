@@ -2,7 +2,7 @@ type ConfigValue = boolean | number | string | string[]
 
 type EntryType = 'bool' | 'int' | 'float' | 'enum' | 'string' | 'color' | 'list' | 'multi' | 'raw'
 
-interface ConfigEntry {
+type ConfigEntry = {
   key: string
   // A friendlier name when the mod gave one; the key is still what is written.
   label?: string
@@ -26,12 +26,12 @@ interface ConfigEntry {
   sync?: 'hostEnforced' | 'hostRecommended'
 }
 
-interface ConfigSection {
+type ConfigSection = {
   name: string
   entries: ConfigEntry[]
 }
 
-interface ConfigFile {
+type ConfigFile = {
   name: string
   label: string
   // 'gmcm' is the mod's in-game menu, whose edits wait for the next start.

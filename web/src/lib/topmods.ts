@@ -15,7 +15,7 @@ const VSMODDB = 'https://mods.vintagestory.at/api/mods?orderby=downloads'
 // Sources whose lists need an account key, which a site build does not hold.
 const KEYED = new Set(['nexus', 'curseforge', 'modio'])
 
-export interface TopMod {
+export type TopMod = {
   name: string
   author: string
   summary: string
@@ -44,7 +44,7 @@ export function gameNote(id: string): string | undefined {
   return existsSync(file) ? markdown(readFileSync(file, 'utf8')) : undefined
 }
 
-interface TsPackage {
+type TsPackage = {
   namespace: string
   name: string
   description: string

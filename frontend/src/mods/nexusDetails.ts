@@ -18,7 +18,7 @@ import { errorMessage, reportUnexpected } from '../toasts/report.ts'
 import { currentFiles, isNewer } from './nexusFormat.ts'
 import { offersNexusDownload } from './nexusMark.ts'
 
-interface Entry {
+type Entry = {
   details?: Details
   error?: string
   signedOut?: true
@@ -294,7 +294,7 @@ const useNexusDownloadable = (game: string, id: number) =>
     return offersNexusDownload(page?.status, page?.available)
   })
 
-interface SeenWatermark {
+type SeenWatermark = {
   newestFileUnix: number
   newestChange: string
 }

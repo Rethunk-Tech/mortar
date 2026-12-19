@@ -22,7 +22,7 @@ function changesView(lines: string[], expanded: boolean) {
 
 const SAVES_SHOWN = 4
 
-interface SaveLike {
+type SaveLike = {
   farm: string
   folder: string
   year: number

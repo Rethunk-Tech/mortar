@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { markdown, REPO, repo } from './site.ts'
 
-export interface Section {
+export type Section = {
   slug: string
   title: string
   html: string

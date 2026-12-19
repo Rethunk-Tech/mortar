@@ -1,6 +1,6 @@
 import { sameId } from '../lookup.ts'
 
-interface PackDeps {
+type PackDeps = {
   id: string
   needs?: readonly string[] | null
   contentPackFor?: string | null

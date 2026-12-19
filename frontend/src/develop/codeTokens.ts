@@ -4,7 +4,7 @@
 export type TokenKind =
   'plain' | 'comment' | 'string' | 'keyword' | 'number' | 'type' | 'label' | 'directive'
 
-export interface Token {
+export type Token = {
   kind: TokenKind
   text: string
   // Where the run starts in the line: its key, since runs never overlap.

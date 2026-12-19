@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 
-export interface GameMenuAt {
+export type GameMenuAt = {
   id: string
   top: number
   left: number

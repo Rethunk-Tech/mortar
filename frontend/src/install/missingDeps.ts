@@ -7,11 +7,11 @@ import { sameId } from '../mods/lookup.ts'
 import type { Want } from '../queue/actions.ts'
 import { refWant } from '../queue/refWant.ts'
 
-interface ProfileLike {
+type ProfileLike = {
   entries?: Array<{ mods?: Array<{ id?: string }> | null }> | null
 }
 
-interface MissingOffer {
+type MissingOffer = {
   dependentName: string
   missing: Missing[]
 }

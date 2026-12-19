@@ -1,4 +1,4 @@
-export interface Share {
+export type Share = {
   name: string
   game: string
   gameVersion: string

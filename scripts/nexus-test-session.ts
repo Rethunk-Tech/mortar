@@ -26,7 +26,7 @@ const REFRESH_MARGIN_MS = REFRESH_MARGIN_MINUTES * MS_PER_MINUTE
 const STALE_LOCK_MS = MS_PER_MINUTE
 const LOCK_WAIT_MS = 200
 
-interface Grant {
+type Grant = {
   access: string
   refresh: string
   expires: string

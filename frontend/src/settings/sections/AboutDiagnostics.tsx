@@ -41,7 +41,7 @@ function StatusIcon({ status }: { status: string }) {
   return <CircleCheck size={16} color={success.main} aria-hidden={true} />
 }
 
-interface Group {
+type Group = {
   kind: string
   status: string
   details: string[]

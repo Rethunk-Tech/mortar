@@ -19,7 +19,7 @@ import { useSettings } from '../settings/store.ts'
 import { errorKind } from '../toasts/errorKind.ts'
 import { toastError } from '../toasts/report.ts'
 
-interface ProjectRun {
+type ProjectRun = {
   // What runs now, if anything.
   running: 'build' | 'pack' | null
   build: BuildResult | null

@@ -2,7 +2,7 @@
 type Mode = 'off' | 'flag' | 'gray' | 'hide'
 
 // What Browse does with mods in the open profile, marked obsolete, or marked broken; the extension's three rows.
-interface BrowseModes {
+type BrowseModes = {
   installed: Mode
   obsolete: Mode
   broken: Mode

@@ -10,7 +10,7 @@ export const REMEMBERED = 'mortar.newMod'
 
 // What the New mod dialog edits: the mod's name, the template's parameters by id (a multi-choice joined with "|"),
 // and where the project goes; repo empty means the mod's name.
-export interface Draft {
+export type Draft = {
   name: string
   values: Record<string, string>
   parent: string
@@ -195,7 +195,7 @@ function unmetRequirement(p: Param, values: Record<string, string>, all: Param[]
 }
 
 /** A package the template's catalog entry recommends, and the answer that brought it in (empty when it always fits). */
-export interface Recommended {
+export type Recommended = {
   package: string
   param: string
   value: string

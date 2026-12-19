@@ -15,12 +15,12 @@ const BREW = /brew install ([\w-]+)\/([\w-]+)\/([\w-]+)/g
 const FORMULA_ASSET =
   /url "https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\/([^"]+)"\s+sha256 "([0-9a-f]{64})"/g
 
-interface Release {
+type Release = {
   tag_name: string
   assets: { name: string; digest?: string | null }[]
 }
 
-interface Anchor {
+type Anchor = {
   page: string
   href?: string
   asset?: string

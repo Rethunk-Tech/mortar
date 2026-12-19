@@ -1,6 +1,6 @@
 import { idKey } from './dependents.ts'
 
-interface Edge {
+type Edge = {
   to: string
   required: boolean
 }
@@ -136,7 +136,7 @@ function nodeState(id: string, byID: Map<string, InstalledModState>): DepNodeSta
   return inst.enabled ? 'enabled' : 'disabled'
 }
 
-interface ManifestDep {
+type ManifestDep = {
   id: string
   isRequired?: boolean
 }
@@ -154,13 +154,13 @@ function annotate(nodes: readonly TreeNode[], byID: Map<string, InstalledModStat
   }))
 }
 
-export interface ProfileManifest {
+export type ProfileManifest = {
   id: string
   dependencies?: readonly ManifestDep[]
   contentPackFor?: string
 }
 
-export interface TreeNode {
+export type TreeNode = {
   id: string
   required: boolean
   cycle: boolean
@@ -170,18 +170,18 @@ export interface TreeNode {
   path: readonly string[]
 }
 
-export interface DependencyTrees {
+export type DependencyTrees = {
   needs: TreeNode[]
   neededBy: TreeNode[]
 }
 
-export interface InstalledModState {
+export type InstalledModState = {
   id: string
   enabled: boolean
   broken?: boolean
 }
 
-export interface DepViewNode {
+export type DepViewNode = {
   id: string
   required: boolean
   cycle: boolean

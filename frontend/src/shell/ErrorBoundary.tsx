@@ -35,13 +35,13 @@ function Fallback({ error, stack, onRetry }: { error: Error; stack: string; onRe
   )
 }
 
-interface Props {
+type Props = {
   children: ReactNode
   // A change of resetKey (the tab or profile shown) clears the error so the new view gets a fresh start.
   resetKey?: string
 }
 
-interface State {
+type State = {
   error: Error | null
   stack: string
   key: string | undefined

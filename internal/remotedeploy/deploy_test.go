@@ -249,4 +249,4 @@ func tcpPort(ln net.Listener) int {
 	return 0
 }
 
-func readFile(p string) ([]byte, error) { return os.ReadFile(p) } //nolint:gosec // test path
+func readFile(p string) ([]byte, error) { return os.ReadFile(p) }

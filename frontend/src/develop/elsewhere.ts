@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Adoption } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/models.ts'
 
-interface Ask {
+type Ask = {
   game: string
   dir: string
   found: Adoption

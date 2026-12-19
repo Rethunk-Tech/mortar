@@ -1,6 +1,6 @@
 import { CARD_MIN_PX, GAP_PX } from './browseConstants.ts'
 
-interface SkeletonSize {
+type SkeletonSize = {
   width: number
   height: number
   grid: boolean

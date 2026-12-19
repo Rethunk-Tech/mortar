@@ -1,7 +1,7 @@
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { partKey, supportParts } from '../mods/installReason.ts'
 
-interface Counted {
+type Counted = {
   entries?: { source: { kind: string }; mods?: unknown[] | null }[] | null
 }
 

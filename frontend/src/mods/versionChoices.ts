@@ -2,7 +2,7 @@ import type { Want } from '../queue/actions.ts'
 import { isSameVersion } from './nexusFormat.ts'
 
 /** One version a source lists for a mod; fileId is the Nexus file of that version. */
-export interface ListedVersion {
+export type ListedVersion = {
   version: string
   fileId?: number
   /** What tells same-numbered files apart, such as a Nexus file's title. */
@@ -11,7 +11,7 @@ export interface ListedVersion {
   released?: number
 }
 
-export interface VersionChoice {
+export type VersionChoice = {
   key: string
   label: string
   version: string
@@ -19,7 +19,7 @@ export interface VersionChoice {
   want: Want
 }
 
-export interface VersionTarget {
+export type VersionTarget = {
   source: string
   id: string
 }

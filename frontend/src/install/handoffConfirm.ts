@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { baseName } from '../shell/baseName.ts'
 
 /** A saved file waiting for the player's answer to "Install <file> as from <page>?". */
-export interface HandoffAsk {
+export type HandoffAsk = {
   file: string
   page: string
   answer: (asFromPage: boolean) => void

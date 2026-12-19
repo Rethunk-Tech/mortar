@@ -1,9 +1,9 @@
 ---
 import { DISCORD, REPO } from '../lib/site.ts'
 
-interface Props {
+type Props = {
   current?: string | undefined
-}
+};
 
 const { current } = Astro.props
 // `sec` names the landing page section a link follows while that page scrolls.

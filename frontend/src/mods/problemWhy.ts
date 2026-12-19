@@ -5,7 +5,7 @@ import type { Row } from './problemGroups.ts'
 
 const GUIDE = 'https://github.com/Rethunk-Tech/mortar/blob/main/docs/user-guide.md'
 
-interface Why {
+type Why = {
   anchor: string
   text: (row: Row) => string
 }

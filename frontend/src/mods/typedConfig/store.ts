@@ -7,7 +7,7 @@ import { configValueMessage } from './valueError.ts'
 
 const SAVE_DELAY_MS = 500
 
-interface Target {
+type Target = {
   game: string
   profile: string
   key: string
@@ -172,7 +172,7 @@ const useTypedConfig = create<{
   }
 })
 
-interface EntryAt {
+type EntryAt = {
   file: string
   section: string
   entry: string

@@ -8,7 +8,7 @@ import {
   Update,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/tools/service.ts'
 
-interface State {
+type State = {
   tools: Tool[]
   loadedGame: string
   load: (game: string, profileID: string) => Promise<void>

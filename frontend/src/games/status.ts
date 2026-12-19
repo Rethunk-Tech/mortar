@@ -6,7 +6,7 @@ import {
 import type { Status } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/loader/models.ts'
 import { shareInFlight } from '../profiles/listProfiles.ts'
 
-export interface GameStatus {
+export type GameStatus = {
   games: GameInfo[]
   steam: Awaited<ReturnType<typeof SteamStatus>>
 }

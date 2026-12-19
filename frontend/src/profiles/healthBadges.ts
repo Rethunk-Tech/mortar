@@ -2,7 +2,7 @@ import { Events } from '@wailsio/runtime'
 import { create } from 'zustand'
 import { HealthBadges } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
 
-interface HealthNotice {
+type HealthNotice = {
   game: string
   profile: string
   findings: number

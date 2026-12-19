@@ -1,4 +1,4 @@
-interface Listed {
+type Listed = {
   id: string
 }
 

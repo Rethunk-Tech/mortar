@@ -1,6 +1,6 @@
 import type { Graphics } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/components/models.ts'
 
-interface GraphicsOption {
+type GraphicsOption = {
   id: string
   label: string
   recommended: boolean

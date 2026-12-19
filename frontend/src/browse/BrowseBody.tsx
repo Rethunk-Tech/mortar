@@ -31,7 +31,7 @@ function cardAction(card: HTMLElement): HTMLElement | null {
 
 type CardShared = Omit<ResultCardProps, 'row' | 'item'>
 
-interface BrowseBodyProps {
+type BrowseBodyProps = {
   status: Status
   result: BrowseResult
   text: string

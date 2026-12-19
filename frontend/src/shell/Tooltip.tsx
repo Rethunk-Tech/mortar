@@ -21,7 +21,7 @@ const TOUCH_LEAVE_MS = 1500
 // One tooltip shows at a time, so moving across a row of icons never leaves two showing while the first fades.
 const useOpenTip = create<{ id: string | null }>(() => ({ id: null }))
 
-interface ChildProps {
+type ChildProps = {
   onMouseEnter?: (e: MouseEvent<HTMLElement>) => void
   onMouseLeave?: (e: MouseEvent<HTMLElement>) => void
   onMouseDown?: (e: MouseEvent<HTMLElement>) => void

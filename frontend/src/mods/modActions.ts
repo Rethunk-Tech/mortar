@@ -18,7 +18,7 @@ export type PageHost =
 export type ModAction =
   'toggle' | 'details' | 'page' | 'files' | 'pin' | 'skip' | 'reason' | 'remove'
 
-export interface MenuState {
+export type MenuState = {
   enabled: boolean
   host: PageHost
   pinned: boolean

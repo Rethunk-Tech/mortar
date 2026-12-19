@@ -31,7 +31,7 @@ function methodId(name: string): number {
 
 export type Phase = 'off' | 'base' | 'toggle' | 'run' | 'after' | 'blank'
 
-interface Taped {
+type Taped = {
   phase: Phase
   at: number
   key: string

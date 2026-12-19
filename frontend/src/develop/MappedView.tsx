@@ -8,14 +8,14 @@ import type { SymbolClick } from './symbolAt.ts'
 
 // The lines tinted on each side, and which side the pick came from: the other side scrolls to its first line (both
 // for a member picked in the search). Each pick is a new object, so picking the same line again scrolls back to it.
-interface Pick {
+type Pick = {
   cs: number[]
   il: number[]
   from: 'cs' | 'il' | 'search'
 }
 
 // The member the search picked: its declaration opens on both sides.
-export interface PickedMember {
+export type PickedMember = {
   type: string
   kind: string
   name: string

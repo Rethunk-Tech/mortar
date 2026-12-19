@@ -36,7 +36,7 @@ var (
 
 func goBuild(t *testing.T, version, out string) {
 	t.Helper()
-	cmd := exec.CommandContext(t.Context(), "go", "build", "-tags", "server production updatetest", "-ldflags", "-X main.version="+version, "-o", out, "./testdata/fixture") //nolint:gosec // G204: go build of the fixture with a version ldflag
+	cmd := exec.CommandContext(t.Context(), "go", "build", "-tags", "server production updatetest", "-ldflags", "-X main.version="+version, "-o", out, "./testdata/fixture")
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build %s: %v\n%s", version, err, b)
 	}
@@ -58,7 +58,7 @@ func binaries(t *testing.T) (string, string) {
 
 func run(t *testing.T, name string, args ...string) {
 	t.Helper()
-	if b, err := exec.CommandContext(t.Context(), name, args...).CombinedOutput(); err != nil { //nolint:gosec // G204: name is go or the fixture binary this test built
+	if b, err := exec.CommandContext(t.Context(), name, args...).CombinedOutput(); err != nil {
 		t.Fatalf("%s %v: %v\n%s", name, args, err, b)
 	}
 }
@@ -263,7 +263,7 @@ func TestUpdaterE2EAppImageSwapsTheImageFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	image := filepath.Join(root, "Mortar.AppImage")
-	if err := os.WriteFile(image, oldB, 0o700); err != nil { //nolint:gosec // the image has to be executable to relaunch
+	if err := os.WriteFile(image, oldB, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	logPath := runFixture(t, mounted, root, s, key.pubB64, "APPIMAGE="+image, "APPDIR="+appDir)
