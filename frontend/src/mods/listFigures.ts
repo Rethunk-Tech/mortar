@@ -26,10 +26,17 @@ type FactsById = Readonly<Record<string, ModFact | undefined>>
 
 const NONE: FactsById = {}
 
-export const useModFacts = create<{ key: string; checked: unknown; byId: FactsById }>(() => ({
+export const useModFacts = create<{
+  key: string
+  checked: unknown
+  byId: FactsById
+  /** Each profile's last facts, so a switch draws that profile's own at once and never another's. */
+  byProfile: Readonly<Record<string, FactsById>>
+}>(() => ({
   key: '',
   checked: null,
   byId: NONE,
+  byProfile: {},
 }))
 
 /** next, with each fact that reads the same as in prev kept as prev's object (and prev itself when nothing changed), so
@@ -52,24 +59,32 @@ export function keepSameFacts(prev: FactsById, next: FactsById): FactsById {
 export function useProfileModFacts(game: string, profile: Profile): FactsById {
   const key = `${game}\n${profile.id}\n${(profile.entries ?? []).map((e) => e.key).join('\n')}`
   const checked = useUpdates((s) => s.updates)
+  const pkey = `${game}\n${profile.id}`
   useEffect(() => {
     const now = useModFacts.getState()
     if (now.key === key && now.checked === checked) {
       return
     }
+    const own = now.byProfile[pkey] ?? NONE
+    if (now.byId !== own) {
+      useModFacts.setState({ byId: own })
+    }
     let live = true
     ModFacts(game, profile.id)
       .then((byId) => {
         if (live) {
-          useModFacts.setState((s) => ({ key, checked, byId: keepSameFacts(s.byId, byId ?? NONE) }))
+          useModFacts.setState((s) => {
+            const next = keepSameFacts(s.byProfile[pkey] ?? NONE, byId ?? NONE)
+            return { key, checked, byId: next, byProfile: { ...s.byProfile, [pkey]: next } }
+          })
         }
       })
       .catch(reportUnexpected)
     return () => {
       live = false
     }
-  }, [key, checked, game, profile.id])
-  return useModFacts((s) => s.byId)
+  }, [key, checked, game, profile.id, pkey])
+  return useModFacts((s) => s.byProfile[pkey] ?? NONE)
 }
 
 /** A row's facts and figures, each present only when known. */
