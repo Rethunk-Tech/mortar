@@ -271,6 +271,12 @@ function ComparePair({
     .filter((row) => row.kind !== 'identical' && isChecked(row))
   const { pending, lockedReason, matchTo } = useMatch(profileA, profileB, selected)
 
+  let emptyTitle = t`These profiles have the same mods`
+  if (needle) {
+    emptyTitle = t`No matching mods`
+  } else if (view.onlyA > 0) {
+    emptyTitle = t`No differences in the mods both profiles have`
+  }
   return (
     <CompareFrame
       open={open}
@@ -339,13 +345,7 @@ function ComparePair({
           <EmptyState
             compact={true}
             icon={<ListChecks size={28} />}
-            title={
-              needle
-                ? t`No matching mods`
-                : view.onlyA > 0
-                  ? t`No differences in the mods both profiles have`
-                  : t`These profiles have the same mods`
-            }
+            title={emptyTitle}
           >
             {needle ? t`Neither profile has a mod that matches the filter.` : ''}
           </EmptyState>
