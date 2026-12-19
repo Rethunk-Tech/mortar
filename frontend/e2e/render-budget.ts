@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { chromium, type Page } from '@playwright/test'
@@ -473,6 +473,14 @@ async function main(): Promise<number> {
       // The game pages of games the maintainer's machine lacks open from stand-in installs (renderScreens.ts).
       for (const id of STAND_IN_GAMES) {
         selftest(dir, 'fake-install', id)
+      }
+      // Without it every Lethal Company case stops on its setup screen and the cases after cascade into timeouts.
+      if (
+        !(seeded || existsSync(`${dir}/home/.local/share/Steam/steamapps/common/Lethal Company`))
+      ) {
+        throw new Error(
+          'the sandbox has no Lethal Company: Steam does not list it as installed (no appmanifest_1966720.acf); install or verify it in Steam',
+        )
       }
       startRenderServer(dir, seeded)
       ;({ results, breaks } = await walk(`http://127.0.0.1:${sandboxPort()}`, dir, chosen, shots))
