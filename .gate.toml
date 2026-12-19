@@ -23,6 +23,15 @@ timeout = "3m"
 run = "export GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); GOOS=windows golangci-lint run --allow-parallel-runners"
 timeout = "3m"
 
+# Same instrumented compile as the race tests and lint, so it shares GOCACHE.
+[gates.vuln]
+run = "GOFLAGS=-race scripts/vulncheck.sh"
+timeout = "3m"
+
+[gates.shellcheck]
+run = "git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck -x"
+timeout = "1m"
+
 [gates.vet-darwin]
 run = "env GOOS=darwin go vet ./internal/..."
 timeout = "3m"
