@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useProfiles } from '../profiles/store.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { useMods } from './store.ts'
+import { recallProfile } from './storeLoad.ts'
 import { openTarget } from './storeView.ts'
 
 const FOCUS_DEBOUNCE_MS = 400
@@ -73,6 +74,8 @@ export function useLoadProblemsOnFocus() {
   useEffect(() => {
     const { modsFor, problemsFor, load } = useMods.getState()
     if (openId && modsFor !== openId) {
+      // Draw the profile's last problem check at once, as ModsTab does when it is the open tab.
+      useMods.setState(recallProfile(openId))
       load().catch(reportUnexpected)
     } else if (openId && problemsFor !== openId) {
       loadProblems().catch(reportUnexpected)
