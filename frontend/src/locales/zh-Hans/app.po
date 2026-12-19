@@ -1,5 +1,5 @@
 msgid ""
-msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2026.12.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-11-15 14:51+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/app/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2027.1.0.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-12-14 17:27+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/app/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: src/saves/SavesTab.tsx
 msgid "No saves match"
@@ -368,7 +368,7 @@ msgstr "从 {group} 中移除 {name}"
 
 #: src/install/unknownLayout.ts
 msgid "Mortar has no layout for this mod, and Settings refuses mods like that."
-msgstr ""
+msgstr "Mortar 没有此模组的布局，设置会拒绝此类模组。"
 
 #: src/game/HomeNotes.tsx
 #: src/share/ImportProblems.tsx
@@ -483,7 +483,7 @@ msgstr "网络请求失败。"
 
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
-msgstr ""
+msgstr "选择新配置的保存位置"
 
 #: src/share/ModpackDialog.tsx
 msgid "The website must start with http:// or https://."
@@ -1143,7 +1143,7 @@ msgstr "失败"
 
 #: src/game/LaunchMenu.tsx
 msgid "Running {name}…"
-msgstr ""
+msgstr "正在运行 {name}…"
 
 #: src/sync/SyncOffers.tsx
 msgid "Adds {name}"
@@ -1752,7 +1752,7 @@ msgstr "移动 {name} 已取消。"
 
 #: src/toasts/report.ts
 msgid "Open accounts"
-msgstr ""
+msgstr "打开账号"
 
 #: src/share/ModpackDialog.tsx
 msgid "Export as {source} modpack"
@@ -2898,7 +2898,7 @@ msgstr "添加模组"
 
 #: src/share/HostedLink.tsx
 msgid "A short link stores the mod list on mortar.rethunk.tech. The long link keeps it private."
-msgstr ""
+msgstr "短链接会将模组列表保存在 mortar.rethunk.tech 上。长链接则保持私密。"
 
 #: src/develop/builds.ts
 msgid "Could not pack the mod"
@@ -2918,7 +2918,7 @@ msgstr "玩家在 {source} 上看到的内容。"
 
 #: src/share/HostedLink.tsx
 msgid "Could not get a short link"
-msgstr ""
+msgstr "无法获取短链接"
 
 #: src/games/GameMenu.tsx
 msgid "Choose a game"
@@ -2996,7 +2996,7 @@ msgstr "从压缩包添加，因此仅存在于这台电脑上。"
 
 #: src/share/HostedLink.tsx
 msgid "Could not update the short link"
-msgstr ""
+msgstr "无法更新短链接"
 
 #: src/browse/BrowseShow.tsx
 #: src/commandPalette/CommandPalette.tsx
@@ -3406,7 +3406,7 @@ msgstr "复制"
 
 #: src/i18n/reasonText.ts
 msgid "This mod writes to config files that other mods or you may have changed."
-msgstr ""
+msgstr "此模组会写入其他模组或你可能已修改的配置文件。"
 
 #: src/develop/TraceSteps.tsx
 msgid "Next frame"
@@ -3524,7 +3524,7 @@ msgstr "此存档没有 SaveGameInfo 日期，因此 Mortar 无法判断它在�
 
 #: src/i18n/reasonText.ts
 msgid "{loader} will not load this: {message}"
-msgstr ""
+msgstr "{loader} 不会加载此模组：{message}"
 
 #: src/share/ManagerPane.tsx
 msgid "Imported"
@@ -3587,7 +3587,7 @@ msgstr "创建"
 
 #: src/install/unknownLayout.ts
 msgid "This is an old version of a core mod. It can still be installed, but its page may have a newer one."
-msgstr ""
+msgstr "这是一个旧版本的核心模组。仍可安装，但其页面可能有更新版本。"
 
 #: src/share/ImportInput.tsx
 msgid "Paste"
@@ -3773,7 +3773,7 @@ msgstr "无法重命名模板"
 
 #: src/game/NewProfileDialog.tsx
 msgid "In Mortar's data folder"
-msgstr ""
+msgstr "在 Mortar 的数据文件夹中"
 
 #: src/queue/QueueSheet.tsx
 msgid "{count} waiting"
@@ -4087,7 +4087,7 @@ msgstr "使用此配置运行"
 
 #: src/install/unknownLayout.ts
 msgid "This mod writes to files that other mods or you may have changed, such as config files. Back them up first."
-msgstr ""
+msgstr "此模组会写入其他模组或你可能已修改的文件，例如配置文件。请先备份。"
 
 #: src/updates/WhatsNewDialog.tsx
 msgid "Also in Mortar {version}"
@@ -4283,7 +4283,7 @@ msgstr "未找到"
 
 #: src/i18n/reasonText.ts
 msgid "The archives may need a manual check: {count} files ({files})."
-msgstr ""
+msgstr "这些归档文件可能需要手动检查：{count} 个文件（{files}）。"
 
 #: src/develop/AdoptDialog.tsx
 msgid "Kind"
@@ -4526,7 +4526,7 @@ msgstr "请在 {invalidGroup} 中选择一个选项。"
 
 #: src/launch/LaunchScreen.tsx
 msgid "Compiling REDmods, which can take a few minutes"
-msgstr ""
+msgstr "正在编译 REDmods，可能需要几分钟"
 
 #: src/launch/LaunchLayer.tsx
 msgid "Mortar can start {name} directly instead, without the {launcher} overlay or {launcher}'s playtime tracking."
@@ -4789,7 +4789,7 @@ msgstr "在其中使用你的专利"
 
 #: src/share/HostedLink.tsx
 msgid "Get short link"
-msgstr ""
+msgstr "获取短链接"
 
 #: src/game/HomeNotes.tsx
 msgid "Notes for this profile, for example: Friday co-op profile. Keep everyone on the same version of the big mods. Notes travel in a shared .mortar file, not in a share link."
@@ -4893,7 +4893,7 @@ msgstr "{name} 的备注"
 
 #: src/install/UnknownLayoutDialog.tsx
 msgid "Do not ask again for this game"
-msgstr ""
+msgstr "不再询问此游戏"
 
 #: src/browse/CardAction.tsx
 #: src/queue/UnmoderatedDialog.tsx
@@ -5177,7 +5177,7 @@ msgstr "这些文件随代码提供，而不是来自模组网站。除非您信
 
 #: src/game/NewProfileDialog.tsx
 msgid "Keep in a folder…"
-msgstr ""
+msgstr "保存在文件夹中…"
 
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
@@ -5246,7 +5246,7 @@ msgstr "参数"
 
 #: src/share/HostedLink.tsx
 msgid "Update short link"
-msgstr ""
+msgstr "更新短链接"
 
 #: src/launch/VanillaPlay.tsx
 msgid "Set default preset…"
@@ -5691,7 +5691,7 @@ msgstr "等待正在运行的构建完成"
 
 #: src/i18n/reasonText.ts
 msgid "Documentation and pictures in this mod were put in the extra files folder."
-msgstr ""
+msgstr "此模组中的文档和图片已放入额外文件文件夹。"
 
 #: src/develop/EditProjectDialog.tsx
 msgid "Sites"
@@ -5716,7 +5716,7 @@ msgstr "没有正在下载的内容"
 
 #: src/i18n/reasonText.ts
 msgid "REDmod mods are installed, but the REDmod DLC is not: the game starts without them"
-msgstr ""
+msgstr "REDmod 模组已安装，但 REDmod DLC 未安装：游戏启动时将不包含这些模组"
 
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {# mod still to download} other {# mods still to download}}"
@@ -5788,7 +5788,7 @@ msgstr "添加"
 
 #: src/i18n/reasonText.ts
 msgid "The archives in this REDmod may need a manual check: more than one archive, or archives in subfolders."
-msgstr ""
+msgstr "此 REDmod 中的归档文件可能需要手动检查：存在多个归档文件，或归档文件位于子文件夹中。"
 
 #: src/develop/ProjectCard.tsx
 msgid "Not built yet"
@@ -6175,7 +6175,7 @@ msgstr "删除此备份？"
 
 #: src/game/NewProfileDialog.tsx
 msgid "In {path}"
-msgstr ""
+msgstr "位于 {path}"
 
 #: src/share/MethodPanes.tsx
 #: src/shell/saveDiagnostics.ts
@@ -6594,7 +6594,7 @@ msgstr "{count, plural, one {# 项新功能} other {# 项新功能}}"
 
 #: src/i18n/reasonText.ts
 msgid "This mod does not match a layout Mortar knows, so every file is placed as packed."
-msgstr ""
+msgstr "此模组不匹配 Mortar 已知的布局，因此每个文件都会按打包处理。"
 
 #: src/saves/saveName.ts
 msgid "Extra slot added by a mod"
@@ -6682,7 +6682,7 @@ msgstr "没有可添加的压缩包"
 
 #: src/share/HostedLink.tsx
 msgid "Short link copied"
-msgstr ""
+msgstr "短链接已复制"
 
 #: src/lan/SendPanel.tsx
 msgid "Pair the two computers to send whole files instead. Pairing takes a one-time code shown here and typed on {name}."
@@ -7102,7 +7102,7 @@ msgstr "已登录为 {name}"
 
 #: src/toasts/report.ts
 msgid "Check for updates"
-msgstr ""
+msgstr "检查更新"
 
 #: src/launch/LaunchScreen.tsx
 msgid "{count, plural, one {# copy running} other {# copies running}}"
@@ -7222,7 +7222,7 @@ msgstr "测量于 {when}：每帧 {frame} 毫秒"
 
 #: src/share/HostedLink.tsx
 msgid "Short link"
-msgstr ""
+msgstr "短链接"
 
 #: src/browse/CardProgress.tsx
 msgid "Failed, retry"
@@ -7484,7 +7484,7 @@ msgstr "{name} 不在 {profile} 中"
 
 #: src/install/UnknownLayoutDialog.tsx
 msgid "Installing it places the files as the archive has them, so check the mod's page before you play."
-msgstr ""
+msgstr "安装时会按归档文件原有的结构放置文件，游玩前请查看模组页面。"
 
 #: src/launch/LaunchScreen.tsx
 msgid "Handed off"
@@ -7736,7 +7736,7 @@ msgstr "根据你的回答建议：{answer}"
 
 #: src/install/unknownLayout.ts
 msgid "Mortar has no layout for this mod, so it would place every file as packed."
-msgstr ""
+msgstr "Mortar 没有此模组的布局，因此会将每个文件按打包处理。"
 
 #: src/saves/backups.ts
 msgid "Before a restore"
@@ -7768,7 +7768,7 @@ msgstr "显示所有项目"
 
 #: src/i18n/reasonText.ts
 msgid "This is an old version of a core mod: update it from the mod's page."
-msgstr ""
+msgstr "这是一个旧版本的核心模组：请从模组页面更新。"
 
 #: src/saves/BackupsDialog.tsx
 #: src/saves/SaveBackupsButton.tsx
