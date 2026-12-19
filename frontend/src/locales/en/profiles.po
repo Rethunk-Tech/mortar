@@ -1700,6 +1700,10 @@ msgstr "Mark current as known good"
 msgid "Enabled in one only"
 msgstr "Enabled in one only"
 
+#: src/profiles/CompareDialog.tsx
+msgid "No differences in the mods both profiles have"
+msgstr "No differences in the mods both profiles have"
+
 #: src/profiles/AppearancePickers.tsx
 msgid "Icon"
 msgstr "Icon"
