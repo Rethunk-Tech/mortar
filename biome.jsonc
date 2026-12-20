@@ -1,6 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": [
+    "@rethunk/canon/ts/@biomejs/biome.jsonc",
     "@rethunk/canon/ts/react/@biomejs/biome.jsonc",
     "@rethunk/canon/ts/__context/i18n/@biomejs/biome.jsonc",
     "@rethunk/canon/ts/__context/monorepo/@biomejs/biome.jsonc",

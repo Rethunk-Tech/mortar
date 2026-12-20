@@ -6,7 +6,7 @@
       "name": "mortar",
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
-        "@rethunk/canon": "^0.1.0",
+        "@rethunk/canon": "^0.2.0",
         "knip": "^6.57.0",
         "pagefind": "1.6.0",
       },
@@ -511,7 +511,7 @@
 
     "@resvg/resvg-js-win32-x64-msvc": ["@resvg/resvg-js-win32-x64-msvc@2.6.2", "", { "os": "win32", "cpu": "x64" }, "sha512-ZXtYhtUr5SSaBrUDq7DiyjOFJqBVL/dOBN7N/qmi/pO0IgiWW/f/ue3nbvu9joWE5aAKDoIzy/CxsY0suwGosQ=="],
 
-    "@rethunk/canon": ["@rethunk/canon@0.1.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-OlKq0xwrNUvFooMY/zDAS/MCt4QippTGdD3ZZrNXdSWv6IAsPrU5GM6IKYqGYd4bHGjhfBYSwu4g9kWs2OoHQA=="],
+    "@rethunk/canon": ["@rethunk/canon@0.2.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-RrjINlUWJddxctnZ5GXxIJTTTv4UrVslAtmPtJRMgyB5PHPFpKCBefgZd00T2ijhUEpDE7S/Q0VLAi/9qZWhzQ=="],
 
     "@rethunk/dom-input-nav": ["@rethunk/dom-input-nav@0.3.2", "", { "peerDependencies": { "@playwright/test": "^1.65.0" }, "optionalPeers": ["@playwright/test"] }, "sha512-vNMYDsHGWFhZyAUiaT4WU646Umm0errGSrnGl3fziT/SowRVxchlggJcMBAc/GurVSRk0rmuXx+RzSCbdkDyuA=="],
 
