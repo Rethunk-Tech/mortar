@@ -18,7 +18,6 @@
       "!**/generated",
       "!internal/secret/testdata",
       "!internal/source/thunderstore/testdata",
-      "!**/locales/*/messages.ts",
       "!**/vendor",
       "!.claude"
     ]
@@ -167,6 +166,11 @@
       },
 
       "correctness": {
+        // canon ts-biomejs-biome-00007 — the one component whose `id` prop is a link target
+        "useUniqueElementIds": {
+          "level": "on",
+          "options": { "excludedComponents": ["AnchorSection"] }
+        },
         // canon ts-biome-00031
         "useImportExtensions": "on",
         // canon ts-biome-00020 — biomejs/biome#10283, open: the resolver cannot see
@@ -402,6 +406,11 @@
     {
       "includes": ["**/content-collections.ts", "**/plugins/index.ts", "**/*-extension/index.ts"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    // canon ts-biomejs-biome-00007 — the root component and entry modules of a client-rendered app
+    {
+      "includes": ["**/src/App.tsx", "**/src/entry-*.tsx"],
+      "linter": { "rules": { "correctness": { "useUniqueElementIds": "off" } } }
     }
   ]
 }
