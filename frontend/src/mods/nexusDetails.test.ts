@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { waitFor } from '@testing-library/react'
 import type { File } from '../../bindings/github.com/Rethunk-Tech/go-nexusmods/models.ts'
 import type { Details } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/nexussvc/models.ts'
 import * as nexussvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/nexussvc/service.ts'
@@ -83,12 +84,13 @@ test('sign-in primes the page data skipped while signed out in one batch', async
   await primeDetails('stardew', [2400, 2401])
   expect(primes).toEqual([])
   useNexus.setState({ signedIn: true, name: 'pat', premium: false })
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await waitFor(() =>
+    expect(nexusEntryOf(useNexusDetails.getState().byKey, 'stardew', 2400)?.details?.partial).toBe(
+      true,
+    ),
+  )
   expect(primes).toEqual([[2400, 2401]])
   expect(loads).toEqual([])
-  expect(nexusEntryOf(useNexusDetails.getState().byKey, 'stardew', 2400)?.details?.partial).toBe(
-    true,
-  )
 })
 
 test('primeDetails applies cache over an error-only entry', async () => {
