@@ -1,35 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": [
+    "@rethunk/canon/ts/react/typescript/tsconfig.json",
+    "@rethunk/canon/ts/@types/bun/typescript/tsconfig.json"
+  ],
   "compilerOptions": {
     "target": "ES2023",
-    "useDefineForClassFields": true,
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitReturns": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noFallthroughCasesInSwitch": true,
-    "allowUnusedLabels": false,
-    "allowUnreachableCode": false,
-    "noImplicitOverride": true,
-    "moduleDetection": "force",
-    "noUncheckedSideEffectImports": true,
-    "esModuleInterop": true,
-    "erasableSyntaxOnly": true,
-    "allowJs": false,
-    "incremental": true,
-    "types": ["bun"]
+    "exactOptionalPropertyTypes": true
   },
   "include": ["src", "bindings"]
 }

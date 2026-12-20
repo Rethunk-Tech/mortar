@@ -1,4 +1,4 @@
-reconciled = "canon v0.1.0-poc"
+reconciled = "canon v0.1.0"
 
 [deviations]
 "patterns-release-00003" = "no build job; release packages and finalize attests and publishes"
