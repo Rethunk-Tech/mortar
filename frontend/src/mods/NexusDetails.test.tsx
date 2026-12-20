@@ -6,7 +6,7 @@ const { I18nProvider } = await import('@lingui/react')
 const { cleanup, render } = await import('@testing-library/react')
 const { i18n } = await import('../i18n/index.ts')
 const { useProfiles } = await import('../profiles/store.ts')
-const { useNexusDetails } = await import('./nexusDetails.ts')
+const { resetNexusDetailsForTest, useNexusDetails } = await import('./nexusDetails.ts')
 const { NexusDetails } = await import('./NexusDetails.tsx')
 
 const details = {
@@ -48,6 +48,7 @@ const html = (inPanel: boolean) => {
 
 afterEach(() => {
   cleanup()
+  resetNexusDetailsForTest()
   useNexusDetails.setState(useNexusDetails.getInitialState())
 })
 
