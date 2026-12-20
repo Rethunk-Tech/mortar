@@ -1,8 +1,13 @@
-import { expect, test } from 'bun:test'
+import { afterEach, expect, test } from 'bun:test'
 import type { Update } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/problems/models.ts'
 import type { Entry } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
-import { useNexusDetails } from '../nexusDetails.ts'
+import { resetNexusDetailsForTest, useNexusDetails } from '../nexusDetails.ts'
 import { updateWant, withOptionalLoaded } from './wants.ts'
+
+afterEach(() => {
+  resetNexusDetailsForTest()
+  useNexusDetails.setState(useNexusDetails.getInitialState())
+})
 
 const update = {
   key: 'nexus-7-1',
