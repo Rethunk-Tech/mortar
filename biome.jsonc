@@ -2,11 +2,11 @@
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "markdown": { "parser": { "frontmatter": true }, "formatter": { "enabled": true } },
 
-  // canon ts-biome-00001
+  // canon ts-biomejs-biome-00001
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 
   "files": {
-    // canon ts-biome-00002 — only what the ignore file cannot reach: committed,
+    // canon ts-biomejs-biome-00002 — only what the ignore file cannot reach: committed,
     // machine-written trees. Anything a repo builds is gitignored and arrives via vcs.
     "includes": [
       "**",
@@ -23,7 +23,7 @@
     ]
   },
 
-  // canon ts-biome-00003
+  // canon ts-biomejs-biome-00003
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2,
@@ -31,7 +31,7 @@
     "lineWidth": 100
   },
 
-  // canon ts-biome-00024; canon ts-bun-biome-00002
+  // canon ts-biomejs-biome-00024; canon ts-types-bun-biomejs-biome-00002
   // Lints and formats .astro templates, not only their frontmatter, so a name used only in the template counts as used.
   "html": { "experimentalFullSupportEnabled": true },
 
@@ -44,7 +44,7 @@
     }
   },
 
-  // canon ts-biome-00004
+  // canon ts-biomejs-biome-00004
   "assist": {
     "actions": { "source": { "organizeImports": "on" } }
   },
@@ -54,7 +54,7 @@
       "a11y": {
         "noNoninteractiveElementInteractions": "error"
       },
-      // canon ts-biome-00006
+      // canon ts-biomejs-biome-00006
       "preset": "all",
 
       "style": {
@@ -81,34 +81,34 @@
           "level": "error",
           "options": { "function": "test", "withinDescribe": "test" }
         },
-        // canon ts-biome-00023
+        // canon ts-biomejs-biome-00023
         "noNonNullAssertion": "error",
-        // canon ts-biome-00022
+        // canon ts-biomejs-biome-00022
         "useImportType": "error",
-        // canon ts-biome-00035
+        // canon ts-biomejs-biome-00034
         "noContinue": "off",
-        // canon ts-biome-00035
+        // canon ts-biomejs-biome-00034
         "noTernary": "off",
-        // canon ts-biome-00035
+        // canon ts-biomejs-biome-00034
         "useExportsLast": "off",
-        // canon ts-biome-00035
+        // canon ts-biomejs-biome-00034
         "noMagicNumbers": "off",
 
-        // canon ts-biome-00007
+        // canon ts-biomejs-biome-00007
         "noExcessiveLinesPerFile": {
           "level": "error",
           "options": {
             "maxLines": 800
           }
         },
-        // canon ts-biome-00008
+        // canon ts-biomejs-biome-00008
         "noIncrementDecrement": {
           "level": "on",
           "options": {
             "allowForLoopAfterthoughts": true
           }
         },
-        // canon ts-biome-00009
+        // canon ts-biomejs-biome-00009
         "useFilenamingConvention": {
           "level": "on",
           "options": {
@@ -116,11 +116,11 @@
             "filenameCases": ["camelCase", "PascalCase", "kebab-case", "export"]
           }
         },
-        // canon ts-biome-00010 — wire-shaped data keeps the casing the wire uses.
+        // canon ts-biomejs-biome-00010 — wire-shaped data keeps the casing the wire uses.
         "useNamingConvention": {
           "level": "on",
           "options": {
-            // canon ts-biome-00025
+            // canon ts-biomejs-biome-00025
             "strictCase": false,
             "conventions": [
               {
@@ -145,7 +145,7 @@
         "noUselessUndefined": "error",
         "noUselessStringConcat": "error",
         "noUnnecessaryTemplateExpression": "error",
-        // canon ts-biome-00011
+        // canon ts-biomejs-biome-00011
         "noExcessiveLinesPerFunction": {
           "level": "error",
           "options": {
@@ -154,9 +154,9 @@
             "skipIifes": true
           }
         },
-        // canon ts-biome-00026
+        // canon ts-biomejs-biome-00026
         "noUselessReturn": "off",
-        // canon ts-biome-00012
+        // canon ts-biomejs-biome-00012
         "noExcessiveCognitiveComplexity": {
           "level": "error",
           "options": {
@@ -166,17 +166,17 @@
       },
 
       "correctness": {
-        // canon ts-biomejs-biome-00007 — the one component whose `id` prop is a link target
+        // canon ts-biomejs-biome-00056 — the one component whose `id` prop is a link target
         "useUniqueElementIds": {
           "level": "on",
           "options": { "excludedComponents": ["AnchorSection"] }
         },
-        // canon ts-biome-00031
+        // canon ts-biomejs-biome-00031
         "useImportExtensions": "on",
-        // canon ts-biome-00020 — biomejs/biome#10283, open: the resolver cannot see
+        // canon ts-biomejs-biome-00020 — biomejs/biome#10283, open: the resolver cannot see
         // members of an `export =` namespace, nor packages that ship only a `main` field.
         "noUnresolvedImports": "off",
-        // canon ts-biome-00005 — rules for frameworks this repository does not use.
+        // canon ts-biomejs-biome-00005 — rules for frameworks this repository does not use.
         "noSolidDestructuredProps": "off",
         "useQwikValidLexicalScope": "off",
         "noReactNativeRawText": "off"
@@ -184,20 +184,20 @@
 
       "suspicious": {
         "noArrayIndexKey": "off",
-        // canon ts-biome-00035
+        // canon ts-biomejs-biome-00034
         "noBitwiseOperators": "off",
-        // canon ts-biome-00021
+        // canon ts-biomejs-biome-00021
         "noExplicitAny": "error",
-        // canon ts-biome-00005
+        // canon ts-biomejs-biome-00005
         "noReactSpecificProps": "off",
         "useBaseline": "off",
         "noLoopFunc": "off",
-        // canon ts-biome-00019
+        // canon ts-biomejs-biome-00019
         "noUnnecessaryConditions": "error"
       },
 
-      // canon ts-biome-00013 — an unhandled promise is a silent failure, not a style issue.
-      // canon ts-biome-00030
+      // canon ts-biomejs-biome-00013 — an unhandled promise is a silent failure, not a style issue.
+      // canon ts-biomejs-biome-00030
       "security": {
         "noSecrets": { "level": "on", "options": { "entropyThreshold": 55 } }
       },
@@ -207,13 +207,13 @@
         "noMisusedPromises": "error"
       },
 
-      // canon ts-biome-00014 — sequencing is the point when a loop awaits.
+      // canon ts-biomejs-biome-00014 — sequencing is the point when a loop awaits.
       "performance": {
         "useDomNodeTextContent": "off",
         "noAwaitInLoops": "off",
-        // canon ts-biome-00029
+        // canon ts-biomejs-biome-00029
         "noImgElement": "off",
-        // canon ts-biome-00005
+        // canon ts-biomejs-biome-00005
         "noJsxPropsBind": "off",
         "useSolidForComponent": "off"
       }
@@ -231,7 +231,7 @@
       ],
       "linter": { "rules": { "style": { "useImportsFirst": "off" } } }
     },
-    // canon ts-biome-00015 — test files
+    // canon ts-biomejs-biome-00015 — test files
     {
       "includes": [
         "**/*.{spec,test}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
@@ -291,7 +291,7 @@
         }
       }
     },
-    // canon ts-biome-00016 — end-to-end specs and their config
+    // canon ts-biomejs-biome-00016 — end-to-end specs and their config
     {
       "includes": ["**/e2e/**", "**/playwright.*.config.ts", "**/playwright.config.ts"],
       "linter": {
@@ -318,7 +318,7 @@
         }
       }
     },
-    // canon ts-biome-00017 — build scripts, tooling and config files
+    // canon ts-biomejs-biome-00017 — build scripts, tooling and config files
     {
       "includes": [
         "**/*.config.{js,mjs,cjs,ts,mts,cts}",
@@ -348,7 +348,7 @@
         }
       }
     },
-    // canon ts-biome-00018 — server-only code
+    // canon ts-biomejs-biome-00018 — server-only code
     {
       "includes": [
         "**/app/**/route.ts",
@@ -368,19 +368,19 @@
         }
       }
     },
-    // canon ts-biome-00027 — ambient declarations
+    // canon ts-biomejs-biome-00027 — ambient declarations
     {
       "includes": ["**/*.d.ts"],
       "linter": {
         "rules": { "style": { "noDefaultExport": "off", "useConsistentTypeDefinitions": "off" } }
       }
     },
-    // canon ts-biome-00028 — program entry points and loggers
+    // canon ts-biomejs-biome-00028 — program entry points and loggers
     {
       "includes": ["**/cli.ts", "**/logger.ts", "**/log.ts", "**/main.ts"],
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
-    // canon ts-biome-00032 — the one component that puts a scroll container in the tab order
+    // canon ts-biomejs-biome-00032 — the one component that puts a scroll container in the tab order
     {
       "includes": ["**/scroll-region.tsx"],
       "linter": { "rules": { "a11y": { "noNoninteractiveTabindex": "off" } } }
@@ -391,7 +391,7 @@
       "javascript": { "globals": ["Fragment"] },
       "linter": { "rules": { "suspicious": { "noUnknownAttribute": "off" } } }
     },
-    // canon ts-biome-00033 deviation (canon.toml): the site is one language with no catalogue; the app's strings go
+    // canon ts-biomejs-biome-00033 deviation (canon.toml): the site is one language with no catalogue; the app's strings go
     // through Lingui, where the rule stays on.
     {
       "includes": ["web/**"],
@@ -407,7 +407,7 @@
       "includes": ["**/content-collections.ts", "**/plugins/index.ts", "**/*-extension/index.ts"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
-    // canon ts-biomejs-biome-00007 — the root component and entry modules of a client-rendered app
+    // canon ts-biomejs-biome-00056 — the root component and entry modules of a client-rendered app
     {
       "includes": ["**/src/App.tsx", "**/src/entry-*.tsx"],
       "linter": { "rules": { "correctness": { "useUniqueElementIds": "off" } } }
