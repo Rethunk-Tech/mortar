@@ -44,6 +44,8 @@ const reads = new Map<string, Promise<void>>()
 let line = Promise.resolve()
 const queued = new Set<string>()
 const waiting = new Set<string>()
+// Bumped by the test reset: work queued before it must not reach a binding a later test has stubbed.
+let epoch = 0
 
 const enqueue = (game: string, id: number) => {
   const key = nexusKey(game, id)
@@ -58,7 +60,11 @@ const enqueue = (game: string, id: number) => {
   }
   waiting.delete(key)
   queued.add(key)
+  const mine = epoch
   line = line.then(async () => {
+    if (mine !== epoch) {
+      return
+    }
     queued.delete(key)
     if (useNexus.getState().signedIn) {
       await loadDetails(game, id)
@@ -160,10 +166,14 @@ const loadDetails = (game: string, id: number) => {
   let read = reads.get(key)
   if (!read) {
     // What the cache holds shows first; the read replaces it only when Nexus says something new.
+    const mine = epoch
     read = mergeCachedDetails(game, [id])
-      .then(() => readDetails(game, id))
+      .then(() => (mine === epoch ? readDetails(game, id) : undefined))
       .then(
         (details) => {
+          if (!details) {
+            return
+          }
           const now = useNexusDetails.getState().byKey[key]
           if (!(now && !now.error && !now.signedOut && sameDetails(now.details, details))) {
             put(key, { details })
@@ -442,6 +452,7 @@ const useNexusFresh = (game: string, nexusId: number) => {
  * listener stays registered: registering it again would answer each event twice.
  */
 const resetNexusDetailsForTest = () => {
+  epoch += 1
   reads.clear()
   line = Promise.resolve()
   queued.clear()
