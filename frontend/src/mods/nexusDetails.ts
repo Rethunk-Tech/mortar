@@ -144,7 +144,11 @@ const signedOutEntry = (): Entry => ({
 // Signed out, the page is what the cache holds, and without it the sign-in prompt shows in place of a call Nexus
 // would refuse. Signing in reads it again.
 const loadCached = async (game: string, id: number) => {
+  const mine = epoch
   await mergeCachedDetails(game, [id])
+  if (mine !== epoch) {
+    return
+  }
   const key = nexusKey(game, id)
   const entry = useNexusDetails.getState().byKey[key]
   if (!isFull(entry)) {
@@ -180,6 +184,9 @@ const loadDetails = (game: string, id: number) => {
           }
         },
         (e: unknown) => {
+          if (mine !== epoch) {
+            return
+          }
           reads.delete(key)
           put(key, {
             ...useNexusDetails.getState().byKey[key],

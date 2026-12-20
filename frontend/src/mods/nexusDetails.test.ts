@@ -90,7 +90,7 @@ test('sign-in primes the page data skipped while signed out in one batch', async
     ),
   )
   expect(primes).toEqual([[2400, 2401]])
-  // Other files' mounted views may still read their own mods through the shared binding; only these two matter here.
+  // A late effect of another file's mounted view can still read its own mod through the shared binding.
   expect(loads.filter((id) => id === 2400 || id === 2401)).toEqual([])
 })
 
