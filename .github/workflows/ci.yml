@@ -79,7 +79,9 @@ jobs:
         # The step times show where a runner's few cores go; a fast workstation hides it. A runner out of memory stops
         # the job with SIGTERM and runs no later step, so a kernel OOM kill is printed as it happens.
         run: |
-          sudo dmesg --follow --notime | grep --line-buffered -i -E 'out of memory|oom-kill' &
+          # In a session of its own: something in this pipeline signals its process group with SIGHUP at once, and gate,
+          # which shares it, then exits 129 after its 5 s stop grace.
+          setsid sh -c "sudo dmesg --follow --notime | grep --line-buffered -i -E 'out of memory|oom-kill'" &
           gate -C . --profile --timeout 20m --skip canon --skip gitleaks --skip workflows --skip fuzz
 
       # setup-go saves the build cache in a post step only after a passing job, so a gate that fails on a new go.sum
