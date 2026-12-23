@@ -30,7 +30,7 @@
     "site:refresh": "bun run --cwd web refresh"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@rethunk/canon": "^0.2.0",
     "knip": "^6.57.0",
     "pagefind": "1.6.0"

@@ -5650,7 +5650,7 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-inline-style-parser@0.2.9
+inline-style-parser@0.2.10
 licence: MIT
 https://github.com/remarkablemark/inline-style-parser
 
@@ -5711,7 +5711,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.94.0
+lucide-react@1.95.0
 licence: MIT
 https://lucide.dev
 
@@ -7453,7 +7453,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-style-to-object@2.0.2
+style-to-object@2.0.3
 licence: MIT
 https://github.com/remarkablemark/style-to-object
 
@@ -7833,7 +7833,7 @@ Bundled source icon (frontend/src/brand/vendor/vsmoddb.png) from the Vintage Sto
 
 --------------------------------------------------------------------------------
 
-zustand@5.1.0
+zustand@5.1.1
 licence: MIT
 https://github.com/pmndrs/zustand
 

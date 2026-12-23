@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "extends": [
     "@rethunk/canon/ts/@biomejs/biome.jsonc",
     "@rethunk/canon/ts/react/@biomejs/biome.jsonc",
