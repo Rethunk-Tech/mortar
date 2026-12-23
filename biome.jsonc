@@ -115,7 +115,7 @@
       }
     },
     {
-      "includes": ["web/src/lib/**", "web/src/pages/**", "web/src/content.config.ts"],
+      "includes": ["web/src/lib/**", "web/src/content.config.ts"],
       "linter": {
         "rules": {
           "correctness": {

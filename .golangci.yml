@@ -130,8 +130,7 @@ linters:
         # interface is the point, so these are not hidden concrete types.
         - loader\.Loader
         - game\.Game
-        - installer\.(Installer|Archive|Game)
-        - deploy\.Deployer
+        - installer\.Installer
     # canon go-golangci-lint-00011
     gomoddirectives:
       exclude-forbidden: true
