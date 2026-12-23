@@ -1,7 +1,6 @@
 reconciled = "canon v0.1.0"
 
 [deviations]
-"patterns-release-00003" = "no build job; release packages and finalize attests and publishes"
 "ts-patterns-workspace-turbo-00001" = "root scripts chain Go and bun steps a turbo graph cannot model"
 "ts-biomejs-biome-00006 suspicious/noUnknownAttribute **/*.astro" = "Astro templates are HTML, not React; React's prop names do not apply"
 "ts-biomejs-biome-00006 correctness/noNodejsModules web/src/lib/**" = "build-time scripts run under Bun or node and read the repo's files"

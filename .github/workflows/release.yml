@@ -334,7 +334,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       actions: write # setup-go deletes the cache entry it superseded
-      contents: write
+      contents: read
       id-token: write
       attestations: write
     steps:
@@ -489,6 +489,36 @@ jobs:
           fi
           cat notes.md >>"$GITHUB_STEP_SUMMARY"
 
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            bin
+            notes.md
+          if-no-files-found: error
+          retention-days: 7 # a failed publish can be rerun for a week
+
+  # Publishes the files finalize signed and attested, and runs no build code. A dry run stops after checking them, so
+  # the hand-over between the jobs is exercised before a tag exists.
+  publish:
+    needs: finalize
+    if: ${{ !cancelled() && needs.finalize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+
       - name: Verify staged files
         if: github.ref_type != 'tag'
         env:
@@ -550,8 +580,8 @@ jobs:
 
   # Publishes the signed package repository and the tagged site to the `packages` branch, which mortar.rethunk.tech deploys.
   package-repo:
-    needs: finalize
-    if: ${{ !cancelled() && needs.finalize.result == 'success' && github.ref_type == 'tag' }}
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && github.ref_type == 'tag' }}
     # A called workflow gets no more than this: package-repo.yml's job asks for actions: write (setup-go prunes its old cache).
     permissions:
       contents: write
@@ -565,7 +595,7 @@ jobs:
   # Posted once the package repository and the site name the new version, so a reader's apt, dnf, Flatpak or download
   # gets what the post announces.
   announce:
-    needs: [finalize, package-repo]
+    needs: [publish, package-repo]
     if: ${{ !cancelled() && needs.package-repo.result == 'success' && github.ref_type == 'tag' }}
     uses: ./.github/workflows/release-discord.yml
     with:
@@ -576,8 +606,8 @@ jobs:
   # Wakes the package updaters so the tap and bucket follow this release now, not at their next cron. Skips until the
   # PACKAGERS_DISPATCH_TOKEN secret (a fine-grained PAT with Actions: write on those repos) exists.
   notify-packagers:
-    needs: finalize
-    if: ${{ !cancelled() && needs.finalize.result == 'success' }}
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
