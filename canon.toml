@@ -1,7 +1,7 @@
 reconciled = "canon v0.1.0"
 
 [deviations]
-"ts-patterns-workspace-turbo-00001" = "root scripts chain Go and bun steps a turbo graph cannot model"
+"ts-patterns-workspace-turbo-00001" = "gate runs the steps side by side and the Go tests set its length, so caching the JS steps saves little"
 "ts-biomejs-biome-00006 suspicious/noUnknownAttribute **/*.astro" = "Astro templates are HTML, not React; React's prop names do not apply"
 "ts-biomejs-biome-00006 correctness/noNodejsModules web/src/lib/**" = "build-time scripts run under Bun or node and read the repo's files"
 'go-golangci-lint-00013 ireturn.allow:loader\.Loader' = "registry lookups whose interface is the point"
