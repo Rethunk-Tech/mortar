@@ -38,7 +38,7 @@ require (
 	github.com/Totative/go-codepair v0.4.0
 	github.com/Totative/go-keyring v0.4.1
 	github.com/andybalholm/brotli v1.3.0
-	github.com/fclairamb/ftpserverlib v0.35.0
+	github.com/fclairamb/ftpserverlib v0.35.1
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 	github.com/hashicorp/mdns v1.0.7

@@ -101,8 +101,8 @@ github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
-github.com/fclairamb/ftpserverlib v0.35.0 h1:jkh6EV/Qw91qVtbAbWGF0EMSb3tCOQ/RCeHZZp9Ayh8=
-github.com/fclairamb/ftpserverlib v0.35.0/go.mod h1:FUXx/LcOGxwLRl/ExIBW2r/WBbie61vSFNS77j7AGy8=
+github.com/fclairamb/ftpserverlib v0.35.1 h1:aCKImL5VEL57UHVhv0We96U0+owlsmfgEc26bqhpNVc=
+github.com/fclairamb/ftpserverlib v0.35.1/go.mod h1:FUXx/LcOGxwLRl/ExIBW2r/WBbie61vSFNS77j7AGy8=
 github.com/fsnotify/fsnotify v1.4.7/go.mod h1:jwhsz4b93w/PPRr/qN1Yymfu8t87LnFCMoQvtojpjFo=
 github.com/fsnotify/fsnotify v1.4.9/go.mod h1:znqG4EE+3YCdAaPaxE2ZRY/06pZUdp0tY4IgpuI1SZQ=
 github.com/fsnotify/fsnotify v1.5.4/go.mod h1:OVB6XrOHzAwXMpEM7uPOzcehqUV2UqJxmVXmkdnm1bU=

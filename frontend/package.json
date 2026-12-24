@@ -28,7 +28,7 @@
     "@rethunk/dom-input-nav": "^0.3.2",
     "@rethunk/react-load-hooks": "^0.10.0",
     "@tanstack/react-virtual": "3.15.4",
-    "@wailsio/runtime": "3.1.0",
+    "@wailsio/runtime": "3.2.0",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-colorful": "5.9.0",
@@ -58,6 +58,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   }
 }
