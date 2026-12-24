@@ -113,7 +113,8 @@ func TestStoppingARunWhoseGameIsGoneClosesIt(t *testing.T) {
 	if err := svc.Stop(t.Context(), g.ID()); err != nil {
 		t.Fatal(err)
 	}
-	if st := svc.current(g); st.State != Idle {
+	// The watcher may see the exit first; Stop then returns while the watcher is still closing the run.
+	if !idleWithin(svc, g, time.Second) {
 		t.Fatalf("state = %+v", svc.current(g))
 	}
 }
