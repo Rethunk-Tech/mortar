@@ -12,7 +12,7 @@
   "dependencies": {
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
-    "@fontsource/atkinson-hyperlegible-next": "5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "6.0.0",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.5.3",
     "brotli-dec-wasm": "2.3.2",
