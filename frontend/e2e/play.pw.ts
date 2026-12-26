@@ -154,12 +154,14 @@ test('a Steam session with a blocked profile turns into a normal session when th
 test('a Steam session with a fine profile launches the game and exits when it closes', async ({
   page,
 }) => {
+  await ensureShared(page)
   const before = runs().length
   await playing(fine, async (exited) => {
     await served(page)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await within(exited)).toBe(0)
   })
+  await ensureShared(page)
   const after = runs()
   expect(after.length).toBe(before + 1)
   expect(after[0]?.outcome).toBe('ran')
