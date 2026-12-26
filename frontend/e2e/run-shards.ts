@@ -6,7 +6,9 @@ import process from 'node:process'
 // the split of the 49 tests that balances by time (about 60 s each); a third leaves one shard at 50 s.
 const SHARDS = 2
 
-function runShard(index: number): Promise<{ code: number; out: string }> {
+// Each line is written as it arrives, so a run killed at its time limit still shows the test that was running.
+function runShard(index: number): Promise<number> {
+  const prefix = `[${index}/${SHARDS}] `
   const child = spawn(
     'bunx',
     ['playwright', 'test', `--shard=${index}/${SHARDS}`, ...process.argv.slice(2)],
@@ -14,18 +16,30 @@ function runShard(index: number): Promise<{ code: number; out: string }> {
       env: process.env,
     },
   )
-  let out = ''
-  child.stdout.on('data', (chunk) => {
-    out += chunk
-  })
-  child.stderr.on('data', (chunk) => {
-    out += chunk
-  })
-  return new Promise((done) => child.on('exit', (code) => done({ code: code ?? 1, out })))
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.setEncoding('utf8')
+    let partial = ''
+    stream.on('data', (text: string) => {
+      const lines = (partial + text).split('\n')
+      partial = lines.pop() ?? ''
+      for (const line of lines) {
+        process.stdout.write(`${prefix}${line}\n`)
+      }
+    })
+    stream.on('end', () => {
+      if (partial) {
+        process.stdout.write(`${prefix}${partial}\n`)
+      }
+    })
+  }
+  // 'close', not 'exit': it fires after both streams have ended, so the last partial line is already written.
+  return new Promise((done) =>
+    child.on('close', (code) => {
+      process.stdout.write(`=== shard ${index}/${SHARDS} (exit ${code ?? 1}) ===\n`)
+      done(code ?? 1)
+    }),
+  )
 }
 
-const results = await Promise.all(Array.from({ length: SHARDS }, (_, i) => runShard(i + 1)))
-for (const [i, result] of results.entries()) {
-  process.stdout.write(`\n=== shard ${i + 1}/${SHARDS} (exit ${result.code}) ===\n${result.out}`)
-}
-process.exitCode = results.some((r) => r.code !== 0) ? 1 : 0
+const codes = await Promise.all(Array.from({ length: SHARDS }, (_, i) => runShard(i + 1)))
+process.exitCode = codes.some((code) => code !== 0) ? 1 : 0
