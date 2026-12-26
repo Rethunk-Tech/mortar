@@ -157,12 +157,12 @@ export function og(): AstroIntegration {
         const fonts = [
           {
             name: 'Atkinson',
-            data: readFileSync(`${FONTS}-400-normal.woff`),
+            data: readFileSync(`${FONTS}-400-normal.woff2`),
             weight: 400 as const,
           },
           {
             name: 'Atkinson',
-            data: readFileSync(`${FONTS}-800-normal.woff`),
+            data: readFileSync(`${FONTS}-800-normal.woff2`),
             weight: 800 as const,
           },
         ]
