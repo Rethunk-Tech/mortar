@@ -1368,7 +1368,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/bodgit/sevenzip@v1.6.5
+github.com/bodgit/sevenzip@v1.6.7
 licence: BSD-3-Clause
 https://github.com/bodgit/sevenzip
 
@@ -1705,7 +1705,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261213200306-ca7c90aa472b
+github.com/google/pprof@v0.0.0-20261226191747-6a9d7e0fa8d5
 licence: Apache-2.0
 https://github.com/google/pprof
 
@@ -2908,7 +2908,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/Rethunk-Tech/go-archive@v0.3.3
+github.com/Rethunk-Tech/go-archive@v0.3.4
 licence: MIT
 https://github.com/Rethunk-Tech/go-archive
 

@@ -3,7 +3,7 @@ module github.com/Rethunk-Tech/mortar
 go 1.27.5
 
 require (
-	github.com/Rethunk-Tech/go-archive v0.3.3
+	github.com/Rethunk-Tech/go-archive v0.3.4
 	github.com/Rethunk-Tech/go-bannerlord v0.1.4
 	github.com/Rethunk-Tech/go-bepinex v0.3.1
 	github.com/Rethunk-Tech/go-cfgedit v0.5.1
@@ -40,7 +40,7 @@ require (
 	github.com/andybalholm/brotli v1.3.0
 	github.com/fclairamb/ftpserverlib v0.35.1
 	github.com/godbus/dbus/v5 v5.2.4
-	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
+	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5
 	github.com/hashicorp/mdns v1.0.7
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/minio/minio-go/v7 v7.4.1
@@ -64,7 +64,7 @@ require (
 	github.com/Rethunk-Tech/go-tilemask v0.1.3 // indirect
 	github.com/Rethunk-Tech/vdf/v2 v2.1.2 // indirect
 	github.com/bodgit/plumbing v1.3.0 // indirect
-	github.com/bodgit/sevenzip v1.6.5 // indirect
+	github.com/bodgit/sevenzip v1.6.7 // indirect
 	github.com/bodgit/windows v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/coder/websocket v1.8.17 // indirect
