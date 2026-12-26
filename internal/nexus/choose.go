@@ -3,6 +3,7 @@ package nexus
 import (
 	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/Rethunk-Tech/go-nexusmods"
 
@@ -32,6 +33,18 @@ func FileStem(name string) string {
 	return strings.ToLower(strings.Join(strings.Fields(name), " "))
 }
 
+// downloadName is a file's display name without its own version, which many authors write into it ("Example 1.2"), so
+// every version of the download reads the same. A version without a dot stays: it may be the download's own number.
+func downloadName(f nexusmods.File) string {
+	name := strings.ToLower(f.Name)
+	if v := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(f.Version)), "v"); strings.Contains(v, ".") {
+		if before, after, ok := strings.Cut(name, v); ok {
+			name = strings.TrimSuffix(before, "v") + after
+		}
+	}
+	return strings.Join(strings.FieldsFunc(name, func(r rune) bool { return unicode.IsSpace(r) || r == '-' || r == '_' }), " ")
+}
+
 // sameFileGroup reports whether two files are versions of the same download: the author's file_updates chain links
 // them, they share Nexus's display name, or their archive names match once versions are stripped. Archive names
 // alone are not enough: Nexus now appends an upload time and a random token to them.
@@ -40,7 +53,7 @@ func sameFileGroup(a, b nexusmods.File) bool {
 		return true
 	}
 	if a.Name != "" && b.Name != "" {
-		return strings.EqualFold(strings.TrimSpace(a.Name), strings.TrimSpace(b.Name))
+		return downloadName(a) == downloadName(b)
 	}
 	aStem, bStem := FileStem(a.FileName), FileStem(b.FileName)
 	return aStem == "" || bStem == "" || aStem == bStem
@@ -92,15 +105,35 @@ func only(files []nexusmods.File, match func(nexusmods.File) bool) (nexusmods.Fi
 	return hit, n == 1
 }
 
+// soleDownload reports whether every file no longer current is a version of installed's download, so the page's one
+// current file is that download under a new name. A page with no earlier version of installed proves nothing: installed
+// may be an extra that was retired beside a main file that never changed.
+func soleDownload(files []nexusmods.File, installed nexusmods.File) bool {
+	current, versions := 0, 0
+	for _, f := range files {
+		if !Stale(f) {
+			current++
+		} else if !sameFileGroup(f, installed) {
+			return false
+		} else {
+			versions++
+		}
+	}
+	return current == 1 && versions > 1
+}
+
 // Supersedes picks the file an update of installed downloads. A mod page can carry several downloads (a main file
 // and optional packs), so the newest file of the mod is not the answer. In order: the author's file_updates chain
 // from installed; a newer file of the same download (display name or archive stem), the one at version first; the
 // single current file of installed's kind at version; and, only for a MAIN entry on a page with exactly one current
 // MAIN file, that file. kind is the category the entry was installed as, empty to use installed's own: an archived
-// file no longer says what it was. ok is false when nothing supersedes installed.
+// file no longer says what it was, and then counts as MAIN only when the page never held another download. ok is false when nothing supersedes installed.
 func Supersedes(files []nexusmods.File, installed nexusmods.File, version, kind string) (nexusmods.File, bool) {
 	if kind == "" {
 		kind = installed.Category
+		if Stale(installed) && soleDownload(files, installed) {
+			kind = categoryMain
+		}
 	}
 	if next := NewestUpdate(files, installed); next.FileID != installed.FileID {
 		return next, true

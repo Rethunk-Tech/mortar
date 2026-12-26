@@ -145,3 +145,50 @@ func TestSupersedesTakesAReuploadUnderTheSameVersion(t *testing.T) {
 		t.Fatalf("got %d, %v; want the re-upload 11", got.FileID, ok)
 	}
 }
+
+// Shaped like the pages of Nexus mods 8913, 9969, 12444 and 33104, whose installs predate the recorded category.
+func TestSupersedesWithoutARecordedCategory(t *testing.T) {
+	for name, c := range map[string]struct {
+		files      []nexusmods.File
+		have, want int
+	}{
+		"version at the end": {[]nexusmods.File{
+			{FileID: 1, Name: "Fashion Sense 7.5.0", Version: "7.5.0", Category: "ARCHIVED"},
+			{FileID: 2, Name: "Fashion Sense 7.6.0", Version: "7.6.0", Category: "MAIN"},
+			{FileID: 3, Name: "Example Pack 6.8.0", Version: "6.8.0", Category: "OPTIONAL"},
+		}, 1, 2},
+		"version in the middle": {[]nexusmods.File{
+			{FileID: 1, Name: "Waterfall Forest Farm - 6.8.4 (for SV1.6)", Version: "6.8.4", Category: "OLD_VERSION"},
+			{FileID: 2, Name: "Waterfall Forest Farm - 6.8.5 (for SV1.6)", Version: "6.8.5", Category: "MAIN"},
+		}, 1, 2},
+		"version dropped": {[]nexusmods.File{
+			{FileID: 1, Name: "MayorMod v1.1.25", Version: "1.1.25", Category: "OLD_VERSION"},
+			{FileID: 2, Name: "MayorMod", Version: "1.2.1", Category: "MAIN"},
+		}, 1, 2},
+		"renamed sole download": {[]nexusmods.File{
+			{FileID: 1, Name: "Flooded Cave v2.8", Version: "2.8", Category: "OLD_VERSION"},
+			{FileID: 2, Name: "Flooded Cave", Version: "4.4", Category: "OLD_VERSION"},
+			{FileID: 3, Name: "(CP) Flooded Cave", Version: "4.6", Category: "MAIN"},
+		}, 2, 3},
+		"numbered packs are separate downloads": {[]nexusmods.File{
+			{FileID: 1, Name: "Hair Pack 1", Version: "1", Category: "ARCHIVED"},
+			{FileID: 2, Name: "Hair Pack 2", Version: "2", Category: "MAIN"},
+			{FileID: 3, Name: "Hair Pack 3", Version: "3", Category: "MAIN"},
+		}, 1, 0},
+		"a lone retired extra never becomes the main file": {[]nexusmods.File{
+			{FileID: 1, Name: "Example extras", Version: "1.0", Category: "ARCHIVED"},
+			{FileID: 2, Name: "Example", Version: "1.1", Category: "MAIN"},
+		}, 1, 0},
+		"a retired extra never becomes the main file": {[]nexusmods.File{
+			{FileID: 1, Name: "Example", Version: "1.0", Category: "OLD_VERSION"},
+			{FileID: 2, Name: "Example extras", Version: "1.0", Category: "ARCHIVED"},
+			{FileID: 3, Name: "Example", Version: "1.1", Category: "MAIN"},
+		}, 2, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got, ok := Supersedes(c.files, FileByID(c.files, c.have), "", ""); got.FileID != c.want || ok != (c.want != 0) {
+				t.Errorf("got file %d, %v; want %d", got.FileID, ok, c.want)
+			}
+		})
+	}
+}

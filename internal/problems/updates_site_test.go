@@ -13,6 +13,9 @@ func TestNexusUpdateFollowsSuggestedSite(t *testing.T) {
 	if got := nexusUpdate(keys, "https://www.nexusmods.com/stardewvalley/mods/12345"); got != 12345 {
 		t.Fatalf("nexus url: %d", got)
 	}
+	if got := nexusUpdate(nil, "https://www.nexusmods.com/stardewvalley/mods/36886"); got != 36886 {
+		t.Errorf("a manifest without update keys: got mod %d, want the page's 36886", got)
+	}
 	if got := nexusUpdate(keys, "https://www.curseforge.com/stardewvalley/mods/weather-wonders"); got != 0 {
 		t.Fatalf("curseforge url: %d", got)
 	}

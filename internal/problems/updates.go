@@ -484,13 +484,17 @@ func pageURL(domain string, keys []string) string {
 	return ""
 }
 
-// nexusUpdate is the Nexus mod of the update keys, unless the suggested update lives somewhere other than Nexus or GitHub.
+// nexusUpdate is the Nexus mod of the update keys, or the one url names when the manifest has no Nexus key, unless the suggested update lives somewhere other than Nexus or GitHub.
 func nexusUpdate(keys []string, url string) int {
 	u := strings.ToLower(url)
 	if u != "" && !strings.Contains(u, "nexusmods.com/") && !strings.HasPrefix(u, "https://github.com/") {
 		return 0
 	}
-	return smapimanifest.FirstNexusID(keys)
+	if id := smapimanifest.FirstNexusID(keys); id != 0 {
+		return id
+	}
+	_, id, _ := nexusmods.ParseModURL(url)
+	return id
 }
 
 // githubUpdate is the repository of the first GitHub update key, provided the suggested update lives on GitHub too.
