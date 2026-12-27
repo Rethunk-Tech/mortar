@@ -78,7 +78,9 @@ func (s *Service) startOutgoing(token, game, peer, profile string, total int, ke
 	s.nextOutgoing++
 	o := &outgoingState{game: game, key: key}
 	o.ID, o.Peer, o.Profile, o.Total, o.State = s.nextOutgoing, peer, profile, total, OutgoingSending
-	o.stall = time.AfterFunc(outgoingStall, func() {
+	// Until the first report the other computer is only waiting for its player to accept, which may take as long
+	// as the share lasts.
+	o.stall = time.AfterFunc(transferTTL, func() {
 		s.updateOutgoing(token, func(o *OutgoingTransfer) {
 			o.State, o.Reason = OutgoingFailed, "no answer from the other computer"
 		})

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"syscall"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -137,6 +138,22 @@ func TestSenderGivesUpOnAPullThatWentQuiet(t *testing.T) {
 	if got := r.sender.OutgoingTransfers()[0]; got.State != OutgoingFailed || got.Reason == "" {
 		t.Fatalf("transfer = %+v", got)
 	}
+}
+
+func TestSenderWaitsAsLongAsTheShareCanBeAccepted(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := NewService(Deps{})
+		s.startOutgoing("tok", "stardew", "Desk", "Farm", 1, nil)
+		time.Sleep(transferTTL - time.Second)
+		if got := s.OutgoingTransfers()[0]; got.State != OutgoingSending {
+			t.Fatalf("before the share expired = %+v", got)
+		}
+		time.Sleep(2 * time.Second)
+		synctest.Wait()
+		if got := s.OutgoingTransfers()[0]; got.State != OutgoingFailed {
+			t.Fatalf("after the share expired = %+v", got)
+		}
+	})
 }
 
 func TestSenderGoingAwayMidTransferSaysSo(t *testing.T) {
