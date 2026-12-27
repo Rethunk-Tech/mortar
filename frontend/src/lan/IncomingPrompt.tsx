@@ -25,7 +25,7 @@ import { formatBytes } from '../i18n/bytes.ts'
 import { isGameId, useNav } from '../nav/store.ts'
 import { useProfiles } from '../profiles/store.ts'
 import { useSettings } from '../settings/store.ts'
-import { openImport } from '../share/store.ts'
+import { openImport, useImportDialog } from '../share/store.ts'
 import { DisabledReason } from '../shell/DisabledReason.tsx'
 import { AppDialog, DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { ErrorRetry } from '../shell/ErrorRetry.tsx'
@@ -240,8 +240,8 @@ function useAutoAccept({
           ...(resumed ? { profileId: resumed.id } : {}),
           data: item.payload,
           ...lanOf(item),
+          onImported: () => removeById(item.id),
         })
-        removeById(item.id)
       })
       .catch((error: unknown) => {
         if (cancelled) {
@@ -267,6 +267,22 @@ function useAutoAccept({
   ])
 }
 
+// The cause is written out: a tooltip alone hides why the copy failed.
+function TransferError({ error, onRetry }: { error: InlineError; onRetry: () => void }) {
+  return (
+    <>
+      <ErrorRetry error={error} onRetry={onRetry} />
+      <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
+        {error.details}
+      </Typography>
+    </>
+  )
+}
+
+function cancelCopy(id: number, failed: string) {
+  CancelTransfer(id).catch((error: unknown) => toastError(failed, error))
+}
+
 export function IncomingPrompt() {
   const { t } = useLingui()
   const incoming = useIncomingShares((state) => state.items[0])
@@ -278,6 +294,8 @@ export function IncomingPrompt() {
   const progress = useIncomingShares((state) =>
     incoming ? state.progress[incoming.id] : undefined,
   )
+  // The share waits behind the import it opened, and asks again if that closes without importing.
+  const importing = useImportDialog((s) => s.request !== null || s.waiting !== null)
   const [choosing, setChoosing] = useState(false)
   const [transferring, setTransferring] = useState(false)
   const [transferError, setTransferError] = useState<InlineError | null>(null)
@@ -318,8 +336,12 @@ export function IncomingPrompt() {
       setTransferring(false)
     }
     await openGameOf(incoming.game)
-    openImport({ ...(profileId ? { profileId } : {}), data: incoming.payload, ...lanOf(incoming) })
-    removeById(incoming.id)
+    openImport({
+      ...(profileId ? { profileId } : {}),
+      data: incoming.payload,
+      ...lanOf(incoming),
+      onImported: () => removeById(incoming.id),
+    })
   }
 
   useAutoAccept({
@@ -342,11 +364,10 @@ export function IncomingPrompt() {
   }
   const choice = choose(mapped)
   const { sender } = incoming
-  const compare = (profileId: string) => answer(() => accept(profileId))
   return (
     <>
       <AppDialog
-        open={!(choosing || transferring)}
+        open={!(choosing || transferring || importing)}
         onClose={() => undefined}
         closable={false}
         size="lg"
@@ -376,15 +397,10 @@ export function IncomingPrompt() {
             : t`The files will download from each mod's source.`}
         </Typography>
         {transferError ? (
-          <>
-            <ErrorRetry
-              error={transferError}
-              onRetry={() => accept(chosenId.current).catch(reportUnexpected)}
-            />
-            <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
-              {transferError.details}
-            </Typography>
-          </>
+          <TransferError
+            error={transferError}
+            onRetry={() => accept(chosenId.current).catch(reportUnexpected)}
+          />
         ) : null}
       </AppDialog>
       <CopyingDialog
@@ -392,15 +408,13 @@ export function IncomingPrompt() {
         progress={progress}
         onCancel={() => {
           cancelledTransfer.current = true
-          CancelTransfer(incoming.id).catch((error: unknown) => {
-            toastError(t`Could not cancel transfer`, error)
-          })
+          cancelCopy(incoming.id, t`Could not cancel transfer`)
         }}
       />
       <ChooseDialog
         open={choosing}
         profiles={profiles}
-        onPick={compare}
+        onPick={(profileId) => answer(() => accept(profileId))}
         onClose={() => setChoosing(false)}
       />
     </>

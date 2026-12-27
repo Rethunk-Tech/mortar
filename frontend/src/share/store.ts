@@ -9,21 +9,18 @@ import type { ModListFormat } from './modList.ts'
 
 let runs = 0
 
-// What Import was showing when it sent the user to sign in to Nexus Mods.
-let waiting: ImportOptions | null = null
-
 useNexus.subscribe((state, prev) => {
+  const { waiting } = useImportDialog.getState()
   if (state.signedIn && !prev.signedIn && waiting) {
-    const options = waiting
-    waiting = null
-    useImportDialog.getState().open(options)
+    useImportDialog.setState({ waiting: null })
+    useImportDialog.getState().open(waiting)
   }
 })
 
 // Leaving Settings without signing in drops the wait, so a later sign-in elsewhere does not reopen Import.
 useNav.subscribe((state) => {
-  if (state.route.name !== 'settings') {
-    waiting = null
+  if (state.route.name !== 'settings' && useImportDialog.getState().waiting) {
+    useImportDialog.setState({ waiting: null })
   }
 })
 
@@ -60,6 +57,8 @@ export type ImportOptions = {
   collectionUpdate?: boolean
   // The sending computer's profile, when a paired share carried one: where the import lands is remembered.
   lan?: LanOrigin
+  // Called once the import has made or filled a profile; closing the dialog without importing does not call it.
+  onImported?: () => void
   // Opens straight on the list of other mod managers' profiles.
   managers?: boolean
 }
@@ -74,14 +73,18 @@ export type ImportRequest = {
   external?: ProfilePreview
   collectionUpdate?: boolean
   lan?: LanOrigin
+  onImported?: () => void
 }
 
 export const useImportDialog = create<{
   request: ImportRequest | null
+  // What Import was showing when it sent the user to sign in to Nexus Mods.
+  waiting: ImportOptions | null
   open: (options: ImportOptions) => void
   close: () => void
 }>((set) => ({
   request: null,
+  waiting: null,
   open: ({
     profileId = '',
     link = '',
@@ -90,6 +93,7 @@ export const useImportDialog = create<{
     external,
     collectionUpdate,
     lan,
+    onImported,
     managers,
   }) => {
     runs += 1
@@ -112,6 +116,7 @@ export const useImportDialog = create<{
         ...(external ? { external } : {}),
         ...(collectionUpdate ? { collectionUpdate: true } : {}),
         ...(lan ? { lan } : {}),
+        ...(onImported ? { onImported } : {}),
       },
     })
   },
@@ -125,6 +130,6 @@ export const openImport = (options: ImportOptions = {}) => useImportDialog.getSt
 
 // Opens Settings on Nexus Mods; once the account signs in, Import opens again on the same link or file and previews it afresh.
 export function importAfterSignIn(options: ImportOptions) {
-  waiting = options
   openSettings('accounts')
+  useImportDialog.setState({ waiting: options })
 }

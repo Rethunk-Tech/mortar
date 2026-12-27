@@ -56,7 +56,10 @@ function signInOptions(options: {
   request: ImportRequest | null
 }): ImportOptions {
   const { profileId, external, folder, tab, path, text, request } = options
-  const lan = request?.lan ? { lan: request.lan } : {}
+  const lan = {
+    ...(request?.lan ? { lan: request.lan } : {}),
+    ...(request?.onImported ? { onImported: request.onImported } : {}),
+  }
   if (external) {
     return { profileId, external, ...lan }
   }
@@ -375,7 +378,7 @@ export function useImportFlow(
       return
     }
     setImportBusy(true)
-    const opened = useImportDialog.getState().request?.run
+    const request = useImportDialog.getState().request
     try {
       const session = preview?.session ?? ''
       const skip = skipped(preview, leftOut, asIs)
@@ -387,15 +390,15 @@ export function useImportFlow(
       const result = replace
         ? await Replace(game, session, profileId, skip, asIs, withCode)
         : await Import(game, session, intoOpen ? profileId : '', skip, asIs, withCode)
-      const lan = useImportDialog.getState().request?.lan
-      if (lan) {
-        rememberLanProfile(lan, result.profile.id)
+      if (request?.lan) {
+        rememberLanProfile(request.lan, result.profile.id)
       }
+      request?.onImported?.()
       await afterImport(game, replace || intoOpen, result, {
         name: preview?.name,
         settings: preview?.settings ?? 0,
       })
-      if (useImportDialog.getState().request?.run === opened) {
+      if (useImportDialog.getState().request?.run === request?.run) {
         close()
       }
     } catch (e) {

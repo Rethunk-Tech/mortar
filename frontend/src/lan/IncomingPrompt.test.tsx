@@ -4,7 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import * as gamesvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/game/service.ts'
 import type { Arrival } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import * as lansvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
+import * as sharesvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/service.ts'
 import { i18n } from '../i18n/index.ts'
+import { useProfiles } from '../profiles/store.ts'
+import { useImportDialog } from '../share/store.ts'
 import { stubBinding } from '../testing/stubBinding.ts'
 import { IncomingPrompt } from './IncomingPrompt.tsx'
 import { useIncomingShares } from './incoming.ts'
@@ -31,4 +34,31 @@ test('a failed copy shows its detail as text, under the catalog name of the game
   await waitFor(() => {
     expect(screen.getByText('connection reset')).toBeTruthy()
   })
+})
+
+test('closing the import without importing keeps the share', async () => {
+  const arrival = { id: 2, game: 'stardew', sender: 'Robin', profileName: 'Farm', payload: 'x' }
+  stubBinding(lansvc, 'Pending', () => [arrival])
+  stubBinding(lansvc, 'Dismiss', () => undefined)
+  stubBinding(sharesvc, 'Discard', () => undefined)
+  useProfiles.setState({ game: { id: 'stardew' } as never })
+  useIncomingShares.setState({ items: [arrival as Arrival] })
+  render(
+    <I18nProvider i18n={i18n}>
+      <IncomingPrompt />
+    </I18nProvider>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Import as new profile' }))
+  await waitFor(() => {
+    expect(useImportDialog.getState().request?.seed).toBe('x')
+  })
+  useImportDialog.getState().close()
+  expect(useIncomingShares.getState().items).toHaveLength(1)
+  fireEvent.click(await screen.findByRole('button', { name: 'Import as new profile' }))
+  await waitFor(() => {
+    expect(useImportDialog.getState().request?.seed).toBe('x')
+  })
+  useImportDialog.getState().request?.onImported?.()
+  expect(useIncomingShares.getState().items).toHaveLength(0)
+  useImportDialog.getState().close()
 })
