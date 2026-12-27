@@ -665,13 +665,6 @@ func hashedFiles(root, base string) ([]hashed, error) {
 
 // hashedFile resolves one file for hashing; ok is false for the store's own completion marker.
 func hashedFile(root, base, p string, info fs.FileInfo) (h hashed, ok bool, err error) {
-	resolved, err := safefs.EvalSymlinks(p)
-	if err != nil {
-		return h, false, err
-	}
-	if !safefs.UnderRoot(base, resolved) {
-		return h, false, fmt.Errorf("%s escapes %s", p, root)
-	}
 	rel, err := filepath.Rel(root, p)
 	if err != nil {
 		return h, false, err
@@ -680,9 +673,15 @@ func hashedFile(root, base, p string, info fs.FileInfo) (h hashed, ok bool, err 
 	if rel == CompleteMarker {
 		return h, false, nil
 	}
+	// Only a link can leave root: the walk has already checked every parent folder.
 	open := p
 	if info.Mode()&os.ModeSymlink != 0 {
-		open = resolved
+		if open, err = safefs.EvalSymlinks(p); err != nil {
+			return h, false, err
+		}
+		if !safefs.UnderRoot(base, open) {
+			return h, false, fmt.Errorf("%s escapes %s", p, root)
+		}
 	} else if !info.Mode().IsRegular() {
 		return h, false, fmt.Errorf("%s is not a regular file", p)
 	}
