@@ -8,7 +8,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 )
 
-// Dismissable is one counted problem a user can dismiss, in the order the CLI numbers them.
+// Dismissable is one problem a user can dismiss, in the order the CLI numbers them.
 type Dismissable struct {
 	Kind         string // "listed", "abandoned", "conflict", "setting", "loadFailure", "runError" or "redundant"
 	ID           mod.ID
@@ -25,7 +25,7 @@ type Dismissable struct {
 
 // DismissableRows lists the result's dismissable problems: listed requirements, abandoned, deprecated and
 // compatibility-listed mods, counted conflicts, compatibility settings, the rows read from a run's log, a run's
-// errors per mod and redundant mods.
+// errors per mod and redundant mods, then the cosmetic conflicts, which are not counted.
 func DismissableRows(r Result) []Dismissable {
 	var out []Dismissable
 	for _, x := range r.Missing {
@@ -66,6 +66,11 @@ func DismissableRows(r Result) []Dismissable {
 			by[i] = b.Key
 		}
 		out = append(out, Dismissable{Kind: "redundant", Key: x.Key, ConflictKind: x.Kind, By: by})
+	}
+	for _, x := range r.AssetConflicts {
+		if x.Cosmetic && x.Kind != "" {
+			out = append(out, Dismissable{Kind: "conflict", ConflictKind: x.Kind, Target: x.Target})
+		}
 	}
 	return out
 }

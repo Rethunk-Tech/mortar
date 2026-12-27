@@ -1706,6 +1706,19 @@ func (c *cmd) printProblemsText(r problems.Result) {
 	fmt.Fprintf(c.out, "harmless: %d\n", harmless)
 }
 
+func (c *cmd) printConflicts(r problems.Result, cosmetic bool, label string, next func() string) {
+	for _, x := range r.AssetConflicts {
+		if x.Cosmetic != cosmetic {
+			continue
+		}
+		number := ""
+		if x.Kind != "" {
+			number = next() + "  "
+		}
+		fmt.Fprintf(c.out, "%s%s  %s %s: %s\n", number, label, x.Kind, x.Target, strings.Join(x.Names, ", "))
+	}
+}
+
 func (c *cmd) printProblems(r problems.Result) {
 	conflicts := problems.ConflictRows(r.AssetConflicts)
 	fmt.Fprintf(c.out, "%d problems: %d missing, %d duplicates, %d broken, %d conflict groups, %d settings, %d last-run errors, %d outside edits\n",
@@ -1739,15 +1752,7 @@ func (c *cmd) printProblems(r problems.Result) {
 	for _, x := range r.Compat {
 		fmt.Fprintf(c.out, "%s  compat     %s: %s %s\n", next(), x.Name, x.Status, x.Summary)
 	}
-	for _, x := range r.AssetConflicts {
-		if !x.Cosmetic {
-			if x.Kind != "" {
-				fmt.Fprintf(c.out, "%s  conflict   %s %s: %s\n", next(), x.Kind, x.Target, strings.Join(x.Names, ", "))
-			} else {
-				fmt.Fprintf(c.out, "conflict   %s %s: %s\n", x.Kind, x.Target, strings.Join(x.Names, ", "))
-			}
-		}
-	}
+	c.printConflicts(r, false, "conflict ", next)
 	for _, x := range r.Settings {
 		fmt.Fprintf(c.out, "%s  setting    %s\n", next(), settingText(x))
 	}
@@ -1771,6 +1776,7 @@ func (c *cmd) printProblems(r problems.Result) {
 	for _, x := range r.LongPaths {
 		fmt.Fprintf(c.out, "long path  %s: %d files, longest %d characters: %s\n", x.Name, x.Files, x.Length, x.Longest)
 	}
+	c.printConflicts(r, true, "cosmetic ", next)
 	fmt.Fprintf(c.out, "Dismissed (%d)\n", len(r.Dismissed))
 }
 

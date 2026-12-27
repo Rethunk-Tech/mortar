@@ -901,12 +901,13 @@ func TestProblemsTextLabelsActiveRowsAndCountsConflictGroups(t *testing.T) {
 // mortar problems dismiss N dismisses DismissableRows(r)[N-1], so the listing must number exactly those rows.
 func TestProblemsTextNumbersEveryDismissableRow(t *testing.T) {
 	r := problems.Result{
-		Missing:      []problems.Missing{{DependentName: "Pack", ID: "smapi:Need", Listed: true}},
-		Broken:       []problems.Broken{{Name: "Old", ID: "smapi:Old", Status: "obsolete"}, {Name: "Bad", ID: "smapi:Bad", Status: "broken"}},
-		Deprecated:   []problems.DeprecatedPackage{{Name: "Dep", ID: "ts:Dep", Version: "1.0.0"}},
-		Compat:       []problems.Compat{{Name: "Listed", ID: "smapi:Listed", Status: "unofficial"}},
-		Settings:     []framework.SettingHint{{Name: "S", Field: "F", Current: "x", ForNames: []string{"A"}}},
-		LoadFailures: []problems.LoadFailure{{Name: "Plug", Kind: "missing-dependency", Message: "needs X"}, {Kind: problems.KindGameVersion, Message: "game"}},
+		Missing:        []problems.Missing{{DependentName: "Pack", ID: "smapi:Need", Listed: true}},
+		Broken:         []problems.Broken{{Name: "Old", ID: "smapi:Old", Status: "obsolete"}, {Name: "Bad", ID: "smapi:Bad", Status: "broken"}},
+		Deprecated:     []problems.DeprecatedPackage{{Name: "Dep", ID: "ts:Dep", Version: "1.0.0"}},
+		Compat:         []problems.Compat{{Name: "Listed", ID: "smapi:Listed", Status: "unofficial"}},
+		Settings:       []framework.SettingHint{{Name: "S", Field: "F", Current: "x", ForNames: []string{"A"}}},
+		AssetConflicts: []framework.AssetConflict{{Kind: "edit", Target: "z", Cosmetic: true}, {Kind: "load", Target: "x"}},
+		LoadFailures:   []problems.LoadFailure{{Name: "Plug", Kind: "missing-dependency", Message: "needs X"}, {Kind: problems.KindGameVersion, Message: "game"}},
 	}
 	out := invoke(t, map[string]any{"problems": r}, "problems", "stardew", "Farm").out
 	want := len(problems.DismissableRows(r))
