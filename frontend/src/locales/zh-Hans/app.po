@@ -22,10 +22,6 @@ msgstr "打开配置文件夹"
 msgid "Possibly a re-upload of {reuploadOf}"
 msgstr "可能是 {reuploadOf} 的重新上传"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include mod notes"
-msgstr "包含模组说明"
-
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "Template"
 msgstr "模板"
@@ -90,7 +86,7 @@ msgstr "此可选文件会替换 {baseLabel} 的文件。请选择其文件的�
 msgid "Could not read that file"
 msgstr "无法读取该文件"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "This uploads the profile to {source} and gives a public code."
 msgstr "这会将配置上传到 {source} 并提供一个公共代码。"
 
@@ -201,7 +197,7 @@ msgid "No notes for this release."
 msgstr "此版本暂无备注。"
 
 #: src/share/ListFormat.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/share/useShareBuild.ts
 msgid "Could not save the file"
 msgstr "无法保存该文件"
@@ -300,11 +296,6 @@ msgstr "已从商店重建一个模组文件夹"
 msgid "Another mod manager"
 msgstr "另一个模组管理器"
 
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
-msgid "Nearby computer"
-msgstr "附近的电脑"
-
 #: src/lan/PairedComputers.tsx
 msgid "Or pick a computer nearby"
 msgstr ""
@@ -312,10 +303,6 @@ msgstr ""
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {downloading # mod} other {downloading # mods}}"
 msgstr "{left, plural, one {正在下载 # 个模组} other {正在下载 # 个模组}}"
-
-#: src/share/MethodPanes.tsx
-msgid "Use a file"
-msgstr "使用文件"
 
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Console"
@@ -329,6 +316,10 @@ msgstr "取消配对 {name}？"
 #: src/saves/SaveRow.tsx
 msgid "Deleted profile"
 msgstr "已删除配置文件"
+
+#: src/lan/SendPanel.tsx
+msgid "Looking for computers…"
+msgstr ""
 
 #: src/develop/AdoptDialog.tsx
 msgid "The name starts with a letter and holds only letters and digits."
@@ -362,7 +353,7 @@ msgstr "配置"
 msgid "Not paired"
 msgstr "未配对"
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Enable and continue"
 msgstr "启用并继续"
 
@@ -379,8 +370,8 @@ msgid "Mortar has no layout for this mod, and Settings refuses mods like that."
 msgstr "Mortar 没有此模组的布局，设置会拒绝此类模组。"
 
 #: src/game/HomeNotes.tsx
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Notes"
 msgstr "备注"
 
@@ -401,13 +392,13 @@ msgstr "安装缺失项"
 msgid "Type or method, such as player update"
 msgstr "类型或方式，例如玩家更新"
 
+#: src/share/SendPages.tsx
+msgid "No mods a link can name"
+msgstr ""
+
 #: src/nxm/ArrivalDialog.tsx
 msgid "You started this download on {source}. Choose the profile it goes into."
 msgstr "你在 {source} 上开始了此下载。请选择要安装到的配置文件。"
-
-#: src/share/MethodPanes.tsx
-msgid "Modpack"
-msgstr "整合包"
 
 #: src/queue/QueueRows.tsx
 msgid "Move {name} up"
@@ -420,10 +411,6 @@ msgstr "无法清除令牌"
 #: src/develop/DevelopTab.tsx
 msgid "Clone from {source}…"
 msgstr "从 {source} 克隆…"
-
-#: src/share/DestinationGrid.tsx
-msgid "An {manager} code or modpack"
-msgstr "{manager} 代码或整合包"
 
 #: src/tools/ToolsManageDialog.tsx
 msgid "Add tool…"
@@ -489,10 +476,6 @@ msgstr "主机 {host}"
 msgid "A network request failed."
 msgstr "网络请求失败。"
 
-#: src/share/Included.tsx
-msgid "looking for their pages…"
-msgstr ""
-
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
 msgstr "选择新配置的保存位置"
@@ -554,6 +537,12 @@ msgstr "由 Mortar 安装"
 msgid "Check mods and Mortar for updates"
 msgstr "检查模组和 Mortar 的更新"
 
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
+#: src/share/ShareDialog.tsx
+msgid "More ways to share"
+msgstr ""
+
 #: src/develop/UploadDialog.tsx
 msgid "Paste the token."
 msgstr "粘贴令牌。"
@@ -584,12 +573,10 @@ msgid "Rename"
 msgstr "重命名"
 
 #: src/lan/SendPanel.tsx
-msgid "Only links"
-msgstr "仅链接"
-
-#: src/lan/SendPanel.tsx
-msgid "Send only links to {name}?"
-msgstr "只发送链接给 {name}？"
+#: src/share/SendPages.tsx
+#: src/share/ShareDialog.tsx
+msgid "Send to a computer"
+msgstr ""
 
 #: src/groups/dialogs.tsx
 #: src/groups/SavedGroupsSection.tsx
@@ -693,7 +680,7 @@ msgstr "Mortar 从游戏文件中选择了此项。"
 msgid "Starting for debugging"
 msgstr "正在启动以进行调试"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Could not export the collection draft"
 msgstr "无法导出收藏草稿"
 
@@ -709,7 +696,7 @@ msgstr "显示在项目概览页上。"
 msgid "Cancelling…"
 msgstr "正在取消…"
 
-#: src/share/DestinationGrid.tsx
+#: src/share/MorePage.tsx
 msgid "Local archives cannot go here"
 msgstr "本地压缩包无法放在此处"
 
@@ -755,7 +742,7 @@ msgstr "未找到杀毒软件"
 msgid "Show {name} in its profile"
 msgstr "在其配置中显示 {name}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Could not publish the code"
 msgstr "无法发布代码"
 
@@ -789,6 +776,10 @@ msgstr "显示在该模组“文件”选项卡的“高级”下方。"
 msgid "Mortar tidied up {count, plural, one {# thing} other {# things}}"
 msgstr "Mortar 已整理 {count, plural, one {# 项内容} other {# 项内容}}"
 
+#: src/share/SendPages.tsx
+msgid "Choose what to include"
+msgstr ""
+
 #: src/launch/events.ts
 msgid "Set this {launcher} launch option so the mod loader starts on {os}"
 msgstr "设置此 {launcher} 启动选项，以便模组加载器在 {os} 上启动"
@@ -796,10 +787,6 @@ msgstr "设置此 {launcher} 启动选项，以便模组加载器在 {os} 上启
 #: src/shell/FlatpakGrant.tsx
 msgid "Grant access…"
 msgstr "授予访问权限…"
-
-#: src/lan/SendPanel.tsx
-msgid "Config files stay here: only a paired computer gets them. Everything else you ticked is sent."
-msgstr "配置文件保留在此处：只有已配对的电脑才能获取它们。你勾选的其他所有内容都会被发送。"
 
 #: src/games/ProfileCards.tsx
 msgid "+{more} more"
@@ -919,10 +906,6 @@ msgstr "无法应用模板"
 msgid "Template name"
 msgstr "模板名称"
 
-#: src/share/MethodPanes.tsx
-msgid "Link length"
-msgstr "链接长度"
-
 #: src/firstrunTour/TourPopover.tsx
 msgid "See load errors, missing dependencies, and other issues before you play."
 msgstr "在开始游戏前查看加载错误、缺失的依赖项和其他问题。"
@@ -954,10 +937,6 @@ msgstr "你期望的结果"
 #: src/launch/StopDialog.tsx
 msgid "Stop game?"
 msgstr "停止游戏？"
-
-#: src/share/DestinationGrid.tsx
-msgid "No mods to share"
-msgstr "没有可分享的模组"
 
 #: src/launch/store.ts
 msgid "Roll back"
@@ -1236,6 +1215,10 @@ msgstr "构建会在你的电脑上运行此仓库的代码。要构建吗？"
 msgid "These will be removed ({count})"
 msgstr "这些将被移除（{count}）"
 
+#: src/lan/SendPanel.tsx
+msgid "Send links"
+msgstr ""
+
 #: src/develop/NewModDialog.tsx
 msgid "MIT (recommended)"
 msgstr "MIT（推荐）"
@@ -1360,10 +1343,6 @@ msgstr "重新排序 {name}"
 #: src/saves/SaveGapLine.tsx
 msgid "Show"
 msgstr "显示"
-
-#: src/share/IncludeOptions.tsx
-msgid "Include libraries and supporting mods"
-msgstr "包含库和辅助模组"
 
 #: src/browse/CardProgress.tsx
 #: src/saves/lackChips.tsx
@@ -1518,13 +1497,7 @@ msgstr "无法恢复配置的游戏设置"
 msgid "Upload to {source}"
 msgstr "上传到 {source}"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include problem choices"
-msgstr "包含问题选项"
-
 #: src/firstrun/GameSetup.tsx
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
 msgid "{source}"
 msgstr "{source}"
 
@@ -1556,6 +1529,10 @@ msgstr "上次启动失败：{message}。"
 msgid "Could not clone the project"
 msgstr "无法克隆项目"
 
+#: src/share/MorePage.tsx
+msgid "The link with a short summary"
+msgstr ""
+
 #: src/commandPalette/CommandPalette.tsx
 msgid "Mods and profiles"
 msgstr "模组与配置"
@@ -1567,6 +1544,10 @@ msgstr "已导入 {name}"
 #: src/develop/ownParams.ts
 msgid "Who holds the copyright."
 msgstr "谁持有版权。"
+
+#: src/share/SendPages.tsx
+msgid "This profile is too large for a link"
+msgstr ""
 
 #: src/sync/SyncOffers.tsx
 msgid "Both sides changed it, so Mortar will not merge them. Pick one side."
@@ -1645,6 +1626,10 @@ msgstr "已更新 {profile} 中的 {mods}"
 msgid "a newer copy loaded instead: {version}"
 msgstr "改而加载了较新的副本：{version}"
 
+#: src/share/MorePage.tsx
+msgid "Saves a draft to finish and upload there"
+msgstr ""
+
 #: src/firstrun/FindStep.tsx
 #: src/share/ManagerPane.tsx
 msgid "{name} folder"
@@ -1654,7 +1639,7 @@ msgstr "{name} 文件夹"
 msgid "Copy the mods already in {game}'s Mods folder into a new profile. The game folder is not changed."
 msgstr "将 {game} 的 Mods 文件夹中已有的模组复制到新配置。游戏文件夹不会更改。"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Collection draft saved"
 msgstr "合集草稿已保存"
 
@@ -1709,6 +1694,10 @@ msgstr "从链接新建配置"
 msgid "Combine it with closed code"
 msgstr "将其与闭源代码合并"
 
+#: src/share/SendPages.tsx
+msgid "Save a file"
+msgstr ""
+
 #: src/browse/BrowseShow.tsx
 msgid "Off"
 msgstr "关闭"
@@ -1745,8 +1734,8 @@ msgstr "处理中"
 msgid "Switch to Mods"
 msgstr "切换到模组"
 
-#: src/share/MethodPanes.tsx
 #: src/share/ModpackDialog.tsx
+#: src/share/MorePage.tsx
 msgid "Left out: {names}"
 msgstr "已排除：{names}"
 
@@ -1804,6 +1793,10 @@ msgstr "插件ID"
 msgid "A profile holds one set of mods for this game."
 msgstr "一个配置保存此游戏的一套模组。"
 
+#: src/share/SendPages.tsx
+msgid "Attach or upload it anywhere"
+msgstr ""
+
 #: src/browse/BrowseDetails.tsx
 msgid "Reading files…"
 msgstr "正在读取文件…"
@@ -1839,6 +1832,10 @@ msgstr "{count, plural, one {包含 # 个设置文件，在安装其模组后写
 #: src/share/CompareSummary.tsx
 msgid "Different version"
 msgstr "不同版本"
+
+#: src/share/SendPages.tsx
+msgid "On your network"
+msgstr ""
 
 #: src/shell/AppMenu.tsx
 msgid "Suggest a feature…"
@@ -1960,6 +1957,10 @@ msgstr "打开文件页面"
 msgid "Manual"
 msgstr "手动"
 
+#: src/share/SendPages.tsx
+msgid "It downloads each mod from its own site."
+msgstr ""
+
 #: src/share/ListFormat.tsx
 msgid "Save to a file…"
 msgstr "保存到文件…"
@@ -2001,10 +2002,6 @@ msgstr "请几秒后重试。"
 msgid "Paste the team's service account token."
 msgstr "粘贴团队的服务账户令牌。"
 
-#: src/lan/SendPanel.tsx
-msgid "Send to"
-msgstr "发送到"
-
 #: src/shell/AppMenu.tsx
 msgid "Help"
 msgstr "帮助"
@@ -2017,7 +2014,7 @@ msgstr "最后更新"
 msgid "Open Edit, Dependencies to review"
 msgstr "打开“编辑 › 依赖项”以查看"
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Included"
 msgstr "已包含"
 
@@ -2033,13 +2030,8 @@ msgstr "启动选项已复制"
 msgid "Suggest a feature"
 msgstr "建议功能"
 
-#: src/share/ShareFooter.tsx
-msgid "Preview what they see"
-msgstr "预览对方看到的内容"
-
 #: src/game/FarmMenuItem.tsx
 #: src/launch/SaveWarnDialog.tsx
-#: src/share/Included.tsx
 msgid "Disabled in this profile"
 msgstr "此配置中已禁用"
 
@@ -2082,10 +2074,6 @@ msgstr "报告错误"
 msgid "{count, plural, one {Loaded # mod} other {Loaded # mods}}"
 msgstr "{count, plural, one {已加载 # 个模组} other {已加载 # 个模组}}"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include FOMOD choices"
-msgstr "包含 FOMOD 选项"
-
 #: src/fomod/Dialog.tsx
 msgid "This option cannot be used."
 msgstr "此选项无法使用。"
@@ -2102,17 +2090,13 @@ msgstr "控制台"
 msgid "Search did not work"
 msgstr "搜索未成功"
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "FOMOD choices"
 msgstr "FOMOD 选项"
 
 #: src/share/ListFormat.tsx
 msgid "Copy message {count}"
 msgstr "复制第 {count} 条消息"
-
-#: src/share/Included.tsx
-msgid "Its {source} file is not known. No file on its page has exactly the installed version."
-msgstr ""
 
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
@@ -2138,6 +2122,10 @@ msgstr "大小"
 #: src/downloads/autoInstall.ts
 msgid "{name} needs a choice to install; drop it on the window instead"
 msgstr "{name} 需要选择后才能安装；请将其拖到窗口上"
+
+#: src/share/ChoosePages.tsx
+msgid "Libraries and supporting mods"
+msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "already up to date in this profile"
@@ -2184,10 +2172,6 @@ msgstr "无法启动模组"
 msgid "Added {mods} to {profile}"
 msgstr "已将 {mods} 添加到 {profile}"
 
-#: src/lan/SendPanel.tsx
-msgid "Whole files"
-msgstr "整个文件"
-
 #: src/launch/autoUpdate.ts
 msgid "Timed out waiting for mod updates"
 msgstr "等待模组更新超时"
@@ -2231,9 +2215,13 @@ msgstr "将在后续 Mortar 版本中推出"
 msgid "Changelog"
 msgstr "更新日志"
 
-#: src/share/ShareDialog.tsx
+#: src/share/MorePage.tsx
 msgid "Try my Mortar profile \"{name}\" for {game} ({count, plural, one {# mod} other {# mods}}): {web}"
 msgstr "试试我为 {game} 创建的 Mortar 配置“{name}”（{count, plural, one {# 个模组} other {# 个模组}}）：{web}"
+
+#: src/share/MorePage.tsx
+msgid "{source} modpack"
+msgstr ""
 
 #: src/saves/BackupsDialog.tsx
 msgid "Restore {name}?"
@@ -2388,10 +2376,6 @@ msgstr "选择项目所在的文件夹。"
 msgid "Checking {owner} on {source}"
 msgstr "正在 {source} 上检查 {owner}"
 
-#: src/share/Included.tsx
-msgid "Mod notes"
-msgstr "模组备注"
-
 #: src/develop/NewModDialog.tsx
 msgid "The {app} copy builds mods with Flathub's .NET SDK. Install it with this command, then restart Mortar:"
 msgstr "{app} 版本使用 Flathub 的 .NET SDK 构建模组。请使用此命令安装，然后重启 Mortar："
@@ -2404,6 +2388,7 @@ msgstr "无法预览模板"
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/HomeNotes.tsx
 #: src/queue/QueueHistory.tsx
+#: src/share/ChoosePages.tsx
 msgid "Done"
 msgstr "完成"
 
@@ -2459,7 +2444,7 @@ msgstr "返回 {name}"
 msgid "Imported {name}: {counts}"
 msgstr "已导入 {name}：{counts}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "{source} expects a 7z. Repack collection.zip as a 7z with 7-Zip before uploading."
 msgstr "{source} 要求 7z 格式。请在上传前使用 7-Zip 将 collection.zip 重新打包为 7z。"
 
@@ -2493,12 +2478,16 @@ msgstr "正在等待 {machine} 的配置文件同步完成。此处所做的更�
 msgid "Update {name} from {sender}"
 msgstr "从 {sender} 更新 {name}"
 
+#: src/share/useLeftOutTitle.ts
+msgid "Develop added them, and they stay on this computer"
+msgstr ""
+
 #: src/queue/QueueBody.tsx
 msgid "Very large download"
 msgstr "超大下载"
 
 #: src/develop/CodeView.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr "代码已复制"
 
@@ -2544,7 +2533,6 @@ msgstr "跳过所有等待中的下载"
 msgid "Config files ({count} of {total})"
 msgstr "配置文件（{count}/{total}）"
 
-#: src/share/IncludeOptions.tsx
 #: src/share/ModpackDialog.tsx
 msgid "Include disabled mods"
 msgstr "包含已禁用的模组"
@@ -2569,8 +2557,6 @@ msgstr "代码视图"
 msgid "Emptied the crash log after it was reported"
 msgstr "报告后已清空崩溃日志"
 
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
 #: src/shell/AppMenu.tsx
 msgid "Mortar"
 msgstr "Mortar"
@@ -2601,7 +2587,7 @@ msgid "None"
 msgstr "无"
 
 #: src/browse/BrowseMenu.tsx
-#: src/share/ShareFooter.tsx
+#: src/share/SendPages.tsx
 msgid "Link copied"
 msgstr "链接已复制"
 
@@ -2717,7 +2703,7 @@ msgstr "已安装"
 msgid "Could not save that setting"
 msgstr "无法保存该设置"
 
-#: src/share/DestinationPanel.tsx
+#: src/share/SendPages.tsx
 msgid "There are no mods to share."
 msgstr "没有可分享的模组。"
 
@@ -2729,6 +2715,7 @@ msgstr "找不到用法"
 msgid "Browse mods"
 msgstr "浏览模组"
 
+#: src/share/SendPages.tsx
 #: src/share/useShareBuild.ts
 msgid "File saved"
 msgstr "文件已保存"
@@ -2752,7 +2739,6 @@ msgstr "复制"
 
 #: src/install/UnknownLayoutDialog.tsx
 #: src/launch/PrePlayDialog.tsx
-#: src/share/Included.tsx
 msgid "and {count} more"
 msgstr "以及另外 {count} 个"
 
@@ -2927,10 +2913,6 @@ msgstr "短链接会将模组列表保存在 mortar.rethunk.tech 上。长链接
 msgid "Could not pack the mod"
 msgstr "无法打包模组"
 
-#: src/share/DestinationGrid.tsx
-msgid "Send over your network"
-msgstr "通过你的网络发送"
-
 #: src/game/FarmMenuItem.tsx
 msgid "This profile matches {host}."
 msgstr "此配置与 {host} 匹配。"
@@ -2992,10 +2974,6 @@ msgstr "删除 {name}？"
 msgid "Broken for this version"
 msgstr "不适用于此版本"
 
-#: src/share/Included.tsx
-msgid "Left to the other person's Mortar to bring, with the options above."
-msgstr "留给对方的 Mortar 按上述选项带入。"
-
 #: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# dependency} other {# dependencies}}"
 msgstr "{count, plural, one {# 个依赖项} other {# 个依赖项}}"
@@ -3012,10 +2990,6 @@ msgstr "无法导出整合包"
 #: src/groups/dialogs.tsx
 msgid "Could not add the saved group"
 msgstr "无法添加已保存的分组"
-
-#: src/share/Included.tsx
-msgid "Added from an archive, so it only exists on this computer."
-msgstr "从压缩包添加，因此仅存在于这台电脑上。"
 
 #: src/share/HostedLink.tsx
 msgid "Could not update the short link"
@@ -3040,8 +3014,12 @@ msgstr "{app} 中为其制作模组的游戏"
 msgid "Could not unpair"
 msgstr "无法取消配对"
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Set page…"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Not in a link"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -3092,6 +3070,11 @@ msgstr "删除配置…"
 #: src/commandPalette/paletteLabels.ts
 msgid "Add from the downloads folder…"
 msgstr "从下载文件夹添加…"
+
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
+msgid "Sends whole profiles only"
+msgstr ""
 
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Home"
@@ -3164,14 +3147,6 @@ msgstr "用于不在 Mortar 列表中的游戏。它会保留在此电脑上，�
 #: src/develop/ReleaseEverywhere.tsx
 msgid "Could not upload"
 msgstr "无法上传"
-
-#: src/share/Included.tsx
-msgid "{count, plural, one {# mod you added from an archive} other {# mods you added from archives}} cannot be linked"
-msgstr "{count, plural, one {# 个你从压缩包添加的模组} other {# 个你从压缩包添加的模组}}无法关联"
-
-#: src/share/DestinationPanel.tsx
-msgid "A share link names this profile and where each mod comes from, not the files themselves."
-msgstr "分享链接只包含配置名称和每个模组的来源，不包含文件本身。"
 
 #: src/templates/TemplateDialogs.tsx
 msgid "Template saved"
@@ -3312,7 +3287,11 @@ msgstr "{source} 文件 ID"
 msgid "{source} mod {id}"
 msgstr "{source} 模组 {id}"
 
-#: src/share/DestinationGrid.tsx
+#: src/share/useLeftOutTitle.ts
+msgid "The other person's Mortar adds the ones it needs"
+msgstr ""
+
+#: src/share/SendPages.tsx
 msgid "Where to share"
 msgstr "分享位置"
 
@@ -3328,9 +3307,9 @@ msgstr "可以导入"
 msgid "This source has no categories to filter by"
 msgstr "此来源没有可筛选的分类"
 
-#: src/share/DestinationPanel.tsx
-msgid "How to send it"
-msgstr "如何发送"
+#: src/share/ChoosePages.tsx
+msgid "Left out"
+msgstr ""
 
 #: src/nxm/store.ts
 msgid "Could not start the download"
@@ -3397,6 +3376,10 @@ msgstr "入门模板"
 msgid "Folder for your mod projects"
 msgstr "模组项目文件夹"
 
+#: src/share/SendPages.tsx
+msgid "It copies the mods from this computer, so keep Mortar open."
+msgstr ""
+
 #: src/queue/store.ts
 msgid "Allow it in your antivirus, then Retry."
 msgstr "请在杀毒软件中允许它，然后重试。"
@@ -3439,10 +3422,6 @@ msgstr "此模组会写入其他模组或你可能已修改的配置文件。"
 msgid "Next frame"
 msgstr "下一帧"
 
-#: src/share/Included.tsx
-msgid "{count, plural, one {# more mod is left out} other {# more mods are left out}}"
-msgstr "{count, plural, one {另有 # 个模组被排除} other {另有 # 个模组被排除}}"
-
 #: src/develop/EditProjectDialog.tsx
 msgid "Listing"
 msgstr "上架中"
@@ -3478,6 +3457,10 @@ msgstr "移除 {name}"
 msgid "Could not remove the project"
 msgstr "无法移除项目"
 
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# has no known source} other {# have no known source}}"
+msgstr ""
+
 #: src/install/batchSummary.ts
 msgid "{count, plural, one {Added # mod to {name}} other {Added # mods to {name}}}"
 msgstr "{count, plural, one {已向 {name} 添加 # 个模组} other {已向 {name} 添加 # 个模组}}"
@@ -3500,8 +3483,8 @@ msgstr "模组化方式"
 msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr "保存自早先的访问。请登录以刷新。"
 
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Config files"
 msgstr "配置文件"
 
@@ -3587,8 +3570,8 @@ msgstr "尚无配置"
 msgid "Could not save the open profile"
 msgstr "无法保存当前打开的配置"
 
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Problem choices"
 msgstr "问题选项"
 
@@ -3723,7 +3706,6 @@ msgstr "从此配置创建服务器"
 
 #: src/firstrunTour/TourPopover.tsx
 #: src/fomod/Dialog.tsx
-#: src/lan/SendPanel.tsx
 #: src/shell/dialog/AppDialog.tsx
 #: src/shell/dialog/FormDialog.tsx
 msgid "Back"
@@ -3765,6 +3747,10 @@ msgstr "该模组除加载器外不依赖任何内容。"
 #: src/toasts/AvOverrideDialog.tsx
 msgid "Install {name} anyway?"
 msgstr "仍然安装 {name}？"
+
+#: src/lan/SendPanel.tsx
+msgid "Use an address…"
+msgstr ""
 
 #: src/game/BackupMenuItems.tsx
 msgid "Could not back up the profile"
@@ -3838,10 +3824,6 @@ msgstr "虚幻引擎游戏，其模组来自 {source}"
 msgid "New"
 msgstr "新建"
 
-#: src/share/Included.tsx
-msgid "pins"
-msgstr "固定"
-
 #: src/develop/AdoptDialog.tsx
 msgid "The name holds letters, digits, dots, dashes and underscores."
 msgstr "名称包含字母、数字、点、短横线和下划线。"
@@ -3853,10 +3835,6 @@ msgstr "{count, plural, one {已创建 {name}；正在下载 # 个模组} other 
 #: src/lan/IncomingPrompt.tsx
 msgid "Create a profile first."
 msgstr "请先创建配置。"
-
-#: src/share/Included.tsx
-msgid "Which?"
-msgstr "哪一个？"
 
 #: src/share/ImportInput.tsx
 msgid "Opened the {source} page. Save the file from it; Mortar offers it from your Downloads folder."
@@ -3870,10 +3848,6 @@ msgstr "{count, plural, one {筛选 # 个项目} other {筛选 # 个项目}}"
 #: src/shell/SignInPrompt.tsx
 msgid "Sign in to {source}"
 msgstr "登录 {source}"
-
-#: src/share/MethodPanes.tsx
-msgid "close to the {app} message limit"
-msgstr "接近 {app} 消息上限"
 
 #: src/develop/LicenseChart.tsx
 msgid "Keep their changes to your files closed"
@@ -3911,7 +3885,6 @@ msgstr "安装此项目？"
 msgid "Could not check whether the game is running"
 msgstr "无法检查游戏是否正在运行"
 
-#: src/share/DestinationPanel.tsx
 #: src/share/ImportDialog.tsx
 #: src/share/ImportSources.tsx
 msgid "File"
@@ -3986,7 +3959,11 @@ msgstr "正在读取模板…"
 msgid "Choose icon"
 msgstr "选择图标"
 
-#: src/share/DestinationGrid.tsx
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is a test helper} other {# are test helpers}}"
+msgstr ""
+
+#: src/share/MorePage.tsx
 msgid "Text for {app} or a forum"
 msgstr "用于 {app} 或论坛的文本"
 
@@ -4046,6 +4023,10 @@ msgstr "正在查找用法…"
 #: src/lan/SendPanel.tsx
 msgid "Send"
 msgstr "发送"
+
+#: src/share/SendPages.tsx
+msgid "Message, mod list and other sites"
+msgstr ""
 
 #: src/commandPalette/CommandPalette.tsx
 #: src/develop/EditProjectDialog.tsx
@@ -4196,7 +4177,7 @@ msgstr "下载它们"
 msgid "New profile from file"
 msgstr "从文件新建配置"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A file to send, with your config files"
 msgstr "一个包含配置文件的发送文件"
 
@@ -4248,6 +4229,10 @@ msgstr "重试"
 #: src/queue/QueueBody.tsx
 msgid "Skip all"
 msgstr "全部跳过"
+
+#: src/share/ShareDialog.tsx
+msgid "Included mods"
+msgstr ""
 
 #: src/queue/LargeDownloadDialog.tsx
 msgid "{name} is a very large download"
@@ -4307,6 +4292,10 @@ msgstr "文件夹"
 msgid "Separated by commas."
 msgstr "用逗号分隔。"
 
+#: src/share/ChoosePages.tsx
+msgid "Mortar found no exact match for the installed version."
+msgstr ""
+
 #: src/firstrun/FindStep.tsx
 #: src/launchers/LauncherList.tsx
 msgid "Not found"
@@ -4331,10 +4320,6 @@ msgstr "使用普通图标"
 #: src/develop/SiteIds.tsx
 msgid "Adds the changelog and links the page."
 msgstr "添加更新日志并链接页面。"
-
-#: src/share/Included.tsx
-msgid "A test helper Develop added; it stays on this computer."
-msgstr "“开发”添加的测试辅助程序；它保留在此电脑上。"
 
 #: src/share/useImportFlow.ts
 msgid "Imported, but could not show the profile"
@@ -4470,10 +4455,6 @@ msgstr "通知历史记录"
 msgid "Change folder"
 msgstr "更改文件夹"
 
-#: src/lan/SendPanel.tsx
-msgid "Refresh"
-msgstr "刷新"
-
 #: src/browse/stats.ts
 #: src/share/HostedLink.tsx
 msgid "Version {version}"
@@ -4483,6 +4464,10 @@ msgstr "版本 {version}"
 msgid "Install separately"
 msgstr "单独安装"
 
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is a library or supporting mod} other {# are libraries or supporting mods}}"
+msgstr ""
+
 #: src/develop/EditProjectDialog.tsx
 msgid "Credits"
 msgstr "致谢"
@@ -4491,7 +4476,7 @@ msgstr "致谢"
 msgid "Installing {loader}"
 msgstr "正在安装 {loader}"
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "{count} {source}"
 msgstr "{count} 个 {source}"
 
@@ -4567,7 +4552,7 @@ msgstr "你的高级账户还会应用整合包管理员的安装选项和配置
 msgid "This pack has files that always install."
 msgstr "此整合包包含始终安装的文件。"
 
-#: src/share/DestinationGrid.tsx
+#: src/share/MorePage.tsx
 #: src/share/ShareDialog.tsx
 msgid "Mod list"
 msgstr "模组列表"
@@ -4691,7 +4676,7 @@ msgstr "已游玩 {playtime}"
 msgid "Remove from favourites"
 msgstr "从收藏中移除"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Saved .r2z"
 msgstr "已保存 .r2z"
 
@@ -4729,9 +4714,9 @@ msgstr "需要 {other} {detail}"
 msgid "Save mod list"
 msgstr "保存模组列表"
 
-#: src/lan/SendPanel.tsx
-msgid "{name} is not paired with this computer, so Mortar sends the list of mods, not their files. {name} will download each mod from its site, one click per mod on a free {source} account."
-msgstr "{name} 未与这台电脑配对，因此 Mortar 会发送模组列表而不是其文件。{name} 会从各模组网站逐个下载模组，在免费的 {source} 账户下每个模组需要点击一次。"
+#: src/share/SendPages.tsx
+msgid "Too long for one {app} message. A file works better at this size."
+msgstr ""
 
 #: src/develop/EditProjectDialog.tsx
 msgid "Players already have {version}: a new name or id makes their game see a different mod, with fresh settings."
@@ -4774,10 +4759,6 @@ msgstr "在此切换模组集。右键点击配置可重命名、复制等。"
 msgid "{name} is not syncing yet"
 msgstr "{name} 尚未同步"
 
-#: src/share/Included.tsx
-msgid "{count, plural, one {# mod you added from an archive} other {# mods you added from archives}} cannot go in the file"
-msgstr "{count, plural, one {# 个你从压缩包添加的模组} other {# 个你从压缩包添加的模组}}无法放入文件"
-
 #: src/share/ModpackDialog.tsx
 msgid "Package"
 msgstr "包"
@@ -4802,11 +4783,15 @@ msgstr "仍在加载 {mod}"
 msgid "Test installs nothing else."
 msgstr "“测试”不会安装其他内容。"
 
+#: src/share/SendPages.tsx
+msgid "It names each mod and where it comes from. The files stay here."
+msgstr ""
+
 #: src/game/Sidebar.tsx
 msgid "Collapse sidebar"
 msgstr "折叠侧边栏"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "{manager} code"
 msgstr "{manager} 代码"
 
@@ -4886,7 +4871,7 @@ msgstr "该页面直接从链接中读取配置。不会上传或存储到服务
 msgid "Restart now"
 msgstr "立即重启"
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Enable sharing nearby?"
 msgstr "启用附近分享？"
 
@@ -4897,6 +4882,10 @@ msgstr "带有配置文件的模组会在其详情中显示“编辑配置”按
 #: src/i18n/reasonText.ts
 msgid "is incompatible with {other}"
 msgstr "与 {other} 不兼容"
+
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# needs} other {# need}} a {source} page"
+msgstr ""
 
 #: src/browse/CardAction.tsx
 msgid "Built in"
@@ -4940,10 +4929,6 @@ msgstr "{name} 的详情"
 msgid "{sources} cannot be reached"
 msgstr "无法访问 {sources}"
 
-#: src/share/MethodPanes.tsx
-msgid "fits one {app} message"
-msgstr "可放入一条 {app} 消息"
-
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Load order"
 msgstr "切换到加载顺序"
@@ -4977,10 +4962,6 @@ msgstr "隐藏隐藏的游戏"
 #: src/launch/LaunchLayer.tsx
 msgid "Launch without {launcher}"
 msgstr "不使用 {launcher} 启动"
-
-#: src/share/MethodPanes.tsx
-msgid "How to share it"
-msgstr "如何分享"
 
 #: src/install/noModText.ts
 msgid "This archive has no {loader} mod where Mortar expects one. Pick the folder that holds the mod."
@@ -5058,16 +5039,12 @@ msgstr "可执行文件"
 msgid "Play anyway"
 msgstr "仍然游玩"
 
-#: src/share/MethodPanes.tsx
-msgid "{length} of {limit} characters"
-msgstr "{length}/{limit} 个字符"
-
 #: src/browse/BrowseDetails.tsx
 msgid "The full page, its files and its versions come from your account on the site."
 msgstr "完整页面、其文件及其版本来自你在该站点上的账户。"
 
 #: src/develop/CodeView.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Copy code"
 msgstr "复制代码"
 
@@ -5132,6 +5109,10 @@ msgstr "该请求无效。"
 msgid "Description"
 msgstr "描述"
 
+#: src/share/SendPages.tsx
+msgid "Show in folder"
+msgstr ""
+
 #: src/share/ManagerPane.tsx
 msgid "Looking for other mod managers' profiles…"
 msgstr "正在查找其他模组管理器的配置…"
@@ -5194,10 +5175,6 @@ msgstr "冬季"
 msgid "Manage tools"
 msgstr "管理工具"
 
-#: src/share/Included.tsx
-msgid "Change"
-msgstr "更改"
-
 #: src/share/ImportPreview.tsx
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr "这些文件随代码提供，而不是来自模组网站。除非您信任发送者，否则请取消选中该选框："
@@ -5211,7 +5188,8 @@ msgstr "保存在文件夹中…"
 msgid "Browse"
 msgstr "浏览"
 
-#: src/share/ShareFooter.tsx
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
 msgid "Message copied"
 msgstr "消息已复制"
 
@@ -5250,10 +5228,6 @@ msgstr "已将 {mods} 安装到 {profile}"
 #: src/queue/QueueRows.tsx
 msgid "Pause {name}"
 msgstr "暂停 {name}"
-
-#: src/lan/SendPanel.tsx
-msgid "Send to an address…"
-msgstr "发送到地址…"
 
 #: src/game/NewProfileDialog.tsx
 msgid "{count, plural, one {Created {name}; # mod still to download} other {Created {name}; # mods still to download}}"
@@ -5320,7 +5294,7 @@ msgid "No Mortar computers found nearby."
 msgstr "附近未找到 Mortar 电脑。"
 
 #: src/develop/UploadDialog.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/share/UploadModpackDialog.tsx
 msgid "Upload"
 msgstr "上传"
@@ -5381,7 +5355,7 @@ msgstr "请填写用于上传的团队名称。"
 msgid "{count, plural, one {# follower} other {# followers}}"
 msgstr "{count, plural, one {# 个关注者} other {# 个关注者}}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A zip to publish on {source}"
 msgstr "用于在 {source} 上发布的 zip"
 
@@ -5422,7 +5396,7 @@ msgstr "正在构建"
 msgid "Ask on {app}"
 msgstr "在 {app} 上提问"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Code published"
 msgstr "代码已发布"
 
@@ -5545,6 +5519,7 @@ msgid "Picked up {name}."
 msgstr "已拿起 {name}。"
 
 #: src/lan/SendPanel.tsx
+#: src/share/SendPages.tsx
 msgid "Sent to {name}"
 msgstr "已发送给 {name}"
 
@@ -5586,10 +5561,6 @@ msgstr "取消勾选即可移除；新项会安装到模组所属的配置中。
 msgid "Switch to Performance"
 msgstr "切换到性能"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include config files"
-msgstr "包含配置文件"
-
 #: src/develop/ProjectMenu.tsx
 msgid "Start for debugging"
 msgstr "以调试模式启动"
@@ -5626,6 +5597,10 @@ msgstr "{name} 已更新至 {version}：{count, plural, one {# 个配置需要�
 #: src/shell/BugReportDialog.tsx
 msgid "Report copied"
 msgstr "报告已复制"
+
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is disabled} other {# are disabled}}"
+msgstr ""
 
 #: src/queue/UnmoderatedDialog.tsx
 msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
@@ -5679,6 +5654,10 @@ msgstr "{manager} 或 {otherManager} 数据文件夹"
 #: src/games/AddGameDialog.tsx
 msgid "Choose the game's program…"
 msgstr "选择游戏程序…"
+
+#: src/share/MorePage.tsx
+msgid "See the page your link opens"
+msgstr ""
 
 #: src/develop/ReleaseDialog.tsx
 msgid "Not released yet"
@@ -5773,10 +5752,6 @@ msgstr "{sender} 向你发送了 {profile}（{game}）"
 msgid "Profiles sent between you will no longer carry mod files directly. Pairing again needs a new code."
 msgstr "在你们之间发送的配置将不再直接携带模组文件。重新配对需要新的代码。"
 
-#: src/share/MethodPanes.tsx
-msgid "Saved to {path}"
-msgstr "已保存到 {path}"
-
 #: src/games/GameRowMenu.tsx
 msgid "Unhide"
 msgstr "取消隐藏"
@@ -5862,7 +5837,7 @@ msgstr "开发"
 msgid "Sign in to {source} in Settings before downloading from a link."
 msgstr "从链接下载前，请先在设置中登录 {source}。"
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Show mods"
 msgstr "显示模组"
 
@@ -5882,9 +5857,13 @@ msgstr "{name} 正在运行，但 {loaderName} 尚未启动"
 msgid "Sort: most forks"
 msgstr "排序：分支最多"
 
-#: src/share/MethodPanes.tsx
-msgid "A .mortar file suits a profile this size better, and carries your mod settings too."
-msgstr "对于这种大小的配置，.mortar 文件更合适，并且还会携带你的模组设置。"
+#: src/share/useLeftOutTitle.ts
+msgid "Set the page to include them"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Disabled mods"
+msgstr ""
 
 #: src/queue/RetryAllButton.tsx
 msgid "{count, plural, one {Retried # download} other {Retried # downloads}}"
@@ -5899,6 +5878,7 @@ msgid "Sell it"
 msgstr "出售它"
 
 #: src/share/ImportInput.tsx
+#: src/share/MorePage.tsx
 msgid "Preview"
 msgstr "预览"
 
@@ -5952,10 +5932,6 @@ msgstr "备份"
 msgid "Switch game: {game}"
 msgstr "切换游戏：{game}"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include notes"
-msgstr "包含备注"
-
 #: src/saves/lackChips.tsx
 msgid "Add all {count}"
 msgstr "全部添加 {count} 个"
@@ -6008,10 +5984,6 @@ msgstr "最近更改"
 #: src/queue/QueueSheet.tsx
 msgid "Close downloads"
 msgstr "关闭下载"
-
-#: src/share/DestinationGrid.tsx
-msgid "A collection draft"
-msgstr "一个合集草稿"
 
 #: src/launch/PrePlayDialog.tsx
 msgid "{save} was last played with {profile}"
@@ -6068,10 +6040,6 @@ msgstr "安装选项"
 #: src/shell/TitleBar.tsx
 msgid "Maximise"
 msgstr "最大化"
-
-#: src/share/IncludeOptions.tsx
-msgid "A link has no room for it. Use a file or a nearby computer."
-msgstr "链接放不下它。请使用文件或附近的电脑。"
 
 #: src/share/ImportPreview.tsx
 msgid "Left out: these files come with the code rather than from a mod site. Tick the box only if you trust who sent it:"
@@ -6156,6 +6124,10 @@ msgstr "请让另一位 Mortar 用户开启附近分享。"
 msgid "Edits were restored"
 msgstr "编辑已恢复"
 
+#: src/share/MorePage.tsx
+msgid "{source} collection"
+msgstr ""
+
 #: src/toasts/EarlierChanges.tsx
 msgid "No changes yet"
 msgstr "尚无更改"
@@ -6204,7 +6176,7 @@ msgstr "删除此备份？"
 msgid "In {path}"
 msgstr "位于 {path}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/shell/saveDiagnostics.ts
 msgid "Show file"
 msgstr "显示文件"
@@ -6236,10 +6208,6 @@ msgstr "与 {name} 相同的模组"
 #: src/nxm/store.ts
 msgid "Mod link not used"
 msgstr "未使用模组链接"
-
-#: src/share/IncludeOptions.tsx
-msgid "Only a paired computer gets it."
-msgstr "只有已配对的电脑会收到。"
 
 #: src/launch/LaunchLayer.tsx
 msgid "{launcher} was not found"
@@ -6273,6 +6241,10 @@ msgstr "选择选项"
 #: src/launch/PlayControl.tsx
 msgid "Running {who}"
 msgstr "正在运行 {who}"
+
+#: src/lan/SendPanel.tsx
+msgid "gets {mods}"
+msgstr ""
 
 #: src/game/Sidebar.tsx
 msgid "Get mods"
@@ -6334,6 +6306,10 @@ msgstr "显示更改"
 #: src/tools/ToolsManageDialog.tsx
 msgid "Remove {name}?"
 msgstr "移除 {name}？"
+
+#: src/share/useLeftOutTitle.ts
+msgid "Only a paired computer gets them"
+msgstr ""
 
 #: src/develop/NewModDialog.tsx
 msgid "Mod"
@@ -6533,7 +6509,7 @@ msgstr "从浏览中隐藏"
 msgid "Launching {name}"
 msgstr "正在启动 {name}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Could not enable sharing nearby"
 msgstr "无法启用附近分享"
 
@@ -6606,10 +6582,6 @@ msgstr "请在“设置 › 账户”中登录此站点。"
 #: src/firstrun/GameSetup.tsx
 msgid "First profile"
 msgstr "第一个配置"
-
-#: src/share/Included.tsx
-msgid "{shared} of {total} mods"
-msgstr "{shared}/{total} 个模组"
 
 #: src/develop/SiteIds.tsx
 msgid "{source} project id"
@@ -6711,10 +6683,6 @@ msgstr "没有可添加的压缩包"
 msgid "Short link copied"
 msgstr "短链接已复制"
 
-#: src/lan/SendPanel.tsx
-msgid "Pair the two computers to send whole files instead. Pairing takes a one-time code shown here and typed on {name}."
-msgstr "配对两台电脑即可改为发送完整文件。配对需要一个一次性代码，在此处显示并在 {name} 上输入。"
-
 #: src/queue/everywhereFailed.ts
 msgid "needs install choices"
 msgstr "需要安装选项"
@@ -6750,6 +6718,10 @@ msgstr "{name} 的更新未完成"
 #: src/games/LetterRail.tsx
 msgid "Jump to a letter"
 msgstr "跳转到字母"
+
+#: src/share/SendPages.tsx
+msgid "{shared} of {total} mods included"
+msgstr ""
 
 #: src/browse/BrowseFilters.tsx
 msgid "Sort: newest"
@@ -6793,17 +6765,13 @@ msgstr "模组详情"
 msgid "Resume"
 msgstr "继续"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Share as {manager} code?"
 msgstr "以 {manager} 代码分享？"
 
 #: src/i18n/reasonText.ts
 msgid "No command set"
 msgstr "未设置命令"
-
-#: src/share/Included.tsx
-msgid "Its source is not known."
-msgstr "未知其来源。"
 
 #: src/install/MissingDepsDialog.tsx
 msgid "{name} needs {names}"
@@ -6873,11 +6841,15 @@ msgstr "更改文件夹…"
 msgid "Needs a {source} key, or the file from its page"
 msgstr "需要 {source} 密钥，或从其页面获取文件"
 
+#: src/share/ChoosePages.tsx
+msgid "Files and paired computers only"
+msgstr ""
+
 #: src/queue/store.ts
 msgid "{count, plural, one {# download failed} other {# downloads failed}}"
 msgstr "{count, plural, one {# 个下载失败} other {# 个下载失败}}"
 
-#: src/share/MethodPanes.tsx
+#: src/share/SendPages.tsx
 msgid "{count, plural, one {# settings file was} other {# settings files were}} left out (too large or an unusual name):"
 msgstr "{count, plural, one {# 个设置文件被} other {# 个设置文件被}}排除（过大或名称异常）："
 
@@ -6902,6 +6874,10 @@ msgstr "代码（C# 项目）"
 msgid "Manage templates…"
 msgstr "管理模板…"
 
+#: src/share/SendPages.tsx
+msgid "Save a file instead"
+msgstr ""
+
 #: src/install/RemapDialog.tsx
 msgid "Expand {name}"
 msgstr "展开 {name}"
@@ -6913,10 +6889,6 @@ msgstr "在 {source} 上打开 {name}"
 #: src/queue/store.ts
 msgid "Not enough disk space"
 msgstr "磁盘空间不足"
-
-#: src/share/MethodPanes.tsx
-msgid "Export as {source} collection draft…"
-msgstr "导出为 {source} 合集草稿…"
 
 #: src/develop/GameCodeDialog.tsx
 msgid "Type two letters or more"
@@ -7024,10 +6996,6 @@ msgstr "Mortar 会将该文件关联到该页面，因此模组页面链接和�
 msgid "Into a deleted profile"
 msgstr "放入已删除的配置"
 
-#: src/lan/SendPanel.tsx
-msgid "Looking for Mortar users…"
-msgstr "正在查找 Mortar 用户…"
-
 #: src/game/ProfileMenuItems.tsx
 msgid "Could not add it to {launcher}"
 msgstr "无法将其添加到 {launcher}"
@@ -7043,6 +7011,10 @@ msgstr "无法生成链接"
 #: src/saves/SaveRow.tsx
 msgid "New profile from this save"
 msgstr "从此存档新建配置"
+
+#: src/share/ChoosePages.tsx
+msgid "Every mod can go."
+msgstr ""
 
 #: src/game/NewProfileDialog.tsx
 msgid "Empty profile"
@@ -7098,6 +7070,10 @@ msgstr "所有存档（{total}）"
 msgid "Download progress"
 msgstr "下载进度"
 
+#: src/share/SendPages.tsx
+msgid "Paste it in a chat"
+msgstr ""
+
 #: src/develop/EditProjectDialog.tsx
 #: src/develop/NewModDialog.tsx
 msgid "Mod name"
@@ -7106,6 +7082,10 @@ msgstr "模组名称"
 #: src/develop/CloneDialog.tsx
 msgid "Clone from {source}"
 msgstr "从 {source} 克隆"
+
+#: src/share/ShareDialog.tsx
+msgid "What to include"
+msgstr ""
 
 #: src/queue/QueueBody.tsx
 msgid "Updates, missing dependencies and links from mod sites land here."
@@ -7169,6 +7149,10 @@ msgstr "FOMOD 安装程序"
 msgid "Installing"
 msgstr "正在安装"
 
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is only on this computer} other {# are only on this computer}}"
+msgstr ""
+
 #: src/develop/ProjectMenu.tsx
 msgid "Its folder moves to the trash, where you can restore it, and the mod leaves the profile."
 msgstr "其文件夹将移至回收站（可从中恢复），该模组会从配置中移除。"
@@ -7200,10 +7184,6 @@ msgstr "仍在加载 {mod}（{loaded}/{total}）"
 #: src/saves/SavesTab.tsx
 msgid "Play this profile and save a game. Each save shows here, with its backups."
 msgstr "使用此配置游玩并保存游戏。每个存档都会连同其备份显示在这里。"
-
-#: src/share/Included.tsx
-msgid "install reasons"
-msgstr "安装原因"
 
 #: src/develop/CloneDialog.tsx
 msgid "Name the repository as owner/name or its github.com address."
@@ -7264,10 +7244,6 @@ msgstr "登录以下载"
 #: src/loader/Banner.tsx
 msgid "Installing {installing}…"
 msgstr "正在安装 {installing}…"
-
-#: src/share/MethodPanes.tsx
-msgid "Saves this profile as a collection draft to finish and upload on {source}."
-msgstr "将此配置保存为合集草稿，以便在 {source} 上完成并上传。"
 
 #: src/toasts/report.ts
 msgid "That was made by a newer Mortar. Update Mortar to open it."
@@ -7374,10 +7350,6 @@ msgstr "检查此下载"
 msgid "Open a group's menu on the Mods tab and choose Save to library."
 msgstr "在“模组”标签页打开分组的菜单，然后选择“保存到库”。"
 
-#: src/share/ShareFooter.tsx
-msgid "Save…"
-msgstr "保存…"
-
 #: src/game/homeView.ts
 msgid "Fall"
 msgstr "秋季"
@@ -7385,6 +7357,10 @@ msgstr "秋季"
 #: src/browse/BrowseBody.tsx
 msgid "Try fewer words, or the mod's exact name."
 msgstr "请尝试更少的字词，或模组的准确名称。"
+
+#: src/share/useLeftOutTitle.ts
+msgid "Enable Disabled mods to include them"
+msgstr ""
 
 #: src/share/ImportPreview.tsx
 msgid "Open post"
@@ -7402,7 +7378,7 @@ msgstr "获取 Mortar"
 msgid "{app} {launcher} cannot read Mortar's mods folder. Grant the sandbox access (Settings › {name}) or the game will not see this profile."
 msgstr "{app} {launcher} 无法读取 Mortar 的模组文件夹。请授予沙盒访问权限（设置 › {name}），否则游戏将看不到此配置。"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A code anyone can enter; uploads the profile"
 msgstr "任何人都可输入的代码；会上传该配置"
 
@@ -7432,7 +7408,7 @@ msgid "Reading your saves…"
 msgstr "正在读取你的存档…"
 
 #: src/browse/BrowseMenu.tsx
-#: src/share/ShareFooter.tsx
+#: src/share/SendPages.tsx
 msgid "Copy link"
 msgstr "复制链接"
 
@@ -7443,6 +7419,10 @@ msgstr "第 {year} 年 {season} {day}"
 #: src/browse/stats.ts
 msgid "{count, plural, one {# endorsement} other {# endorsements}}"
 msgstr "{count, plural, one {# 个认可} other {# 个认可}}"
+
+#: src/share/SendPages.tsx
+msgid "Looking up missing mods…"
+msgstr ""
 
 #: src/games/AddGameDialog.tsx
 msgid "The game's name in its {source} address (thunderstore.io/c/…). Mortar gets {loader} and the game's mods from it. Choose the game's shipping program, in Binaries/Win64."
@@ -7596,10 +7576,6 @@ msgstr "正在启动模组"
 msgid "Backed up {name}"
 msgstr "已备份 {name}"
 
-#: src/share/MethodPanes.tsx
-msgid "This profile is too large for a link."
-msgstr "此配置太大，无法通过链接分享。"
-
 #: src/tools/ToolEditorDialog.tsx
 msgid "Leave empty to use the game folder. Same placeholders as arguments."
 msgstr "留空则使用游戏文件夹。占位符与参数相同。"
@@ -7624,10 +7600,6 @@ msgstr "无法添加快捷方式"
 #: src/share/ModpackDialog.tsx
 msgid "The version must look like 1.0.0."
 msgstr "版本格式必须类似 1.0.0。"
-
-#: src/share/Included.tsx
-msgid "groups"
-msgstr "分组"
 
 #: src/shell/AppMenu.tsx
 msgid "Quit Mortar"
@@ -7657,10 +7629,6 @@ msgstr "授予 {app} {launcher} 访问权限？"
 msgid "Missing required dependencies ({count})"
 msgstr "缺少必需的依赖项（{count}）"
 
-#: src/share/MethodPanes.tsx
-msgid "too long for one {app} message"
-msgstr "对于一条 {app} 消息来说过长"
-
 #: src/i18n/counts.ts
 msgid "{count, plural, one {# update} other {# updates}}"
 msgstr "{count, plural, one {# 项更新} other {# 项更新}}"
@@ -7682,11 +7650,6 @@ msgstr "{count, plural, one {# 项更新} other {# 项更新}}"
 #: src/updates/WhatsNewDialog.tsx
 msgid "Close"
 msgstr "关闭"
-
-#: src/share/DestinationPanel.tsx
-#: src/share/MethodPanes.tsx
-msgid "Link"
-msgstr "链接"
 
 #: src/groups/SavedGroupRow.tsx
 msgid "Show mods of {name}"
@@ -7728,10 +7691,6 @@ msgstr "不兼容：{list}"
 msgid "Needs a file from its {source} post"
 msgstr "需要从其 {source} 帖子获取文件"
 
-#: src/lan/SendPanel.tsx
-msgid "Send links only"
-msgstr "仅发送链接"
-
 #: src/groups/dialogs.tsx
 msgid "Add a saved group to {profile}"
 msgstr "将已保存的分组添加到 {profile}"
@@ -7757,7 +7716,7 @@ msgstr "排除"
 msgid "No saves yet"
 msgstr "尚无存档"
 
-#: src/share/ShareFooter.tsx
+#: src/share/MorePage.tsx
 msgid "Copy as a message"
 msgstr "复制为消息"
 
@@ -7789,7 +7748,7 @@ msgstr "无法加载分类：{why}"
 msgid "Caused by {name}"
 msgstr "由 {name} 导致"
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Other Mortar users on your network can find this computer and send you profiles. Turn it off again in Settings › General."
 msgstr "你网络中的其他 Mortar 用户可以找到此电脑并向你发送配置。可在“设置 › 常规”中再次关闭。"
 
@@ -7834,7 +7793,7 @@ msgstr "已保存的分组已删除"
 msgid "{count, plural, one {# profile from another mod manager is} other {# profiles from other mod managers are}} on this computer."
 msgstr "{count, plural, one {# 个来自其他模组管理器的配置} other {# 个来自其他模组管理器的配置}}在此电脑上。"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid ".r2z file"
 msgstr ".r2z 文件"
 
@@ -7916,9 +7875,9 @@ msgstr "请先选择压缩包。"
 msgid "Could not remove the game"
 msgstr "无法移除游戏"
 
-#: src/share/DestinationGrid.tsx
-msgid "A link or .mortar file"
-msgstr "链接或 .mortar 文件"
+#: src/lan/SendPanel.tsx
+msgid "gets {mods} as links"
+msgstr ""
 
 #: src/shell/AppMenu.tsx
 msgid "Mortar settings"

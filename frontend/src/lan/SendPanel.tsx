@@ -1,30 +1,18 @@
 import { useLingui } from '@lingui/react/macro'
-import {
-  Box,
-  Button,
-  CircularProgress,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Box, Button, CircularProgress, TextField, Typography } from '@mui/material'
 import { Events } from '@wailsio/runtime'
-import { Inbox, RefreshCw } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Inbox, Monitor } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Peer } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import { Peers, Send } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
-import { sourceLabel } from '../brand/sources/sourceLabel.ts'
 import { buildProfileProjects } from '../develop/builds.ts'
-import { lowerFirst } from '../i18n/lowerFirst.ts'
+import { modsLabel } from '../i18n/counts.ts'
 import { getProfile } from '../profiles/store.ts'
 import { useSettings } from '../settings/store.ts'
-import { includeAvailability } from '../share/methods.ts'
+import { ShareItem, SharePage, ShareRows } from '../share/ShareRow.tsx'
 import { type ShareInclude, toShareInclude } from '../share/shareDefaults.ts'
+import { DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { EmptyState } from '../shell/EmptyState.tsx'
-import { TipIconButton } from '../shell/TipIconButton.tsx'
 import { space } from '../theme/density.ts'
 import { errorKind } from '../toasts/errorKind.ts'
 import { toastError } from '../toasts/report.ts'
@@ -33,6 +21,8 @@ import { askPair } from './match.ts'
 import { ShowCodeDialog } from './PairedComputers.tsx'
 import { peerSecondary } from './peerSecondary.ts'
 
+const ICON = 24
+
 // Under the service's 6 s peer lifetime, so a computer that leaves drops off within one look, and well inside its 30 s
 // browse interest, which each look renews.
 const refreshInterval = 5000
@@ -40,19 +30,7 @@ const refreshInterval = 5000
 // One empty list, so a computer with no saved addresses selects the same array each time.
 const NO_ADDRESSES: string[] = []
 
-function sendPeerView(
-  looked: boolean,
-  refreshing: boolean,
-  peerCount: number,
-): 'empty' | 'looking' | 'list' {
-  if (peerCount === 0 && looked && !refreshing) {
-    return 'empty'
-  }
-  if (peerCount === 0 && !looked) {
-    return 'looking'
-  }
-  return 'list'
-}
+type OnSent = (to: { name: string; paired: boolean }) => void
 
 type SendTarget = {
   id: string
@@ -60,128 +38,40 @@ type SendTarget = {
   paired?: boolean
 }
 
-// Room the row's text leaves for the Pair button, which sits over the row's right edge.
-const PAIR_RESERVE = 10
-
-type PeerRowProps = {
-  peer: Peer
-  sharedName: boolean
-  disabled: boolean
-  sending: boolean
-  onSend: () => void
-  onPair: () => void
-}
-
-function PeerRow({ peer, sharedName, disabled, sending, onSend, onPair }: PeerRowProps) {
-  const { t } = useLingui()
-  return (
-    <ListItem
-      disablePadding={true}
-      secondaryAction={
-        peer.paired ? undefined : (
-          <Button size="small" variant="text" onClick={onPair}>
-            {t`Pair`}
-          </Button>
-        )
-      }
-    >
-      <ListItemButton
-        disabled={disabled}
-        onClick={onSend}
-        sx={peer.paired ? undefined : { pr: PAIR_RESERVE }}
-      >
-        <ListItemText
-          primary={peer.name}
-          secondary={peerSecondary(
-            peer,
-            sharedName,
-            [t`Paired`, lowerFirst(t`Whole files`)].join(' · '),
-            [t`Not paired`, lowerFirst(t`Only links`)].join(' · '),
-          )}
-        />
-        {sending ? <CircularProgress size={18} /> : null}
-      </ListItemButton>
-    </ListItem>
-  )
-}
-
-function LinksOnlyView({
-  name,
-  include,
-  busy,
-  onBack,
-  onPair,
-  onSend,
-}: {
-  name: string
-  include: ShareInclude
-  busy: boolean
-  onBack: () => void
-  onPair: () => void
-  onSend: () => void
-}) {
-  const { t } = useLingui()
-  const heldBack = includeAvailability('unpaired').configFiles !== null && include.configFiles
-  return (
-    <>
-      <Typography sx={{ fontWeight: 600 }}>{t`Send only links to ${name}?`}</Typography>
-      <Box>
-        <Stack spacing={1.5}>
-          <Typography variant="body2">
-            {t`${name} is not paired with this computer, so Mortar sends the list of mods, not their files. ${name} will download each mod from its site, one click per mod on a free ${{ source: sourceLabel('nexus') }} account.`}
-          </Typography>
-          {heldBack ? (
-            <Typography variant="body2">
-              {t`Config files stay here: only a paired computer gets them. Everything else you ticked is sent.`}
-            </Typography>
-          ) : null}
-          <Typography variant="body2">
-            {t`Pair the two computers to send whole files instead. Pairing takes a one-time code shown here and typed on ${name}.`}
-          </Typography>
-        </Stack>
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: space.gap }}>
-        <Button onClick={onBack}>{t`Back`}</Button>
-        <Button variant="outlined" onClick={onPair}>{t`Pair`}</Button>
-        <Button variant="contained" disabled={busy} onClick={onSend}>
-          {t`Send links only`}
-        </Button>
-      </Box>
-    </>
-  )
-}
-
-function AddressRows({
-  addresses,
+function AddressForm({
   disabled,
-  onPick,
   onSend,
 }: {
-  addresses: string[]
   disabled: boolean
-  onPick: () => void
   onSend: (address: string) => void
 }) {
   const { t } = useLingui()
+  const [address, setAddress] = useState('')
   return (
-    <>
-      <ListItem disablePadding={true}>
-        <ListItemButton disabled={disabled} onClick={onPick}>
-          <ListItemText primary={t`Send to an address…`} />
-        </ListItemButton>
-      </ListItem>
-      {addresses.map((address) => (
-        <ListItem key={address} disablePadding={true}>
-          <ListItemButton disabled={disabled} onClick={() => onSend(address)}>
-            <ListItemText primary={address} secondary={t`Recent address`} />
-          </ListItemButton>
-        </ListItem>
-      ))}
-    </>
+    <Box
+      component="form"
+      sx={{ display: 'flex', gap: space.gap }}
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSend(address.trim())
+      }}
+    >
+      <TextField
+        autoFocus={true}
+        fullWidth={true}
+        size="small"
+        label={t`Host:port`}
+        value={address}
+        onChange={(event) => setAddress(event.target.value)}
+      />
+      <Button type="submit" variant="contained" disabled={disabled || address.trim() === ''}>
+        {t`Send`}
+      </Button>
+    </Box>
   )
 }
 
-function useSend(game: string, profileId: string, include: ShareInclude, onSent: () => void) {
+function useSend(game: string, profileId: string, include: ShareInclude, onSent: OnSent) {
   const { t } = useLingui()
   const [sending, setSending] = useState<string | null>(null)
   const send = (target: SendTarget) => {
@@ -206,7 +96,7 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
             ? t`Sent ${{ profile: profileName }} to ${{ name: target.name }}; they will copy the files from you`
             : t`Sent to ${{ name: target.name }}`,
         })
-        onSent()
+        onSent({ name: target.name, paired: target.paired === true })
       })
       .catch((error: unknown) => {
         // Busy here is the other Mortar turning away a second share that came within seconds of the last.
@@ -226,197 +116,173 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
   return { sending, send }
 }
 
-// The computers sharing nearby: one look now with the spinner, then a quiet look on a timer.
+// The computers sharing nearby: one look now, then another on a timer.
 function usePeerLook() {
   const { t } = useLingui()
   const [peers, setPeers] = useState<Peer[]>([])
-  const [refreshing, setRefreshing] = useState(false)
   const [looked, setLooked] = useState(false)
   const lookedOnce = useRef<boolean>(false)
   const lastPeers = useRef('[]')
-  // A look the reader asked for shows the spinner; the timer's quiet looks change nothing unless the peers did.
-  const look = useCallback(
-    (shown: boolean) => {
-      if (shown) {
-        setRefreshing(true)
-      }
-      Peers()
-        .then((next) => {
-          // An unchanged answer sets nothing: even an updater that keeps the old list commits a render.
-          const seen = JSON.stringify(next ?? [])
-          if (seen !== lastPeers.current) {
-            lastPeers.current = seen
-            setPeers(next ?? [])
-          }
-        })
-        .catch((error: unknown) => {
-          toastError(t`Could not find Mortar users`, error)
-        })
-        .finally(() => {
-          if (shown) {
-            setRefreshing(false)
-          }
-          // Set once: a repeated set still commits a render that changes nothing.
-          if (!lookedOnce.current) {
-            lookedOnce.current = true
-            setLooked(true)
-          }
-        })
-    },
-    [t],
-  )
-  const refresh = useCallback(() => look(true), [look])
-
+  const look = useCallback(() => {
+    Peers()
+      .then((next) => {
+        // An unchanged answer sets nothing: even an updater that keeps the old list commits a render.
+        const seen = JSON.stringify(next ?? [])
+        if (seen !== lastPeers.current) {
+          lastPeers.current = seen
+          setPeers(next ?? [])
+        }
+      })
+      .catch((error: unknown) => {
+        toastError(t`Could not find Mortar users`, error)
+      })
+      .finally(() => {
+        // Set once: a repeated set still commits a render that changes nothing.
+        if (!lookedOnce.current) {
+          lookedOnce.current = true
+          setLooked(true)
+        }
+      })
+  }, [t])
   useEffect(() => {
-    look(true)
-    const timer = globalThis.setInterval(() => look(false), refreshInterval)
+    look()
+    const timer = globalThis.setInterval(look, refreshInterval)
     return () => globalThis.clearInterval(timer)
   }, [look])
-  return { peers, refreshing, looked, refresh }
+  return { peers, looked, look }
 }
 
-// Peer list, links-only confirmation, pairing and send-to-an-address for one profile, shown inside the Share dialog.
+// The computers a profile can go to, with pairing and sending to an address, as a page of the Share dialog.
 export function SendPanel({
   game,
   profileId,
   include,
+  mods,
+  pairedMods,
   onSent,
 }: {
   game: string
   profileId: string
   include: ShareInclude
-  onSent: () => void
+  // How many mods a computer gets as links, and how many a paired one gets as files.
+  mods: number
+  pairedMods: number
+  onSent: OnSent
 }) {
   const { t } = useLingui()
-  const { peers, refreshing, looked, refresh } = usePeerLook()
+  const { peers, looked, look } = usePeerLook()
   const { sending, send } = useSend(game, profileId, include, onSent)
-  const [manual, setManual] = useState('')
-  const [addressPicker, setAddressPicker] = useState(false)
+  const [typing, setTyping] = useState(false)
   const [pairing, setPairing] = useState(false)
-  const [linksOnly, setLinksOnly] = useState<Peer | null>(null)
   const addresses = useSettings((state) => state.lanAddresses ?? NO_ADDRESSES)
-  // The list gets a send that stays the same and calls the latest, so a refresh spinning leaves the list alone.
-  const latestSend = useRef(send)
-  latestSend.current = send
-  const sendTo = useCallback((target: SendTarget) => latestSend.current(target), [])
+  const busy = sending !== null
 
   useEffect(
     () =>
       Events.On('lan:paired', () => {
         setPairing(false)
-        setLinksOnly(null)
-        refresh()
+        look()
       }),
-    [refresh],
+    [look],
   )
 
-  const pairWith = useCallback(
-    (peer: Peer) => {
-      askPair(peer.id).catch((error: unknown) => {
-        // An older Mortar pairs only by code.
-        if (errorKind(error) === 'outdated') {
-          setPairing(true)
-        } else {
-          toastError(t`Could not pair`, error)
-        }
-      })
-    },
-    [t],
+  const pairWith = (peer: Peer) => {
+    askPair(peer.id).catch((error: unknown) => {
+      // An older Mortar pairs only by code.
+      if (errorKind(error) === 'outdated') {
+        setPairing(true)
+      } else {
+        toastError(t`Could not pair`, error)
+      }
+    })
+  }
+  const names = peers.map((peer) => peer.name)
+  const whole = [t`Paired`, t`gets ${{ mods: modsLabel(pairedMods) }}`].join(' · ')
+  const links = [t`Not paired`, t`gets ${{ mods: modsLabel(mods) }} as links`].join(' · ')
+  const sendButton = (target: SendTarget) => (
+    <Button
+      variant={target.paired ? 'contained' : 'outlined'}
+      color={target.paired ? 'primary' : 'inherit'}
+      disabled={busy || (!target.paired && mods === 0)}
+      startIcon={sending === target.id ? <CircularProgress size={16} /> : undefined}
+      onClick={() => send(target)}
+      sx={{ flexShrink: 0 }}
+    >
+      {target.paired ? t`Send` : t`Send links`}
+    </Button>
   )
-
-  const view = sendPeerView(looked, refreshing, peers.length)
-  const list = useMemo(() => {
-    const sharedNames = new Set(
-      peers.map((peer) => peer.name).filter((name, index, all) => all.indexOf(name) !== index),
-    )
-    return (
-      <Box>
-        {view === 'empty' ? (
-          <EmptyState
-            compact={true}
-            icon={<Inbox size={28} />}
-            title={t`No Mortar users found nearby`}
-          >{t`Ask another Mortar user to open sharing nearby.`}</EmptyState>
-        ) : (
-          <List disablePadding={true}>
-            {view === 'looking' ? (
-              <ListItem>
-                <ListItemText primary={t`Looking for Mortar users…`} />
-              </ListItem>
-            ) : null}
-            {peers.map((peer) => (
-              <PeerRow
-                key={peer.id}
-                peer={peer}
-                sharedName={sharedNames.has(peer.name)}
-                disabled={sending !== null}
-                sending={sending === peer.id}
-                onSend={() => (peer.paired ? sendTo(peer) : setLinksOnly(peer))}
-                onPair={() => pairWith(peer)}
-              />
-            ))}
-            <AddressRows
-              addresses={addresses}
-              disabled={sending !== null}
-              onPick={() => setAddressPicker((current) => !current)}
-              onSend={(address) => sendTo({ id: address, name: address })}
-            />
-          </List>
-        )}
-        {addressPicker ? (
-          <Box sx={{ display: 'flex', gap: space.gap, mt: space.gap }}>
-            <TextField
-              autoFocus={true}
-              fullWidth={true}
-              size="small"
-              label={t`Host:port`}
-              value={manual}
-              onChange={(event) => setManual(event.target.value)}
-            />
-            <Button
-              variant="contained"
-              disabled={sending !== null || manual.trim() === ''}
-              onClick={() => sendTo({ id: manual.trim(), name: manual.trim() })}
-            >
-              {t`Send`}
-            </Button>
-          </Box>
-        ) : null}
-      </Box>
-    )
-  }, [view, peers, sending, addresses, addressPicker, manual, sendTo, pairWith, t])
-  const pairDialog = useMemo(
-    () => <ShowCodeDialog open={pairing} onClose={() => setPairing(false)} />,
-    [pairing],
-  )
-
+  const toAddress = (address: string) => send({ id: address, name: address })
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: space.gap }}>
-      {linksOnly ? (
-        <LinksOnlyView
-          name={linksOnly.name}
-          include={include}
-          busy={sending !== null}
-          onBack={() => setLinksOnly(null)}
-          onPair={() => pairWith(linksOnly)}
-          onSend={() => {
-            const target = linksOnly
-            setLinksOnly(null)
-            send(target)
-          }}
-        />
-      ) : (
-        <>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Typography sx={{ fontWeight: 600 }}>{t`Send to`}</Typography>
-            <TipIconButton label={t`Refresh`} onClick={refresh} disabled={refreshing}>
-              {refreshing ? <CircularProgress size={18} /> : <RefreshCw size={18} />}
-            </TipIconButton>
-          </Box>
-          {list}
-        </>
-      )}
-      {pairDialog}
-    </Box>
+    <SharePage
+      footer={
+        <DialogFooter
+          aside={
+            <Typography component="span" sx={{ fontSize: 'medium.fontSize' }}>
+              {t`Looking for computers…`}
+            </Typography>
+          }
+        >
+          <Button variant="outlined" color="inherit" onClick={() => setTyping(!typing)}>
+            {t`Use an address…`}
+          </Button>
+        </DialogFooter>
+      }
+    >
+      {typing ? <AddressForm disabled={busy} onSend={toAddress} /> : null}
+      {looked && peers.length === 0 ? (
+        <EmptyState
+          compact={true}
+          icon={<Inbox size={28} />}
+          title={t`No Mortar users found nearby`}
+        >{t`Ask another Mortar user to open sharing nearby.`}</EmptyState>
+      ) : null}
+      {peers.length + addresses.length > 0 ? (
+        <ShareRows label={t`Send to a computer`}>
+          {peers.map((peer) => (
+            <ShareItem
+              key={peer.id}
+              icon={<Monitor size={ICON} />}
+              title={peer.name}
+              hint={peerSecondary(
+                peer,
+                names.filter((name) => name === peer.name).length > 1,
+                whole,
+                links,
+              )}
+            >
+              {sendButton(peer)}
+              {peer.paired ? null : (
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  disabled={busy}
+                  onClick={() => pairWith(peer)}
+                >
+                  {t`Pair`}
+                </Button>
+              )}
+            </ShareItem>
+          ))}
+          {addresses.map((address) => (
+            <ShareItem
+              key={address}
+              icon={<Monitor size={ICON} />}
+              title={address}
+              hint={t`Recent address`}
+            >
+              <Button
+                variant="outlined"
+                color="inherit"
+                disabled={busy}
+                onClick={() => toAddress(address)}
+              >
+                {t`Send`}
+              </Button>
+            </ShareItem>
+          ))}
+        </ShareRows>
+      ) : null}
+      <ShowCodeDialog open={pairing} onClose={() => setPairing(false)} />
+    </SharePage>
   )
 }

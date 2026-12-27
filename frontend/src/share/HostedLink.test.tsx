@@ -25,6 +25,7 @@ function info(hosted: ShownInfo['hosted'] = null): ShownInfo {
     limit: 2000,
     count: 1,
     mods: 1,
+    paired: 1,
     tooLarge: false,
     groups: [],
     leftOut: [],

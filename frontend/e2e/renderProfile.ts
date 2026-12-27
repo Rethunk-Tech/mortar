@@ -245,7 +245,7 @@ export async function returnToMainGame(
 }
 
 /**
- * Visits a game whose share menu offers Thunderstore when the open game's lacks it. `from` hands the run's game back,
+ * Visits a game whose Share offers Thunderstore under More ways to share when the open game's lacks it. `from` hands the run's game back,
  * so the cases after keep the profile the run measures.
  */
 export function thunderstoreVisit(
@@ -263,7 +263,7 @@ export function thunderstoreVisit(
       await page.share(p)
       // The menu mounts after the click, and a close that looks too early finds nothing to close.
       await p.getByRole('dialog').last().waitFor()
-      const offered = await p.getByRole('button', { name: /^Thunderstore/ }).isVisible()
+      const offered = await p.getByRole('button', { name: /^Thunderstore modpack/ }).isVisible()
       await page.close(p)
       if (!offered) {
         left = await currentGame(p)

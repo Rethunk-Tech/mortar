@@ -473,8 +473,8 @@ export function stubbedCases(kit: ReturnType<typeof dialogKit>): Case[] {
         undefined,
         async (p) => {
           await toThunderstore(p)
-          await share(p, /^Thunderstore/)
-          await inDialog(p, /^Modpack/)
+          await share(p, /^More ways to share/)
+          await inDialog(p, /^Thunderstore modpack/)
           await p.getByRole('button', { name: /^Upload to Thunderstore…/ }).waitFor()
         },
       ),

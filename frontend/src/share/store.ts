@@ -5,7 +5,6 @@ import type { LanOrigin } from '../lan/resume.ts'
 import { openSettings, useNav } from '../nav/store.ts'
 import { useNexus } from '../settings/nexus.ts'
 import { reportUnexpected } from '../toasts/report.ts'
-import type { Destination } from './methods.ts'
 import type { ModListFormat } from './modList.ts'
 
 let runs = 0
@@ -31,28 +30,24 @@ useNav.subscribe((state) => {
 export const useShareDialog = create<{
   profileId: string
   keys: string[]
-  // Where the dialog opens, instead of on the destination grid.
-  destination: Destination | null
   listFormat: ModListFormat
   // Mortar is looking up the pages of the mods the share leaves out.
   finding: boolean
-  open: (profileId: string, keys?: string[], destination?: Destination) => void
+  open: (profileId: string, keys?: string[]) => void
   close: () => void
   setListFormat: (listFormat: ModListFormat) => void
 }>((set) => ({
   profileId: '',
   keys: [],
-  destination: null,
   listFormat: 'markdown',
   finding: false,
-  open: (profileId, keys, destination) =>
-    set({ profileId, keys: keys ?? [], destination: destination ?? null }),
-  close: () => set({ profileId: '', keys: [], destination: null }),
+  open: (profileId, keys) => set({ profileId, keys: keys ?? [] }),
+  close: () => set({ profileId: '', keys: [] }),
   setListFormat: (listFormat) => set({ listFormat }),
 }))
 
-export const openShare = (profileId: string, keys: string[] = [], destination?: Destination) =>
-  useShareDialog.getState().open(profileId, keys, destination)
+export const openShare = (profileId: string, keys: string[] = []) =>
+  useShareDialog.getState().open(profileId, keys)
 
 export type ImportOptions = {
   // The profile "Add to" would fill, when the import was opened from one.

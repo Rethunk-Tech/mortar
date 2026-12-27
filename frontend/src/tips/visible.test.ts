@@ -6,5 +6,5 @@ test('a tip shows until its id is in the seen list', () => {
   expect(tipVisible(null, 'console')).toBe(true)
   expect(tipVisible([], 'console')).toBe(true)
   expect(tipVisible(['mods'], 'mods')).toBe(false)
-  expect(tipVisible(['mods'], 'share')).toBe(true)
+  expect(tipVisible(['mods'], 'console')).toBe(true)
 })

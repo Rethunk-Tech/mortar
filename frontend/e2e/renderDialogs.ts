@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 import { openGameSelect, openSettings, sub } from './app.ts'
 import { detailsCases } from './detailsCases.ts'
 import { flatpakSdkCases } from './flatpakSdkCase.ts'
@@ -18,6 +18,7 @@ import { uploadDialogCases } from './uploadDialogCase.ts'
 const ADOPT_PARENT = '/var/tmp/render-adopt'
 // Binding method id of the devsvc Tools call the New mod dialog makes when it opens.
 const NEW_MOD_TOOLS = '"methodID":542138650'
+const LAN_PEERS = '"methodID":828396362'
 const WIZARD_BUDGET = { updates: 3000 }
 const TYPING_BUDGET = { updates: 2000 }
 
@@ -79,7 +80,7 @@ export function dialogKit(h: Helpers) {
     }
   }
   const { to: toThunderstore, from: fromThunderstore } = thunderstoreVisit(
-    { share: (p) => button(p, /^Share…/), close: closeAll, home: atHome },
+    { share: (p) => share(p, /^More ways to share/), close: closeAll, home: atHome },
     h.tabs,
   )
   const editProfile = (page: Page) => profileMenu(page, /^Edit profile…/)
@@ -129,8 +130,13 @@ export function dialogKit(h: Helpers) {
   }
   // The first look for computers takes about 2 s; the action ends when it does, so the idle watch is idle.
   const shareNearby = async (p: Page) => {
-    await share(p, /^Nearby computer/)
-    await p.getByRole('dialog').getByRole('button', { name: 'Refresh', disabled: false }).waitFor()
+    await share(p, /^Send to a computer/)
+    const dialogBox = p.getByRole('dialog')
+    await dialogBox
+      .getByText('No Mortar users found nearby')
+      .or(dialogBox.getByRole('button', { name: /^Send/ }))
+      .first()
+      .waitFor()
   }
   return {
     dialog,
@@ -155,26 +161,33 @@ export function dialogKit(h: Helpers) {
   }
 }
 
-// Share's destinations, each opened from Home.
+// One paired computer and one not, answering lan.Peers in place of the network.
+const PEERS = [
+  { id: '192.168.1.20:47200', name: 'Desktop', paired: true },
+  { id: '192.168.1.21:47200', name: 'Laptop', paired: false },
+]
+const foundPeers = (route: Route) =>
+  route.request().postData()?.includes(LAN_PEERS)
+    ? route.fulfill({ contentType: 'application/json', body: JSON.stringify(PEERS) })
+    : route.fallback()
+
+// Share's pages, each opened from Home.
 function shareCases(kit: ReturnType<typeof dialogKit>): Case[] {
   const { dialog, share, shareNearby, inDialog, atHome, toThunderstore, fromThunderstore } = kit
+  const more = async (p: Page, row: RegExp) => {
+    await share(p, /^More ways to share/)
+    await inDialog(p, row)
+  }
+  const choose = (p: Page) => share(p, /^Choose what/)
   return [
     dialog('share', (p) => share(p), undefined, atHome),
-    // A profile this size opens on File; the case picks Link to picture it.
+    dialog('share-linked', (p) => share(p, /^Copy link/), undefined, atHome),
+    dialog('share-choose', choose, undefined, atHome),
     dialog(
-      'share-mortar-link',
+      'share-included-mods',
       async (p) => {
-        await share(p, /^Mortar/)
-        await inDialog(p, /^Link$/)
-      },
-      undefined,
-      atHome,
-    ),
-    dialog(
-      'share-mortar-file',
-      async (p) => {
-        await share(p, /^Mortar/)
-        await inDialog(p, /^File$/)
+        await choose(p)
+        await inDialog(p, /^Show mods/)
       },
       undefined,
       atHome,
@@ -182,40 +195,49 @@ function shareCases(kit: ReturnType<typeof dialogKit>): Case[] {
     dialog(
       'share-left-out',
       async (p) => {
-        await share(p, /^Mortar/)
-        await inDialog(p, /^File$/)
-        await inDialog(p, /^Which\?$/)
+        await choose(p)
+        await inDialog(p, /only on this computer|a Nexus Mods page/)
       },
       undefined,
       atHome,
     ),
-    dialog('share-nexus', (p) => share(p, /^Nexus/), undefined, atHome),
-    {
-      ...dialog('share-thunderstore', (p) => share(p, /^Thunderstore/), undefined, toThunderstore),
-      teardown: fromThunderstore,
-    },
+    dialog('share-more', (p) => share(p, /^More ways to share/), undefined, atHome),
+    dialog('share-preview', (p) => more(p, /^Preview/), undefined, atHome),
     {
       ...dialog(
-        'share-modpack',
-        async (p) => {
-          await share(p, /^Thunderstore/)
-          await inDialog(p, /^Modpack/)
-        },
+        'share-more-thunderstore',
+        (p) => share(p, /^More ways to share/),
         undefined,
         toThunderstore,
       ),
       teardown: fromThunderstore,
     },
+    {
+      ...dialog('share-modpack', (p) => more(p, /modpack/), undefined, toThunderstore),
+      teardown: fromThunderstore,
+    },
     // It looks again every 5 s, so one look can land in the watch, and it may find a computer the first did not.
     dialog('share-nearby', shareNearby, { idleCalls: 4, idleUpdates: 100, idleCommits: 3 }, atHome),
-    dialog('share-mod-list', (p) => share(p, /^Mod list/), undefined, atHome),
+    {
+      ...dialog(
+        'share-nearby-computers',
+        shareNearby,
+        { idleCalls: 4, idleUpdates: 100, idleCommits: 3 },
+        async (p) => {
+          await p.route('**/wails/runtime', foundPeers)
+          await atHome(p)
+        },
+      ),
+      teardown: (p) => p.unroute('**/wails/runtime', foundPeers),
+    },
+    dialog('share-mod-list', (p) => more(p, /^Mod list/), undefined, atHome),
     ...['Plain text', 'Discord', 'Thunderstore'].map((format) => {
       const thunderstore = format === 'Thunderstore'
       return {
         ...dialog(
           `share-mod-list-${format.toLowerCase().replace(' ', '-')}`,
           async (p) => {
-            await share(p, /^Mod list/)
+            await more(p, /^Mod list/)
             await inDialog(p, new RegExp(`^${format}`))
           },
           undefined,

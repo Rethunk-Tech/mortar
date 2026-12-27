@@ -45,7 +45,7 @@ const OUTSIDE = new Set([
   'settings.ChooseGameFolder',
   'settings.OpenAppLog',
   'settings.OpenDataFolder',
-  'sharesvc.ShowExportedCollection',
+  'sharesvc.ShowExported',
   'source/itch.SignIn',
   'support.ShowDiagnostics',
   'tools.Launch',

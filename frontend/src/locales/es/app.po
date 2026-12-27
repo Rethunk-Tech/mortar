@@ -22,10 +22,6 @@ msgstr "Abrir carpeta del perfil"
 msgid "Possibly a re-upload of {reuploadOf}"
 msgstr "Posiblemente una copia de {reuploadOf}"
 
-#: src/share/IncludeOptions.tsx
-msgid "Include mod notes"
-msgstr "Incluir notas de mod"
-
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "Template"
 msgstr "Plantilla"
@@ -90,7 +86,7 @@ msgstr "Este archivo opcional reemplaza los archivos de {baseLabel}. Elige donde
 msgid "Could not read that file"
 msgstr "No se pudo leer ese archivo"
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "This uploads the profile to {source} and gives a public code."
 msgstr "Esto sube el perfil a {source} y da un codigo publico."
 
@@ -201,7 +197,7 @@ msgid "No notes for this release."
 msgstr "No notas para esta version."
 
 #: src/share/ListFormat.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/share/useShareBuild.ts
 msgid "Could not save the file"
 msgstr "No se pudo guardar el archivo"
@@ -300,11 +296,6 @@ msgstr "Se reconstruyo un mod de la tienda"
 msgid "Another mod manager"
 msgstr "Otro administrador de mods"
 
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
-msgid "Nearby computer"
-msgstr "Computadora cercana"
-
 #: src/lan/PairedComputers.tsx
 msgid "Or pick a computer nearby"
 msgstr ""
@@ -312,10 +303,6 @@ msgstr ""
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {downloading # mod} other {downloading # mods}}"
 msgstr ""
-
-#: src/share/MethodPanes.tsx
-msgid "Use a file"
-msgstr "Utiliza un archivo"
 
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Console"
@@ -329,6 +316,10 @@ msgstr "Desvincular {name}?"
 #: src/saves/SaveRow.tsx
 msgid "Deleted profile"
 msgstr "Perfil borrado"
+
+#: src/lan/SendPanel.tsx
+msgid "Looking for computers…"
+msgstr ""
 
 #: src/develop/AdoptDialog.tsx
 msgid "The name starts with a letter and holds only letters and digits."
@@ -362,7 +353,7 @@ msgstr "Configuracion"
 msgid "Not paired"
 msgstr "No vinculado"
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Enable and continue"
 msgstr "Activar y continuar"
 
@@ -379,8 +370,8 @@ msgid "Mortar has no layout for this mod, and Settings refuses mods like that."
 msgstr ""
 
 #: src/game/HomeNotes.tsx
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Notes"
 msgstr "Notas"
 
@@ -401,13 +392,13 @@ msgstr "Instalar faltante"
 msgid "Type or method, such as player update"
 msgstr "Tipo o metodo, asi como player update"
 
+#: src/share/SendPages.tsx
+msgid "No mods a link can name"
+msgstr ""
+
 #: src/nxm/ArrivalDialog.tsx
 msgid "You started this download on {source}. Choose the profile it goes into."
 msgstr "Empezaste esta descarga en {source}. Elige el perfil donde va en."
-
-#: src/share/MethodPanes.tsx
-msgid "Modpack"
-msgstr "Pack de mods"
 
 #: src/queue/QueueRows.tsx
 msgid "Move {name} up"
@@ -420,10 +411,6 @@ msgstr "No se pudo olvidar el token"
 #: src/develop/DevelopTab.tsx
 msgid "Clone from {source}…"
 msgstr "Clon de {source}…"
-
-#: src/share/DestinationGrid.tsx
-msgid "An {manager} code or modpack"
-msgstr ""
 
 #: src/tools/ToolsManageDialog.tsx
 msgid "Add tool…"
@@ -489,10 +476,6 @@ msgstr "Anfitrion {host}"
 msgid "A network request failed."
 msgstr "Un pedido de red fallo."
 
-#: src/share/Included.tsx
-msgid "looking for their pages…"
-msgstr ""
-
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
 msgstr ""
@@ -554,6 +537,12 @@ msgstr "Instalado por Mortar"
 msgid "Check mods and Mortar for updates"
 msgstr ""
 
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
+#: src/share/ShareDialog.tsx
+msgid "More ways to share"
+msgstr ""
+
 #: src/develop/UploadDialog.tsx
 msgid "Paste the token."
 msgstr "Pega el token."
@@ -584,12 +573,10 @@ msgid "Rename"
 msgstr "Renombrar"
 
 #: src/lan/SendPanel.tsx
-msgid "Only links"
-msgstr "Solo links"
-
-#: src/lan/SendPanel.tsx
-msgid "Send only links to {name}?"
-msgstr "Mandar solo links a {name}?"
+#: src/share/SendPages.tsx
+#: src/share/ShareDialog.tsx
+msgid "Send to a computer"
+msgstr ""
 
 #: src/groups/dialogs.tsx
 #: src/groups/SavedGroupsSection.tsx
@@ -693,7 +680,7 @@ msgstr ""
 msgid "Starting for debugging"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Could not export the collection draft"
 msgstr ""
 
@@ -709,7 +696,7 @@ msgstr ""
 msgid "Cancelling…"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
+#: src/share/MorePage.tsx
 msgid "Local archives cannot go here"
 msgstr ""
 
@@ -755,7 +742,7 @@ msgstr ""
 msgid "Show {name} in its profile"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Could not publish the code"
 msgstr ""
 
@@ -789,16 +776,16 @@ msgstr ""
 msgid "Mortar tidied up {count, plural, one {# thing} other {# things}}"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Choose what to include"
+msgstr ""
+
 #: src/launch/events.ts
 msgid "Set this {launcher} launch option so the mod loader starts on {os}"
 msgstr ""
 
 #: src/shell/FlatpakGrant.tsx
 msgid "Grant access…"
-msgstr ""
-
-#: src/lan/SendPanel.tsx
-msgid "Config files stay here: only a paired computer gets them. Everything else you ticked is sent."
 msgstr ""
 
 #: src/games/ProfileCards.tsx
@@ -919,10 +906,6 @@ msgstr ""
 msgid "Template name"
 msgstr "Nombre de la plantilla"
 
-#: src/share/MethodPanes.tsx
-msgid "Link length"
-msgstr ""
-
 #: src/firstrunTour/TourPopover.tsx
 msgid "See load errors, missing dependencies, and other issues before you play."
 msgstr "Lee errores de carga, dependencias faltantes, y otros problemas antes de jugar."
@@ -953,10 +936,6 @@ msgstr ""
 
 #: src/launch/StopDialog.tsx
 msgid "Stop game?"
-msgstr ""
-
-#: src/share/DestinationGrid.tsx
-msgid "No mods to share"
 msgstr ""
 
 #: src/launch/store.ts
@@ -1236,6 +1215,10 @@ msgstr ""
 msgid "These will be removed ({count})"
 msgstr ""
 
+#: src/lan/SendPanel.tsx
+msgid "Send links"
+msgstr ""
+
 #: src/develop/NewModDialog.tsx
 msgid "MIT (recommended)"
 msgstr ""
@@ -1359,10 +1342,6 @@ msgstr ""
 #: src/queue/store.ts
 #: src/saves/SaveGapLine.tsx
 msgid "Show"
-msgstr ""
-
-#: src/share/IncludeOptions.tsx
-msgid "Include libraries and supporting mods"
 msgstr ""
 
 #: src/browse/CardProgress.tsx
@@ -1518,13 +1497,7 @@ msgstr ""
 msgid "Upload to {source}"
 msgstr ""
 
-#: src/share/IncludeOptions.tsx
-msgid "Include problem choices"
-msgstr ""
-
 #: src/firstrun/GameSetup.tsx
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
 msgid "{source}"
 msgstr ""
 
@@ -1556,6 +1529,10 @@ msgstr ""
 msgid "Could not clone the project"
 msgstr ""
 
+#: src/share/MorePage.tsx
+msgid "The link with a short summary"
+msgstr ""
+
 #: src/commandPalette/CommandPalette.tsx
 msgid "Mods and profiles"
 msgstr ""
@@ -1566,6 +1543,10 @@ msgstr ""
 
 #: src/develop/ownParams.ts
 msgid "Who holds the copyright."
+msgstr ""
+
+#: src/share/SendPages.tsx
+msgid "This profile is too large for a link"
 msgstr ""
 
 #: src/sync/SyncOffers.tsx
@@ -1645,6 +1626,10 @@ msgstr ""
 msgid "a newer copy loaded instead: {version}"
 msgstr ""
 
+#: src/share/MorePage.tsx
+msgid "Saves a draft to finish and upload there"
+msgstr ""
+
 #: src/firstrun/FindStep.tsx
 #: src/share/ManagerPane.tsx
 msgid "{name} folder"
@@ -1654,7 +1639,7 @@ msgstr ""
 msgid "Copy the mods already in {game}'s Mods folder into a new profile. The game folder is not changed."
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Collection draft saved"
 msgstr ""
 
@@ -1709,6 +1694,10 @@ msgstr ""
 msgid "Combine it with closed code"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Save a file"
+msgstr ""
+
 #: src/browse/BrowseShow.tsx
 msgid "Off"
 msgstr ""
@@ -1745,8 +1734,8 @@ msgstr ""
 msgid "Switch to Mods"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
 #: src/share/ModpackDialog.tsx
+#: src/share/MorePage.tsx
 msgid "Left out: {names}"
 msgstr ""
 
@@ -1804,6 +1793,10 @@ msgstr ""
 msgid "A profile holds one set of mods for this game."
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Attach or upload it anywhere"
+msgstr ""
+
 #: src/browse/BrowseDetails.tsx
 msgid "Reading files…"
 msgstr ""
@@ -1838,6 +1831,10 @@ msgstr ""
 
 #: src/share/CompareSummary.tsx
 msgid "Different version"
+msgstr ""
+
+#: src/share/SendPages.tsx
+msgid "On your network"
 msgstr ""
 
 #: src/shell/AppMenu.tsx
@@ -1960,6 +1957,10 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "It downloads each mod from its own site."
+msgstr ""
+
 #: src/share/ListFormat.tsx
 msgid "Save to a file…"
 msgstr ""
@@ -2001,10 +2002,6 @@ msgstr ""
 msgid "Paste the team's service account token."
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Send to"
-msgstr ""
-
 #: src/shell/AppMenu.tsx
 msgid "Help"
 msgstr ""
@@ -2017,7 +2014,7 @@ msgstr ""
 msgid "Open Edit, Dependencies to review"
 msgstr ""
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Included"
 msgstr ""
 
@@ -2033,13 +2030,8 @@ msgstr ""
 msgid "Suggest a feature"
 msgstr ""
 
-#: src/share/ShareFooter.tsx
-msgid "Preview what they see"
-msgstr ""
-
 #: src/game/FarmMenuItem.tsx
 #: src/launch/SaveWarnDialog.tsx
-#: src/share/Included.tsx
 msgid "Disabled in this profile"
 msgstr ""
 
@@ -2082,10 +2074,6 @@ msgstr ""
 msgid "{count, plural, one {Loaded # mod} other {Loaded # mods}}"
 msgstr ""
 
-#: src/share/IncludeOptions.tsx
-msgid "Include FOMOD choices"
-msgstr ""
-
 #: src/fomod/Dialog.tsx
 msgid "This option cannot be used."
 msgstr ""
@@ -2102,16 +2090,12 @@ msgstr ""
 msgid "Search did not work"
 msgstr ""
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "FOMOD choices"
 msgstr ""
 
 #: src/share/ListFormat.tsx
 msgid "Copy message {count}"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "Its {source} file is not known. No file on its page has exactly the installed version."
 msgstr ""
 
 #: src/games/gameList.ts
@@ -2137,6 +2121,10 @@ msgstr ""
 
 #: src/downloads/autoInstall.ts
 msgid "{name} needs a choice to install; drop it on the window instead"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Libraries and supporting mods"
 msgstr ""
 
 #: src/i18n/reasonText.ts
@@ -2184,10 +2172,6 @@ msgstr ""
 msgid "Added {mods} to {profile}"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Whole files"
-msgstr ""
-
 #: src/launch/autoUpdate.ts
 msgid "Timed out waiting for mod updates"
 msgstr ""
@@ -2231,8 +2215,12 @@ msgstr ""
 msgid "Changelog"
 msgstr ""
 
-#: src/share/ShareDialog.tsx
+#: src/share/MorePage.tsx
 msgid "Try my Mortar profile \"{name}\" for {game} ({count, plural, one {# mod} other {# mods}}): {web}"
+msgstr ""
+
+#: src/share/MorePage.tsx
+msgid "{source} modpack"
 msgstr ""
 
 #: src/saves/BackupsDialog.tsx
@@ -2388,10 +2376,6 @@ msgstr ""
 msgid "Checking {owner} on {source}"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "Mod notes"
-msgstr ""
-
 #: src/develop/NewModDialog.tsx
 msgid "The {app} copy builds mods with Flathub's .NET SDK. Install it with this command, then restart Mortar:"
 msgstr ""
@@ -2404,6 +2388,7 @@ msgstr ""
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/HomeNotes.tsx
 #: src/queue/QueueHistory.tsx
+#: src/share/ChoosePages.tsx
 msgid "Done"
 msgstr ""
 
@@ -2459,7 +2444,7 @@ msgstr ""
 msgid "Imported {name}: {counts}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "{source} expects a 7z. Repack collection.zip as a 7z with 7-Zip before uploading."
 msgstr ""
 
@@ -2493,12 +2478,16 @@ msgstr ""
 msgid "Update {name} from {sender}"
 msgstr ""
 
+#: src/share/useLeftOutTitle.ts
+msgid "Develop added them, and they stay on this computer"
+msgstr ""
+
 #: src/queue/QueueBody.tsx
 msgid "Very large download"
 msgstr ""
 
 #: src/develop/CodeView.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr ""
 
@@ -2544,7 +2533,6 @@ msgstr ""
 msgid "Config files ({count} of {total})"
 msgstr ""
 
-#: src/share/IncludeOptions.tsx
 #: src/share/ModpackDialog.tsx
 msgid "Include disabled mods"
 msgstr ""
@@ -2569,8 +2557,6 @@ msgstr ""
 msgid "Emptied the crash log after it was reported"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
-#: src/share/ShareDialog.tsx
 #: src/shell/AppMenu.tsx
 msgid "Mortar"
 msgstr ""
@@ -2601,7 +2587,7 @@ msgid "None"
 msgstr ""
 
 #: src/browse/BrowseMenu.tsx
-#: src/share/ShareFooter.tsx
+#: src/share/SendPages.tsx
 msgid "Link copied"
 msgstr ""
 
@@ -2717,7 +2703,7 @@ msgstr ""
 msgid "Could not save that setting"
 msgstr ""
 
-#: src/share/DestinationPanel.tsx
+#: src/share/SendPages.tsx
 msgid "There are no mods to share."
 msgstr ""
 
@@ -2729,6 +2715,7 @@ msgstr ""
 msgid "Browse mods"
 msgstr ""
 
+#: src/share/SendPages.tsx
 #: src/share/useShareBuild.ts
 msgid "File saved"
 msgstr ""
@@ -2752,7 +2739,6 @@ msgstr ""
 
 #: src/install/UnknownLayoutDialog.tsx
 #: src/launch/PrePlayDialog.tsx
-#: src/share/Included.tsx
 msgid "and {count} more"
 msgstr ""
 
@@ -2927,10 +2913,6 @@ msgstr ""
 msgid "Could not pack the mod"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
-msgid "Send over your network"
-msgstr ""
-
 #: src/game/FarmMenuItem.tsx
 msgid "This profile matches {host}."
 msgstr ""
@@ -2992,10 +2974,6 @@ msgstr ""
 msgid "Broken for this version"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "Left to the other person's Mortar to bring, with the options above."
-msgstr ""
-
 #: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# dependency} other {# dependencies}}"
 msgstr ""
@@ -3011,10 +2989,6 @@ msgstr ""
 #: src/groups/ApplySavedGroupToProfile.tsx
 #: src/groups/dialogs.tsx
 msgid "Could not add the saved group"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "Added from an archive, so it only exists on this computer."
 msgstr ""
 
 #: src/share/HostedLink.tsx
@@ -3040,8 +3014,12 @@ msgstr ""
 msgid "Could not unpair"
 msgstr ""
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Set page…"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Not in a link"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -3091,6 +3069,11 @@ msgstr ""
 
 #: src/commandPalette/paletteLabels.ts
 msgid "Add from the downloads folder…"
+msgstr ""
+
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
+msgid "Sends whole profiles only"
 msgstr ""
 
 #: src/commandPalette/paletteLabels.ts
@@ -3163,14 +3146,6 @@ msgstr ""
 
 #: src/develop/ReleaseEverywhere.tsx
 msgid "Could not upload"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "{count, plural, one {# mod you added from an archive} other {# mods you added from archives}} cannot be linked"
-msgstr ""
-
-#: src/share/DestinationPanel.tsx
-msgid "A share link names this profile and where each mod comes from, not the files themselves."
 msgstr ""
 
 #: src/templates/TemplateDialogs.tsx
@@ -3312,7 +3287,11 @@ msgstr ""
 msgid "{source} mod {id}"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
+#: src/share/useLeftOutTitle.ts
+msgid "The other person's Mortar adds the ones it needs"
+msgstr ""
+
+#: src/share/SendPages.tsx
 msgid "Where to share"
 msgstr ""
 
@@ -3328,8 +3307,8 @@ msgstr ""
 msgid "This source has no categories to filter by"
 msgstr ""
 
-#: src/share/DestinationPanel.tsx
-msgid "How to send it"
+#: src/share/ChoosePages.tsx
+msgid "Left out"
 msgstr ""
 
 #: src/nxm/store.ts
@@ -3397,6 +3376,10 @@ msgstr ""
 msgid "Folder for your mod projects"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "It copies the mods from this computer, so keep Mortar open."
+msgstr ""
+
 #: src/queue/store.ts
 msgid "Allow it in your antivirus, then Retry."
 msgstr ""
@@ -3439,10 +3422,6 @@ msgstr ""
 msgid "Next frame"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "{count, plural, one {# more mod is left out} other {# more mods are left out}}"
-msgstr ""
-
 #: src/develop/EditProjectDialog.tsx
 msgid "Listing"
 msgstr ""
@@ -3478,6 +3457,10 @@ msgstr ""
 msgid "Could not remove the project"
 msgstr ""
 
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# has no known source} other {# have no known source}}"
+msgstr ""
+
 #: src/install/batchSummary.ts
 msgid "{count, plural, one {Added # mod to {name}} other {Added # mods to {name}}}"
 msgstr ""
@@ -3500,8 +3483,8 @@ msgstr ""
 msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr ""
 
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Config files"
 msgstr ""
 
@@ -3587,8 +3570,8 @@ msgstr ""
 msgid "Could not save the open profile"
 msgstr ""
 
+#: src/share/ChoosePages.tsx
 #: src/share/ImportProblems.tsx
-#: src/share/Included.tsx
 msgid "Problem choices"
 msgstr ""
 
@@ -3723,7 +3706,6 @@ msgstr ""
 
 #: src/firstrunTour/TourPopover.tsx
 #: src/fomod/Dialog.tsx
-#: src/lan/SendPanel.tsx
 #: src/shell/dialog/AppDialog.tsx
 #: src/shell/dialog/FormDialog.tsx
 msgid "Back"
@@ -3764,6 +3746,10 @@ msgstr ""
 #: src/install/UnknownLayoutDialog.tsx
 #: src/toasts/AvOverrideDialog.tsx
 msgid "Install {name} anyway?"
+msgstr ""
+
+#: src/lan/SendPanel.tsx
+msgid "Use an address…"
 msgstr ""
 
 #: src/game/BackupMenuItems.tsx
@@ -3838,10 +3824,6 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "pins"
-msgstr ""
-
 #: src/develop/AdoptDialog.tsx
 msgid "The name holds letters, digits, dots, dashes and underscores."
 msgstr ""
@@ -3852,10 +3834,6 @@ msgstr ""
 
 #: src/lan/IncomingPrompt.tsx
 msgid "Create a profile first."
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "Which?"
 msgstr ""
 
 #: src/share/ImportInput.tsx
@@ -3869,10 +3847,6 @@ msgstr ""
 #: src/firstrun/NexusStep.tsx
 #: src/shell/SignInPrompt.tsx
 msgid "Sign in to {source}"
-msgstr ""
-
-#: src/share/MethodPanes.tsx
-msgid "close to the {app} message limit"
 msgstr ""
 
 #: src/develop/LicenseChart.tsx
@@ -3911,7 +3885,6 @@ msgstr ""
 msgid "Could not check whether the game is running"
 msgstr ""
 
-#: src/share/DestinationPanel.tsx
 #: src/share/ImportDialog.tsx
 #: src/share/ImportSources.tsx
 msgid "File"
@@ -3986,7 +3959,11 @@ msgstr ""
 msgid "Choose icon"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is a test helper} other {# are test helpers}}"
+msgstr ""
+
+#: src/share/MorePage.tsx
 msgid "Text for {app} or a forum"
 msgstr ""
 
@@ -4045,6 +4022,10 @@ msgstr ""
 
 #: src/lan/SendPanel.tsx
 msgid "Send"
+msgstr ""
+
+#: src/share/SendPages.tsx
+msgid "Message, mod list and other sites"
 msgstr ""
 
 #: src/commandPalette/CommandPalette.tsx
@@ -4196,7 +4177,7 @@ msgstr ""
 msgid "New profile from file"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A file to send, with your config files"
 msgstr ""
 
@@ -4247,6 +4228,10 @@ msgstr ""
 
 #: src/queue/QueueBody.tsx
 msgid "Skip all"
+msgstr ""
+
+#: src/share/ShareDialog.tsx
+msgid "Included mods"
 msgstr ""
 
 #: src/queue/LargeDownloadDialog.tsx
@@ -4307,6 +4292,10 @@ msgstr ""
 msgid "Separated by commas."
 msgstr ""
 
+#: src/share/ChoosePages.tsx
+msgid "Mortar found no exact match for the installed version."
+msgstr ""
+
 #: src/firstrun/FindStep.tsx
 #: src/launchers/LauncherList.tsx
 msgid "Not found"
@@ -4330,10 +4319,6 @@ msgstr ""
 
 #: src/develop/SiteIds.tsx
 msgid "Adds the changelog and links the page."
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "A test helper Develop added; it stays on this computer."
 msgstr ""
 
 #: src/share/useImportFlow.ts
@@ -4470,10 +4455,6 @@ msgstr ""
 msgid "Change folder"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Refresh"
-msgstr ""
-
 #: src/browse/stats.ts
 #: src/share/HostedLink.tsx
 msgid "Version {version}"
@@ -4481,6 +4462,10 @@ msgstr ""
 
 #: src/install/MergeCallout.tsx
 msgid "Install separately"
+msgstr ""
+
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is a library or supporting mod} other {# are libraries or supporting mods}}"
 msgstr ""
 
 #: src/develop/EditProjectDialog.tsx
@@ -4491,7 +4476,7 @@ msgstr ""
 msgid "Installing {loader}"
 msgstr ""
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "{count} {source}"
 msgstr ""
 
@@ -4567,7 +4552,7 @@ msgstr ""
 msgid "This pack has files that always install."
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
+#: src/share/MorePage.tsx
 #: src/share/ShareDialog.tsx
 msgid "Mod list"
 msgstr ""
@@ -4691,7 +4676,7 @@ msgstr ""
 msgid "Remove from favourites"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Saved .r2z"
 msgstr ""
 
@@ -4729,8 +4714,8 @@ msgstr ""
 msgid "Save mod list"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "{name} is not paired with this computer, so Mortar sends the list of mods, not their files. {name} will download each mod from its site, one click per mod on a free {source} account."
+#: src/share/SendPages.tsx
+msgid "Too long for one {app} message. A file works better at this size."
 msgstr ""
 
 #: src/develop/EditProjectDialog.tsx
@@ -4774,10 +4759,6 @@ msgstr ""
 msgid "{name} is not syncing yet"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "{count, plural, one {# mod you added from an archive} other {# mods you added from archives}} cannot go in the file"
-msgstr ""
-
 #: src/share/ModpackDialog.tsx
 msgid "Package"
 msgstr ""
@@ -4802,11 +4783,15 @@ msgstr ""
 msgid "Test installs nothing else."
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "It names each mod and where it comes from. The files stay here."
+msgstr ""
+
 #: src/game/Sidebar.tsx
 msgid "Collapse sidebar"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "{manager} code"
 msgstr ""
 
@@ -4886,7 +4871,7 @@ msgstr ""
 msgid "Restart now"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Enable sharing nearby?"
 msgstr ""
 
@@ -4896,6 +4881,10 @@ msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "is incompatible with {other}"
+msgstr ""
+
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# needs} other {# need}} a {source} page"
 msgstr ""
 
 #: src/browse/CardAction.tsx
@@ -4940,10 +4929,6 @@ msgstr ""
 msgid "{sources} cannot be reached"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "fits one {app} message"
-msgstr ""
-
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Load order"
 msgstr ""
@@ -4976,10 +4961,6 @@ msgstr ""
 
 #: src/launch/LaunchLayer.tsx
 msgid "Launch without {launcher}"
-msgstr ""
-
-#: src/share/MethodPanes.tsx
-msgid "How to share it"
 msgstr ""
 
 #: src/install/noModText.ts
@@ -5058,16 +5039,12 @@ msgstr ""
 msgid "Play anyway"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "{length} of {limit} characters"
-msgstr ""
-
 #: src/browse/BrowseDetails.tsx
 msgid "The full page, its files and its versions come from your account on the site."
 msgstr ""
 
 #: src/develop/CodeView.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Copy code"
 msgstr ""
 
@@ -5132,6 +5109,10 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Show in folder"
+msgstr ""
+
 #: src/share/ManagerPane.tsx
 msgid "Looking for other mod managers' profiles…"
 msgstr ""
@@ -5194,10 +5175,6 @@ msgstr ""
 msgid "Manage tools"
 msgstr ""
 
-#: src/share/Included.tsx
-msgid "Change"
-msgstr ""
-
 #: src/share/ImportPreview.tsx
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr ""
@@ -5211,7 +5188,8 @@ msgstr ""
 msgid "Browse"
 msgstr ""
 
-#: src/share/ShareFooter.tsx
+#: src/share/MorePage.tsx
+#: src/share/SendPages.tsx
 msgid "Message copied"
 msgstr ""
 
@@ -5249,10 +5227,6 @@ msgstr ""
 
 #: src/queue/QueueRows.tsx
 msgid "Pause {name}"
-msgstr ""
-
-#: src/lan/SendPanel.tsx
-msgid "Send to an address…"
 msgstr ""
 
 #: src/game/NewProfileDialog.tsx
@@ -5320,7 +5294,7 @@ msgid "No Mortar computers found nearby."
 msgstr ""
 
 #: src/develop/UploadDialog.tsx
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/share/UploadModpackDialog.tsx
 msgid "Upload"
 msgstr ""
@@ -5381,7 +5355,7 @@ msgstr ""
 msgid "{count, plural, one {# follower} other {# followers}}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A zip to publish on {source}"
 msgstr ""
 
@@ -5422,7 +5396,7 @@ msgstr ""
 msgid "Ask on {app}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Code published"
 msgstr ""
 
@@ -5545,6 +5519,7 @@ msgid "Picked up {name}."
 msgstr ""
 
 #: src/lan/SendPanel.tsx
+#: src/share/SendPages.tsx
 msgid "Sent to {name}"
 msgstr ""
 
@@ -5586,10 +5561,6 @@ msgstr ""
 msgid "Switch to Performance"
 msgstr ""
 
-#: src/share/IncludeOptions.tsx
-msgid "Include config files"
-msgstr ""
-
 #: src/develop/ProjectMenu.tsx
 msgid "Start for debugging"
 msgstr ""
@@ -5625,6 +5596,10 @@ msgstr ""
 
 #: src/shell/BugReportDialog.tsx
 msgid "Report copied"
+msgstr ""
+
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is disabled} other {# are disabled}}"
 msgstr ""
 
 #: src/queue/UnmoderatedDialog.tsx
@@ -5678,6 +5653,10 @@ msgstr ""
 
 #: src/games/AddGameDialog.tsx
 msgid "Choose the game's program…"
+msgstr ""
+
+#: src/share/MorePage.tsx
+msgid "See the page your link opens"
 msgstr ""
 
 #: src/develop/ReleaseDialog.tsx
@@ -5773,10 +5752,6 @@ msgstr ""
 msgid "Profiles sent between you will no longer carry mod files directly. Pairing again needs a new code."
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "Saved to {path}"
-msgstr ""
-
 #: src/games/GameRowMenu.tsx
 msgid "Unhide"
 msgstr ""
@@ -5862,7 +5837,7 @@ msgstr ""
 msgid "Sign in to {source} in Settings before downloading from a link."
 msgstr ""
 
-#: src/share/Included.tsx
+#: src/share/ChoosePages.tsx
 msgid "Show mods"
 msgstr ""
 
@@ -5882,8 +5857,12 @@ msgstr ""
 msgid "Sort: most forks"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "A .mortar file suits a profile this size better, and carries your mod settings too."
+#: src/share/useLeftOutTitle.ts
+msgid "Set the page to include them"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Disabled mods"
 msgstr ""
 
 #: src/queue/RetryAllButton.tsx
@@ -5899,6 +5878,7 @@ msgid "Sell it"
 msgstr ""
 
 #: src/share/ImportInput.tsx
+#: src/share/MorePage.tsx
 msgid "Preview"
 msgstr ""
 
@@ -5952,10 +5932,6 @@ msgstr ""
 msgid "Switch game: {game}"
 msgstr ""
 
-#: src/share/IncludeOptions.tsx
-msgid "Include notes"
-msgstr ""
-
 #: src/saves/lackChips.tsx
 msgid "Add all {count}"
 msgstr ""
@@ -6007,10 +5983,6 @@ msgstr ""
 
 #: src/queue/QueueSheet.tsx
 msgid "Close downloads"
-msgstr ""
-
-#: src/share/DestinationGrid.tsx
-msgid "A collection draft"
 msgstr ""
 
 #: src/launch/PrePlayDialog.tsx
@@ -6067,10 +6039,6 @@ msgstr ""
 
 #: src/shell/TitleBar.tsx
 msgid "Maximise"
-msgstr ""
-
-#: src/share/IncludeOptions.tsx
-msgid "A link has no room for it. Use a file or a nearby computer."
 msgstr ""
 
 #: src/share/ImportPreview.tsx
@@ -6156,6 +6124,10 @@ msgstr ""
 msgid "Edits were restored"
 msgstr ""
 
+#: src/share/MorePage.tsx
+msgid "{source} collection"
+msgstr ""
+
 #: src/toasts/EarlierChanges.tsx
 msgid "No changes yet"
 msgstr ""
@@ -6204,7 +6176,7 @@ msgstr ""
 msgid "In {path}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 #: src/shell/saveDiagnostics.ts
 msgid "Show file"
 msgstr ""
@@ -6235,10 +6207,6 @@ msgstr ""
 
 #: src/nxm/store.ts
 msgid "Mod link not used"
-msgstr ""
-
-#: src/share/IncludeOptions.tsx
-msgid "Only a paired computer gets it."
 msgstr ""
 
 #: src/launch/LaunchLayer.tsx
@@ -6272,6 +6240,10 @@ msgstr ""
 
 #: src/launch/PlayControl.tsx
 msgid "Running {who}"
+msgstr ""
+
+#: src/lan/SendPanel.tsx
+msgid "gets {mods}"
 msgstr ""
 
 #: src/game/Sidebar.tsx
@@ -6333,6 +6305,10 @@ msgstr ""
 #: src/games/AddGameDialog.tsx
 #: src/tools/ToolsManageDialog.tsx
 msgid "Remove {name}?"
+msgstr ""
+
+#: src/share/useLeftOutTitle.ts
+msgid "Only a paired computer gets them"
 msgstr ""
 
 #: src/develop/NewModDialog.tsx
@@ -6533,7 +6509,7 @@ msgstr ""
 msgid "Launching {name}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Could not enable sharing nearby"
 msgstr ""
 
@@ -6605,10 +6581,6 @@ msgstr ""
 
 #: src/firstrun/GameSetup.tsx
 msgid "First profile"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "{shared} of {total} mods"
 msgstr ""
 
 #: src/develop/SiteIds.tsx
@@ -6711,10 +6683,6 @@ msgstr ""
 msgid "Short link copied"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Pair the two computers to send whole files instead. Pairing takes a one-time code shown here and typed on {name}."
-msgstr ""
-
 #: src/queue/everywhereFailed.ts
 msgid "needs install choices"
 msgstr ""
@@ -6749,6 +6717,10 @@ msgstr ""
 
 #: src/games/LetterRail.tsx
 msgid "Jump to a letter"
+msgstr ""
+
+#: src/share/SendPages.tsx
+msgid "{shared} of {total} mods included"
 msgstr ""
 
 #: src/browse/BrowseFilters.tsx
@@ -6793,16 +6765,12 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "Share as {manager} code?"
 msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "No command set"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "Its source is not known."
 msgstr ""
 
 #: src/install/MissingDepsDialog.tsx
@@ -6873,11 +6841,15 @@ msgstr ""
 msgid "Needs a {source} key, or the file from its page"
 msgstr ""
 
+#: src/share/ChoosePages.tsx
+msgid "Files and paired computers only"
+msgstr ""
+
 #: src/queue/store.ts
 msgid "{count, plural, one {# download failed} other {# downloads failed}}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/SendPages.tsx
 msgid "{count, plural, one {# settings file was} other {# settings files were}} left out (too large or an unusual name):"
 msgstr ""
 
@@ -6902,6 +6874,10 @@ msgstr ""
 msgid "Manage templates…"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Save a file instead"
+msgstr ""
+
 #: src/install/RemapDialog.tsx
 msgid "Expand {name}"
 msgstr ""
@@ -6912,10 +6888,6 @@ msgstr ""
 
 #: src/queue/store.ts
 msgid "Not enough disk space"
-msgstr ""
-
-#: src/share/MethodPanes.tsx
-msgid "Export as {source} collection draft…"
 msgstr ""
 
 #: src/develop/GameCodeDialog.tsx
@@ -7024,10 +6996,6 @@ msgstr ""
 msgid "Into a deleted profile"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Looking for Mortar users…"
-msgstr ""
-
 #: src/game/ProfileMenuItems.tsx
 msgid "Could not add it to {launcher}"
 msgstr ""
@@ -7042,6 +7010,10 @@ msgstr ""
 
 #: src/saves/SaveRow.tsx
 msgid "New profile from this save"
+msgstr ""
+
+#: src/share/ChoosePages.tsx
+msgid "Every mod can go."
 msgstr ""
 
 #: src/game/NewProfileDialog.tsx
@@ -7098,6 +7070,10 @@ msgstr ""
 msgid "Download progress"
 msgstr ""
 
+#: src/share/SendPages.tsx
+msgid "Paste it in a chat"
+msgstr ""
+
 #: src/develop/EditProjectDialog.tsx
 #: src/develop/NewModDialog.tsx
 msgid "Mod name"
@@ -7105,6 +7081,10 @@ msgstr ""
 
 #: src/develop/CloneDialog.tsx
 msgid "Clone from {source}"
+msgstr ""
+
+#: src/share/ShareDialog.tsx
+msgid "What to include"
 msgstr ""
 
 #: src/queue/QueueBody.tsx
@@ -7169,6 +7149,10 @@ msgstr ""
 msgid "Installing"
 msgstr ""
 
+#: src/share/useLeftOutTitle.ts
+msgid "{count, plural, one {# is only on this computer} other {# are only on this computer}}"
+msgstr ""
+
 #: src/develop/ProjectMenu.tsx
 msgid "Its folder moves to the trash, where you can restore it, and the mod leaves the profile."
 msgstr ""
@@ -7199,10 +7183,6 @@ msgstr ""
 
 #: src/saves/SavesTab.tsx
 msgid "Play this profile and save a game. Each save shows here, with its backups."
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "install reasons"
 msgstr ""
 
 #: src/develop/CloneDialog.tsx
@@ -7263,10 +7243,6 @@ msgstr ""
 #: src/launch/PlayControl.tsx
 #: src/loader/Banner.tsx
 msgid "Installing {installing}…"
-msgstr ""
-
-#: src/share/MethodPanes.tsx
-msgid "Saves this profile as a collection draft to finish and upload on {source}."
 msgstr ""
 
 #: src/toasts/report.ts
@@ -7374,16 +7350,16 @@ msgstr ""
 msgid "Open a group's menu on the Mods tab and choose Save to library."
 msgstr ""
 
-#: src/share/ShareFooter.tsx
-msgid "Save…"
-msgstr ""
-
 #: src/game/homeView.ts
 msgid "Fall"
 msgstr ""
 
 #: src/browse/BrowseBody.tsx
 msgid "Try fewer words, or the mod's exact name."
+msgstr ""
+
+#: src/share/useLeftOutTitle.ts
+msgid "Enable Disabled mods to include them"
 msgstr ""
 
 #: src/share/ImportPreview.tsx
@@ -7402,7 +7378,7 @@ msgstr ""
 msgid "{app} {launcher} cannot read Mortar's mods folder. Grant the sandbox access (Settings › {name}) or the game will not see this profile."
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid "A code anyone can enter; uploads the profile"
 msgstr ""
 
@@ -7432,7 +7408,7 @@ msgid "Reading your saves…"
 msgstr ""
 
 #: src/browse/BrowseMenu.tsx
-#: src/share/ShareFooter.tsx
+#: src/share/SendPages.tsx
 msgid "Copy link"
 msgstr ""
 
@@ -7442,6 +7418,10 @@ msgstr ""
 
 #: src/browse/stats.ts
 msgid "{count, plural, one {# endorsement} other {# endorsements}}"
+msgstr ""
+
+#: src/share/SendPages.tsx
+msgid "Looking up missing mods…"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -7596,10 +7576,6 @@ msgstr ""
 msgid "Backed up {name}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "This profile is too large for a link."
-msgstr ""
-
 #: src/tools/ToolEditorDialog.tsx
 msgid "Leave empty to use the game folder. Same placeholders as arguments."
 msgstr ""
@@ -7623,10 +7599,6 @@ msgstr ""
 
 #: src/share/ModpackDialog.tsx
 msgid "The version must look like 1.0.0."
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "groups"
 msgstr ""
 
 #: src/shell/AppMenu.tsx
@@ -7657,10 +7629,6 @@ msgstr ""
 msgid "Missing required dependencies ({count})"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
-msgid "too long for one {app} message"
-msgstr ""
-
 #: src/i18n/counts.ts
 msgid "{count, plural, one {# update} other {# updates}}"
 msgstr ""
@@ -7681,11 +7649,6 @@ msgstr ""
 #: src/tools/ToolsManageDialog.tsx
 #: src/updates/WhatsNewDialog.tsx
 msgid "Close"
-msgstr ""
-
-#: src/share/DestinationPanel.tsx
-#: src/share/MethodPanes.tsx
-msgid "Link"
 msgstr ""
 
 #: src/groups/SavedGroupRow.tsx
@@ -7728,10 +7691,6 @@ msgstr ""
 msgid "Needs a file from its {source} post"
 msgstr ""
 
-#: src/lan/SendPanel.tsx
-msgid "Send links only"
-msgstr ""
-
 #: src/groups/dialogs.tsx
 msgid "Add a saved group to {profile}"
 msgstr ""
@@ -7757,7 +7716,7 @@ msgstr ""
 msgid "No saves yet"
 msgstr ""
 
-#: src/share/ShareFooter.tsx
+#: src/share/MorePage.tsx
 msgid "Copy as a message"
 msgstr ""
 
@@ -7789,7 +7748,7 @@ msgstr ""
 msgid "Caused by {name}"
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/NearbyPage.tsx
 msgid "Other Mortar users on your network can find this computer and send you profiles. Turn it off again in Settings › General."
 msgstr ""
 
@@ -7834,7 +7793,7 @@ msgstr ""
 msgid "{count, plural, one {# profile from another mod manager is} other {# profiles from other mod managers are}} on this computer."
 msgstr ""
 
-#: src/share/MethodPanes.tsx
+#: src/share/MorePage.tsx
 msgid ".r2z file"
 msgstr ""
 
@@ -7916,8 +7875,8 @@ msgstr ""
 msgid "Could not remove the game"
 msgstr ""
 
-#: src/share/DestinationGrid.tsx
-msgid "A link or .mortar file"
+#: src/lan/SendPanel.tsx
+msgid "gets {mods} as links"
 msgstr ""
 
 #: src/shell/AppMenu.tsx

@@ -95,6 +95,7 @@ test('shownInfo keeps the mod count the service reports', () => {
     limit: 0,
     count: 2,
     mods: 3,
+    paired: 1,
     tooLarge: false,
     groups: [
       { source: 'nexus', count: 1, mods: ['A', 'B'] },

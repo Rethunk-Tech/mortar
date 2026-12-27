@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
-import { readStored, sameValue, writeStored } from '@rethunk/react-load-hooks'
+import { sameValue } from '@rethunk/react-load-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { FindSources } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/nexussvc/service.ts'
 import type { Saved } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/models.ts'
@@ -13,19 +13,11 @@ import { useSettings } from '../settings/store.ts'
 import { reportUnexpected, toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { usePending } from '../toasts/usePending.ts'
-import { type ShownInfo, shownInfo, suggestFile } from './logic.ts'
-import {
-  type Destination,
-  destinationStorageKey,
-  isDestination,
-  lastUsedDestination,
-  type MortarFormat,
-  shareDestinations,
-} from './methods.ts'
+import { type ShownInfo, shownInfo } from './logic.ts'
 import { shareIncludeDefaults, toShareInclude } from './shareDefaults.ts'
 import { useShareDialog } from './store.ts'
 
-// Looks up the pages and files missing from the profile once per opening, so Which? lists only what has no match.
+// Looks up the pages and files missing from the profile once per opening, so Left out lists only what has no match.
 function useFindLeftOut(info: ShownInfo | null, game: string, profileId: string) {
   const searched = useRef('')
   useEffect(() => {
@@ -49,27 +41,30 @@ function useFindLeftOut(info: ShownInfo | null, game: string, profileId: string)
   }, [info, game, profileId])
 }
 
+export type ShareView =
+  | 'send'
+  | 'nearby'
+  | 'sent'
+  | 'saved'
+  | 'linked'
+  | 'messaged'
+  | 'more'
+  | 'list'
+  | 'choose'
+  | 'mods'
+  | 'left-out'
+
 export function useShareBuild() {
   const { t } = useLingui()
   const profileId = useShareDialog((s) => s.profileId)
   const keys = useShareDialog((s) => s.keys)
   const close = useShareDialog((s) => s.close)
   const game = useCurrentGame()
-  const thunderstore = useProfiles((s) => s.game?.sources?.includes('thunderstore') === true)
-  // null is the destination grid.
-  const [destination, setDestination] = useState<Destination | null>(null)
-  const [format, setFormat] = useState<MortarFormat>('link')
-  const [lastUsed, setLastUsed] = useState<Destination | null>(null)
-  const choose = (next: Destination) => {
-    setDestination(next)
-    writeStored(destinationStorageKey(game), next)
-  }
+  const [view, setView] = useState<ShareView>('send')
   const [info, setInfo] = useState<ShownInfo | null>(null)
   const [include, setInclude] = useState(() => shareIncludeDefaults(useSettings.getState()))
-  const pickTab = useRef<boolean>(true)
   // A source found or named while the dialog is open changes what the share can carry.
   const entries = useProfiles((s) => profileById(profileId)(s)?.entries)
-  // The .mortar file save: the dialog's footer starts it and the File view shows where it went.
   const [saved, setSaved] = useState<Saved | null>(null)
   useEffect(() => {
     if (!profileId) {
@@ -78,12 +73,9 @@ export function useShareBuild() {
     // An equal set keeps its object, so opening the dialog builds the share once, not again for the reset.
     const defaults = shareIncludeDefaults(useSettings.getState())
     setInclude((cur) => (sameValue(cur, defaults) ? cur : defaults))
-    setDestination(useShareDialog.getState().destination)
-    setFormat('link')
-    setLastUsed(null)
+    setView('send')
     setInfo(null)
     setSaved(null)
-    pickTab.current = true
   }, [profileId])
   useEffect(() => {
     if (!profileId || entries === undefined) {
@@ -94,25 +86,6 @@ export function useShareBuild() {
       (next) => {
         if (!stale) {
           setInfo(shownInfo(next))
-          if (pickTab.current) {
-            pickTab.current = false
-            const remembered = readStored<Destination | null>(
-              destinationStorageKey(game),
-              null,
-              (v): v is Destination => isDestination(v),
-            )
-            setLastUsed(
-              lastUsedDestination(
-                remembered,
-                shareDestinations({
-                  thunderstore,
-                  count: next.count,
-                  leftOut: next.leftOut?.length ?? 0,
-                }),
-              ),
-            )
-            setFormat(suggestFile(next.count, next.tooLarge) ? 'file' : 'link')
-          }
         }
       },
       (e: unknown) => {
@@ -126,7 +99,7 @@ export function useShareBuild() {
     return () => {
       stale = true
     }
-  }, [profileId, keys, game, close, include, t, thunderstore, entries])
+  }, [profileId, keys, game, close, include, t, entries])
   useFindLeftOut(info, game, profileId)
   const [saving, runSave] = usePending()
   const saveFile = () =>
@@ -135,12 +108,15 @@ export function useShareBuild() {
         const result = await SaveFile(game, profileId, keys, toShareInclude(include))
         if (result.path) {
           setSaved(result)
+          setView('saved')
           useToasts.getState().push({ kind: 'success', title: t`File saved` })
         }
       },
       { errorTitle: t`Could not save the file` },
     )
   return {
+    view,
+    setView,
     saved,
     saving,
     saveFile,
@@ -148,15 +124,11 @@ export function useShareBuild() {
     keys,
     close,
     game,
-    destination,
-    setDestination,
-    choose,
-    format,
-    setFormat,
-    lastUsed,
-    thunderstore,
     info,
     include,
     setInclude,
   }
 }
+
+/** What every page of the dialog reads, once the share is built. */
+export type ShareBuild = ReturnType<typeof useShareBuild> & { info: ShownInfo }
