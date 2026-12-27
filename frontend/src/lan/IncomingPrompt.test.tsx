@@ -5,6 +5,7 @@ import * as gamesvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal
 import type { Arrival } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import * as lansvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import * as sharesvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/service.ts'
+import { reloadGames } from '../games/info.ts'
 import { i18n } from '../i18n/index.ts'
 import { useProfiles } from '../profiles/store.ts'
 import { useImportDialog } from '../share/store.ts'
@@ -20,6 +21,7 @@ afterEach(() => {
 
 test('a failed copy shows its detail as text, under the catalog name of the game', async () => {
   stubBinding(gamesvc, 'List', () => [{ id: 'stardew', name: 'Stardew Valley' }])
+  reloadGames()
   const arrival = { id: 1, game: 'stardew', sender: 'Robin', profileName: 'Farm', paired: true }
   stubBinding(lansvc, 'Pending', () => [arrival])
   stubBinding(lansvc, 'Transfer', () => Promise.reject(new Error('[network] connection reset')))
