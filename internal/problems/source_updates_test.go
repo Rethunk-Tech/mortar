@@ -59,6 +59,14 @@ func TestSameModMatchesANexusInstallByIDThenRepoThenName(t *testing.T) {
 			t.Errorf("%s: sameMod = %v, want %v", c.name, got, c.want)
 		}
 	}
+	// Paradox lists no name or author, and a Mod DB author line may differ from the installed one: the id decides.
+	for _, kind := range []string{profile.KindParadox, profile.KindVSModDB} {
+		m := framework.Mod{SourceKind: kind, SourceName: "890-4405"}
+		m.Name, m.Author = "Cool", "x"
+		if !sameMod(m, source.Item{Source: kind, ID: "890-4405"}) {
+			t.Errorf("%s install did not match its own id", kind)
+		}
+	}
 }
 
 func TestNexusInstalledModsMatchAThunderstoreTwinByRepoOrName(t *testing.T) {

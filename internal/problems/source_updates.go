@@ -394,6 +394,9 @@ func sameMod(x framework.Mod, it source.Item) bool {
 			return true
 		}
 	}
+	if (x.SourceKind == profile.KindVSModDB || x.SourceKind == profile.KindParadox) && x.SourceKind == it.Source && strings.EqualFold(it.ID, x.SourceName) {
+		return true
+	}
 	if x.SourceRepo != "" && it.Repo != "" {
 		return strings.EqualFold(it.Repo, x.SourceRepo)
 	}
