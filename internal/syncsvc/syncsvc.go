@@ -310,6 +310,11 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 		if folder == "" {
 			continue
 		}
+		// A missing root is an unmounted share or unplugged drive: creating it would record changes as sent.
+		if _, err := os.Stat(folder); err != nil {
+			errs = append(errs, fmt.Errorf("sync folder: %w", err))
+			continue
+		}
 		refs, err := s.d.Source.Profiles(game)
 		if err != nil {
 			errs = append(errs, err)

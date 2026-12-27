@@ -387,3 +387,24 @@ func TestAnUnreadableVersionFileIsNotOverwritten(t *testing.T) {
 		t.Fatalf("err %v, payload %q", err, shared1(t, folder))
 	}
 }
+
+func TestAChangeMadeWhileTheFolderIsMissingIsSentWhenItReturns(t *testing.T) {
+	folder, a, ma, _, _ := twoMachines(t)
+	ma.set("main", "v1")
+	scan(t, a)
+	away := folder + "-unmounted"
+	if err := os.Rename(folder, away); err != nil {
+		t.Fatal(err)
+	}
+	ma.set("main", "v2")
+	if _, err := a.Scan(t.Context()); err == nil {
+		t.Fatal("scan of a missing folder succeeded")
+	}
+	if err := os.Rename(away, folder); err != nil {
+		t.Fatal(err)
+	}
+	scan(t, a)
+	if got := shared1(t, folder); got != "v2" {
+		t.Fatalf("payload %q", got)
+	}
+}
