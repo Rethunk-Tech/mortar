@@ -550,7 +550,7 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		// Hashing a big library takes minutes: tell the receiver first, then shake hands again, since the nonce
 		// expires long before the hashing ends.
 		items := transferItems(shared)
-		s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, len(items))
+		items = s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, game, items)
 		request.Digests = s.entryDigests(key, game, items, func(current int) {
 			s.emitPreparing(Preparing{Peer: name, Current: current, Total: len(items)})
 		})

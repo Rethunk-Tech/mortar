@@ -975,3 +975,28 @@ func TestAShareSlowerThanItsNonceStillArrivesAndIsAnnounced(t *testing.T) {
 		t.Fatalf("events = %+v", events)
 	}
 }
+
+func TestOnlyWhatTheReceiverLacksIsAskedFor(t *testing.T) {
+	t.Parallel()
+	held := store.OpenAt(t.TempDir())
+	dir, _ := entryDir(t, 16)
+	have, lack := store.NexusKey(7, 1), store.NexusKey(7, 2)
+	if err := held.AddDir(t.Context(), "stardew", have, dir); err != nil {
+		t.Fatal(err)
+	}
+	receiver, receiverAddr := pairedService(t, held, nil)
+	sender, _ := pairedService(t, nil, nil)
+	pair(t, receiver, sender, receiverAddr)
+	hello, _, session, err := sender.handshake(t.Context(), receiverAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selfID, err := sender.book.self()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := sender.announcePreparing(t.Context(), receiverAddr, selfID, hello.Nonce, session, "stardew", []transferItem{{Key: have}, {Key: lack}})
+	if len(got) != 1 || got[0].Key != lack {
+		t.Fatalf("to hash = %v, want only %s", got, lack)
+	}
+}
