@@ -72,7 +72,7 @@ func TestRecordChangedModsKeepsOtherDrift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, dir, "added-by-hand.txt", "x")
+	writeFile(t, dir, "manifest.json", `{"Name":"A","Version":"1.0.0-edited-by-hand","UniqueID":"A.Mod"}`)
 	if err := e.recordChangedMods("stardew", p.ID, "local-b"); err != nil {
 		t.Fatal(err)
 	}
