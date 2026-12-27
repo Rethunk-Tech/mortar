@@ -17,6 +17,11 @@ func cfServer(t *testing.T) curseforge.Driver {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case "/mods":
+			_, _ = w.Write([]byte(`{"data":[
+				{"id":998265,"name":"Bush","allowModDistribution":true,"latestFiles":[
+					{"id":777,"modId":998265,"isAvailable":true,"displayName":"Bush 1.0.1.zip","fileName":"bush-1.0.1.zip","releaseType":1,"fileDate":"2026-02-01T00:00:00Z"}]},
+				{"id":998266,"name":"Shut","allowModDistribution":false}]}`))
 		case "/mods/998265":
 			_, _ = w.Write([]byte(`{"data":{"id":998265,"name":"Bush","links":{"websiteUrl":"https://www.curseforge.com/stardewvalley/mods/bush"},"allowModDistribution":true}}`))
 		case "/mods/998265/files":

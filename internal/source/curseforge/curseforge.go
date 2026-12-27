@@ -614,6 +614,8 @@ type Resolved struct {
 	Digest string
 	// Dependencies are the mods the file requires, by id; each resolves to its newest file.
 	Dependencies []string
+	// Restricted is set by Newest for a project that forbids downloads outside CurseForge.
+	Restricted bool
 }
 
 // Resolve finds the mod's file. version is a file id or a display name; empty means the newest. A file the author
@@ -660,6 +662,47 @@ func (d Driver) Resolve(ctx context.Context, id, version string) (Resolved, erro
 		res.Digest = "sha1:" + h
 	}
 	return res, nil
+}
+
+// Newest is each project's newest release file, or its refusal of outside downloads, one request per hundred
+// projects, keyed by the id as given. A project with neither is left out.
+func (d Driver) Newest(ctx context.Context, ids []string) (map[string]Resolved, error) {
+	mods, err := d.batch(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Resolved{}
+	for _, m := range mods {
+		id := strconv.Itoa(m.ID)
+		if m.Restricted() {
+			out[id] = Resolved{ModID: id, Name: m.Name, Restricted: true}
+			continue
+		}
+		if f, ok := cf.Newest(m.LatestFiles, nil, source.StabilityRelease); ok {
+			remember(f)
+			out[id] = Resolved{ModID: id, Name: m.Name, Version: fileVersion(f), VersionID: strconv.Itoa(f.ID)}
+		}
+	}
+	return out, nil
+}
+
+func (d Driver) batch(ctx context.Context, ids []string) ([]cf.Mod, error) {
+	var asked []int
+	for _, id := range ids {
+		if n, err := projectID(id); err == nil {
+			asked = append(asked, n)
+		}
+	}
+	slices.Sort(asked)
+	var out []cf.Mod
+	for chunk := range slices.Chunk(slices.Compact(asked), 100) {
+		mods, err := call(d, func(c *cf.Client) ([]cf.Mod, error) { return c.Mods(ctx, chunk) })
+		if err != nil {
+			return out, err
+		}
+		out = append(out, mods...)
+	}
+	return out, nil
 }
 
 func (d Driver) pick(ctx context.Context, id int, version string) (cf.File, error) {
