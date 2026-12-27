@@ -17,7 +17,7 @@ require (
 	github.com/Rethunk-Tech/go-gamelocator v0.4.4
 	github.com/Rethunk-Tech/go-gameproc v0.1.5
 	github.com/Rethunk-Tech/go-github v0.3.2
-	github.com/Rethunk-Tech/go-httpkit v0.3.3
+	github.com/Rethunk-Tech/go-httpkit v0.3.4
 	github.com/Rethunk-Tech/go-itchio v0.1.2
 	github.com/Rethunk-Tech/go-larian v0.1.4
 	github.com/Rethunk-Tech/go-lenientjson v0.2.1
@@ -32,7 +32,7 @@ require (
 	github.com/Rethunk-Tech/go-smapi v0.3.4
 	github.com/Rethunk-Tech/go-smapiweb v0.2.1
 	github.com/Rethunk-Tech/go-thunderstore v0.4.3
-	github.com/Rethunk-Tech/go-vintagestory v0.1.2
+	github.com/Rethunk-Tech/go-vintagestory v0.1.3
 	github.com/Rethunk-Tech/go-winsym v0.2.3
 	github.com/Totative/go-avscan v0.5.0
 	github.com/Totative/go-codepair v0.4.0

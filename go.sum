@@ -34,8 +34,8 @@ github.com/Rethunk-Tech/go-gameproc v0.1.5 h1:m+p/XAjHw8l8RAImuiVvrPA6PCEFbmtvCT
 github.com/Rethunk-Tech/go-gameproc v0.1.5/go.mod h1:3PkvyjBWAeo1H1ihhkXsggIvyKeutrlGADYZPaN8PmE=
 github.com/Rethunk-Tech/go-github v0.3.2 h1:124tsyucF5b/cTf+g0ezCX0LGjnJj6G0+LO9hCKZPKQ=
 github.com/Rethunk-Tech/go-github v0.3.2/go.mod h1:vVN5bu0T+t+0E23x5cZXqx7lLCn8cRBsRuWJW/czXB4=
-github.com/Rethunk-Tech/go-httpkit v0.3.3 h1:JaC3XPDv/LzC+Yqup4IW8SWpqL7c5JIzgUCgWtMaIm4=
-github.com/Rethunk-Tech/go-httpkit v0.3.3/go.mod h1:Mgw5f1tZoRz9g6Wh4dg1fW9jumGyhvytfif5tx69zFQ=
+github.com/Rethunk-Tech/go-httpkit v0.3.4 h1:G96cDQtUvHrP5cDi1sJiSnvmPtO3Gpayh/rejAlQHaM=
+github.com/Rethunk-Tech/go-httpkit v0.3.4/go.mod h1:v23zrrCIIbhfSCg3joI3mTEDBbzGGgjpAK3mbF7fr7M=
 github.com/Rethunk-Tech/go-itchio v0.1.2 h1:Y7Qm3MhVl52VTMb0rOv5NU+4fdiWDLLqXqHqEgKIlCE=
 github.com/Rethunk-Tech/go-itchio v0.1.2/go.mod h1:4QuzsuIRjpG1nOn++ZGjd/IzyOHAQSswCySrBuG44K4=
 github.com/Rethunk-Tech/go-larian v0.1.4 h1:ZfFzupFDsL5j5o4bsCdlk41vtBqMpGDTHt1FaQch+uw=
@@ -66,8 +66,8 @@ github.com/Rethunk-Tech/go-thunderstore v0.4.3 h1:qNXqJ7BwdG9Wfpaa8dqGGPAkr7dgCR
 github.com/Rethunk-Tech/go-thunderstore v0.4.3/go.mod h1:FuhtChyfM42dEEMv2nhs6YAZy0hkGmLgFIQrkjT5rRg=
 github.com/Rethunk-Tech/go-tilemask v0.1.3 h1:CvNs7xiJnb0eDKDyG/y0/hLqzTWW225Al4kZB3dYYWc=
 github.com/Rethunk-Tech/go-tilemask v0.1.3/go.mod h1:HHLm/s1CjymkGtP/0v25Iyd6TyYySlkn0S3Be6Uunrg=
-github.com/Rethunk-Tech/go-vintagestory v0.1.2 h1:sTH6xErPLeUuOAxGRQOxdC41Rn9n8HzsDuV07CyHmvE=
-github.com/Rethunk-Tech/go-vintagestory v0.1.2/go.mod h1:xHxiHcN5y8qQMHMN9XV5Piut1oW7ZNVD/hjgB4QPZN4=
+github.com/Rethunk-Tech/go-vintagestory v0.1.3 h1:zHjEVhgGjieKg3ZaejyWSaM0pvF0tVd4HTTCBPYpCcw=
+github.com/Rethunk-Tech/go-vintagestory v0.1.3/go.mod h1:lt4UC15HDgJ5f0+/1VPw2NtYOtiFMve8eOyPWHTB+Bs=
 github.com/Rethunk-Tech/go-winsym v0.2.3 h1:QrRYuBtFGGFcKBCyZS0rsbIPmlY+KrSv2waLCzUEW0Q=
 github.com/Rethunk-Tech/go-winsym v0.2.3/go.mod h1:gKHUJnqyrbERR28n2s+lXnsUUfSWh4BlKocVvpG42bM=
 github.com/Rethunk-Tech/vdf/v2 v2.1.2 h1:+/6VXh6F/UGXcVNSCEE6dCZ5BnRqdXN+PgRM+czR3O4=
