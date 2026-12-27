@@ -90,7 +90,7 @@ func readChangedFiles(profileDir, gameID string) (found []ChangedFile, skipped [
 			continue
 		}
 		folded[strings.ToLower(rel)] = true
-		data, err := readCapped(filepath.Join(profileDir, filepath.FromSlash(rel)))
+		data, err := safefs.ReadFileCapped(filepath.Join(profileDir, filepath.FromSlash(rel)), MaxConfigBytes)
 		if errors.Is(err, safefs.ErrTooLarge) {
 			skipped = append(skipped, rel)
 			continue

@@ -191,12 +191,9 @@ func (p Profile) lookup(folder string) (string, bool) {
 
 // readCapped reads a file of at most limit bytes.
 func readCapped(file string, limit int64) ([]byte, error) {
-	st, err := safefs.Stat(file)
-	if err != nil {
-		return nil, err
-	}
-	if st.Size() > limit {
+	b, err := safefs.ReadFileCapped(file, limit)
+	if errors.Is(err, safefs.ErrTooLarge) {
 		return nil, fmt.Errorf("%s is larger than %s", filepath.Base(file), bytefmt.Format(limit))
 	}
-	return safefs.ReadFile(file)
+	return b, err
 }

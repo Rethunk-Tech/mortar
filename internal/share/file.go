@@ -303,7 +303,7 @@ func ReadConfigs(modsDir, key string, m profile.Component) (found []Config, skip
 		if strings.EqualFold(rel, manifestFile) {
 			return nil
 		}
-		data, err := readCapped(p)
+		data, err := safefs.ReadFileCapped(p, MaxConfigBytes)
 		if errors.Is(err, safefs.ErrTooLarge) || !ValidConfigPath(rel) {
 			skipped = append(skipped, m.ID.Local()+"/"+rel)
 			return nil
@@ -322,15 +322,6 @@ func ReadConfigs(modsDir, key string, m profile.Component) (found []Config, skip
 		return nil
 	})
 	return found, skipped, err
-}
-
-func readCapped(p string) ([]byte, error) {
-	f, err := safefs.Open(p)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-	return safefs.ReadCapped(f, MaxConfigBytes)
 }
 
 // Read opens a .mortar file and returns its preview. Any entry outside the layout, any unsafe path, and any
