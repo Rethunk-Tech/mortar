@@ -212,6 +212,10 @@ msgstr ""
 msgid "Could not save the file"
 msgstr ""
 
+#: src/lan/MatchPrompt.tsx
+msgid "Numbers match"
+msgstr ""
+
 #: src/shell/dragAnnouncements.ts
 msgid "Dropped {name} at {place}."
 msgstr ""
@@ -305,6 +309,10 @@ msgstr ""
 #: src/share/DestinationGrid.tsx
 #: src/share/ShareDialog.tsx
 msgid "Nearby computer"
+msgstr ""
+
+#: src/lan/PairedComputers.tsx
+msgid "Or pick a computer nearby"
 msgstr ""
 
 #: src/templates/ApplyTemplateDialog.tsx
@@ -775,10 +783,6 @@ msgstr ""
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "Host:port (optional)"
-msgstr ""
-
 #: src/develop/SiteIds.tsx
 msgid "Shown under Advanced on the mod's Files tab."
 msgstr ""
@@ -1024,6 +1028,7 @@ msgstr ""
 msgid "Last released: {version}"
 msgstr ""
 
+#: src/lan/PairedComputers.tsx
 #: src/lan/SendPanel.tsx
 msgid "Paired"
 msgstr ""
@@ -1779,7 +1784,9 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
+#: src/lan/MatchPrompt.tsx
 #: src/lan/PairedComputers.tsx
+#: src/lan/SendPanel.tsx
 msgid "Could not pair"
 msgstr ""
 
@@ -2146,6 +2153,7 @@ msgstr ""
 msgid "Could not back up saves before Play"
 msgstr ""
 
+#: src/lan/MatchPrompt.tsx
 #: src/lan/PairedComputers.tsx
 msgid "Computer paired"
 msgstr ""
@@ -2672,10 +2680,6 @@ msgstr ""
 msgid "Add another mod"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "Type the code the other computer shows. Mortar looks for that computer on your network."
-msgstr ""
-
 #: src/develop/EditProjectDialog.tsx
 msgid "Team on {source}"
 msgstr ""
@@ -2907,6 +2911,10 @@ msgstr ""
 
 #: src/game/ProfileMenuItems.tsx
 msgid "Add mods"
+msgstr ""
+
+#: src/lan/PairedComputers.tsx
+msgid "Or its address (host:port)"
 msgstr ""
 
 #: src/share/HostedLink.tsx
@@ -4110,6 +4118,10 @@ msgstr ""
 msgid "Could not remove the shortcut"
 msgstr ""
 
+#: src/lan/MatchPrompt.tsx
+msgid "Waiting for the other computer…"
+msgstr ""
+
 #: src/install/DownloadsDialog.tsx
 msgid "Every archive in the downloads folder is already in a profile or Mortar's store."
 msgstr ""
@@ -4329,10 +4341,6 @@ msgstr ""
 #: src/launch/PrePlayDialog.tsx
 #: src/launch/UpdateWarnDialog.tsx
 msgid "Open problems"
-msgstr ""
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code."
 msgstr ""
 
 #: src/firstrun/NexusStep.tsx
@@ -5217,6 +5225,10 @@ msgstr ""
 msgid "Skipped ({count}): {names}"
 msgstr ""
 
+#: src/lan/PairedComputers.tsx
+msgid "That computer has an older Mortar, so pairing with it needs its code"
+msgstr ""
+
 #: src/launch/StopDialog.tsx
 msgid "{game} will close now, and any progress since your last save is lost."
 msgstr ""
@@ -6086,6 +6098,10 @@ msgstr ""
 
 #: src/game/FarmMenuItem.tsx
 msgid "Multiplayer mod list"
+msgstr ""
+
+#: src/lan/MatchPrompt.tsx
+msgid "Pair only if the other computer shows the same number. Paired computers can send each other mod files."
 msgstr ""
 
 #: src/launch/PlayControl.tsx
@@ -7344,6 +7360,10 @@ msgstr ""
 msgid "{mod} is a dependency of {name}"
 msgstr ""
 
+#: src/lan/PairedComputers.tsx
+msgid "Type the code, or pick the other computer."
+msgstr ""
+
 #: src/queue/QueueBody.tsx
 msgid "Check this download"
 msgstr ""
@@ -7455,6 +7475,10 @@ msgstr ""
 msgid "Choose a version…"
 msgstr ""
 
+#: src/lan/MatchPrompt.tsx
+msgid "Pair with {name}?"
+msgstr ""
+
 #: src/queue/QueueSheet.tsx
 msgid "Download history"
 msgstr ""
@@ -7536,6 +7560,10 @@ msgstr ""
 #: src/saves/SaveBackupsButton.tsx
 #: src/shell/TitleBar.tsx
 msgid "Restore"
+msgstr ""
+
+#: src/lan/PairedComputers.tsx
+msgid "Type the code the other computer shows, or pick that computer and check that both show the same number."
 msgstr ""
 
 #: src/nxm/ArrivalDialog.tsx

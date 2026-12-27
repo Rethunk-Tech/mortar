@@ -10,6 +10,7 @@ const OUTSIDE = new Set([
   'browse.Search',
   'configsvc.OpenText',
   'game.OpenScreenshotsFolder',
+  'lan.AskPair',
   'lan.Pair',
   'lan.PairCode',
   'launchsvc.OpenCrashReport',

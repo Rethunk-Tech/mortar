@@ -350,6 +350,11 @@
     "url": "https://github.com/jlaffaye/ftp"
   },
   {
+    "name": "github.com/miekg/dns",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/miekg/dns"
+  },
+  {
     "name": "github.com/minio/minio-go/v7",
     "licence": "Apache-2.0",
     "url": "https://github.com/minio/minio-go"

@@ -29,6 +29,7 @@ import { space } from '../theme/density.ts'
 import { errorKind } from '../toasts/errorKind.ts'
 import { toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
+import { askPair } from './match.ts'
 import { ShowCodeDialog } from './PairedComputers.tsx'
 import { peerSecondary } from './peerSecondary.ts'
 
@@ -309,6 +310,20 @@ export function SendPanel({
     [refresh],
   )
 
+  const pairWith = useCallback(
+    (peer: Peer) => {
+      askPair(peer.id).catch((error: unknown) => {
+        // An older Mortar pairs only by code.
+        if (errorKind(error) === 'outdated') {
+          setPairing(true)
+        } else {
+          toastError(t`Could not pair`, error)
+        }
+      })
+    },
+    [t],
+  )
+
   const view = sendPeerView(looked, refreshing, peers.length)
   const list = useMemo(() => {
     const sharedNames = new Set(
@@ -337,7 +352,7 @@ export function SendPanel({
                 disabled={sending !== null}
                 sending={sending === peer.id}
                 onSend={() => (peer.paired ? sendTo(peer) : setLinksOnly(peer))}
-                onPair={() => setPairing(true)}
+                onPair={() => pairWith(peer)}
               />
             ))}
             <AddressRows
@@ -369,7 +384,7 @@ export function SendPanel({
         ) : null}
       </Box>
     )
-  }, [view, peers, sending, addresses, addressPicker, manual, sendTo, t])
+  }, [view, peers, sending, addresses, addressPicker, manual, sendTo, pairWith, t])
   const pairDialog = useMemo(
     () => <ShowCodeDialog open={pairing} onClose={() => setPairing(false)} />,
     [pairing],
@@ -383,7 +398,7 @@ export function SendPanel({
           include={include}
           busy={sending !== null}
           onBack={() => setLinksOnly(null)}
-          onPair={() => setPairing(true)}
+          onPair={() => pairWith(linksOnly)}
           onSend={() => {
             const target = linksOnly
             setLinksOnly(null)

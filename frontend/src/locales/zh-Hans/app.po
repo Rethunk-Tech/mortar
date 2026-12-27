@@ -206,6 +206,10 @@ msgstr "此版本暂无备注。"
 msgid "Could not save the file"
 msgstr "无法保存该文件"
 
+#: src/lan/MatchPrompt.tsx
+msgid "Numbers match"
+msgstr ""
+
 #: src/shell/dragAnnouncements.ts
 msgid "Dropped {name} at {place}."
 msgstr "已将 {name} 拖放到 {place}。"
@@ -300,6 +304,10 @@ msgstr "另一个模组管理器"
 #: src/share/ShareDialog.tsx
 msgid "Nearby computer"
 msgstr "附近的电脑"
+
+#: src/lan/PairedComputers.tsx
+msgid "Or pick a computer nearby"
+msgstr ""
 
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {downloading # mod} other {downloading # mods}}"
@@ -769,10 +777,6 @@ msgstr "所有结果"
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr "{count, plural, one {已安装 # 个模组} other {已安装 # 个模组}}"
 
-#: src/lan/PairedComputers.tsx
-msgid "Host:port (optional)"
-msgstr ""
-
 #: src/develop/SiteIds.tsx
 msgid "Shown under Advanced on the mod's Files tab."
 msgstr "显示在该模组“文件”选项卡的“高级”下方。"
@@ -1018,6 +1022,7 @@ msgstr "已标记为损坏"
 msgid "Last released: {version}"
 msgstr "最后发布：{version}"
 
+#: src/lan/PairedComputers.tsx
 #: src/lan/SendPanel.tsx
 msgid "Paired"
 msgstr "已配对"
@@ -1773,7 +1778,9 @@ msgstr "下载会使用你的账户从 {source} 进行，请先登录。"
 msgid "Flag"
 msgstr "标记"
 
+#: src/lan/MatchPrompt.tsx
 #: src/lan/PairedComputers.tsx
+#: src/lan/SendPanel.tsx
 msgid "Could not pair"
 msgstr "无法配对"
 
@@ -2140,6 +2147,7 @@ msgstr "退出 Mortar？"
 msgid "Could not back up saves before Play"
 msgstr "无法在开始游戏前备份存档"
 
+#: src/lan/MatchPrompt.tsx
 #: src/lan/PairedComputers.tsx
 msgid "Computer paired"
 msgstr "电脑已配对"
@@ -2666,10 +2674,6 @@ msgstr "备份到文件…"
 msgid "Add another mod"
 msgstr "添加另一个模组"
 
-#: src/lan/PairedComputers.tsx
-msgid "Type the code the other computer shows. Mortar looks for that computer on your network."
-msgstr ""
-
 #: src/develop/EditProjectDialog.tsx
 msgid "Team on {source}"
 msgstr "{source} 上的团队"
@@ -2902,6 +2906,10 @@ msgstr "替我在 {launcher} 中设置"
 #: src/game/ProfileMenuItems.tsx
 msgid "Add mods"
 msgstr "添加模组"
+
+#: src/lan/PairedComputers.tsx
+msgid "Or its address (host:port)"
+msgstr ""
 
 #: src/share/HostedLink.tsx
 msgid "A short link stores the mod list on mortar.rethunk.tech. The long link keeps it private."
@@ -4104,6 +4112,10 @@ msgstr "Mortar {version} 中也有"
 msgid "Could not remove the shortcut"
 msgstr "无法移除快捷方式"
 
+#: src/lan/MatchPrompt.tsx
+msgid "Waiting for the other computer…"
+msgstr ""
+
 #: src/install/DownloadsDialog.tsx
 msgid "Every archive in the downloads folder is already in a profile or Mortar's store."
 msgstr "下载文件夹中的每个压缩包都已在某个配置或 Mortar 的存储中。"
@@ -4324,10 +4336,6 @@ msgstr "没有模板"
 #: src/launch/UpdateWarnDialog.tsx
 msgid "Open problems"
 msgstr "打开问题"
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code."
-msgstr "请输入代码。"
 
 #: src/firstrun/NexusStep.tsx
 msgid "Mod Manager Download on {source} only works in Mortar when you are signed in."
@@ -5211,6 +5219,10 @@ msgstr "游戏旁有 {path} 的 {app} 游戏"
 msgid "Skipped ({count}): {names}"
 msgstr "已跳过（{count}）：{names}"
 
+#: src/lan/PairedComputers.tsx
+msgid "That computer has an older Mortar, so pairing with it needs its code"
+msgstr ""
+
 #: src/launch/StopDialog.tsx
 msgid "{game} will close now, and any progress since your last save is lost."
 msgstr "{game} 现在将关闭，自上次保存以来的所有进度都会丢失。"
@@ -6081,6 +6093,10 @@ msgstr "Mortar 已为上次崩溃指明了可能的模组"
 #: src/game/FarmMenuItem.tsx
 msgid "Multiplayer mod list"
 msgstr "多人游戏模组列表"
+
+#: src/lan/MatchPrompt.tsx
+msgid "Pair only if the other computer shows the same number. Paired computers can send each other mod files."
+msgstr ""
 
 #: src/launch/PlayControl.tsx
 msgid "Could not set the default launch preset"
@@ -7338,6 +7354,10 @@ msgstr "请为工具命名。"
 msgid "{mod} is a dependency of {name}"
 msgstr "{mod} 是 {name} 的依赖项"
 
+#: src/lan/PairedComputers.tsx
+msgid "Type the code, or pick the other computer."
+msgstr ""
+
 #: src/queue/QueueBody.tsx
 msgid "Check this download"
 msgstr "检查此下载"
@@ -7449,6 +7469,10 @@ msgstr "删除 {name}"
 msgid "Choose a version…"
 msgstr "选择版本…"
 
+#: src/lan/MatchPrompt.tsx
+msgid "Pair with {name}?"
+msgstr ""
+
 #: src/queue/QueueSheet.tsx
 msgid "Download history"
 msgstr "下载历史记录"
@@ -7531,6 +7555,10 @@ msgstr "安装程序会照常询问；高级账户还会获得管理员的选择
 #: src/shell/TitleBar.tsx
 msgid "Restore"
 msgstr "恢复"
+
+#: src/lan/PairedComputers.tsx
+msgid "Type the code the other computer shows, or pick that computer and check that both show the same number."
+msgstr ""
 
 #: src/nxm/ArrivalDialog.tsx
 msgid "Install into {profile}"

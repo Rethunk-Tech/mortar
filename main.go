@@ -105,6 +105,8 @@ func registerEvents() {
 	application.RegisterEvent[lan.Expired](lan.ExpiredEvent)
 	application.RegisterEvent[lan.TransferProgress](lan.TransferProgressEvent)
 	application.RegisterEvent[lan.PairedPeer](lan.PairedEvent)
+	application.RegisterEvent[lan.Match](lan.MatchEvent)
+	application.RegisterEvent[string](lan.MatchEndedEvent)
 	application.RegisterEvent[launchsvc.NoticeClick](launchsvc.NoticeClickEvent)
 	application.RegisterEvent[launchsvc.BackupWarning](launchsvc.BackupWarningEvent)
 	application.RegisterEvent[launchsvc.SteamOption](launchsvc.SteamOptionEvent)

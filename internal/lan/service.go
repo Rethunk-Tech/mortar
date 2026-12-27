@@ -134,6 +134,7 @@ type Service struct {
 
 	book    peerBook
 	pairing pairHost
+	match   matchState
 
 	nonces map[string]nonceRecord
 	// salts are the seals already served, so a captured sealed request is not served twice; decoyKey answers /hello
@@ -752,6 +753,9 @@ func (s *Service) handler() http.Handler {
 	mux.HandleFunc("POST /outgoing", jsonOnly(withDeadline(s.sealed(s.resolveOutgoing, false, s.handleOutgoing))))
 	mux.HandleFunc("POST "+pairBeginPath, jsonOnly(withDeadline(s.handlePairBegin)))
 	mux.HandleFunc("POST "+pairFinishPath, jsonOnly(withDeadline(s.handlePairFinish)))
+	mux.HandleFunc("POST "+matchAskPath, jsonOnly(withDeadline(s.handleMatchAsk)))
+	mux.HandleFunc("POST "+matchRevealPath, jsonOnly(withDeadline(s.handleMatchReveal)))
+	mux.HandleFunc("POST "+matchPath, jsonOnly(withDeadline(s.handleMatch)))
 	// An older Mortar pairs on these routes and shows whatever body a refusal carries.
 	for _, old := range []string{"POST /pair/begin", "POST /pair/finish"} {
 		mux.HandleFunc(old, func(w http.ResponseWriter, _ *http.Request) {

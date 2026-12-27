@@ -16,6 +16,7 @@ import { activateLanguage, i18n } from './i18n/index.ts'
 import { initInstallAsks } from './install/store.ts'
 import { IncomingPrompt } from './lan/IncomingPrompt.tsx'
 import { initIncoming } from './lan/incoming.ts'
+import { MatchPrompt } from './lan/MatchPrompt.tsx'
 import { OutgoingProgress } from './lan/OutgoingProgress.tsx'
 import { initLaunch } from './launch/events.ts'
 import { initPlayMode } from './launch/playMode.ts'
@@ -96,6 +97,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement, {
         <CssBaseline />
         <App />
         <IncomingPrompt />
+        <MatchPrompt />
         <OutgoingProgress />
       </Themed>
     </I18nProvider>

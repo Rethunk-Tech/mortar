@@ -29,7 +29,18 @@ import (
 )
 
 // peerClient talks to a paired peer, whose protocol has no redirects: one would carry the bearer token elsewhere.
-var peerClient = httpkit.WithRedirect(nil, httpkit.NoFollow)
+// Its transport is its own: a proxy cannot reach the local network.
+var peerClient = httpkit.WithRedirect(&http.Client{Transport: peerTransport()}, httpkit.NoFollow)
+
+func peerTransport() http.RoundTripper {
+	base, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		return http.DefaultTransport
+	}
+	own := base.Clone()
+	own.Proxy = nil
+	return own
+}
 
 const (
 	// TransferProgressEvent carries file-transfer progress to the window.

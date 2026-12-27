@@ -28,8 +28,10 @@ import { ConfirmationDialog } from '../shell/dialog/ConfirmationDialog.tsx'
 import { FormDialog, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
 import { MONO } from '../theme/theme.ts'
+import { errorKind } from '../toasts/errorKind.ts'
 import { reportUnexpected, toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
+import { askPair } from './match.ts'
 
 function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLingui()
@@ -53,15 +55,26 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
     }
   }, [open])
   const address = manual.trim() === '' ? target : manual.trim()
-  const issue = code.trim() === '' ? t`Type the code.` : ''
+  const issue =
+    code.trim() === '' && address === '' ? t`Type the code, or pick the other computer.` : ''
   const submit = () => {
     setPairing(true)
-    Pair(address, code)
-      .then(() => {
-        useToasts.getState().push({ kind: 'success', title: t`Computer paired` })
-        onClose()
-      })
-      .catch((error: unknown) => toastError(t`Could not pair`, error))
+    const pair =
+      code.trim() === ''
+        ? askPair(address)
+        : Pair(address, code).then(() => {
+            useToasts.getState().push({ kind: 'success', title: t`Computer paired` })
+          })
+    pair
+      .then(onClose)
+      .catch((error: unknown) =>
+        toastError(
+          code.trim() === '' && errorKind(error) === 'outdated'
+            ? t`That computer has an older Mortar, so pairing with it needs its code`
+            : t`Could not pair`,
+          error,
+        ),
+      )
       .finally(() => setPairing(false))
   }
   return (
@@ -77,10 +90,13 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
       onSubmit={submit}
     >
       <Typography color="text.secondary">
-        {t`Type the code the other computer shows. Mortar looks for that computer on your network.`}
+        {t`Type the code the other computer shows, or pick that computer and check that both show the same number.`}
       </Typography>
       <TextInput label={t`Code`} value={code} onChange={setCode} />
-      <List disablePadding={true}>
+      <List
+        disablePadding={true}
+        subheader={<Typography variant="subtitle2">{t`Or pick a computer nearby`}</Typography>}
+      >
         {peers?.length === 0 ? (
           <ListItem>
             <ListItemText primary={t`No Mortar computers found nearby.`} />
@@ -90,14 +106,18 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
           <ListItem key={peer.id} disablePadding={true}>
             <ListItemButton
               selected={target === peer.id}
+              disabled={peer.paired}
               onClick={() => setTarget(target === peer.id ? '' : peer.id)}
             >
-              <ListItemText primary={peer.name} />
+              <ListItemText
+                primary={peer.name}
+                {...(peer.paired ? { secondary: t`Paired` } : {})}
+              />
             </ListItemButton>
           </ListItem>
         ))}
       </List>
-      <TextInput label={t`Host:port (optional)`} value={manual} onChange={setManual} />
+      <TextInput label={t`Or its address (host:port)`} value={manual} onChange={setManual} />
     </FormDialog>
   )
 }
