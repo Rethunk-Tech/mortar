@@ -237,7 +237,7 @@ func (s *Service) pass(ctx context.Context) {
 // from its current files, which cannot see damage done before.
 func (s *Service) baseline(ctx context.Context, r store.Ref) {
 	modID, fileID, ok := store.NexusFile(r.Key)
-	if !ok || s.d.NexusMD5 == nil || s.d.ArchiveDir == nil || s.d.Items.HasBaseline(r.Game, r.Key) {
+	if !ok || s.d.NexusMD5 == nil || s.d.ArchiveDir == nil || s.d.Items.HasBaseline(r.Game, r.Key) || len(s.nexusArchives(modID)) == 0 {
 		return
 	}
 	want, err := s.d.NexusMD5(ctx, r.Game, modID, fileID)
@@ -253,19 +253,26 @@ func (s *Service) baseline(ctx context.Context, r store.Ref) {
 	}
 }
 
-// findNexusArchive looks in the downloads folder for an archive of the mod whose MD5 is want.
-func (s *Service) findNexusArchive(modID int, want string) (string, bool) {
+// nexusArchives lists the downloads folder's archives named as the mod's.
+func (s *Service) nexusArchives(modID int) []string {
 	dir := s.d.ArchiveDir()
 	ents, err := os.ReadDir(dir)
 	if dir == "" || err != nil {
-		return "", false
+		return nil
 	}
-	want = strings.ToLower(strings.TrimSpace(want))
+	var out []string
 	for _, e := range ents {
-		if info, ok := dlwatch.ParseNexusFilename(e.Name()); !ok || info.ModID != modID {
-			continue
+		if info, ok := dlwatch.ParseNexusFilename(e.Name()); ok && info.ModID == modID {
+			out = append(out, filepath.Join(dir, e.Name()))
 		}
-		path := filepath.Join(dir, e.Name())
+	}
+	return out
+}
+
+// findNexusArchive looks in the downloads folder for an archive of the mod whose MD5 is want.
+func (s *Service) findNexusArchive(modID int, want string) (string, bool) {
+	want = strings.ToLower(strings.TrimSpace(want))
+	for _, path := range s.nexusArchives(modID) {
 		if sum, err := datadir.MD5(path); err == nil && sum == want {
 			return path, true
 		}

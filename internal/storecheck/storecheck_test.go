@@ -166,6 +166,23 @@ func TestCheckBaselinesANexusItemFromItsArchiveWhenTheMD5Matches(t *testing.T) {
 	}
 }
 
+func TestBaselineAsksNexusOnlyWhenAnArchiveOfTheModIsThere(t *testing.T) {
+	s, downloads, _ := newService(t)
+	key := store.NexusKey(5, 9)
+	if err := s.d.Items.AddArchiveKey(t.Context(), "stardew", key, zipFile(t, downloads, "n.zip", map[string]string{"Mod/a.txt": "a"})); err != nil {
+		t.Fatal(err)
+	}
+	dir, _ := s.d.Items.Path("stardew", key)
+	if err := os.Remove(filepath.Join(dir, "..", "..", ".manifests", "stardew", key+".json")); err != nil {
+		t.Fatal(err)
+	}
+	asked := 0
+	s.d.NexusMD5 = func(context.Context, string, int, int) (string, error) { asked++; return "", nil }
+	if _, err := s.Check(t.Context()); err != nil || asked != 0 {
+		t.Fatalf("asked %d, err %v", asked, err)
+	}
+}
+
 func TestRepairPutsTheDamagedCopyBackWhenItsDownloadFails(t *testing.T) {
 	s, downloads, _ := newService(t)
 	key := store.NexusKey(12, 34)
