@@ -521,7 +521,7 @@ msgstr "Copy this profile's list"
 msgid "{name} has not started yet"
 msgstr "{name} has not started yet"
 
-#: src/share/ImportDialog.tsx
+#: src/share/ReadingProgress.tsx
 msgid "Checking the mods in this profile…"
 msgstr "Checking the mods in this profile…"
 
@@ -860,6 +860,10 @@ msgstr "{name} was changed on {machine} and here"
 #: src/develop/draft.ts
 msgid "{name} needs {other}: {choice}."
 msgstr "{name} needs {other}: {choice}."
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods: {done} of {total}"
+msgstr "Checking mods: {done} of {total}"
 
 #: src/share/ImportFooter.tsx
 msgid "{count, plural, one {Import # mod} other {Import # mods}}"
@@ -5666,6 +5670,10 @@ msgstr "Loading…"
 msgid "{done} of {total}"
 msgstr "{done} of {total}"
 
+#: src/share/importError.ts
+msgid "Could not import: {cause}"
+msgstr "Could not import: {cause}"
+
 #: src/nxm/store.ts
 msgid "Downloading {name} into {profile}"
 msgstr "Downloading {name} into {profile}"
@@ -6079,6 +6087,10 @@ msgstr "Install options"
 #: src/shell/TitleBar.tsx
 msgid "Maximise"
 msgstr "Maximise"
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods"
+msgstr "Checking mods"
 
 #: src/share/ImportPreview.tsx
 msgid "Left out: these files come with the code rather than from a mod site. Tick the box only if you trust who sent it:"

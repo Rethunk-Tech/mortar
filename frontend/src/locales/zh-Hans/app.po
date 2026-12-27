@@ -515,7 +515,7 @@ msgstr "复制此配置文件的列表"
 msgid "{name} has not started yet"
 msgstr "{name} 尚未启动"
 
-#: src/share/ImportDialog.tsx
+#: src/share/ReadingProgress.tsx
 msgid "Checking the mods in this profile…"
 msgstr ""
 
@@ -854,6 +854,10 @@ msgstr "{name} 在 {machine} 和此处都已被修改"
 #: src/develop/draft.ts
 msgid "{name} needs {other}: {choice}."
 msgstr "{name} 需要 {other}：{choice}。"
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods: {done} of {total}"
+msgstr ""
 
 #: src/share/ImportFooter.tsx
 msgid "{count, plural, one {Import # mod} other {Import # mods}}"
@@ -5660,6 +5664,10 @@ msgstr "正在加载…"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
 
+#: src/share/importError.ts
+msgid "Could not import: {cause}"
+msgstr ""
+
 #: src/nxm/store.ts
 msgid "Downloading {name} into {profile}"
 msgstr "正在将 {name} 下载到 {profile}"
@@ -6073,6 +6081,10 @@ msgstr "安装选项"
 #: src/shell/TitleBar.tsx
 msgid "Maximise"
 msgstr "最大化"
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods"
+msgstr ""
 
 #: src/share/ImportPreview.tsx
 msgid "Left out: these files come with the code rather than from a mod site. Tick the box only if you trust who sent it:"

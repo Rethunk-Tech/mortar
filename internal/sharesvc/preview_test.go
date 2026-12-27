@@ -122,7 +122,12 @@ func TestResolveGroupsAndSubstitutes(t *testing.T) {
 		{ModID: 800, FileID: 8},
 		{ModID: 1000, FileID: 10},
 	}
+	var done, total int
+	r.progress = func(d, n int) { done, total = d, n }
 	mods, probs := r.resolve(t.Context(), refs)
+	if total == 0 || done != total {
+		t.Errorf("progress ended at %d of %d", done, total)
+	}
 
 	tests := []struct {
 		name     string

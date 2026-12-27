@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/Rethunk-Tech/go-itchio"
 
@@ -229,6 +230,8 @@ const (
 // resolver looks one import up. Its answers come from the mod dataset and, when signed in, Nexus's file lists;
 // a lookup that fails leaves the mod as the link named it rather than failing the preview.
 type resolver struct {
+	// progress, which may be nil, hears how many of the mod pages being looked up are done.
+	progress func(done, total int)
 	// unresolvable names the Thunderstore packages the index cannot resolve (see Deps.Unresolvable); unresolved is its answer.
 	unresolvable func(ctx context.Context, reqs []queue.Request) (map[string]string, map[string][]string)
 	unresolved   map[string]string
@@ -286,13 +289,28 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 			fresh = append(fresh, id)
 		}
 	}
-	var wg sync.WaitGroup
+	var (
+		wg   sync.WaitGroup
+		mu   sync.Mutex
+		done int
+		last time.Time
+	)
 	slots := make(chan struct{}, fetchParallel)
 	for _, id := range fresh {
 		wg.Add(1)
 		slots <- struct{}{}
 		go func() {
-			defer func() { <-slots; wg.Done() }()
+			defer func() {
+				<-slots
+				mu.Lock()
+				defer mu.Unlock()
+				done++
+				if r.progress != nil && (done == len(fresh) || time.Since(last) >= progressEvery) {
+					last = time.Now()
+					r.progress(done, len(fresh))
+				}
+				wg.Done()
+			}()
 			info := r.infos[id]
 			if page, err := r.meta.Page(ctx, id); err == nil {
 				info.page = &page

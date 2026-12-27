@@ -515,7 +515,7 @@ msgstr "Copiar esta lista del perfil"
 msgid "{name} has not started yet"
 msgstr "{name} no empezo todavia"
 
-#: src/share/ImportDialog.tsx
+#: src/share/ReadingProgress.tsx
 msgid "Checking the mods in this profile…"
 msgstr ""
 
@@ -854,6 +854,10 @@ msgstr "{name} fue cambiado en {machine} y aca"
 #: src/develop/draft.ts
 msgid "{name} needs {other}: {choice}."
 msgstr "{name} necesita {other}: {choice}."
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods: {done} of {total}"
+msgstr ""
 
 #: src/share/ImportFooter.tsx
 msgid "{count, plural, one {Import # mod} other {Import # mods}}"
@@ -5660,6 +5664,10 @@ msgstr ""
 msgid "{done} of {total}"
 msgstr ""
 
+#: src/share/importError.ts
+msgid "Could not import: {cause}"
+msgstr ""
+
 #: src/nxm/store.ts
 msgid "Downloading {name} into {profile}"
 msgstr ""
@@ -6072,6 +6080,10 @@ msgstr ""
 
 #: src/shell/TitleBar.tsx
 msgid "Maximise"
+msgstr ""
+
+#: src/share/ReadingProgress.tsx
+msgid "Checking mods"
 msgstr ""
 
 #: src/share/ImportPreview.tsx

@@ -87,6 +87,17 @@ type Queue interface {
 	Add(ctx context.Context, reqs []queue.Request) ([]queue.Item, error)
 }
 
+// PreviewProgressEvent counts the mod pages a preview has looked up, which takes minutes for a big profile.
+const PreviewProgressEvent = "share:preview-progress"
+
+const progressEvery = 200 * time.Millisecond
+
+// PreviewProgress is the count PreviewProgressEvent carries.
+type PreviewProgress struct {
+	Done  int `json:"done"`
+	Total int `json:"total"`
+}
+
 // Deps is what the service needs from the rest of the app.
 type Deps struct {
 	Profiles *profile.Store
@@ -790,6 +801,7 @@ func (s *Service) preview(ctx context.Context, game string, shared share.Shared,
 	if err != nil {
 		return Preview{}, err
 	}
+	r.progress = func(done, total int) { s.emit(PreviewProgressEvent, PreviewProgress{Done: done, Total: total}) }
 	mods, probs := r.resolve(ctx, shared.Entries)
 	pv := Preview{
 		Session: ids.New(), Name: shared.Name, Notes: notes, Settings: len(configs), Mods: mods, Problems: probs,
@@ -1065,6 +1077,7 @@ func (s *Service) importWithBatch(ctx context.Context, game, session, profileID 
 	run := &importRun{s: s, cur: cur, game: game, profileID: profileID, batchID: batchID, replace: replace, asIs: asIs, withCode: withCode, batchOpen: batchID != ""}
 	defer func() {
 		if err != nil {
+			slog.Warn("share: import failed", "game", game, "err", err)
 			err = run.undo(err)
 			s.restorePreview(cur)
 		}

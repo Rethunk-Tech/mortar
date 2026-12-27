@@ -22,6 +22,7 @@ import { CarriedFiles, ImportNotes } from './ImportProblems.tsx'
 import { type ImportSource, ImportSources } from './ImportSources.tsx'
 import { missingModName, type ShownPreview, summarize } from './logic.ts'
 import { useManagerPane } from './ManagerPane.tsx'
+import { ReadingProgress } from './ReadingProgress.tsx'
 import { SaveImportedTemplateHost } from './SaveImportedTemplate.tsx'
 import { seedPreview } from './seedPreview.ts'
 import { type ImportRequest, useImportDialog } from './store.ts'
@@ -145,11 +146,8 @@ function ImportPane({
     },
     [close, game, setTab],
   )
-  const { t } = useLingui()
   if (received && flow.busy) {
-    return (
-      <Typography sx={{ px: 3, py: space.pad }}>{t`Checking the mods in this profile…`}</Typography>
-    )
+    return <ReadingProgress />
   }
   if (flow.tab === 'choose') {
     return <ImportSources modsFolder={modsFolder} onChoose={choose} />

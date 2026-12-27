@@ -31,7 +31,7 @@ import { reportUnexpected, toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { beginWork } from '../toasts/usePending.ts'
 import { trackImport } from './importCompletion.ts'
-import { importErrorMessage } from './importError.ts'
+import { importErrorMessage, runErrorMessage } from './importError.ts'
 import { leftOutAtFirst, type ShownPreview, shownPreview } from './logic.ts'
 import { promptSaveImported } from './savePrompt.ts'
 import {
@@ -399,7 +399,7 @@ export function useImportFlow(
         close()
       }
     } catch (e) {
-      setError(importErrorMessage(e))
+      setError(runErrorMessage(e))
     } finally {
       importing.current = false
       setImportBusy(false)
