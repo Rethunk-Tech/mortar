@@ -112,7 +112,7 @@ var moreVerbs = map[string]moreVerb{
 	},
 	"lan peers": {method: "lan.peers"},
 	"lan send": {
-		method: "lan.send", args: []string{"a game", "a profile", "a peer id"}, msg: "Sent the profile.", timeout: installTimeout,
+		method: "lan.send", args: []string{"a game", "a profile", "a peer id"}, msg: "Sent the profile.", timeout: transferTimeout,
 		params: func(a []string, _ *cmd) (control.Params, error) {
 			return control.Params{Game: a[0], Profile: a[1], Name: a[2]}, nil
 		},
@@ -258,7 +258,7 @@ func (c *cmd) lanAccept() error {
 		return err
 	}
 	var res sharesvc.Result
-	if err := c.call("lan.accept", control.Params{Name: a[0]}, &res, installTimeout); err != nil {
+	if err := c.call("lan.accept", control.Params{Name: a[0]}, &res, transferTimeout); err != nil {
 		return err
 	}
 	return c.emit(res, func() { fmt.Fprintf(c.out, "%s\tqueued %d downloads\n", res.Profile.Name, res.Queued) })
