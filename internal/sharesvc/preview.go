@@ -702,14 +702,16 @@ func (r *resolver) heldMods(refs []share.Ref) map[int]bool {
 	return held
 }
 
-// picture gives the Nexus rows without one their page's picture. A failed lookup leaves the letter tiles.
+// picture gives the Nexus rows their page's picture, and its name and author to those still without one (a game
+// outside the SMAPI dataset). A failed lookup leaves the letter tiles.
 func (r *resolver) picture(ctx context.Context, mods []Mod) {
 	if r.pages == nil {
 		return
 	}
+	unnamed := func(m Mod) bool { return m.Name == fmt.Sprintf("Nexus mod %d", m.ModID) }
 	var ids []int
 	for _, m := range mods {
-		if m.Site == SiteNexus && m.Icon == "" {
+		if m.Site == SiteNexus && (m.Icon == "" || unnamed(m)) {
 			ids = append(ids, m.ModID)
 		}
 	}
@@ -718,11 +720,17 @@ func (r *resolver) picture(ctx context.Context, mods []Mod) {
 	}
 	pages, err := r.pages(ctx, ids)
 	if err != nil {
-		slog.Warn("share: could not read the mods' pictures", "err", err)
+		slog.Warn("share: could not read the mods' pages", "err", err)
 	}
 	for i := range mods {
-		if mods[i].Site == SiteNexus && mods[i].Icon == "" {
-			mods[i].Icon = pages[mods[i].ModID].PictureURL
+		m := &mods[i]
+		if m.Site != SiteNexus {
+			continue
+		}
+		page := pages[m.ModID]
+		m.Icon = cmp.Or(m.Icon, page.PictureURL)
+		if unnamed(*m) && page.Name != "" {
+			m.Name, m.Author = page.Name, cmp.Or(m.Author, page.Author)
 		}
 	}
 }

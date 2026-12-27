@@ -258,3 +258,15 @@ func TestMissingModsAreListedInOneBatchedCall(t *testing.T) {
 		t.Fatalf("substitute = %+v", got)
 	}
 }
+
+func TestRowsOutsideTheDatasetTakeTheirPagesName(t *testing.T) {
+	t.Parallel()
+	r := &resolver{pages: func(context.Context, []int) (map[int]nexusmods.Page, error) {
+		return map[int]nexusmods.Page{5: {Name: "Real Name", Author: "Ann", PictureURL: "p"}}, nil
+	}}
+	mods := []Mod{{Site: SiteNexus, ModID: 5, Name: "Nexus mod 5"}}
+	r.picture(t.Context(), mods)
+	if m := mods[0]; m.Name != "Real Name" || m.Author != "Ann" || m.Icon != "p" {
+		t.Fatalf("row = %+v", m)
+	}
+}
