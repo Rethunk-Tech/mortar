@@ -104,6 +104,51 @@ func TestOverlayWithoutMainFileIsRefused(t *testing.T) {
 	}
 }
 
+func TestTranslationFromItsOwnPageLaysOverItsMod(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	p, _ := e.Create("stardew", "P")
+	base := buildZip(t, "main.zip", map[string]string{
+		"Bazaar/[CP] Bazaar/manifest.json": `{"Name":"Bazaar","Author":"me","Version":"1.0.0","UniqueID":"x.bazaar"}`,
+		"Bazaar/[CP] Bazaar/i18n/zh.json":  "zh",
+		"Bazaar/Code/manifest.json":        `{"Name":"Bazaar Code","Author":"me","Version":"1.0.0","UniqueID":"x.bazaar.code"}`,
+		"Bazaar/Code/i18n/default.json":    "zh",
+	})
+	if _, err := e.InstallSource(t.Context(), "stardew", p.ID, base, overlaySource(1, "main.zip")); err != nil {
+		t.Fatal(err)
+	}
+	page := overlaySource(2, "english.zip")
+	page.ModID = overlayModID + 1
+	english := buildZip(t, "english.zip", map[string]string{
+		"Bazaar/[CP] Bazaar/i18n/default.json": "en",
+		"Bazaar/Code/i18n/default.json":        "en",
+	})
+	res, err := e.InstallSource(t.Context(), "stardew", p.ID, english, page)
+	if err != nil || len(res.Profile.Entries) != 2 || len(res.Profile.Entries[0].Mods) != 2 {
+		t.Fatalf("install = %+v, %v", res, err)
+	}
+	for _, m := range res.Profile.Entries[0].Mods {
+		if got := readLive(t, e, p.ID, res.Profile.Entries[0].Key, m.Folder+"/i18n/default.json"); got != "en" {
+			t.Errorf("%s text = %q", m.Folder, got)
+		}
+	}
+}
+
+func TestOverlayBaseByFoldersNeedsOneFit(t *testing.T) {
+	t.Parallel()
+	a := Entry{Key: "a", Mods: []Component{{Folder: "Pack/A"}}}
+	twin := Entry{Key: "b", Mods: []Component{{Folder: "A"}}}
+	if got, ok := overlayBaseByFolders([]Entry{a}, []string{"x/a/i18n/default.json"}); !ok || got.Key != "a" {
+		t.Fatalf("one fit = %+v, %v", got, ok)
+	}
+	if _, ok := overlayBaseByFolders([]Entry{a, twin}, []string{"A/i18n/default.json"}); ok {
+		t.Fatal("two fits chose one")
+	}
+	if _, ok := overlayBaseByFolders([]Entry{a}, []string{"A/i18n/default.json", "readme.txt"}); ok {
+		t.Fatal("a file outside the mod's folders was accepted")
+	}
+}
+
 func TestMapOverlay(t *testing.T) {
 	t.Parallel()
 	base := []string{"Mod/manifest.json", "Mod/content.json", "Mod/assets/a.png", "Mod/i18n/default.json"}

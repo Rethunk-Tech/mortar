@@ -89,6 +89,31 @@ func overlayBaseFor(entries []Entry, modID int) (Entry, bool) {
 	return Entry{}, false
 }
 
+// overlayBaseByFolders is the one entry whose mod folders hold every file of an optional file: a translation is often
+// published on a page of its own, so its mod id names no installed mod. Two entries that fit leave it unsettled.
+func overlayBaseByFolders(entries []Entry, files []string) (Entry, bool) {
+	var found []Entry
+	for _, e := range entries {
+		if e.IsOverlay() || len(files) == 0 {
+			continue
+		}
+		inMod := func(rel string) bool {
+			return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool {
+				return slices.ContainsFunc(e.Mods, func(m Component) bool {
+					return m.Folder != "" && m.Folder != "." && strings.EqualFold(path.Base(m.Folder), dir)
+				})
+			})
+		}
+		if !slices.ContainsFunc(files, func(rel string) bool { return !inMod(rel) }) {
+			found = append(found, e)
+		}
+	}
+	if len(found) != 1 {
+		return Entry{}, false
+	}
+	return found[0], true
+}
+
 func hasManifestFile(root string) (bool, error) {
 	found := false
 	err := filepath.WalkDir(root, func(_ string, d fs.DirEntry, err error) error {
@@ -203,6 +228,15 @@ func mapOverlay(files, base []string, mods []Component) (from, to string, ok boo
 			if strings.EqualFold(path.Base(t), wrapper) {
 				return wrapper, t, true
 			}
+		}
+	}
+	// A translation adds files the mod lacks, so few land on an existing one; the mod folders they name still place them.
+	for _, f := range []string{"", wrapper} {
+		outside := func(rel string) bool {
+			return !slices.ContainsFunc(tos[1:], func(t string) bool { return strings.HasPrefix(rel, t+"/") })
+		}
+		if !slices.ContainsFunc(stripTop(files, f), outside) {
+			return f, "", true
 		}
 	}
 	bestFrom, bestTo, best, total := bestLayout(files, wrapper, tos, have)
@@ -437,6 +471,13 @@ func (s *Store) placeOverlayLocked(game, id, key string, source Source) (Profile
 		return Profile{}, err
 	}
 	base, ok := overlayBaseFor(cur.Entries, source.ModID)
+	if !ok {
+		files, err := overlayFiles(itemDir)
+		if err != nil {
+			return Profile{}, err
+		}
+		base, ok = overlayBaseByFolders(cur.Entries, files)
+	}
 	if !ok {
 		if raw, err := hasRawXNB(itemDir); err == nil && raw {
 			return Profile{}, &rawXNBError{Key: key}
