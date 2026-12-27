@@ -1566,25 +1566,75 @@ func refRank(refs []share.Ref) func(profile.Entry) (int, bool) {
 	}
 }
 
+// wantedIndex finds the wanted files that could match an entry or a queue item without reading them all.
+type wantedIndex map[wantedFile][]wantedFile
+
+// bucket is the part of a wanted file that entry and item always compare.
+func (w wantedFile) bucket() wantedFile {
+	switch {
+	case w.Package != "":
+		return wantedFile{Package: strings.ToLower(w.Package)}
+	case w.Repo != "":
+		return wantedFile{Repo: strings.ToLower(w.Repo)}
+	}
+	return wantedFile{ModID: w.ModID, FileID: w.FileID}
+}
+
+func indexWanted(wanted []wantedFile) wantedIndex {
+	idx := make(wantedIndex, len(wanted))
+	for _, w := range wanted {
+		idx[w.bucket()] = append(idx[w.bucket()], w)
+	}
+	return idx
+}
+
+// keys are the buckets something with these fields can fall in.
+func wantedKeys(modID, fileID int, pkg, repo string) [3]wantedFile {
+	return [3]wantedFile{{Package: strings.ToLower(pkg)}, {Repo: strings.ToLower(repo)}, {ModID: modID, FileID: fileID}}
+}
+
+func (idx wantedIndex) wantsItem(it queue.Item) bool {
+	for _, k := range wantedKeys(it.ModID, it.FileID, it.Package, it.Repo) {
+		if slices.ContainsFunc(idx[k], func(w wantedFile) bool { return w.item(it) }) {
+			return true
+		}
+	}
+	return false
+}
+
 func (p *pending) wants(e profile.Entry) bool {
 	return slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return w.entry(e) })
+}
+
+// allOn reports whether every wanted file has an entry.
+func allOn(wanted []wantedFile, entries []profile.Entry) bool {
+	held := map[wantedFile][]profile.Entry{}
+	for _, e := range entries {
+		var pkg string
+		if e.Source.Kind == profile.KindThunderstore {
+			pkg = e.Source.Name
+		}
+		for _, k := range wantedKeys(e.Source.ModID, e.Source.FileID, pkg, e.Source.Repo) {
+			if k != (wantedFile{}) {
+				held[k] = append(held[k], e)
+			}
+		}
+	}
+	return !slices.ContainsFunc(wanted, func(w wantedFile) bool { return !slices.ContainsFunc(held[w.bucket()], w.entry) })
 }
 
 // wantedState reports whether every wanted file is already on the profile, and whether the profile is gone (listed
 // without error, absent from the list), so nothing it waits on can ever land.
 func (s *Service) wantedState(p *pending) (installed, gone bool) {
-	all, err := s.d.Profiles.List(p.Game)
-	if err != nil {
-		return false, false
-	}
-	i := slices.IndexFunc(all, func(pr profile.Profile) bool { return pr.ID == p.Profile })
-	if i < 0 {
+	// Only this import's profile is read: this runs on every queue change.
+	prof, err := s.d.Profiles.Get(p.Game, p.Profile)
+	if errors.Is(err, os.ErrNotExist) || usererr.KindOf(err) == usererr.NotFound {
 		return false, true
 	}
-	if len(p.Wanted) == 0 || all[i].Error != "" {
+	if err != nil || len(p.Wanted) == 0 {
 		return false, false
 	}
-	return !slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return !slices.ContainsFunc(all[i].Entries, w.entry) }), false
+	return allOn(p.Wanted, prof.Entries), false
 }
 
 // queueChanged runs on every full queue state, which progress ticks do not publish, and saves only when a pending import changed.
@@ -1619,6 +1669,7 @@ func (s *Service) dropPending(p *pending) {
 // pendingProgress counts the queue items of p's wanted files that finished (settled) and, of those, the ids that
 // succeeded (done).
 func pendingProgress(st queue.State, p *pending) (done []string, settled int) {
+	wanted := indexWanted(p.Wanted)
 	for _, it := range st.Items {
 		if it.Game != p.Game || it.Profile != p.Profile {
 			continue
@@ -1626,7 +1677,7 @@ func pendingProgress(st queue.State, p *pending) (done []string, settled int) {
 		if p.BatchID != "" && it.BatchID != p.BatchID {
 			continue
 		}
-		if !slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return w.item(it) }) {
+		if !wanted.wantsItem(it) {
 			continue
 		}
 		if it.State == queue.StateDone || it.State == queue.StateFailed || it.State == queue.StateSkipped || it.State == queue.StateCancelled {
