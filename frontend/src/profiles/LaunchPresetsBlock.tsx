@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { Box, Button, Chip, Typography } from '@mui/material'
+import { Box, Button, Chip, MenuItem, Typography } from '@mui/material'
+import { usePopoverAnchor } from '@rethunk/react-load-hooks'
 import { useState } from 'react'
 import type {
   LaunchPreset,
@@ -11,8 +12,9 @@ import {
   SetLaunchPresets,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
 import { AddLaunchPresetTemplate } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/settings/service.ts'
+import { destructiveSx } from '../shell/destructive.ts'
 import { ConfirmationDialog } from '../shell/dialog/ConfirmationDialog.tsx'
-import { FormSection } from '../shell/dialog/FormDialog.tsx'
+import { MenuButton } from '../shell/MenuButton.tsx'
 import { space } from '../theme/density.ts'
 import { reportError, reportUnexpected } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
@@ -37,6 +39,11 @@ function PresetRow({
   onTemplate: () => void
 }) {
   const { t } = useLingui()
+  const menu = usePopoverAnchor()
+  const pick = (run: () => void) => () => {
+    menu.hide()
+    run()
+  }
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap, py: 0.5 }}>
       <Typography title={name} noWrap={true} sx={{ flex: 1, minWidth: 0 }}>
@@ -47,14 +54,21 @@ function PresetRow({
       ) : (
         <Button onClick={onDefault}>{t`Set as default`}</Button>
       )}
-      <Button onClick={onTemplate}>{t`Save as template`}</Button>
-      {actions ? (
-        <>
-          <Button onClick={actions.edit}>{t`Edit…`}</Button>
-          <Button onClick={actions.copy}>{t`Duplicate`}</Button>
-          <Button color="error" onClick={actions.remove}>{t`Delete`}</Button>
-        </>
-      ) : null}
+      <MenuButton
+        menu={menu}
+        size="small"
+        label={t`More`}
+        ariaLabel={t`More actions for ${{ name }}`}
+      >
+        {actions ? <MenuItem onClick={pick(actions.edit)}>{t`Edit…`}</MenuItem> : null}
+        {actions ? <MenuItem onClick={pick(actions.copy)}>{t`Duplicate`}</MenuItem> : null}
+        <MenuItem onClick={pick(onTemplate)}>{t`Save as template`}</MenuItem>
+        {actions ? (
+          <MenuItem sx={destructiveSx} onClick={pick(actions.remove)}>
+            {t`Delete`}
+          </MenuItem>
+        ) : null}
+      </MenuButton>
     </Box>
   )
 }
@@ -136,10 +150,10 @@ function LaunchPresetsBlock({
     return save(next, defaultId)
   }
   return (
-    <FormSection
-      title={t`Launch presets`}
-      description={t`The fields above are the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in.`}
-    >
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Typography sx={{ fontSize: 'medium.fontSize', color: 'text.secondary' }}>
+        {t`Launch options holds the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in.`}
+      </Typography>
       <PresetRow
         name={t`Standard`}
         isDefault={!presets.some((p) => p.id === defaultId)}
@@ -175,8 +189,11 @@ function LaunchPresetsBlock({
         />
       ))}
       <Box sx={{ display: 'flex', gap: space.gap }}>
-        <Button onClick={() => setEditing(NEW_PRESET)}>{t`Add preset…`}</Button>
-        <Button onClick={() => setTemplates(true)}>{t`Add from game presets…`}</Button>
+        <Button variant="outlined" onClick={() => setEditing(NEW_PRESET)}>{t`Add preset…`}</Button>
+        <Button
+          variant="outlined"
+          onClick={() => setTemplates(true)}
+        >{t`Add from game presets…`}</Button>
       </Box>
       <LaunchPresetTemplatesDialog
         open={templates}
@@ -211,7 +228,7 @@ function LaunchPresetsBlock({
           }
         }}
       />
-    </FormSection>
+    </Box>
   )
 }
 

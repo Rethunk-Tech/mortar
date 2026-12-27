@@ -209,6 +209,7 @@ function olderVersionBuildsCase({
       await p.route('**/wails/runtime', stub)
       await editProfile(p)
       await tabIn(p, 'Launch')
+      await inDialog(p, /^Game folder/)
       await p.getByRole('button', { name: /^Get an older version…/ }).waitFor()
     },
   )
@@ -459,6 +460,7 @@ export function stubbedCases(kit: ReturnType<typeof dialogKit>): Case[] {
             await p.route('**/wails/runtime', stub)
             await editProfile(p)
             await tabIn(p, 'Launch')
+            await inDialog(p, /^Game folder/)
             await p.getByRole('button', { name: /^Get an older version…/ }).waitFor()
           },
         ),

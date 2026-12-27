@@ -267,6 +267,10 @@ msgstr "你的杀毒软件（{scanner}）在 {where} 报告 {name} 存在问题�
 msgid "{count, plural, one {# mod added} other {# mods added}}"
 msgstr "{count, plural, one {已添加 # 个模组} other {已添加 # 个模组}}"
 
+#: src/lan/PairDialog.tsx
+msgid "Code (optional)"
+msgstr ""
+
 #: src/queue/store.ts
 msgid "The download could not finish. Retry or skip it from the queue."
 msgstr "下载未能完成。请重试，或将其从队列中跳过。"
@@ -297,10 +301,6 @@ msgstr "已从商店重建一个模组文件夹"
 msgid "Another mod manager"
 msgstr "另一个模组管理器"
 
-#: src/lan/PairedComputers.tsx
-msgid "Or pick a computer nearby"
-msgstr ""
-
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {downloading # mod} other {downloading # mods}}"
 msgstr "{left, plural, one {正在下载 # 个模组} other {正在下载 # 个模组}}"
@@ -318,8 +318,13 @@ msgstr "取消配对 {name}？"
 msgid "Deleted profile"
 msgstr "已删除配置文件"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Looking for computers…"
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "Computers nearby"
 msgstr ""
 
 #: src/develop/AdoptDialog.tsx
@@ -350,6 +355,7 @@ msgstr "新版本 Mortar 已就绪"
 msgid "Config"
 msgstr "配置"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Not paired"
 msgstr "未配对"
@@ -526,6 +532,10 @@ msgstr "{name} 尚未启动"
 msgid "This profile"
 msgstr "此配置文件"
 
+#: src/lan/PairDialog.tsx
+msgid "Use a code"
+msgstr ""
+
 #: src/game/ProfileMenuItems.tsx
 msgid "Add a desktop shortcut"
 msgstr "添加桌面快捷方式"
@@ -628,6 +638,10 @@ msgstr "免费账户：每次下载需在 {source} 上点击一次"
 #: src/firstrun/ProfileStep.tsx
 msgid "Start empty"
 msgstr "从空白开始"
+
+#: src/lan/PairDialog.tsx
+msgid "It works once, for five minutes."
+msgstr ""
 
 #: src/toasts/report.ts
 msgid "That item could not be found."
@@ -837,6 +851,10 @@ msgstr "待处理的更新（{count}）"
 msgid "Update check skipped"
 msgstr "已跳过更新检查"
 
+#: src/lan/PairDialog.tsx
+msgid "Or type the code it shows"
+msgstr ""
+
 #: src/develop/UploadDialog.tsx
 msgid "{site} as {team}"
 msgstr "{site} 作为 {team}"
@@ -1006,7 +1024,7 @@ msgstr "已标记为损坏"
 msgid "Last released: {version}"
 msgstr "最后发布：{version}"
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Paired"
 msgstr "已配对"
@@ -1204,6 +1222,7 @@ msgstr "{name}：最多 {max} 个字符。"
 msgid "Curator's instructions"
 msgstr "管理员的说明"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Host:port"
 msgstr "主机:端口"
@@ -1614,8 +1633,7 @@ msgstr "暂无修复"
 msgid "A saved group with this name already exists."
 msgstr "已存在同名的已保存分组。"
 
-#: src/lan/PairedComputers.tsx
-#: src/lan/SendPanel.tsx
+#: src/lan/usePeerLook.ts
 msgid "Could not find Mortar users"
 msgstr "找不到 Mortar 用户"
 
@@ -1677,7 +1695,7 @@ msgstr "获取帮助"
 msgid "game running"
 msgstr "游戏正在运行"
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Pair"
 msgstr "配对"
@@ -1773,7 +1791,7 @@ msgid "Flag"
 msgstr "标记"
 
 #: src/lan/MatchPrompt.tsx
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Could not pair"
 msgstr "无法配对"
@@ -1866,6 +1884,10 @@ msgstr "已在 {launcher} 中更新"
 msgid "Show the tour again"
 msgstr "再次显示引导"
 
+#: src/lan/PairDialog.tsx
+msgid "Use a code…"
+msgstr ""
+
 #: src/firstrun/LoaderStep.tsx
 msgid "Check again"
 msgstr "再次检查"
@@ -1915,7 +1937,7 @@ msgstr "存储"
 msgid "Licence"
 msgstr "许可证"
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "Could not start pairing"
 msgstr "无法开始配对"
 
@@ -1973,6 +1995,10 @@ msgstr "发布 {name}"
 #: src/share/ImportInput.tsx
 msgid "A Mortar link, a mod manager's code, or a collection, post or mod page."
 msgstr "Mortar 链接、模组管理器代码，或合集、帖子、模组页面。"
+
+#: src/lan/PairDialog.tsx
+msgid "Use an address"
+msgstr ""
 
 #: src/launch/rescuedToast.ts
 #: src/shell/useDiscardGuard.tsx
@@ -2145,7 +2171,7 @@ msgid "Could not back up saves before Play"
 msgstr "无法在开始游戏前备份存档"
 
 #: src/lan/MatchPrompt.tsx
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "Computer paired"
 msgstr "电脑已配对"
 
@@ -2309,7 +2335,6 @@ msgstr "登录后查看"
 #: src/install/OverlayPlaceDialog.tsx
 #: src/install/RemapDialog.tsx
 #: src/lan/IncomingPrompt.tsx
-#: src/lan/PairedComputers.tsx
 #: src/launch/GraphicsDialog.tsx
 #: src/launch/LaunchButtons.tsx
 #: src/launch/PrePlayDialog.tsx
@@ -2773,7 +2798,6 @@ msgstr "此链接是为另一个 {source} 账户创建的，与当前登录的�
 
 #: src/develop/CodeView.tsx
 #: src/develop/ContentTicks.tsx
-#: src/lan/PairedComputers.tsx
 msgid "Code"
 msgstr "代码"
 
@@ -2902,10 +2926,6 @@ msgstr "替我在 {launcher} 中设置"
 msgid "Add mods"
 msgstr "添加模组"
 
-#: src/lan/PairedComputers.tsx
-msgid "Or its address (host:port)"
-msgstr ""
-
 #: src/share/HostedLink.tsx
 msgid "A short link stores the mod list on mortar.rethunk.tech. The long link keeps it private."
 msgstr "短链接会将模组列表保存在 mortar.rethunk.tech 上。长链接则保持私密。"
@@ -3014,6 +3034,10 @@ msgstr "{app} 中为其制作模组的游戏"
 #: src/lan/PairedComputers.tsx
 msgid "Could not unpair"
 msgstr "无法取消配对"
+
+#: src/lan/PairDialog.tsx
+msgid "On another network?"
+msgstr ""
 
 #: src/share/ChoosePages.tsx
 msgid "Set page…"
@@ -3182,6 +3206,10 @@ msgstr "关于 Mortar"
 msgid "The files will download from each mod's source."
 msgstr "文件将从每个模组的来源下载。"
 
+#: src/lan/PairDialog.tsx
+msgid "Type this on the other computer"
+msgstr ""
+
 #: src/groups/SavedGroupRow.tsx
 msgid "Profiles: {holderNames}"
 msgstr "配置：{holderNames}"
@@ -3295,6 +3323,10 @@ msgstr ""
 #: src/share/SendPages.tsx
 msgid "Where to share"
 msgstr "分享位置"
+
+#: src/lan/PairDialog.tsx
+msgid "Leave it empty to compare a number on both screens instead."
+msgstr ""
 
 #: src/queue/QueueHistory.tsx
 msgid "No downloads in history"
@@ -3749,6 +3781,7 @@ msgstr "该模组除加载器外不依赖任何内容。"
 msgid "Install {name} anyway?"
 msgstr "仍然安装 {name}？"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Use an address…"
 msgstr ""
@@ -3988,6 +4021,7 @@ msgstr "上次使用"
 msgid "{game}'s {launcher} launch options run {loader} in place of the game. Remove that launch option to stop it. Mortar will not change it."
 msgstr "{game} 的 {launcher} 启动选项会代替游戏运行 {loader}。移除该启动选项即可停止。Mortar 不会更改它。"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/PairedComputers.tsx
 msgid "Pair a computer"
 msgstr "配对电脑"
@@ -4604,10 +4638,6 @@ msgstr "正在读取配置…"
 msgid "Open in Mortar"
 msgstr "在 Mortar 中打开"
 
-#: src/lan/PairedComputers.tsx
-msgid "Enter code"
-msgstr "输入代码"
-
 #: src/share/ListFormat.tsx
 msgid "{count} characters"
 msgstr "{count} 个字符"
@@ -5211,7 +5241,7 @@ msgstr "游戏旁有 {path} 的 {app} 游戏"
 msgid "Skipped ({count}): {names}"
 msgstr "已跳过（{count}）：{names}"
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "That computer has an older Mortar, so pairing with it needs its code"
 msgstr ""
 
@@ -5291,7 +5321,7 @@ msgstr "未找到该链接或代码对应的内容。代码会过期，请索取
 msgid "Website"
 msgstr "网站"
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "No Mortar computers found nearby."
 msgstr "附近未找到 Mortar 电脑。"
 
@@ -6974,6 +7004,10 @@ msgstr "未启动"
 msgid "Could not trust the project"
 msgstr "无法信任该项目"
 
+#: src/lan/PairDialog.tsx
+msgid "Open Mortar on the other computer and enable sharing on the local network there."
+msgstr ""
+
 #: src/share/ManagerPane.tsx
 msgid "Use {manager} from another folder?"
 msgstr "使用其他文件夹中的 {manager}？"
@@ -7171,10 +7205,6 @@ msgstr "请选择配置。"
 msgid "Name the mod."
 msgstr "请为模组命名。"
 
-#: src/lan/PairedComputers.tsx
-msgid "On the other computer, choose Enter code and type this. It works once, for five minutes."
-msgstr "在另一台电脑上选择“输入代码”并输入此代码。它只能使用一次，有效期为五分钟。"
-
 #: src/commandPalette/crashBisect.ts
 msgid "Start the game once so Mortar can see the crash"
 msgstr "启动一次游戏，以便 Mortar 查看崩溃"
@@ -7339,10 +7369,6 @@ msgstr "请为工具命名。"
 #: src/develop/dependencyAsk.ts
 msgid "{mod} is a dependency of {name}"
 msgstr "{mod} 是 {name} 的依赖项"
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code, or pick the other computer."
-msgstr ""
 
 #: src/queue/QueueBody.tsx
 msgid "Check this download"
@@ -7545,10 +7571,6 @@ msgstr "安装程序会照常询问；高级账户还会获得管理员的选择
 #: src/shell/TitleBar.tsx
 msgid "Restore"
 msgstr "恢复"
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code the other computer shows, or pick that computer and check that both show the same number."
-msgstr ""
 
 #: src/nxm/ArrivalDialog.tsx
 msgid "Install into {profile}"
@@ -7761,6 +7783,10 @@ msgstr "{name} 不在 {source} 上"
 #: src/develop/DevelopTab.tsx
 msgid "Show all projects"
 msgstr "显示所有项目"
+
+#: src/lan/PairDialog.tsx
+msgid "Not in the list?"
+msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "This is an old version of a core mod: update it from the mod's page."

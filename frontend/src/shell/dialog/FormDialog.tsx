@@ -27,6 +27,7 @@ export function FormDialog({
   busy = false,
   onSubmit,
   onBack,
+  onLeavePage,
   closeButton = false,
   tabs,
   children,
@@ -45,6 +46,8 @@ export function FormDialog({
   onSubmit: () => void
   // A step back, for a form in steps: shown between Cancel and the submit button.
   onBack?: (() => void) | undefined
+  // Set while a page of the form is open: an arrow in the header, and Esc, lead back out of it.
+  onLeavePage?: (() => void) | undefined
   // An X in the header in place of the footer's Cancel.
   closeButton?: boolean
   tabs?: ReactNode
@@ -64,7 +67,8 @@ export function FormDialog({
       size={size}
       tabs={tabs}
       // Tabs differ in length: a steady height keeps the tab bar still while the body scrolls.
-      height={tabs ? TABBED_HEIGHT : undefined}
+      onBack={onLeavePage}
+      height={tabs || onLeavePage ? TABBED_HEIGHT : undefined}
       closeButton={closeButton}
       footer={
         <DialogFooter

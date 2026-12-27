@@ -9,6 +9,10 @@ msgstr "此配置从此文件夹（较旧的副本）运行游戏，而不是所
 msgid "UI scale ({uiScale}%)"
 msgstr "界面缩放（{uiScale}%）"
 
+#: src/profiles/useLaunchPage.ts
+msgid "Newest mod versions"
+msgstr ""
+
 #: src/profiles/CompareDialog.tsx
 msgid "{count, plural, one {Copied # mod to {name}} other {Copied # mods to {name}}}"
 msgstr "{count, plural, one {已复制 # 个模组到 {name}} other {已复制 # 个模组到 {name}}}"
@@ -57,10 +61,6 @@ msgstr "快照差异"
 msgid "{name} is missing from the store"
 msgstr "存储库中缺少 {name}"
 
-#: src/profiles/EditProfileDialog.tsx
-msgid "Command line"
-msgstr "命令行"
-
 #: src/profiles/historyLabel.ts
 msgid "Restored {detail} of {name}"
 msgstr "已还原 {name} 的{detail}"
@@ -72,6 +72,10 @@ msgstr "存储库中缺失"
 #: src/profiles/HistoryPanel.tsx
 msgid "History"
 msgstr "历史记录"
+
+#: src/profiles/LaunchPanel.tsx
+msgid "Shared"
+msgstr ""
 
 #: src/profiles/store.ts
 msgid "Deleted profile"
@@ -125,6 +129,10 @@ msgstr "永久删除 {name}"
 #: src/profiles/useColorName.ts
 msgid "Pink"
 msgstr "粉色"
+
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "More"
+msgstr ""
 
 #: src/profiles/HistoryToolbar.tsx
 msgid "Mark a known good point first."
@@ -272,7 +280,7 @@ msgstr "新建启动预设"
 msgid "Changed game install"
 msgstr "已更改游戏安装位置"
 
-#: src/profiles/LaunchPresetsBlock.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Launch presets"
 msgstr "启动预设"
 
@@ -354,7 +362,7 @@ msgstr "已修复 {name}"
 msgid "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
 msgstr "待上传 {count} 个（{size}），待移除 {removed}，{unchanged} 个未变。"
 
-#: src/profiles/GameVersionRows.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Game folder"
 msgstr "游戏文件夹"
 
@@ -586,6 +594,11 @@ msgstr "游戏崩溃于 {when}"
 msgid "Delete template"
 msgstr "删除模板"
 
+#: src/profiles/GameVersionRows.tsx
+#: src/profiles/LaunchPanel.tsx
+msgid "Selected install"
+msgstr ""
+
 #: src/profiles/EditProfileDialog.tsx
 msgid "Choose image…"
 msgstr "选择图片…"
@@ -631,6 +644,10 @@ msgstr "版本的清单 ID"
 #: src/profiles/HistoryTimeline.tsx
 msgid "Today"
 msgstr "今天"
+
+#: src/profiles/LaunchPanel.tsx
+msgid "None"
+msgstr ""
 
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not open the {launcher} console"
@@ -734,10 +751,6 @@ msgstr "删除 {name}？"
 msgid "No profile holds a mod by that name or id."
 msgstr "没有任何个人资料拥有该名称或ID的模组。"
 
-#: src/profiles/LaunchPresetsBlock.tsx
-msgid "The fields above are the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
-msgstr "上面的字段是“标准”预设。游玩使用默认预设；“游玩”菜单可以一次性使用另一个预设启动。模板是游戏范围的，并会被复制进来。"
-
 #: src/profiles/ProfilesPage.tsx
 msgid "Empty trash?"
 msgstr "清空回收站？"
@@ -833,8 +846,8 @@ msgstr "部署"
 msgid "Changed the profile"
 msgstr "更改了配置"
 
-#: src/profiles/LaunchOptionsBlock.tsx
 #: src/profiles/LaunchPresetDialog.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Launch options"
 msgstr "启动选项"
 
@@ -1015,6 +1028,10 @@ msgstr "直接启动预览"
 msgid "Builds Mortar has seen"
 msgstr "Mortar 见过的构建"
 
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "More actions for {name}"
+msgstr ""
+
 #: src/profiles/ProfileRow.tsx
 msgid "imported from the game's Mods folder"
 msgstr "从游戏的 Mods 文件夹导入"
@@ -1159,6 +1176,10 @@ msgstr "无法恢复合集链接"
 msgid "Windowed"
 msgstr "窗口化"
 
+#: src/profiles/LaunchPanel.tsx
+msgid "Separate"
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Reading the mods to add…"
 msgstr "正在读取要添加的模组…"
@@ -1203,6 +1224,10 @@ msgstr "无法读取的更改也会从历史记录中删除。"
 #: src/profiles/ProfilesPage.tsx
 msgid "This cannot be undone."
 msgstr "此操作无法撤销。"
+
+#: src/profiles/LaunchOptionsBlock.tsx
+msgid "Arguments"
+msgstr ""
 
 #: src/profiles/EditProfileDialog.tsx
 msgid "Profile settings"
@@ -1362,6 +1387,10 @@ msgstr "更改了分组"
 msgid "Use the selected install"
 msgstr "使用所选安装"
 
+#: src/profiles/LaunchPanel.tsx
+msgid "No limit"
+msgstr ""
+
 #: src/profiles/historyLabel.ts
 msgid "Marked {name} explicit"
 msgstr "已将 {name} 标记为显式"
@@ -1373,10 +1402,6 @@ msgstr "已将 {profile} 中的 {added} 添加并更新 {updated} 到 {name}"
 #: src/profiles/VortexFolderPrompt.tsx
 msgid "The {manager} folder {path} has no profiles."
 msgstr "{manager} 文件夹 {path} 中没有配置。"
-
-#: src/profiles/GameVersionRows.tsx
-msgid "The selected install"
-msgstr "所选安装"
 
 #: src/profiles/GameSettings.tsx
 msgid "Use my normal settings"
@@ -1461,12 +1486,17 @@ msgid "Make {name} match {other}"
 msgstr "使 {name} 与 {other} 匹配"
 
 #: src/profiles/ServerSettings.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Server"
 msgstr "服务器"
 
 #: src/profiles/historyLabel.ts
 msgid "Changed separate saves"
 msgstr "更改了单独的存档"
+
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "Launch options holds the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
+msgstr ""
 
 #: src/profiles/ProfileMenu.tsx
 #: src/profiles/ProfilesPage.tsx
@@ -1539,6 +1569,7 @@ msgstr "已从 {name} 移除标签 {detail}"
 msgid "Changed bytes of a mod file are kept beside it, since no profile could take them"
 msgstr "模组文件的更改字节保留在其旁边，因为没有配置可以接收它们"
 
+#: src/profiles/LaunchPanel.tsx
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Standard"
 msgstr "标准"
@@ -1619,6 +1650,10 @@ msgstr "启动预设模板"
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 msgid "Templates are shared by every profile of this game. Adding one copies it into this profile's launch presets."
 msgstr "模板由此游戏的所有配置共享。添加一个会将其复制到此配置的启动预设中。"
+
+#: src/profiles/useLaunchPage.ts
+msgid "Saves"
+msgstr ""
 
 #: src/profiles/CrashHintCard.tsx
 msgid "Most likely cause: {name} ({reason})"
@@ -1845,6 +1880,7 @@ msgid "Unlinked collection {name}"
 msgstr "已取消合集 {name} 的链接"
 
 #: src/profiles/EditProfileDialog.tsx
+#: src/profiles/LaunchPanel.tsx
 msgid "Launch"
 msgstr "启动"
 

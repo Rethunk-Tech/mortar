@@ -267,6 +267,10 @@ msgstr "Tu antivirus {scanner} reporta {name}{where}. Los cargadores de mods y s
 msgid "{count, plural, one {# mod added} other {# mods added}}"
 msgstr ""
 
+#: src/lan/PairDialog.tsx
+msgid "Code (optional)"
+msgstr ""
+
 #: src/queue/store.ts
 msgid "The download could not finish. Retry or skip it from the queue."
 msgstr "La descarga no pudo ser completada. Reintenta o salteala de la fila."
@@ -297,10 +301,6 @@ msgstr "Se reconstruyo un mod de la tienda"
 msgid "Another mod manager"
 msgstr "Otro administrador de mods"
 
-#: src/lan/PairedComputers.tsx
-msgid "Or pick a computer nearby"
-msgstr ""
-
 #: src/templates/ApplyTemplateDialog.tsx
 msgid "{left, plural, one {downloading # mod} other {downloading # mods}}"
 msgstr ""
@@ -318,8 +318,13 @@ msgstr "Desvincular {name}?"
 msgid "Deleted profile"
 msgstr "Perfil borrado"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Looking for computers…"
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "Computers nearby"
 msgstr ""
 
 #: src/develop/AdoptDialog.tsx
@@ -350,6 +355,7 @@ msgstr "Un nuevo Mortar esta listo"
 msgid "Config"
 msgstr "Configuracion"
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Not paired"
 msgstr "No vinculado"
@@ -526,6 +532,10 @@ msgstr "{name} no empezo todavia"
 msgid "This profile"
 msgstr "Este perfil"
 
+#: src/lan/PairDialog.tsx
+msgid "Use a code"
+msgstr ""
+
 #: src/game/ProfileMenuItems.tsx
 msgid "Add a desktop shortcut"
 msgstr "Añadir un atajo del escritorio"
@@ -628,6 +638,10 @@ msgstr "Cuenta gratis: un click en {source} por descarga"
 #: src/firstrun/ProfileStep.tsx
 msgid "Start empty"
 msgstr "Empezar vacio"
+
+#: src/lan/PairDialog.tsx
+msgid "It works once, for five minutes."
+msgstr ""
 
 #: src/toasts/report.ts
 msgid "That item could not be found."
@@ -837,6 +851,10 @@ msgstr "Actualizaciones pendientes ({count})"
 msgid "Update check skipped"
 msgstr "Comprobacion de actualizacion salteado"
 
+#: src/lan/PairDialog.tsx
+msgid "Or type the code it shows"
+msgstr ""
+
 #: src/develop/UploadDialog.tsx
 msgid "{site} as {team}"
 msgstr ""
@@ -1006,7 +1024,7 @@ msgstr ""
 msgid "Last released: {version}"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Paired"
 msgstr ""
@@ -1204,6 +1222,7 @@ msgstr ""
 msgid "Curator's instructions"
 msgstr ""
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Host:port"
 msgstr ""
@@ -1614,8 +1633,7 @@ msgstr ""
 msgid "A saved group with this name already exists."
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-#: src/lan/SendPanel.tsx
+#: src/lan/usePeerLook.ts
 msgid "Could not find Mortar users"
 msgstr ""
 
@@ -1677,7 +1695,7 @@ msgstr ""
 msgid "game running"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Pair"
 msgstr ""
@@ -1773,7 +1791,7 @@ msgid "Flag"
 msgstr ""
 
 #: src/lan/MatchPrompt.tsx
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Could not pair"
 msgstr ""
@@ -1866,6 +1884,10 @@ msgstr ""
 msgid "Show the tour again"
 msgstr ""
 
+#: src/lan/PairDialog.tsx
+msgid "Use a code…"
+msgstr ""
+
 #: src/firstrun/LoaderStep.tsx
 msgid "Check again"
 msgstr ""
@@ -1915,7 +1937,7 @@ msgstr ""
 msgid "Licence"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "Could not start pairing"
 msgstr ""
 
@@ -1972,6 +1994,10 @@ msgstr ""
 
 #: src/share/ImportInput.tsx
 msgid "A Mortar link, a mod manager's code, or a collection, post or mod page."
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "Use an address"
 msgstr ""
 
 #: src/launch/rescuedToast.ts
@@ -2145,7 +2171,7 @@ msgid "Could not back up saves before Play"
 msgstr ""
 
 #: src/lan/MatchPrompt.tsx
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "Computer paired"
 msgstr ""
 
@@ -2309,7 +2335,6 @@ msgstr ""
 #: src/install/OverlayPlaceDialog.tsx
 #: src/install/RemapDialog.tsx
 #: src/lan/IncomingPrompt.tsx
-#: src/lan/PairedComputers.tsx
 #: src/launch/GraphicsDialog.tsx
 #: src/launch/LaunchButtons.tsx
 #: src/launch/PrePlayDialog.tsx
@@ -2773,7 +2798,6 @@ msgstr ""
 
 #: src/develop/CodeView.tsx
 #: src/develop/ContentTicks.tsx
-#: src/lan/PairedComputers.tsx
 msgid "Code"
 msgstr ""
 
@@ -2902,10 +2926,6 @@ msgstr ""
 msgid "Add mods"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "Or its address (host:port)"
-msgstr ""
-
 #: src/share/HostedLink.tsx
 msgid "A short link stores the mod list on mortar.rethunk.tech. The long link keeps it private."
 msgstr ""
@@ -3013,6 +3033,10 @@ msgstr ""
 
 #: src/lan/PairedComputers.tsx
 msgid "Could not unpair"
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "On another network?"
 msgstr ""
 
 #: src/share/ChoosePages.tsx
@@ -3182,6 +3206,10 @@ msgstr ""
 msgid "The files will download from each mod's source."
 msgstr ""
 
+#: src/lan/PairDialog.tsx
+msgid "Type this on the other computer"
+msgstr ""
+
 #: src/groups/SavedGroupRow.tsx
 msgid "Profiles: {holderNames}"
 msgstr ""
@@ -3294,6 +3322,10 @@ msgstr ""
 
 #: src/share/SendPages.tsx
 msgid "Where to share"
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "Leave it empty to compare a number on both screens instead."
 msgstr ""
 
 #: src/queue/QueueHistory.tsx
@@ -3749,6 +3781,7 @@ msgstr ""
 msgid "Install {name} anyway?"
 msgstr ""
 
+#: src/lan/PairDialog.tsx
 #: src/lan/SendPanel.tsx
 msgid "Use an address…"
 msgstr ""
@@ -3988,6 +4021,7 @@ msgstr ""
 msgid "{game}'s {launcher} launch options run {loader} in place of the game. Remove that launch option to stop it. Mortar will not change it."
 msgstr ""
 
+#: src/lan/PairDialog.tsx
 #: src/lan/PairedComputers.tsx
 msgid "Pair a computer"
 msgstr ""
@@ -4604,10 +4638,6 @@ msgstr ""
 msgid "Open in Mortar"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "Enter code"
-msgstr ""
-
 #: src/share/ListFormat.tsx
 msgid "{count} characters"
 msgstr ""
@@ -5211,7 +5241,7 @@ msgstr ""
 msgid "Skipped ({count}): {names}"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "That computer has an older Mortar, so pairing with it needs its code"
 msgstr ""
 
@@ -5291,7 +5321,7 @@ msgstr ""
 msgid "Website"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
+#: src/lan/PairDialog.tsx
 msgid "No Mortar computers found nearby."
 msgstr ""
 
@@ -6974,6 +7004,10 @@ msgstr ""
 msgid "Could not trust the project"
 msgstr ""
 
+#: src/lan/PairDialog.tsx
+msgid "Open Mortar on the other computer and enable sharing on the local network there."
+msgstr ""
+
 #: src/share/ManagerPane.tsx
 msgid "Use {manager} from another folder?"
 msgstr ""
@@ -7171,10 +7205,6 @@ msgstr ""
 msgid "Name the mod."
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "On the other computer, choose Enter code and type this. It works once, for five minutes."
-msgstr ""
-
 #: src/commandPalette/crashBisect.ts
 msgid "Start the game once so Mortar can see the crash"
 msgstr ""
@@ -7338,10 +7368,6 @@ msgstr ""
 
 #: src/develop/dependencyAsk.ts
 msgid "{mod} is a dependency of {name}"
-msgstr ""
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code, or pick the other computer."
 msgstr ""
 
 #: src/queue/QueueBody.tsx
@@ -7544,10 +7570,6 @@ msgstr ""
 #: src/saves/SaveBackupsButton.tsx
 #: src/shell/TitleBar.tsx
 msgid "Restore"
-msgstr ""
-
-#: src/lan/PairedComputers.tsx
-msgid "Type the code the other computer shows, or pick that computer and check that both show the same number."
 msgstr ""
 
 #: src/nxm/ArrivalDialog.tsx
@@ -7760,6 +7782,10 @@ msgstr ""
 
 #: src/develop/DevelopTab.tsx
 msgid "Show all projects"
+msgstr ""
+
+#: src/lan/PairDialog.tsx
+msgid "Not in the list?"
 msgstr ""
 
 #: src/i18n/reasonText.ts

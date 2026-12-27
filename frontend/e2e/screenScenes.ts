@@ -271,6 +271,7 @@ const deployScene = (h: Helpers) => ({
     await page.getByRole('menuitemradio').first().click({ button: 'right', timeout: h.stepMs })
     await h.click(page, 'menuitem', /^Edit profile…/u)
     await h.click(page, 'tab', 'Launch')
+    await h.click(page, 'button', /^Server/u)
     await h.click(page, 'button', 'Deploy to host…')
     await page.getByText(/2 to upload/u).waitFor({ timeout: h.stepMs })
   },

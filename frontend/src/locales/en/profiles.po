@@ -15,6 +15,10 @@ msgstr "This profile runs the game from this folder, an older copy, instead of t
 msgid "UI scale ({uiScale}%)"
 msgstr "UI scale ({uiScale}%)"
 
+#: src/profiles/useLaunchPage.ts
+msgid "Newest mod versions"
+msgstr "Newest mod versions"
+
 #: src/profiles/CompareDialog.tsx
 msgid "{count, plural, one {Copied # mod to {name}} other {Copied # mods to {name}}}"
 msgstr "{count, plural, one {Copied # mod to {name}} other {Copied # mods to {name}}}"
@@ -63,10 +67,6 @@ msgstr "Snapshot diff"
 msgid "{name} is missing from the store"
 msgstr "{name} is missing from the store"
 
-#: src/profiles/EditProfileDialog.tsx
-msgid "Command line"
-msgstr "Command line"
-
 #: src/profiles/historyLabel.ts
 msgid "Restored {detail} of {name}"
 msgstr "Restored {detail} of {name}"
@@ -78,6 +78,10 @@ msgstr "Missing from the store"
 #: src/profiles/HistoryPanel.tsx
 msgid "History"
 msgstr "History"
+
+#: src/profiles/LaunchPanel.tsx
+msgid "Shared"
+msgstr "Shared"
 
 #: src/profiles/store.ts
 msgid "Deleted profile"
@@ -131,6 +135,10 @@ msgstr "Delete {name} permanently"
 #: src/profiles/useColorName.ts
 msgid "Pink"
 msgstr "Pink"
+
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "More"
+msgstr "More"
 
 #: src/profiles/HistoryToolbar.tsx
 msgid "Mark a known good point first."
@@ -278,7 +286,7 @@ msgstr "New launch preset"
 msgid "Changed game install"
 msgstr "Changed game install"
 
-#: src/profiles/LaunchPresetsBlock.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Launch presets"
 msgstr "Launch presets"
 
@@ -360,7 +368,7 @@ msgstr "Repaired {name}"
 msgid "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
 msgstr "{count} to upload ({size}), {removed} to remove, {unchanged} unchanged."
 
-#: src/profiles/GameVersionRows.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Game folder"
 msgstr "Game folder"
 
@@ -592,6 +600,11 @@ msgstr "The game crashed {when}"
 msgid "Delete template"
 msgstr "Delete template"
 
+#: src/profiles/GameVersionRows.tsx
+#: src/profiles/LaunchPanel.tsx
+msgid "Selected install"
+msgstr "Selected install"
+
 #: src/profiles/EditProfileDialog.tsx
 msgid "Choose image…"
 msgstr "Choose image…"
@@ -637,6 +650,10 @@ msgstr "Manifest id of the version"
 #: src/profiles/HistoryTimeline.tsx
 msgid "Today"
 msgstr "Today"
+
+#: src/profiles/LaunchPanel.tsx
+msgid "None"
+msgstr "None"
 
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not open the {launcher} console"
@@ -740,10 +757,6 @@ msgstr "Delete {name}?"
 msgid "No profile holds a mod by that name or id."
 msgstr "No profile holds a mod by that name or id."
 
-#: src/profiles/LaunchPresetsBlock.tsx
-msgid "The fields above are the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
-msgstr "The fields above are the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
-
 #: src/profiles/ProfilesPage.tsx
 msgid "Empty trash?"
 msgstr "Empty trash?"
@@ -839,8 +852,8 @@ msgstr "Deploy"
 msgid "Changed the profile"
 msgstr "Changed the profile"
 
-#: src/profiles/LaunchOptionsBlock.tsx
 #: src/profiles/LaunchPresetDialog.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Launch options"
 msgstr "Launch options"
 
@@ -1021,6 +1034,10 @@ msgstr "Direct launch preview"
 msgid "Builds Mortar has seen"
 msgstr "Builds Mortar has seen"
 
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "More actions for {name}"
+msgstr "More actions for {name}"
+
 #: src/profiles/ProfileRow.tsx
 msgid "imported from the game's Mods folder"
 msgstr "imported from the game's Mods folder"
@@ -1165,6 +1182,10 @@ msgstr "Could not restore the collection link"
 msgid "Windowed"
 msgstr "Windowed"
 
+#: src/profiles/LaunchPanel.tsx
+msgid "Separate"
+msgstr "Separate"
+
 #: src/profiles/MergeDialog.tsx
 msgid "Reading the mods to add…"
 msgstr "Reading the mods to add…"
@@ -1209,6 +1230,10 @@ msgstr "The unreadable changes are also deleted from history."
 #: src/profiles/ProfilesPage.tsx
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
+
+#: src/profiles/LaunchOptionsBlock.tsx
+msgid "Arguments"
+msgstr "Arguments"
 
 #: src/profiles/EditProfileDialog.tsx
 msgid "Profile settings"
@@ -1368,6 +1393,10 @@ msgstr "Changed groups"
 msgid "Use the selected install"
 msgstr "Use the selected install"
 
+#: src/profiles/LaunchPanel.tsx
+msgid "No limit"
+msgstr "No limit"
+
 #: src/profiles/historyLabel.ts
 msgid "Marked {name} explicit"
 msgstr "Marked {name} explicit"
@@ -1379,10 +1408,6 @@ msgstr "Added {added} and updated {updated} from {profile} to {name}"
 #: src/profiles/VortexFolderPrompt.tsx
 msgid "The {manager} folder {path} has no profiles."
 msgstr "The {manager} folder {path} has no profiles."
-
-#: src/profiles/GameVersionRows.tsx
-msgid "The selected install"
-msgstr "The selected install"
 
 #: src/profiles/GameSettings.tsx
 msgid "Use my normal settings"
@@ -1467,12 +1492,17 @@ msgid "Make {name} match {other}"
 msgstr "Make {name} match {other}"
 
 #: src/profiles/ServerSettings.tsx
+#: src/profiles/useLaunchPage.ts
 msgid "Server"
 msgstr "Server"
 
 #: src/profiles/historyLabel.ts
 msgid "Changed separate saves"
 msgstr "Changed separate saves"
+
+#: src/profiles/LaunchPresetsBlock.tsx
+msgid "Launch options holds the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
+msgstr "Launch options holds the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
 
 #: src/profiles/ProfileMenu.tsx
 #: src/profiles/ProfilesPage.tsx
@@ -1545,6 +1575,7 @@ msgstr "Removed the tag {detail} from {name}"
 msgid "Changed bytes of a mod file are kept beside it, since no profile could take them"
 msgstr "Changed bytes of a mod file are kept beside it, since no profile could take them"
 
+#: src/profiles/LaunchPanel.tsx
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Standard"
 msgstr "Standard"
@@ -1625,6 +1656,10 @@ msgstr "Launch preset templates"
 #: src/profiles/LaunchPresetTemplatesDialog.tsx
 msgid "Templates are shared by every profile of this game. Adding one copies it into this profile's launch presets."
 msgstr "Templates are shared by every profile of this game. Adding one copies it into this profile's launch presets."
+
+#: src/profiles/useLaunchPage.ts
+msgid "Saves"
+msgstr "Saves"
 
 #: src/profiles/CrashHintCard.tsx
 msgid "Most likely cause: {name} ({reason})"
@@ -1851,6 +1886,7 @@ msgid "Unlinked collection {name}"
 msgstr "Unlinked collection {name}"
 
 #: src/profiles/EditProfileDialog.tsx
+#: src/profiles/LaunchPanel.tsx
 msgid "Launch"
 msgstr "Launch"
 

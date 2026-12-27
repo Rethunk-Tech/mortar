@@ -98,16 +98,10 @@ test('a new Sims 4 profile keeps its saves separate', async ({ page }) => {
   await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Edit profile' }).click()
   const editor = page.getByRole('dialog', { name: 'Edit profile' })
-  const separate = editor.getByLabel("Keep this profile's saves separate")
-  for (const tab of await editor
-    .getByRole('tablist', { name: 'Profile settings' })
-    .getByRole('tab')
-    .all()) {
-    if (await separate.isVisible()) {
-      break
-    }
-    await tab.click()
-  }
+  await editor.getByRole('tab', { name: 'Launch' }).click()
+  await editor.getByRole('button', { name: /^Saves/ }).click()
+  // The dialog takes the page's name while one is open.
+  const separate = page.getByLabel("Keep this profile's saves separate")
   await expect(separate).toBeChecked()
 })
 

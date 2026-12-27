@@ -83,6 +83,8 @@ export function ShareRow({
   icon,
   title,
   hint,
+  value,
+  autoFocus = false,
   opens = false,
   disabled = false,
   onClick,
@@ -90,12 +92,16 @@ export function ShareRow({
   icon?: ReactNode
   title: string
   hint?: string
+  /** What is set now, shown before the chevron. */
+  value?: string
+  autoFocus?: boolean
   opens?: boolean
   disabled?: boolean
   onClick: () => void
 }) {
   return (
     <ButtonBase
+      autoFocus={autoFocus}
       disabled={disabled}
       onClick={onClick}
       sx={{
@@ -106,6 +112,11 @@ export function ShareRow({
     >
       {icon ? <RowIcon>{icon}</RowIcon> : null}
       <RowText title={title} hint={hint} />
+      {value ? (
+        <Typography noWrap={true} sx={{ maxWidth: '50%', color: 'text.secondary' }}>
+          {value}
+        </Typography>
+      ) : null}
       {opens ? <ChevronRight size={20} aria-hidden={true} /> : null}
     </ButtonBase>
   )

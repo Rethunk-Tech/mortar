@@ -72,6 +72,11 @@ export function remoteDeployCases({
           }
           await editProfile(p)
           await tabIn(p, 'Launch')
+          await p
+            .getByRole('dialog')
+            .last()
+            .getByRole('button', { name: /^Server/ })
+            .click()
           await p.getByRole('button', { name: 'Deploy to host…', disabled: false }).waitFor()
         },
       ),

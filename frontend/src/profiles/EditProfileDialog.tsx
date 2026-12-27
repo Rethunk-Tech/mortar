@@ -8,20 +8,15 @@ import { HeroCover } from '../game/HeroCover.tsx'
 import { baseName } from '../shell/baseName.ts'
 import { DisabledReason } from '../shell/DisabledReason.tsx'
 import { DialogPanel, DialogTabs } from '../shell/dialog/DialogTabs.tsx'
-import { Field, FormDialog, FormSection, TextInput } from '../shell/dialog/FormDialog.tsx'
+import { Field, FormDialog, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { AppearancePickers } from './AppearancePickers.tsx'
 import { MAX_NAME } from './appearance.ts'
-import { GameVersionRows } from './GameVersionRows.tsx'
-import { LaunchOptionsBlock } from './LaunchOptionsBlock.tsx'
-import { LaunchPresetsBlock } from './LaunchPresetsBlock.tsx'
-import { LoaderPicker } from './LoaderPicker.tsx'
-import { SeparateSavesRow } from './SeparateSavesRow.tsx'
-import { ServerModeRow } from './ServerModeRow.tsx'
-import { ServerSettings } from './ServerSettings.tsx'
+import { LaunchPanel } from './LaunchPanel.tsx'
 import { saveProfile } from './saveProfile.ts'
 import { useProfiles } from './store.ts'
+import { useLaunchPage } from './useLaunchPage.ts'
 import { useNameField } from './useNameField.ts'
 
 type FieldsTab = 'appearance' | 'launch'
@@ -123,6 +118,7 @@ type ProfileFieldsProps = {
   onLaunchError: (value: LaunchError) => void
   ids: string
   tab: FieldsTab
+  pages: ReturnType<typeof useLaunchPage>
 }
 
 function ProfileFields({
@@ -148,6 +144,7 @@ function ProfileFields({
   onLaunchError,
   ids,
   tab,
+  pages,
 }: ProfileFieldsProps) {
   const { t } = useLingui()
   const panel = (id: FieldsTab, children: ReactNode) => (
@@ -186,43 +183,22 @@ function ProfileFields({
       )}
       {panel(
         'launch',
-        <>
-          <LoaderPicker gameId={gameId} profileId={profile.id} loader={profile.loader ?? ''} />
-          <ServerModeRow gameId={gameId} profileId={profile.id} on={profile.server ?? false} />
-          <SeparateSavesRow
-            gameId={gameId}
-            profileId={profile.id}
-            on={profile.separateSaves ?? false}
-          />
-          <GameVersionRows
-            gameId={gameId}
-            profileId={profile.id}
-            install={profile.install ?? ''}
-            modsUpTo={profile.modsUpTo ?? ''}
-          />
-          <FormSection title={t`Command line`}>
-            <LaunchOptionsBlock
-              gameId={gameId}
-              profileId={profile.id}
-              launchOptions={launchOptions}
-              onLaunchOptions={onLaunchOptions}
-              launchPrefix={launchPrefix}
-              onLaunchPrefix={onLaunchPrefix}
-              launchEnv={launchEnv}
-              onLaunchEnv={onLaunchEnv}
-              launchError={launchError}
-              onLaunchError={onLaunchError}
-            />
-          </FormSection>
-          <ServerSettings gameId={gameId} profileId={profile.id} />
-          <LaunchPresetsBlock
-            gameId={gameId}
-            profileId={profile.id}
-            launchOptions={launchOptions}
-            launchPrefix={launchPrefix}
-            launchEnv={launchEnv}
-          />
-        </>,
+        <LaunchPanel
+          profile={profile}
+          pages={pages}
+          fields={{
+            gameId,
+            profileId: profile.id,
+            launchOptions,
+            onLaunchOptions,
+            launchPrefix,
+            onLaunchPrefix,
+            launchEnv,
+            onLaunchEnv,
+            launchError,
+            onLaunchError,
+          }}
+        />,
       )}
     </Box>
   )
@@ -280,6 +256,7 @@ export function EditProfileDialog(props: EditProfileDialogProps) {
   const [stagedCover, setStagedCover] = useState<StagedCover>(undefined)
   const [launchError, setLaunchError] = useState<LaunchError>(null)
   const { ids, tab, bar } = useFieldsTab(initialTab, launchError, open)
+  const pages = useLaunchPage(open, launchError !== null)
   const [busy, setBusy] = useState(false)
   const [touched, setTouched] = useState(false)
   const edited = <A,>(set: (value: A) => void) => touching(setTouched, set)
@@ -327,17 +304,19 @@ export function EditProfileDialog(props: EditProfileDialogProps) {
     <FormDialog
       open={open}
       onClose={onClose}
-      title={t`Edit profile`}
+      title={pages.page ? pages.titles[pages.page] : t`Edit profile`}
+      onLeavePage={pages.page ? pages.leave : undefined}
       size="lg"
       submitLabel={t`Save`}
       dirty={touched}
       busy={busy}
       onSubmit={() => save().catch(reportUnexpected)}
-      tabs={bar}
+      tabs={pages.page ? undefined : bar}
     >
       <ProfileFields
         ids={ids}
         tab={tab}
+        pages={pages}
         profile={profile}
         gameId={gameId}
         color={color}

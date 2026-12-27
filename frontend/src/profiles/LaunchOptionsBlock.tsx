@@ -44,6 +44,7 @@ function TestLaunchRow({
     >
       <DisabledReason title={t`Stop the game to test a launch.`} disabled={playing}>
         <Button
+          variant="outlined"
           disabled={!(gameId && !playing && !busy)}
           onClick={() => {
             setResult('')
@@ -111,7 +112,7 @@ function LaunchOptionsBlock({
   return (
     <>
       <TextInput
-        label={t`Launch options`}
+        label={t`Arguments`}
         value={launchOptions}
         onChange={edit(onLaunchOptions)}
         {...(launchError?.field === 'options' ? { error: launchError.message } : {})}

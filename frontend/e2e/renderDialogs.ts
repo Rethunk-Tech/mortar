@@ -391,26 +391,28 @@ function toolAndWizardCases(kit: ReturnType<typeof dialogKit>): Case[] {
   ]
 }
 
-function pairingCases({ dialog, button }: ReturnType<typeof dialogKit>): Case[] {
+function pairingCases({ dialog, button, inDialog }: ReturnType<typeof dialogKit>): Case[] {
   return [
+    dialog('pair-computer', (p) => button(p, /^Pair a computer$/), undefined, openSettings),
     dialog(
-      'enter-code',
-      (p) => button(p, /^Enter code$/),
-      undefined,
+      'pair-code',
       async (p) => {
-        await openSettings(p)
+        await button(p, /^Pair a computer$/)
+        await inDialog(p, /^Use a code/)
       },
+      undefined,
+      openSettings,
     ),
   ]
 }
 
-export function dialogCases(h: Helpers): Case[] {
-  const kit = dialogKit(h)
-  const { view, row, typeInto } = h
-  const { dialog, profileMenu, switcher, editProfile, importStep, pick, button, inDialog, tabIn } =
-    kit
+function launchCases({
+  dialog,
+  editProfile,
+  inDialog,
+  tabIn,
+}: ReturnType<typeof dialogKit>): Case[] {
   return [
-    dialog('edit-profile-appearance', editProfile),
     ...['Launch'].map((name) =>
       dialog(
         `edit-profile-${name.toLowerCase().replace(' ', '-')}`,
@@ -424,6 +426,28 @@ export function dialogCases(h: Helpers): Case[] {
         editProfile,
       ),
     ),
+    ...(['Game folder', 'Launch options', 'Launch presets'] as const).map((name) =>
+      dialog(
+        `edit-profile-${name.toLowerCase().replace(' ', '-')}`,
+        (p) => inDialog(p, new RegExp(`^${name}`)),
+        undefined,
+        async (p) => {
+          await editProfile(p)
+          await tabIn(p, 'Launch')
+        },
+      ),
+    ),
+  ]
+}
+
+export function dialogCases(h: Helpers): Case[] {
+  const kit = dialogKit(h)
+  const { view, row, typeInto } = h
+  const { dialog, profileMenu, switcher, editProfile, importStep, pick, button, inDialog } =
+    kit
+  return [
+    dialog('edit-profile-appearance', editProfile),
+    ...launchCases(kit),
     dialog('history', (p) => profileMenu(p, /^History…/)),
     dialog('notifications', (p) => button(p, /^Notifications/)),
     dialog('history-compare', async (p) => {
