@@ -550,6 +550,7 @@ type historyBatch struct {
 	ID      string
 	EventID string
 	Before  []Entry
+	after   []Entry // the state the event was last recorded for
 }
 
 func historyBatchKey(game, id string) string {
@@ -593,6 +594,12 @@ func (s *Store) RecordHistoryBatch(game, id, batchID string) (string, error) {
 	if !ok || batch.ID != batchID {
 		return "", nil
 	}
+	if batch.EventID != "" {
+		// The install's own commit usually recorded this state already; skip rereading the whole history.
+		if p, err := s.read(game, id); err == nil && reflect.DeepEqual(batch.after, p.Entries) {
+			return batch.EventID, nil
+		}
+	}
 	p, dir, data, err := s.historyAt(game, id)
 	if err != nil {
 		return "", err
@@ -635,6 +642,7 @@ func (s *Store) recordHistoryBatchData(dir string, data *historyFileData, batch 
 		ev.Count = 1
 	}
 	ev.Change, ev.Name = ChangeMods, ""
+	batch.after = cloneEntries(after)
 	if batch.EventID == "" {
 		created, err := appendHistory(dir, ev, after, 0)
 		if err != nil {

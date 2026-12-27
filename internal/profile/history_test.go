@@ -440,6 +440,21 @@ func TestHistoryBatchRecordsOneUpdatedSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Recording a state the batch already holds leaves history.json alone.
+	dir, err := e.ProfileDir("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, old := filepath.Join(dir, historyFile), time.Unix(1, 0)
+	if err := os.Chtimes(file, old, old); err != nil {
+		t.Fatal(err)
+	}
+	if id, err := e.RecordHistoryBatch("stardew", p.ID, "batch-1"); err != nil || id != recorded {
+		t.Fatalf("record again = %q, %v, want %q", id, err, recorded)
+	}
+	if info, err := os.Stat(file); err != nil || !info.ModTime().Equal(old) {
+		t.Fatalf("history.json rewritten: %v", err)
+	}
 	if err := e.CloseHistoryBatch("stardew", p.ID); err != nil {
 		t.Fatal(err)
 	}
