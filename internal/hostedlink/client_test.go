@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/Rethunk-Tech/go-httpkit"
+	"github.com/Rethunk-Tech/go-safefs"
 
 	"github.com/Rethunk-Tech/mortar/internal/sharehost"
 )
@@ -66,6 +67,18 @@ func TestCreateUpdateAndWrongToken(t *testing.T) {
 	var se *httpkit.StatusError
 	if !errors.As(err, &se) || se.Code != http.StatusForbidden {
 		t.Fatalf("wrong token = %v, want HTTP 403", err)
+	}
+}
+
+func TestCreateRefusesAnOversizedAnswer(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write(make([]byte, maxAnswer+1))
+	}))
+	t.Cleanup(srv.Close)
+	if _, err := (&Client{BaseURL: srv.URL}).Create(t.Context(), "p"); !errors.Is(err, safefs.ErrTooLarge) {
+		t.Fatalf("err = %v, want too large", err)
 	}
 }
 
