@@ -3,6 +3,7 @@ import { Button, LinearProgress, Typography } from '@mui/material'
 import { Events } from '@wailsio/runtime'
 import { useEffect, useState } from 'react'
 import { AppDialog, DialogFooter } from '../shell/dialog/AppDialog.tsx'
+import { space } from '../theme/density.ts'
 import { useBackupRun } from './backupRun.ts'
 
 const FULL = 100
@@ -37,7 +38,7 @@ export function BackupRunDialog() {
       }
     >
       <LinearProgress variant="determinate" value={percent} />
-      <Typography sx={{ mt: 1, fontVariantNumeric: 'tabular-nums' }}>
+      <Typography sx={{ mt: space.gap, fontVariantNumeric: 'tabular-nums' }}>
         {t`${{ done: progress.done }} of ${{ total: progress.total }}`}
       </Typography>
     </AppDialog>
