@@ -69,6 +69,7 @@ export function ImportSettingsDialog({
     <ConfirmationDialog
       open={preview !== null}
       title={t`Import settings?`}
+      tone="danger"
       confirmLabel={plural(count, { one: 'Import # change', other: 'Import # changes' })}
       confirmDisabled={count === 0}
       onCancel={onClose}

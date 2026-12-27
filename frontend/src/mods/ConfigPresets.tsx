@@ -160,6 +160,7 @@ function PresetsButton({ mod }: { mod: Mod }) {
         title={t`Replace ${{ name: replacing ?? '' }}?`}
         body={t`A preset with this name already exists.`}
         confirmLabel={t`Replace`}
+        tone="danger"
         onCancel={() => setReplacing(null)}
         onConfirm={() => save(replacing ?? '')}
       />

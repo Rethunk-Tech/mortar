@@ -1,18 +1,16 @@
 import { useLingui } from '@lingui/react/macro'
-import { Button, Checkbox, CircularProgress, FormControlLabel } from '@mui/material'
-import { Info, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { Box, Button, Checkbox, CircularProgress, FormControlLabel } from '@mui/material'
+import { TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { AppDialog, DialogFooter, type DialogTone, ToneIcon } from './AppDialog.tsx'
+import { space } from '../../theme/density.ts'
+import { AppDialog, DialogFooter } from './AppDialog.tsx'
 
-const ICONS: Record<DialogTone, ReactNode> = {
-  neutral: <Info size={22} />,
-  warning: <TriangleAlert size={22} />,
-  danger: <OctagonAlert size={22} />,
-}
+type ConfirmationTone = 'neutral' | 'warning' | 'danger'
 
 /**
  * Asks before an action: the title is the question, the body says what happens.
- * The action's button names the action ("Delete profile"), never "OK"; a dangerous one is red and Cancel takes focus.
+ * The action's button names the action ("Delete profile"), never "OK"; one that deletes, discards or overwrites
+ * the player's work is red and Cancel takes focus, so a stray Enter loses nothing.
  */
 export function ConfirmationDialog({
   open,
@@ -30,7 +28,7 @@ export function ConfirmationDialog({
   children,
 }: {
   open: boolean
-  tone?: DialogTone
+  tone?: ConfirmationTone
   title: ReactNode
   body?: ReactNode
   confirmLabel: ReactNode
@@ -55,28 +53,23 @@ export function ConfirmationDialog({
       open={open}
       onClose={busy ? () => undefined : onCancel}
       closable={false}
-      size="md"
-      icon={<ToneIcon tone={tone}>{ICONS[tone]}</ToneIcon>}
-      title={title}
+      size="xs"
+      plain={true}
+      title={
+        tone === 'warning' ? (
+          <Box component="span" sx={{ display: 'flex', gap: space.gap }}>
+            <Box component="span" sx={{ color: 'warning.main', flexShrink: 0, display: 'flex' }}>
+              <TriangleAlert size={20} />
+            </Box>
+            <span>{title}</span>
+          </Box>
+        ) : (
+          title
+        )
+      }
       subtitle={body}
       footer={
-        <DialogFooter
-          aside={
-            checkbox ? (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size="small"
-                    checked={checkbox.checked}
-                    onChange={(_, on) => checkbox.onChange(on)}
-                  />
-                }
-                label={checkbox.label}
-                sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 'small.fontSize' } }}
-              />
-            ) : null
-          }
-        >
+        <DialogFooter>
           <Button onClick={onCancel} disabled={busy} autoFocus={!fieldFocus && tone === 'danger'}>
             {cancelLabel ?? t`Cancel`}
           </Button>
@@ -93,7 +86,23 @@ export function ConfirmationDialog({
         </DialogFooter>
       }
     >
-      {children}
+      {children || checkbox ? (
+        <>
+          {checkbox ? (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={checkbox.checked}
+                  onChange={(_, on) => checkbox.onChange(on)}
+                />
+              }
+              label={checkbox.label}
+            />
+          ) : null}
+          {children}
+        </>
+      ) : null}
     </AppDialog>
   )
 }

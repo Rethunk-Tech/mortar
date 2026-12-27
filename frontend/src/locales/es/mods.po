@@ -158,6 +158,10 @@ msgstr ""
 msgid "Balance only: one mod's prices win."
 msgstr ""
 
+#: src/mods/typedConfig/TextFile.tsx
+msgid "Discard changes?"
+msgstr ""
+
 #: src/mods/DuplicateDialog.tsx
 msgid "{names} needs a newer version than this."
 msgstr ""
@@ -2372,10 +2376,6 @@ msgstr ""
 #: src/mods/compatChip.ts
 #: src/mods/updateReview/Row.tsx
 msgid "Unofficial"
-msgstr ""
-
-#: src/mods/typedConfig/TextFile.tsx
-msgid "Discard your changes?"
 msgstr ""
 
 #: src/mods/compatChip.ts

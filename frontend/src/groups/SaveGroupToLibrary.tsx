@@ -61,6 +61,7 @@ export function SaveGroupToLibrary({
         title={t`Replace ${{ name: replacing ?? '' }}?`}
         body={t`A saved group with this name already exists.`}
         confirmLabel={t`Replace`}
+        tone="danger"
         busy={busy}
         onCancel={() => setReplacing(null)}
         onConfirm={() => save(replacing ?? '', true)}

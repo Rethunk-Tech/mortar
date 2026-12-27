@@ -430,6 +430,17 @@ test('a menu row that only opens a confirmation does not end in an ellipsis', ()
   expect(hits, hits.join('\n')).toEqual([])
 })
 
+// Red says the player's own work is deleted, discarded or overwritten, and puts focus on Cancel.
+test('a confirmation that loses something is red', () => {
+  const hits = files.flatMap(({ path, src }) =>
+    [...src.matchAll(/<ConfirmationDialog\s[\s\S]*?onConfirm=/g)]
+      .filter((m) => /confirmLabel=\{t`(?:Delete|Discard|Replace|Reset)\b/.test(m[0]))
+      .filter((m) => !m[0].includes('tone="danger"'))
+      .map((m) => `${rel(path)}:${lineOf(src, m.index)}`),
+  )
+  expect(hits, hits.join('\n')).toEqual([])
+})
+
 // A product's name goes into a message as a placeholder (productNames.ts, sourceLabel()), so translators see one
 // message per sentence and a rename is one edit.
 test('messages do not spell out a product name', () => {

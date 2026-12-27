@@ -164,6 +164,10 @@ msgstr "{count, plural, one {Also update # optional file} other {Also update # o
 msgid "Balance only: one mod's prices win."
 msgstr "Balance only: one mod's prices win."
 
+#: src/mods/typedConfig/TextFile.tsx
+msgid "Discard changes?"
+msgstr "Discard changes?"
+
 #: src/mods/DuplicateDialog.tsx
 msgid "{names} needs a newer version than this."
 msgstr "{names} needs a newer version than this."
@@ -2379,10 +2383,6 @@ msgstr "New {name} item"
 #: src/mods/updateReview/Row.tsx
 msgid "Unofficial"
 msgstr "Unofficial"
-
-#: src/mods/typedConfig/TextFile.tsx
-msgid "Discard your changes?"
-msgstr "Discard your changes?"
 
 #: src/mods/compatChip.ts
 #: src/mods/describe.ts

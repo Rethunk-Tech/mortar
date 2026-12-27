@@ -229,10 +229,10 @@ export function DiscardTextDialog({
   return (
     <ConfirmationDialog
       open={open}
-      title={t`Discard your changes?`}
+      title={t`Discard changes?`}
       body={t`${name} has edits that are not saved.`}
       confirmLabel={t`Discard`}
-      tone="warning"
+      tone="danger"
       onCancel={onCancel}
       onConfirm={onConfirm}
     />

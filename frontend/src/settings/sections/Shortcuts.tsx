@@ -108,7 +108,7 @@ function ResetAllShortcuts() {
         title={t`Reset every shortcut?`}
         body={t`Every key returns to its default.`}
         confirmLabel={t`Reset all`}
-        tone="warning"
+        tone="danger"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
           setConfirmReset(false)

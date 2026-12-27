@@ -5,10 +5,16 @@ import { type ReactNode, useId } from 'react'
 import { space } from '../../theme/density.ts'
 import { paperSx } from './frame.ts'
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
-export type DialogTone = 'neutral' | 'warning' | 'danger'
+export type DialogSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'
+type DialogTone = 'neutral' | 'warning' | 'danger'
 
-const WIDTH: Record<Exclude<DialogSize, 'full'>, number> = { sm: 480, md: 560, lg: 760, xl: 1180 }
+const WIDTH: Record<Exclude<DialogSize, 'full'>, number> = {
+  xs: 440,
+  sm: 480,
+  md: 560,
+  lg: 760,
+  xl: 1180,
+}
 const TONE_COLOR: Record<DialogTone, string> = {
   neutral: 'var(--mortar-accent-ink)',
   warning: 'warning.main',
@@ -102,6 +108,13 @@ const frameSx = {
     fontSize: 'small.fontSize',
     color: 'text.secondary',
   },
+  // A short question: no rules or footer band, since there is little to divide.
+  '&.app-dialog-plain': {
+    '& > .app-dialog-header': { pt: 2.75, pb: 1.75, borderBottom: 0 },
+    '& .app-dialog-subtitle': { mt: space.gap, lineHeight: 1.5 },
+    '& > .app-dialog-body': { pt: 0, pb: space.pad },
+    '& .app-dialog-footer': { pt: 0.5, pb: 2.5, borderTop: 0, bgcolor: 'transparent' },
+  },
   // FormDialog's form and the reason its submit button waits.
   '& .app-dialog-form': { display: 'flex', flexDirection: 'column', gap: 3 },
   '& .app-dialog-issue': { display: 'inline-flex', alignItems: 'center', gap: 0.75 },
@@ -124,6 +137,7 @@ export function AppDialog({
   onBack,
   height,
   flush = false,
+  plain = false,
   tabs,
   actions,
   children,
@@ -145,6 +159,8 @@ export function AppDialog({
   height?: string | number | undefined
   // The body draws its own edges (a grid or list running to the dialog's sides).
   flush?: boolean
+  // A confirmation's frame: no rules and no footer band.
+  plain?: boolean
   // Tabs that switch the body, attached under the header and drawn as its dividing line.
   tabs?: ReactNode
   // Controls in the header row between the title and the close button.
@@ -153,6 +169,7 @@ export function AppDialog({
 }) {
   const { t } = useLingui()
   const titleId = useId()
+  const hasBody = children !== undefined && children !== null
   return (
     <Dialog
       open={open}
@@ -168,6 +185,7 @@ export function AppDialog({
       aria-labelledby={titleId}
       slotProps={{
         paper: {
+          className: plain ? 'app-dialog-plain' : '',
           sx: [
             frameSx,
             size === 'full' ? {} : { width: WIDTH[size] },
@@ -178,7 +196,7 @@ export function AppDialog({
     >
       <div
         className={
-          children === undefined || tabs !== undefined
+          !hasBody || tabs !== undefined
             ? 'app-dialog-header'
             : 'app-dialog-header app-dialog-ruled'
         }
@@ -203,11 +221,11 @@ export function AppDialog({
         ) : null}
       </div>
       {tabs === undefined ? null : <div className="app-dialog-tabs">{tabs}</div>}
-      {children === undefined ? null : (
+      {hasBody ? (
         <div className={flush ? 'app-dialog-body app-dialog-flush' : 'app-dialog-body'}>
           {children}
         </div>
-      )}
+      ) : null}
       {footer}
     </Dialog>
   )

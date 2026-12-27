@@ -158,6 +158,10 @@ msgstr "{count, plural, one {同时更新 # 个可选文件} other {同时更新
 msgid "Balance only: one mod's prices win."
 msgstr "仅平衡性：某个模组的价格获胜。"
 
+#: src/mods/typedConfig/TextFile.tsx
+msgid "Discard changes?"
+msgstr ""
+
 #: src/mods/DuplicateDialog.tsx
 msgid "{names} needs a newer version than this."
 msgstr "{names} 需要比这更新的版本。"
@@ -2373,10 +2377,6 @@ msgstr "新建 {name} 项"
 #: src/mods/updateReview/Row.tsx
 msgid "Unofficial"
 msgstr "非官方"
-
-#: src/mods/typedConfig/TextFile.tsx
-msgid "Discard your changes?"
-msgstr "放弃你的更改？"
 
 #: src/mods/compatChip.ts
 #: src/mods/describe.ts

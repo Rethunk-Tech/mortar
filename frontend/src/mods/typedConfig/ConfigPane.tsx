@@ -547,7 +547,7 @@ export function ConfigPane({
             : t`Every entry in ${current} goes back to its default.`
         }
         confirmLabel={t`Reset all`}
-        tone="warning"
+        tone="danger"
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false)
