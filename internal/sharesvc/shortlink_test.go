@@ -106,7 +106,7 @@ func TestResolveShortShare(t *testing.T) {
 		{name: "found", value: "mortar://stardew/s/FoundCode1", want: payload},
 		{name: "versioned", value: "https://mortar.rethunk.tech/stardew/s/FoundCode1/2", want: payload},
 		{name: "unknown", value: "mortar://stardew/s/GoneCode12", wantErr: "unknown"},
-		{name: "server error", value: "mortar://stardew/s/BoomCode12", wantErr: "offline"},
+		{name: "server error", value: "mortar://stardew/s/BoomCode12", wantErr: "[network] server answered 500"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

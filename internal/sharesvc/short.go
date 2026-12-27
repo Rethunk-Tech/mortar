@@ -4,10 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"strconv"
 
+	"github.com/Rethunk-Tech/go-httpkit"
+	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
@@ -34,20 +35,17 @@ func fetchSharePayload(ctx context.Context, route shortRoute) (string, error) {
 	if err != nil {
 		return "", usererr.New(usererr.Network, "offline")
 	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return "", usererr.New(usererr.Network, "offline")
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode == http.StatusNotFound {
+	raw, err := httpkit.DoCapped(http.DefaultClient, req, maxShareAPIBody, nil)
+	switch {
+	case errors.Is(err, httpkit.ErrNotFound):
 		return "", usererr.New(usererr.NotFound, "unknown or expired share code")
-	}
-	if resp.StatusCode != http.StatusOK {
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxShareAPIBody))
-		return "", usererr.New(usererr.Network, "offline")
+	case errors.Is(err, safefs.ErrTooLarge):
+		return "", usererr.Wrap(usererr.Damaged, err)
+	case err != nil:
+		return "", usererr.Wrap(usererr.KindOf(err), err)
 	}
 	var body shareAPIResponse
-	if err := json.NewDecoder(io.LimitReader(resp.Body, maxShareAPIBody)).Decode(&body); err != nil || body.Payload == "" {
+	if err := json.Unmarshal(raw, &body); err != nil || body.Payload == "" {
 		return "", usererr.Wrap(usererr.Damaged, errors.New("share payload could not be read"))
 	}
 	return body.Payload, nil
