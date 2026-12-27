@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/framework"
+	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/problems"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/saves"
@@ -147,8 +148,8 @@ func TestGroups(t *testing.T) {
 				},
 			}},
 			want: []Group{
-				{Kind: "saveMods", Count: 1, Names: []string{"Alpha"}, SwitchProfileID: "p1"},
-				{Kind: "saveModsOff", Count: 2, Names: []string{"Beta.Mod", "Gamma"}, SwitchProfileID: "p1"},
+				{Kind: "saveMods", Count: 1, Names: []string{"Alpha"}, SwitchProfileID: "p1", SaveMissing: []mod.ID{"smapi:Alpha"}},
+				{Kind: "saveModsOff", Count: 2, Names: []string{"Beta.Mod", "Gamma"}, SwitchProfileID: "p1", SaveMissing: []mod.ID{"smapi:Beta.Mod", "smapi:Gamma"}},
 			},
 		},
 		{
