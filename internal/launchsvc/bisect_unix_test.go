@@ -48,6 +48,18 @@ func TestRunForBisectStopsWhenStartupReportAppears(t *testing.T) {
 		t.Fatal(err)
 	}
 	svc.EnsureLoader = func(context.Context, string, string, bool) error { return nil }
+	// The report below can end the bisect while the launch is still preparing the profile's folder.
+	t.Cleanup(func() {
+		for range 500 {
+			svc.mu.Lock()
+			n := len(svc.preparing)
+			svc.mu.Unlock()
+			if st, err := svc.Status("stardew"); n == 0 && (err != nil || !st.State.Active()) {
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	})
 
 	done := make(chan struct{})
 	var healthy bool
