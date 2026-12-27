@@ -59,11 +59,11 @@ export function meter(length: number, limit: number): { ratio: number; level: Me
 export const suggestFile = (count: number, tooLarge: boolean): boolean =>
   tooLarge || count > SUGGEST_FILE_AT
 
-export const MOD_STATES = ['installed', 'download', 'dependency', 'later', 'unavailable'] as const
+const MOD_STATES = ['installed', 'download', 'dependency', 'later', 'unavailable'] as const
 
-export type ModState = (typeof MOD_STATES)[number]
+type ModState = (typeof MOD_STATES)[number]
 
-export const isModState = (s: string): s is ModState => MOD_STATES.some((x) => x === s)
+const isModState = (s: string): s is ModState => MOD_STATES.some((x) => x === s)
 
 export type Summary = {
   counts: Record<ModState, number>
