@@ -223,13 +223,13 @@ func NewService(deps Deps) *Service {
 	return service
 }
 
-// Busy reports whether an incoming LAN transfer is active.
+// Busy reports whether a LAN copy is running, in either direction.
 //
 //wails:ignore
 func (s *Service) Busy() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return len(s.active) > 0
+	return len(s.active) > 0 || s.copyingOut()
 }
 
 // SetEnabled starts or stops the LAN listener and mDNS discovery.

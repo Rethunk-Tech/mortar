@@ -79,8 +79,19 @@ func TestSenderSeesThePullFinish(t *testing.T) {
 	if got := r.sender.OutgoingTransfers(); len(got) != 1 || got[0].State != OutgoingSending || got[0].Total != 2 || got[0].Profile != "Farm friends" {
 		t.Fatalf("right after sending = %+v", got)
 	}
+	// A share nobody has accepted yet interrupts nothing; one being pulled does.
+	if r.sender.Busy() {
+		t.Fatal("busy before the pull started")
+	}
+	r.receiver.reportOutgoing(t.Context(), r.receiver.incoming[r.arrival.ID], outgoingReport{State: outgoingPlan, Keys: []string{store.NexusKey(7, 2)}})
+	if !r.sender.Busy() {
+		t.Fatal("not busy while being pulled")
+	}
 	if err := r.receiver.Transfer(t.Context(), r.arrival.ID); err != nil {
 		t.Fatal(err)
+	}
+	if r.sender.Busy() {
+		t.Fatal("busy after the pull")
 	}
 	got := r.sender.OutgoingTransfers()
 	// The receiver held the first file, so only the second was pulled.

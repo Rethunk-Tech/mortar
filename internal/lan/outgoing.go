@@ -48,6 +48,8 @@ type outgoingState struct {
 	started time.Time
 	emitted time.Time
 	stall   *time.Timer
+	// pulling is set once the other computer has reported in or been served.
+	pulling bool
 }
 
 // outgoingReport is what the pulling computer tells the sender: the files it still needs, then how it ended.
@@ -71,6 +73,18 @@ func (s *Service) OutgoingTransfers() []OutgoingTransfer {
 	}
 	slices.SortFunc(out, func(a, b OutgoingTransfer) int { return a.ID - b.ID })
 	return out
+}
+
+// copyingOut reports whether another computer is pulling files from this one right now.
+func (s *Service) copyingOut() bool {
+	s.outMu.Lock()
+	defer s.outMu.Unlock()
+	for _, o := range s.outgoing {
+		if o.pulling && !terminal(o.State) {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Service) startOutgoing(token, game, peer, profile string, total int, key []byte) {
@@ -106,6 +120,7 @@ func (s *Service) updateOutgoing(token string, change func(*OutgoingTransfer)) {
 		s.outMu.Unlock()
 		return
 	}
+	o.pulling = true
 	change(&o.OutgoingTransfer)
 	if o.TotalBytes > 0 {
 		o.Bytes = min(o.Bytes, o.TotalBytes)
