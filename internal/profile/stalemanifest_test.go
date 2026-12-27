@@ -49,6 +49,12 @@ func TestFixStaleManifestSetsOnlyTheVersionInStoreAndProfile(t *testing.T) {
 	if drift, err := e.ScanModsDrift("stardew", p.ID); err != nil || len(drift) != 0 {
 		t.Fatalf("the fix must not read as a change outside Mortar: %+v, %v", drift, err)
 	}
+	if !e.items.HasBaseline("stardew", "nexus-1-2") {
+		t.Fatal("the store recorded no hashes, so the check below proves nothing")
+	}
+	if d, err := e.items.Verify(t.Context(), "stardew", "nexus-1-2"); err != nil || !d.Empty() {
+		t.Fatalf("the fix must not read as damage: %+v, %v", d, err)
+	}
 }
 
 func TestFixStaleManifestLeavesAManifestFromAnotherFile(t *testing.T) {

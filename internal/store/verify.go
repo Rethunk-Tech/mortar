@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -193,6 +194,37 @@ func (s *Store) forget(game string, keys ...string) {
 			slog.Warn("store verify state", "err", err)
 		}
 	}
+}
+
+// RecordEdit updates the recorded hash of rel after Mortar itself changed that file from before, so Verify does not
+// call the change damage. A file that already differed from its record keeps it.
+func (s *Store) RecordEdit(game, key, rel string, before []byte) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dir, err := s.folder(game, key)
+	if err != nil {
+		return err
+	}
+	var rec hashRecord
+	found, err := datadir.ReadJSON(s.manifestPath(game, key), &rec)
+	if err != nil || !found {
+		return err
+	}
+	rel = filepath.ToSlash(rel)
+	if rec.Files[rel] != (fileSum{Size: int64(len(before)), SHA256: fmt.Sprintf("%x", sha256.Sum256(before))}) {
+		return nil
+	}
+	path := filepath.Join(dir, filepath.FromSlash(rel))
+	info, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+	sum, err := safefs.HashFile(path, sha256.New())
+	if err != nil {
+		return err
+	}
+	rec.Files[rel] = fileSum{Size: info.Size(), SHA256: sum}
+	return s.writeManifest(game, key, rec.Files)
 }
 
 // HasBaseline reports that hashes are recorded for the item, so Verify compares instead of recording.

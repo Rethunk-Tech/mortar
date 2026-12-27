@@ -56,7 +56,7 @@ func (s *Store) FixStaleManifest(game, id, key string, uniqueID mod.ID, version 
 			return err
 		}
 		if storeErr == nil {
-			if err := setManifestVersion(filepath.Join(storeRoot, rel), uniqueID, version); err != nil && !errors.Is(err, errNotFixable) {
+			if err := s.setStoreManifestVersion(game, key, storeRoot, rel, uniqueID, version); err != nil && !errors.Is(err, errNotFixable) {
 				return err
 			}
 		}
@@ -73,6 +73,18 @@ func (s *Store) FixStaleManifest(game, id, key string, uniqueID mod.ID, version 
 }
 
 var errNotFixable = errors.New("manifest not in the entry's own download")
+
+func (s *Store) setStoreManifestVersion(game, key, root, rel string, uniqueID mod.ID, version string) error {
+	path := filepath.Join(root, rel)
+	before, _, err := safefs.ReadFileIfExists(path)
+	if err != nil {
+		return err
+	}
+	if err := setManifestVersion(path, uniqueID, version); err != nil {
+		return err
+	}
+	return s.items.RecordEdit(game, key, rel, before)
+}
 
 // setManifestVersion rewrites the file only when it is uniqueID's manifest; a missing file means the folder came
 // from another file of the entry.
