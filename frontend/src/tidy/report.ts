@@ -66,4 +66,11 @@ export function initTidyReport() {
     show().catch(reportUnexpected)
   })
   show().catch(reportUnexpected)
+  Events.On('profile:unplaced', ({ data }) => {
+    useToasts.getState().push({
+      kind: 'warning',
+      title: i18n._(msg`Could not rebuild a mod folder from the store`),
+      body: String(data),
+    })
+  })
 }

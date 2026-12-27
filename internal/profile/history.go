@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -279,6 +280,9 @@ func (e *MissingKeys) Error() string {
 	return "missing from the store: " + strings.Join(who, ", ")
 }
 
+// UnplacedEvent carries the name of a mod a revert could not rebuild.
+const UnplacedEvent = "profile:unplaced"
+
 // Revert restores the profile's entries to the snapshot stored with eventID.
 func (s *Store) Revert(game, id, eventID string) (Profile, error) {
 	if err := s.lockUnlocked(game, id); err != nil {
@@ -345,18 +349,21 @@ func (s *Store) stageEntries(game string, p *Profile, modsDir, staging string, e
 	prev := p.Entries
 	p.Entries = []Entry{}
 	keys := make([]string, 0, len(entries)*2)
+	unplaced := map[string]bool{}
 	for _, e := range entries {
 		if e.IsOverlay() {
 			p.Entries = append(p.Entries, e)
 			keys = append(keys, e.Key)
 			continue
 		}
-		if err := s.place(game, staging, e); err != nil {
-			_ = safefs.RemoveAll(staging)
-			return nil, err
-		}
 		live := liveEntryDir(modsDir, e.Key)
-		if datadir.Exists(live) {
+		if err := s.place(game, staging, e); err != nil {
+			if err := s.keepUnplaced(game, e, live, staging, err); err != nil {
+				_ = safefs.RemoveAll(staging)
+				return nil, err
+			}
+			unplaced[e.Key] = true
+		} else if datadir.Exists(live) {
 			old, tmp, err := s.layoutItem(game, p.ID, e.Key, e.Fomod)
 			if tmp != "" {
 				defer func() { _ = safefs.RemoveAll(tmp) }()
@@ -378,7 +385,7 @@ func (s *Store) stageEntries(game string, p *Profile, modsDir, staging string, e
 	}
 	for _, e := range p.Entries {
 		was := append(overlaysOf(prev, e.Key), overlaysOf(p.Entries, e.Key)...)
-		if e.IsOverlay() || len(was) == 0 {
+		if e.IsOverlay() || unplaced[e.Key] || len(was) == 0 {
 			continue
 		}
 		if err := s.layOverlays(game, p.ID, e, liveEntryDir(staging, e.Key), was, overlaysOn(p.Entries, e.Key)); err != nil {
@@ -387,6 +394,24 @@ func (s *Store) stageEntries(game string, p *Profile, modsDir, staging string, e
 		}
 	}
 	return keys, nil
+}
+
+// keepUnplaced handles an entry whose folder could not be laid out: it stays in the profile with whatever folder it has
+// now, carried into staging since staging replaces mods/. A full disk or a gone store item still fails with cause.
+func (s *Store) keepUnplaced(game string, e Entry, live, staging string, cause error) error {
+	if safefs.IsDiskFull(cause) || errors.Is(cause, store.ErrNotFound) {
+		return cause
+	}
+	slog.Warn("history: mod not placed", "game", game, "key", e.Key, "err", cause)
+	if datadir.Exists(live) {
+		if err := datadir.CopyTree(live, filepath.Join(staging, filepath.Base(live))); err != nil {
+			return err
+		}
+	}
+	if s.Unplaced != nil {
+		s.Unplaced(entryLabel(e))
+	}
+	return nil
 }
 
 func (s *Store) applyEntrySnapshot(game string, p *Profile, dir string, entries []Entry) error {

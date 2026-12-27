@@ -176,6 +176,34 @@ func TestHistoryRevertMissingStoreKeys(t *testing.T) {
 	}
 }
 
+func TestApplyEntrySnapshotKeepsAnUnplaceableMod(t *testing.T) {
+	t.Parallel()
+	e := envWithAB(t)
+	p := addFarmMod(t, e)
+	dir, err := e.profileDir("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cur, err := e.read("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var unplaced []string
+	e.Unplaced = func(name string) { unplaced = append(unplaced, name) }
+	// A switched-off folder the store item does not hold.
+	want := cloneEntries(cur.Entries)
+	want[0].Mods[0].Folder, want[0].Disabled = "gone", []mod.ID{want[0].Mods[0].ID}
+	if err := e.applyEntrySnapshot("stardew", &cur, dir, want); err != nil {
+		t.Fatal(err)
+	}
+	if len(cur.Entries) != len(want) || len(unplaced) != 1 {
+		t.Fatalf("entries %d, unplaced %v", len(cur.Entries), unplaced)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "mods", want[0].Key)); err != nil {
+		t.Fatalf("the live folder went: %v", err)
+	}
+}
+
 func TestHistoryBounded(t *testing.T) {
 	t.Parallel()
 	s := newStore(t)

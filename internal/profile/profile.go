@@ -365,6 +365,8 @@ type Store struct {
 	// Tidied is told about each repair rebuild makes to a profile's mods folder (a code for what was done and its
 	// English line, the profile's name, the folder); nil means nothing.
 	Tidied func(code, what, profileName, folder string)
+	// Unplaced is told the name of each mod a history revert kept without rebuilding its folder.
+	Unplaced func(name string)
 	// Publisher is the Thunderstore namespace of the one package in the game's community index with this name and
 	// version; ok is false when none or several match. Nil means no index.
 	Publisher func(game, name, version string) (namespace string, ok bool)

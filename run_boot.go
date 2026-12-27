@@ -407,6 +407,7 @@ func (c *boot) openStores() error {
 		slog.Info("scratch: removed old unpack folders", "old", n)
 	}
 	c.profiles.Tidied = func(code, what, profileName, folder string) { c.tidied.Add(code, what, "", profileName, 1, folder) }
+	c.profiles.Unplaced = func(name string) { c.toPage(profile.UnplacedEvent, name) }
 	// Every Thunderstore Driver on this cache folder shares the one client made here, under Mortar's own user agent.
 	c.tsClient, err = c.tsDriver().Open(version)
 	if err != nil {

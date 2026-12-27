@@ -99,6 +99,7 @@ func registerEvents() {
 	application.RegisterEvent[string](DownloadsEvent)
 	application.RegisterEvent[Folder](devsvc.SourceEvent)
 	application.RegisterEvent[[]syncsvc.Offer](syncsvc.OffersEvent)
+	application.RegisterEvent[string](profile.UnplacedEvent)
 	application.RegisterEvent[[]syncsvc.Stall](syncsvc.StalledEvent)
 	application.RegisterEvent[sharesvc.Arrival](sharesvc.ArrivedEvent)
 	application.RegisterEvent[sharesvc.PreviewProgress](sharesvc.PreviewProgressEvent)
