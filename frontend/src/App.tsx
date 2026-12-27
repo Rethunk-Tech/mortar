@@ -18,6 +18,7 @@ import { LaunchLayer } from './launch/LaunchLayer.tsx'
 import { usePlayMode } from './launch/playModeState.ts'
 import { overlayGame, useLaunch } from './launch/store.ts'
 import { PinReasonDialog } from './mods/pinReasonDialog.tsx'
+import { SetNexusPageDialog } from './mods/SetNexusPageDialog.tsx'
 import { isGameId, useNav } from './nav/store.ts'
 import { ArrivalDialog } from './nxm/ArrivalDialog.tsx'
 import { GameModsDialogHost } from './profiles/GameModsDialogHost.tsx'
@@ -122,6 +123,7 @@ export function App() {
       <FirstRunTour />
       <PinReasonDialog />
       <ShareDialog />
+      <SetNexusPageDialog />
       <ProfileDialogHost />
       <ImportDialog />
       <GameModsDialogHost />

@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/Rethunk-Tech/go-nexusmods"
 	"github.com/Rethunk-Tech/go-smapiweb"
 
 	"github.com/Rethunk-Tech/mortar/internal/mod"
@@ -91,6 +92,34 @@ func TestInstalledFileIsTheOneHoldingEveryModAtItsVersion(t *testing.T) {
 	} {
 		mods := []profile.Component{{ID: mod.SMAPI(tc.id), Version: tc.version}}
 		if got := installedFile(mods, page); got != tc.want {
+			t.Errorf("%s: file %d, want %d", name, got, tc.want)
+		}
+	}
+}
+
+func TestVersionFileIsTheOneFileAtTheInstalledVersion(t *testing.T) {
+	files := []nexusmods.BatchFile{
+		{FileID: 1, Name: "Lanterns", Version: "1", Category: "MAIN"},
+		{FileID: 2, Name: "Lanterns", Version: "1.1.0", Category: "ARCHIVED"},
+		{FileID: 3, Name: "Lanterns", Version: "1.1.0", Category: "MAIN"},
+		{FileID: 4, Name: "Lanterns", Version: "1.2.0", Category: "REMOVED"},
+		{FileID: 5, Name: "Lanterns PC", Version: "1.3.0", Category: "MAIN"},
+		{FileID: 6, Name: "Lanterns Android", Version: "1.3.0", Category: "MAIN"},
+		{FileID: 7, Name: "Lanterns", Version: "1.4.0", Category: "MAIN"},
+		{FileID: 8, Name: "Lanterns (no glow)", Version: "1.4.0", Category: "MAIN"},
+	}
+	for name, tc := range map[string]struct {
+		version string
+		want    int
+	}{
+		"Nexus drops the zeros":         {"1.0.0", 1},
+		"the main file over an old one": {"1.1.0", 3},
+		"a removed file":                {"1.2.0", 0},
+		"two variants":                  {"1.3.0", 0},
+		"a variant beside the mod":      {"1.4.0", 0},
+		"no version":                    {"", 0},
+	} {
+		if got := versionFile([]profile.Component{{Name: "Lanterns", Version: tc.version}}, files); got != tc.want {
 			t.Errorf("%s: file %d, want %d", name, got, tc.want)
 		}
 	}

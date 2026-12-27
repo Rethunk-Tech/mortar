@@ -5,6 +5,8 @@ import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { sourceLabel } from '../brand/sources/sourceLabel.ts'
 import { modsLabel } from '../i18n/counts.ts'
+import { useNexusPageTarget } from '../mods/nexusPageTarget.ts'
+import { useCurrentGame } from '../nav/currentGame.ts'
 import { profileById, useProfiles } from '../profiles/store.ts'
 import { space } from '../theme/density.ts'
 import { IncludeOptions } from './IncludeOptions.tsx'
@@ -66,6 +68,79 @@ function ModNames({ info }: { info: ShownInfo }) {
   )
 }
 
+// Each mod the share leaves out, why, and the way to name its page where that would let it in.
+function LeftOutRows({ rows }: { rows: ShownInfo['leftOut'] }) {
+  const { t } = useLingui()
+  const game = useCurrentGame()
+  const profileId = useShareDialog((s) => s.profileId)
+  const profile = useProfiles(profileById(profileId))
+  const onNexus = useProfiles((s) => s.game?.sources?.includes('nexus') === true)
+  const canSetPage = (key: string | undefined) => {
+    const kind = profile?.entries?.find((e) => e.key === key)?.source.kind
+    return onNexus && (kind === 'local' || kind === 'nexus')
+  }
+  const reason = (id: string) => {
+    switch (id) {
+      case 'local':
+        return t`Added from an archive, so it only exists on this computer.`
+      case 'file':
+        return t`Its ${{ source: sourceLabel('nexus') }} file is not known. No file on its page has exactly the installed version.`
+      case 'off':
+        return t`Disabled in this profile`
+      case 'option':
+        return t`Left to the other person's Mortar to bring, with the options above.`
+      case 'dev':
+        return t`A test helper Develop added; it stays on this computer.`
+      default:
+        return t`Its source is not known.`
+    }
+  }
+  const link = { minWidth: 0, p: 0, fontSize: 'base.fontSize', flexShrink: 0 }
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+      {rows.map((o) => (
+        <Box
+          key={`${o.name}-${o.reason}`}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: space.gap,
+            fontSize: 'base.fontSize',
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              px: space.gap,
+              py: '2px',
+              borderRadius: '4px',
+              bgcolor: 'var(--mortar-overlay-30)',
+            }}
+          >
+            {o.name}
+          </Box>
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            {reason(o.reason)}
+          </Box>
+          {canSetPage(o.key) ? (
+            <Button
+              variant="text"
+              sx={link}
+              onClick={() =>
+                useNexusPageTarget
+                  .getState()
+                  .show({ game, profileId, modKey: o.key ?? '', name: o.name })
+              }
+            >
+              {t`Set page…`}
+            </Button>
+          ) : null}
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
 // What the share holds, the settings behind it (Change), and the mods it leaves out (Which?).
 export function Included({
   info,
@@ -81,6 +156,7 @@ export function Included({
   // The profile's mod count, as the title bar shows it.
   total: number
 }) {
+  const finding = useShareDialog((s) => s.finding)
   const { t, i18n } = useLingui()
   const file = target !== 'link'
   const [changing, setChanging] = useState(false)
@@ -119,22 +195,6 @@ export function Included({
     ...includedKeys(include, { target, fomod }).map((k) => labels[k]),
     ...carried,
   ].join(' · ')
-  const reason = (id: string) => {
-    switch (id) {
-      case 'local':
-        return t`Added from an archive, so it only exists on this computer.`
-      case 'file':
-        return t`Its ${{ source: sourceLabel('nexus') }} file is not known. Group the Mods list by Source and choose Find on ${{ source: sourceLabel('nexus') }}.`
-      case 'off':
-        return t`Disabled in this profile`
-      case 'option':
-        return t`Left to the other person's Mortar to bring, with the options above.`
-      case 'dev':
-        return t`A test helper Develop added; it stays on this computer.`
-      default:
-        return t`Its source is not known.`
-    }
-  }
   const archive = file
     ? t`${plural({ count: local }, { one: '# mod you added from an archive', other: '# mods you added from archives' })} cannot go in the file`
     : t`${plural({ count: local }, { one: '# mod you added from an archive', other: '# mods you added from archives' })} cannot be linked`
@@ -142,7 +202,13 @@ export function Included({
     { count: other },
     { one: '# more mod is left out', other: '# more mods are left out' },
   )
-  const warning = [local > 0 ? archive : '', other > 0 ? rest : ''].filter(Boolean).join(' · ')
+  const warning = [
+    local > 0 ? archive : '',
+    other > 0 ? rest : '',
+    finding ? t`looking for their pages…` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const link = { minWidth: 0, p: 0, ml: 1, fontSize: 'medium.fontSize' }
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: space.gap }}>
@@ -179,36 +245,7 @@ export function Included({
           </Button>
         </Box>
       ) : null}
-      {which ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-          {shownLeftOut.map((o) => (
-            <Box
-              key={`${o.name}-${o.reason}`}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: space.gap,
-                fontSize: 'base.fontSize',
-              }}
-            >
-              <Box
-                component="span"
-                sx={{
-                  px: space.gap,
-                  py: '2px',
-                  borderRadius: '4px',
-                  bgcolor: 'var(--mortar-overlay-30)',
-                }}
-              >
-                {o.name}
-              </Box>
-              <Box component="span" sx={{ color: 'text.secondary' }}>
-                {reason(o.reason)}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      ) : null}
+      {which ? <LeftOutRows rows={shownLeftOut} /> : null}
     </Box>
   )
 }

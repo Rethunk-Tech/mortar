@@ -13,6 +13,12 @@ func (s Source) Unsourced() bool {
 	return s.Kind == KindLocal || (s.Kind == KindNexus && s.ModID <= 0)
 }
 
+// NoRelease is whether the source names a GitHub repository but no release of it: a folder copied in whose manifest
+// lists only the repository.
+func (s Source) NoRelease() bool {
+	return s.Kind == KindGitHub && s.Tag == "" && s.Asset == ""
+}
+
 // withOwnFile is the source of an entry whose files the player replaced with an archive of their own: the same page,
 // picture and names, so its links, details and update checks carry on, without what named the site's file.
 func (s Source) withOwnFile(mods []Component) Source {
@@ -35,7 +41,7 @@ func (s *Store) SetNexusFiles(game, id string, found map[string]NexusFile) (Prof
 	note := HistoryEvent{Change: ChangeSourced}
 	return s.updateEntriesAs(game, id, historyBulk, note, slices.Sorted(maps.Keys(found)), func(e *Entry, key string) error {
 		f := found[key]
-		if e.Source.Unsourced() {
+		if e.Source.Unsourced() || (e.Source.NoRelease() && f.FileID > 0) {
 			e.Source.Kind, e.Source.ModID = KindNexus, f.ModID
 			if len(e.Mods) > 0 {
 				e.Source.Version = e.Mods[0].Version

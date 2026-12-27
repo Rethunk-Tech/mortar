@@ -34,6 +34,8 @@ export const useShareDialog = create<{
   // Where the dialog opens, instead of on the destination grid.
   destination: Destination | null
   listFormat: ModListFormat
+  // Mortar is looking up the pages of the mods the share leaves out.
+  finding: boolean
   open: (profileId: string, keys?: string[], destination?: Destination) => void
   close: () => void
   setListFormat: (listFormat: ModListFormat) => void
@@ -42,6 +44,7 @@ export const useShareDialog = create<{
   keys: [],
   destination: null,
   listFormat: 'markdown',
+  finding: false,
   open: (profileId, keys, destination) =>
     set({ profileId, keys: keys ?? [], destination: destination ?? null }),
   close: () => set({ profileId: '', keys: [], destination: null }),

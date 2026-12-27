@@ -299,7 +299,7 @@ func TestDescribeGroupsAndLeftOut(t *testing.T) {
 	if !slices.EqualFunc(info.Groups, wantGroups, func(a, b Group) bool { return a.Source == b.Source && slices.Equal(a.Mods, b.Mods) }) {
 		t.Errorf("groups = %+v", info.Groups)
 	}
-	wantLeft := []Omitted{{Name: "mine.zip", Reason: "local", Count: 0}, {Name: "Beta", Reason: "off", Count: 1}}
+	wantLeft := []Omitted{{Key: "loc", Name: "mine.zip", Reason: "local", Count: 0}, {Name: "Beta", Reason: "off", Count: 1}}
 	if !slices.Equal(info.LeftOut, wantLeft) {
 		t.Errorf("left out = %+v", info.LeftOut)
 	}

@@ -179,6 +179,16 @@ function shareCases(kit: ReturnType<typeof dialogKit>): Case[] {
       undefined,
       atHome,
     ),
+    dialog(
+      'share-left-out',
+      async (p) => {
+        await share(p, /^Mortar/)
+        await inDialog(p, /^File$/)
+        await inDialog(p, /^Which\?$/)
+      },
+      undefined,
+      atHome,
+    ),
     dialog('share-nexus', (p) => share(p, /^Nexus/), undefined, atHome),
     {
       ...dialog('share-thunderstore', (p) => share(p, /^Thunderstore/), undefined, toThunderstore),

@@ -489,6 +489,10 @@ msgstr ""
 msgid "A network request failed."
 msgstr ""
 
+#: src/share/Included.tsx
+msgid "looking for their pages…"
+msgstr ""
+
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
 msgstr ""
@@ -2106,6 +2110,10 @@ msgstr ""
 msgid "Copy message {count}"
 msgstr ""
 
+#: src/share/Included.tsx
+msgid "Its {source} file is not known. No file on its page has exactly the installed version."
+msgstr ""
+
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
 msgid "On this computer"
@@ -3030,6 +3038,10 @@ msgstr ""
 
 #: src/lan/PairedComputers.tsx
 msgid "Could not unpair"
+msgstr ""
+
+#: src/share/Included.tsx
+msgid "Set page…"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -5999,10 +6011,6 @@ msgstr ""
 
 #: src/share/DestinationGrid.tsx
 msgid "A collection draft"
-msgstr ""
-
-#: src/share/Included.tsx
-msgid "Its {source} file is not known. Group the Mods list by Source and choose Find on {source}."
 msgstr ""
 
 #: src/launch/PrePlayDialog.tsx

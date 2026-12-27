@@ -3,6 +3,8 @@ package nexussvc
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -72,7 +74,7 @@ func (s *Service) findNexus(ctx context.Context, gameID, profileID string, p pro
 	var unsure []int
 	left := 0
 	for _, e := range p.Entries {
-		if !e.Source.Unsourced() {
+		if !e.Source.Unsourced() && !e.Source.NoRelease() {
 			continue
 		}
 		ids := candidatePages(e.Mods, index)
@@ -87,7 +89,6 @@ func (s *Service) findNexus(ctx context.Context, gameID, profileID string, p pro
 	}
 	listed := s.datasetPages(ctx, unsure)
 	pages := map[string]int{}
-	var fileless []int
 	for _, e := range p.Entries {
 		ids := candidates[e.Key]
 		if len(ids) > 1 {
@@ -101,18 +102,15 @@ func (s *Service) findNexus(ctx context.Context, gameID, profileID string, p pro
 		case e.Source.Kind == profile.KindNexus && e.Source.ModID > 0 && e.Source.FileID == 0 && !e.IsOverlay():
 			pages[e.Key] = e.Source.ModID
 		}
-		if id, ok := pages[e.Key]; ok {
-			fileless = append(fileless, id)
-		}
 	}
-	listed = s.datasetPages(ctx, fileless)
+	files := s.installedFiles(ctx, gameID, p.Entries, pages)
 	found := map[string]profile.NexusFile{}
 	for _, e := range p.Entries {
 		id, ok := pages[e.Key]
 		if !ok {
 			continue
 		}
-		f := profile.NexusFile{ModID: id, FileID: installedFile(e.Mods, listed[id])}
+		f := profile.NexusFile{ModID: id, FileID: files[e.Key]}
 		if e.Source.Unsourced() || f.FileID > 0 {
 			found[e.Key] = f
 		}
@@ -196,6 +194,78 @@ func installedFile(mods []profile.Component, p smapiweb.Page) int {
 		return 0
 	}
 	return best
+}
+
+// installedFiles is the file each entry was installed from on its page, 0 when it cannot be told: the dataset's, which
+// knows the mods inside each file, else the one Nexus lists at the installed version.
+func (s *Service) installedFiles(ctx context.Context, gameID string, entries []profile.Entry, pages map[string]int) map[string]int {
+	listed := s.datasetPages(ctx, slices.Collect(maps.Values(pages)))
+	files := map[string]int{}
+	var unlisted []int
+	for _, e := range entries {
+		id, ok := pages[e.Key]
+		if !ok {
+			continue
+		}
+		if files[e.Key] = installedFile(e.Mods, listed[id]); files[e.Key] == 0 {
+			unlisted = append(unlisted, id)
+		}
+	}
+	published := s.publishedFiles(ctx, gameID, unlisted)
+	for _, e := range entries {
+		if id, ok := pages[e.Key]; ok && files[e.Key] == 0 {
+			files[e.Key] = versionFile(e.Mods, published[id])
+		}
+	}
+	return files
+}
+
+// publishedFiles is Nexus's own file list of each page, which has the uploads the dataset has not read yet and needs no
+// sign-in. Pages it cannot read are left out.
+func (s *Service) publishedFiles(ctx context.Context, gameID string, ids []int) map[int][]nexusmods.BatchFile {
+	title, err := game.NexusTitle(gameID)
+	if err != nil || len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
+	files, err := s.client.FilesOf(ctx, title, slices.Compact(ids))
+	if err != nil {
+		slog.Warn("find sources: Nexus file lists", "err", err)
+	}
+	return files
+}
+
+// versionFile is the one file published at an installed mod's version, or 0. Of several, the only main file is it;
+// names do not settle it, since a page's variants often share the mod's name.
+func versionFile(mods []profile.Component, files []nexusmods.BatchFile) int {
+	var same []nexusmods.BatchFile
+	for _, f := range files {
+		if f.Category != "REMOVED" && slices.ContainsFunc(mods, func(m profile.Component) bool { return sameVersion(m.Version, f.Version) }) {
+			same = append(same, f)
+		}
+	}
+	for _, fits := range []func(nexusmods.BatchFile) bool{
+		func(nexusmods.BatchFile) bool { return true },
+		func(f nexusmods.BatchFile) bool { return f.Category == "MAIN" },
+	} {
+		only := slices.DeleteFunc(slices.Clone(same), func(f nexusmods.BatchFile) bool { return !fits(f) })
+		if len(only) == 1 {
+			return only[0].FileID
+		}
+	}
+	return 0
+}
+
+// sameVersion also takes a Nexus file's "1" for a manifest's "1.0.0".
+func sameVersion(installed, published string) bool {
+	short := func(v string) string {
+		v = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(v)), "v")
+		for strings.HasSuffix(v, ".0") {
+			v = strings.TrimSuffix(v, ".0")
+		}
+		return v
+	}
+	return semverish.Equal(installed, published) || (short(installed) != "" && short(installed) == short(published))
 }
 
 // datasetPages reads the dataset's record of each page; one that cannot be read is left out.

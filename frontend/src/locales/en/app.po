@@ -495,6 +495,10 @@ msgstr "Host {host}"
 msgid "A network request failed."
 msgstr "A network request failed."
 
+#: src/share/Included.tsx
+msgid "looking for their pages…"
+msgstr "looking for their pages…"
+
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
 msgstr "Choose where the new profile lives"
@@ -2112,6 +2116,10 @@ msgstr "FOMOD choices"
 msgid "Copy message {count}"
 msgstr "Copy message {count}"
 
+#: src/share/Included.tsx
+msgid "Its {source} file is not known. No file on its page has exactly the installed version."
+msgstr "Its {source} file is not known. No file on its page has exactly the installed version."
+
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
 msgid "On this computer"
@@ -3037,6 +3045,10 @@ msgstr "{app} games whose mods are made for it"
 #: src/lan/PairedComputers.tsx
 msgid "Could not unpair"
 msgstr "Could not unpair"
+
+#: src/share/Included.tsx
+msgid "Set page…"
+msgstr "Set page…"
 
 #: src/games/AddGameDialog.tsx
 msgid "{source} community"
@@ -6006,10 +6018,6 @@ msgstr "Close downloads"
 #: src/share/DestinationGrid.tsx
 msgid "A collection draft"
 msgstr "A collection draft"
-
-#: src/share/Included.tsx
-msgid "Its {source} file is not known. Group the Mods list by Source and choose Find on {source}."
-msgstr "Its {source} file is not known. Group the Mods list by Source and choose Find on {source}."
 
 #: src/launch/PrePlayDialog.tsx
 msgid "{save} was last played with {profile}"

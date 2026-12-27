@@ -489,6 +489,10 @@ msgstr "主机 {host}"
 msgid "A network request failed."
 msgstr "网络请求失败。"
 
+#: src/share/Included.tsx
+msgid "looking for their pages…"
+msgstr ""
+
 #: src/game/NewProfileDialog.tsx
 msgid "Choose where the new profile lives"
 msgstr "选择新配置的保存位置"
@@ -2106,6 +2110,10 @@ msgstr "FOMOD 选项"
 msgid "Copy message {count}"
 msgstr "复制第 {count} 条消息"
 
+#: src/share/Included.tsx
+msgid "Its {source} file is not known. No file on its page has exactly the installed version."
+msgstr ""
+
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
 msgid "On this computer"
@@ -3031,6 +3039,10 @@ msgstr "{app} 中为其制作模组的游戏"
 #: src/lan/PairedComputers.tsx
 msgid "Could not unpair"
 msgstr "无法取消配对"
+
+#: src/share/Included.tsx
+msgid "Set page…"
+msgstr ""
 
 #: src/games/AddGameDialog.tsx
 msgid "{source} community"
@@ -6000,10 +6012,6 @@ msgstr "关闭下载"
 #: src/share/DestinationGrid.tsx
 msgid "A collection draft"
 msgstr "一个合集草稿"
-
-#: src/share/Included.tsx
-msgid "Its {source} file is not known. Group the Mods list by Source and choose Find on {source}."
-msgstr "未知其 {source} 文件。请按来源对模组列表分组，然后选择在 {source} 上查找。"
 
 #: src/launch/PrePlayDialog.tsx
 msgid "{save} was last played with {profile}"

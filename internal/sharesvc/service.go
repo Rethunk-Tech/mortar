@@ -221,6 +221,8 @@ func (s *Service) emit(name string, data any) {
 // "dev" (a test helper Develop added, which never leaves this computer) or "unknown". Count is how many of the profile's mods the entry holds, so the dialog
 // can say how many it means.
 type Omitted struct {
+	// Key is an entry to set a page for, when the reason is one a page would settle.
+	Key    string `json:"key,omitempty"`
 	Name   string `json:"name"`
 	Reason string `json:"reason"`
 	Count  int    `json:"count"`
@@ -364,7 +366,7 @@ func describe(game string, p profile.Profile, facts profile.ShareFacts, include 
 	leftKeys := map[string]bool{}
 	for _, l := range left {
 		leftKeys[l.Key] = true
-		info.LeftOut = append(info.LeftOut, Omitted{Name: storeNames(byStore[l.Key]), Reason: reasonOfKey(byStore[l.Key]), Count: modsIn(byStore[l.Key])})
+		info.LeftOut = append(info.LeftOut, Omitted{Key: byStore[l.Key][0].Key, Name: storeNames(byStore[l.Key]), Reason: reasonOfKey(byStore[l.Key]), Count: modsIn(byStore[l.Key])})
 	}
 	offKeys := map[string]bool{}
 	for _, key := range off {

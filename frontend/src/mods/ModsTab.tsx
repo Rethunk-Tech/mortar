@@ -48,7 +48,6 @@ import { focusMod } from './openMod.ts'
 import { DETAILS_HOST_SX } from './panelWidth.ts'
 import { addedWithin, WEEK_MS } from './recent.ts'
 import { SelectionBar } from './SelectionBar.tsx'
-import { SetNexusPageDialog } from './SetNexusPageDialog.tsx'
 import { ModSidebar } from './Sidebar.tsx'
 import { useSelection } from './selection.ts'
 import { useMods } from './store.ts'
@@ -443,7 +442,6 @@ export function ModsTab({ profile }: { profile: Profile }) {
       <FilteredMods profile={profile} />
       <UpdateReview />
       <ModContextMenu />
-      <SetNexusPageDialog />
       <EndorsePrompt profile={profile} />
     </Box>
   )

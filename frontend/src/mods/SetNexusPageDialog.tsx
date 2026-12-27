@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link2 } from 'lucide-react'
 import { memo, useState } from 'react'
-import { create } from 'zustand'
 import { SetNexusPage } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/nexussvc/service.ts'
 import type { Mod } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { sourceLabel } from '../brand/sources/sourceLabel.ts'
@@ -14,19 +13,8 @@ import { type InlineError, inlineError, reportUnexpected } from '../toasts/repor
 import { useToasts } from '../toasts/store.ts'
 import { LockedReason } from './LockedReason.tsx'
 import { entryOf } from './lookup.ts'
+import { useNexusPageTarget } from './nexusPageTarget.ts'
 import { useLocked } from './useLocked.ts'
-
-type Target = {
-  game: string
-  profileId: string
-  modKey: string
-  name: string
-}
-
-const useNexusPage = create<{ target: Target | null; show: (t: Target | null) => void }>((set) => ({
-  target: null,
-  show: (target) => set({ target }),
-}))
 
 // The mod menu's item for a mod with no source, or one on Nexus; a mod from another site keeps its source.
 export function NexusPageMenuItem({ mod, close }: { mod: Mod; close: () => void }) {
@@ -51,7 +39,7 @@ export function NexusPageMenuItem({ mod, close }: { mod: Mod; close: () => void 
         label={t`Set ${{ source: sourceLabel('nexus') }} page…`}
         onClick={() => {
           close()
-          useNexusPage
+          useNexusPageTarget
             .getState()
             .show({ game: game.id, profileId: profile.id, modKey: mod.key, name: mod.name })
         }}
@@ -61,10 +49,10 @@ export function NexusPageMenuItem({ mod, close }: { mod: Mod; close: () => void 
 }
 
 // Names the Nexus page one mod comes from, for a mod Mortar could not place or placed on the wrong page.
-// Takes no props, so a re-render of the tab around it skips it.
+// Takes no props, so a re-render of the app around it skips it.
 export const SetNexusPageDialog = memo(function SetNexusPageDialogView() {
-  const target = useNexusPage((s) => s.target)
-  const onClose = () => useNexusPage.getState().show(null)
+  const target = useNexusPageTarget((s) => s.target)
+  const onClose = () => useNexusPageTarget.getState().show(null)
   const { game = '', profileId = '', modKey = '', name = '' } = target ?? {}
   const open = target !== null
   const { t } = useLingui()

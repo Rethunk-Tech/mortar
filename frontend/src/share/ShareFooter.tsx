@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { copyText } from './copyText.ts'
 import { PreviewDialog } from './PreviewDialog.tsx'
+import { useShareDialog } from './store.ts'
 import type { useShareBuild } from './useShareBuild.ts'
 
 // Share's Mortar footer: what they will see on the left, the link as a chat message, and the main action, Copy link
@@ -17,6 +18,7 @@ export function MortarFooter({
   message: string
 }) {
   const { t } = useLingui()
+  const finding = useShareDialog((s) => s.finding)
   const [previewing, setPreviewing] = useState(false)
   const { info, format, saving, saveFile } = built
   if (!info) {
@@ -41,7 +43,7 @@ export function MortarFooter({
     >
       <Button
         startIcon={<MessageSquare size={16} />}
-        disabled={empty || info.tooLarge}
+        disabled={finding || empty || info.tooLarge}
         onClick={() => copyText(message, t`Message copied`)}
       >
         {t`Copy as a message`}
@@ -50,7 +52,7 @@ export function MortarFooter({
         <Button
           variant="contained"
           startIcon={<Copy size={16} />}
-          disabled={empty || info.tooLarge}
+          disabled={finding || empty || info.tooLarge}
           onClick={() => copyText(info.web, t`Link copied`)}
         >
           {t`Copy link`}
@@ -59,7 +61,7 @@ export function MortarFooter({
         <Button
           variant="contained"
           startIcon={<Save size={16} />}
-          disabled={saving || (empty && info.leftOut.length === 0)}
+          disabled={saving || finding || (empty && info.leftOut.length === 0)}
           onClick={saveFile}
         >
           {t`Save…`}
