@@ -21,7 +21,7 @@ func TestGitHubPrereleasesAreOfferedOnlyOnTheBetaChannel(t *testing.T) {
 	mod := framework.Mod{Key: "k", Name: "M", Version: "1.0.0", SourceKind: profile.KindGitHub, SourceRepo: "o/r"}
 	for channel, want := range map[string]string{"": "1.1.0", "optional": "1.1.0", "beta": "2.0.0-beta.1"} {
 		mod.UpdateChannel = channel
-		got := s.githubUpdates(t.Context(), []framework.Mod{mod}, nil)
+		got, _ := s.githubUpdates(t.Context(), []framework.Mod{mod}, nil)
 		if len(got) != 1 || got[0].Version != want {
 			t.Errorf("channel %q offered %+v, want %s", channel, got, want)
 		}

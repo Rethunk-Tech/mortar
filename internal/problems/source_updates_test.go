@@ -125,7 +125,7 @@ func TestNexusInstalledModsMatchAThunderstoreTwinByRepoOrName(t *testing.T) {
 	byRepo.Name, byRepo.Version = "Nexus Name", "1.0.0"
 	byName := framework.Mod{Key: "nexus-11-1", SourceKind: profile.KindNexus}
 	byName.Name, byName.Author, byName.Version = "widget", "bob", "1.0.0"
-	got := (&Service{}).sourceUpdates(t.Context(), "lethal-company", []framework.Mod{byRepo, byName}, nil)
+	got, _ := (&Service{}).sourceUpdates(t.Context(), "lethal-company", []framework.Mod{byRepo, byName}, nil)
 	if len(got) != 2 {
 		t.Fatalf("updates = %+v", got)
 	}
@@ -166,7 +166,7 @@ func TestThunderstoreUpdatesOfferNewerVersionsAndMarkSourceSwitches(t *testing.T
 	// The package's own version, not a manifest that lags it, says whether a same-source mod is current.
 	staleManifest := framework.Mod{Key: "e", SourceKind: profile.KindThunderstore, SourceName: "Alice-Cool", SourceVersion: "2.0.0"}
 	staleManifest.Name, staleManifest.Version = "Cool", "1.9.0"
-	got := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{same, viaRepo, current, fromNexus, staleManifest}, nil)
+	got, _ := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{same, viaRepo, current, fromNexus, staleManifest}, nil)
 	if len(got) != 2 {
 		t.Fatalf("updates = %+v", got)
 	}
@@ -182,7 +182,7 @@ func TestThunderstoreUpdatesOfferNewerVersionsAndMarkSourceSwitches(t *testing.T
 	if nexusTurns != 0 {
 		t.Errorf("Nexus was searched %d times; its updates come from update keys", nexusTurns)
 	}
-	covered := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{viaRepo}, []Update{{Key: "b", Version: "2.0.0"}})
+	covered, _ := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{viaRepo}, []Update{{Key: "b", Version: "2.0.0"}})
 	if len(covered) != 0 {
 		t.Errorf("an update already offered was offered again: %+v", covered)
 	}
@@ -208,7 +208,7 @@ func TestNexusModsWithoutUpdateKeysAreAskedInOneBatch(t *testing.T) {
 	}
 	keyed := mk("keyed", 12, "1.0.0")
 	keyed.UpdateKeys = []string{"Nexus:12"}
-	got := s.nexusPageUpdates(t.Context(), "lethal-company", []framework.Mod{
+	got, _ := s.nexusPageUpdates(t.Context(), "lethal-company", []framework.Mod{
 		mk("old", 10, "1.0.0"), mk("gone", 11, "1.0.0"), mk("same", 10, "1.2.0"), mk("unordered", 13, "1.0.0"), keyed,
 	}, nil)
 	if asks != 1 || len(got) != 1 || got[0].Key != "old" || got[0].Version != "1.2.0" || got[0].NexusID != 10 || got[0].Source != "Nexus" {
@@ -242,7 +242,7 @@ func TestUpdatesNameTheDependenciesTheNewVersionChanges(t *testing.T) {
 	})
 	m := framework.Mod{Key: "a", SourceKind: profile.KindThunderstore, SourceName: "Alice-Cool", SourceVersion: "1.0.0"}
 	m.Name, m.Version = "Cool", "1.0.0"
-	got := (&Service{}).sourceUpdates(t.Context(), "lethal-company", []framework.Mod{m}, nil)
+	got, _ := (&Service{}).sourceUpdates(t.Context(), "lethal-company", []framework.Mod{m}, nil)
 	if len(got) != 1 {
 		t.Fatalf("updates = %+v", got)
 	}
@@ -318,6 +318,10 @@ func TestModrinthUpdatesAreCheckedInOneBatch(t *testing.T) {
 
 func TestGitHubInstalledModsGetTheirRepositorysNewerRelease(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/repos/me/broken/releases" {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		if r.URL.Path != "/repos/TheAnsuz/Lethal-Company-Configurable-Company-API/releases" {
 			http.NotFound(w, r)
 			return
@@ -335,12 +339,20 @@ func TestGitHubInstalledModsGetTheirRepositorysNewerRelease(t *testing.T) {
 	}
 	cc := framework.Mod{Key: "gh", SourceKind: profile.KindGitHub, SourceRepo: "TheAnsuz/Lethal-Company-Configurable-Company-API", SourceVersion: "3.6.0"}
 	cc.Name, cc.Version = "Amrv.ConfigurableCompany", "3.6.0"
-	got := s.githubUpdates(t.Context(), []framework.Mod{cc}, nil)
+	got, _ := s.githubUpdates(t.Context(), []framework.Mod{cc}, nil)
 	if len(got) != 1 || got[0].Version != "3.7.0" || got[0].URL != "https://github.com/TheAnsuz/Lethal-Company-Configurable-Company-API/releases/tag/3.7.0" || got[0].GitHubRepo != cc.SourceRepo || got[0].Source != "GitHub" || turns != 1 {
 		t.Fatalf("updates = %+v, turns %d", got, turns)
 	}
-	if again := s.githubUpdates(t.Context(), []framework.Mod{cc}, got); len(again) != 0 {
+	if again, _ := s.githubUpdates(t.Context(), []framework.Mod{cc}, got); len(again) != 0 {
 		t.Fatalf("an update already offered was offered again: %+v", again)
+	}
+	gone, broken := cc, cc
+	gone.Key, gone.SourceRepo, broken.Key, broken.SourceRepo = "gone", "me/gone", "broken", "me/broken"
+	if got, failed := s.githubUpdates(t.Context(), []framework.Mod{gone, cc}, nil); len(got) != 1 || failed {
+		t.Fatalf("a deleted repository hid the rest: %+v, failed %v", got, failed)
+	}
+	if _, failed := s.githubUpdates(t.Context(), []framework.Mod{broken}, nil); !failed {
+		t.Fatal("a failing site read as no updates")
 	}
 }
 
@@ -396,7 +408,7 @@ func TestSourceUpdateStagesOverlapAndMergeInTheSerialOrder(t *testing.T) {
 	cool.Name, cool.Version = "Cool", "1.0.0"
 	repo := framework.Mod{Key: "gh-1", SourceKind: profile.KindGitHub, SourceRepo: "me/tool"}
 	repo.Name, repo.Version = "Tool", "1.0.0"
-	got := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{cool, widget, repo}, nil)
+	got, _ := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{cool, widget, repo}, nil)
 	if len(got) != 2 || got[0].Key != widget.Key || got[0].Source != "Nexus" || got[1].Key != "a" || got[1].Version != "2.0.0" {
 		t.Fatalf("updates = %+v, want the Nexus update then Cool's", got)
 	}

@@ -1032,7 +1032,9 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 		s.fixStaleManifests(gameID, id, r.Held)
 	}
 	r.Updates = s.curseforgeSwitches(ctx, mods, r.Updates)
-	r.Updates = oncePerItem(append(r.Updates, s.sourceUpdates(source.WithCutoff(ctx, cutoff), gameID, mods, r.Updates)...))
+	found, failed := s.sourceUpdates(source.WithCutoff(ctx, cutoff), gameID, mods, r.Updates)
+	r.Updates = oncePerItem(append(r.Updates, found...))
+	r.Unknown = r.Unknown || failed
 	if !r.Unknown {
 		s.mu.Lock()
 		s.updates[key] = cachedUpdates{fingerprint: fp, at: time.Now(), result: r}

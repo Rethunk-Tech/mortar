@@ -3,6 +3,7 @@ package problems
 import (
 	"cmp"
 	"context"
+	"log/slog"
 	"maps"
 	"slices"
 	"strconv"
@@ -20,6 +21,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/thunderstore"
+	"github.com/Rethunk-Tech/mortar/internal/usererr"
 
 	"github.com/Rethunk-Tech/go-semverish"
 )
@@ -30,13 +32,14 @@ import (
 // lists under the same GitHub repo or the same name and author; any other source answers for the mods installed from
 // it. An update from a source other than the installed one is marked Switch. have holds the updates already found, so
 // a version they cover is not offered twice; the stages' answers are merged in that order and an earlier stage's
-// update covers a later one's.
-func (s *Service) sourceUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) []Update {
+// update covers a later one's. failed reports a source that could not answer, so the list may be short.
+func (s *Service) sourceUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) (_ []Update, failed bool) {
 	var nexus, gh, catalog []Update
+	var nexusFailed, ghFailed, catalogFailed bool
 	var wg sync.WaitGroup
-	wg.Go(func() { nexus = s.nexusPageUpdates(ctx, gameID, mods, have) })
-	wg.Go(func() { gh = s.githubUpdates(ctx, mods, have) })
-	wg.Go(func() { catalog = s.catalogUpdates(ctx, gameID, mods, have) })
+	wg.Go(func() { nexus, nexusFailed = s.nexusPageUpdates(ctx, gameID, mods, have) })
+	wg.Go(func() { gh, ghFailed = s.githubUpdates(ctx, mods, have) })
+	wg.Go(func() { catalog, catalogFailed = s.catalogUpdates(ctx, gameID, mods, have) })
 	wg.Wait()
 	out := nexus
 	for _, stage := range [][]Update{gh, catalog} {
@@ -46,31 +49,34 @@ func (s *Service) sourceUpdates(ctx context.Context, gameID string, mods []frame
 			}
 		}
 	}
-	return out
+	return out, nexusFailed || ghFailed || catalogFailed
 }
 
+// notFound is a mod its site no longer has, which says nothing about the site's other mods.
+func notFound(err error) bool { return usererr.KindOf(err) == usererr.NotFound }
+
 // catalogUpdates asks the game's catalog sources in turn.
-func (s *Service) catalogUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) []Update {
-	var out []Update
+func (s *Service) catalogUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) (out []Update, failed bool) {
 	twins := s.thunderstoreTwins(gameID)
 	g, _ := components.Game(gameID)
 	for _, src := range g.Sources {
 		found, err := s.searchUpdates(ctx, gameID, src, mods, append(slices.Clone(have), out...), twins)
 		out = append(out, found...)
 		if err != nil {
-			return out
+			slog.Warn("problems: update check", "source", src.ID, "err", err)
+			failed = true
 		}
 	}
-	return out
+	return out, failed
 }
 
 // githubUpdates offers each GitHub-installed mod its repository's newest stable release with an archive, one repository
-// at a time under GitHub's turn; the client keeps each answer an hour. A failed lookup ends the turn, as a search does.
-func (s *Service) githubUpdates(ctx context.Context, mods []framework.Mod, have []Update) []Update {
+// at a time under GitHub's turn; the client keeps each answer an hour. A failed lookup ends the turn, as a search does,
+// unless it is only that the repository is gone.
+func (s *Service) githubUpdates(ctx context.Context, mods []framework.Mod, have []Update) (out []Update, failed bool) {
 	if s.GitHub == nil {
-		return nil
+		return nil, false
 	}
-	var out []Update
 	for _, x := range mods {
 		owner, repo, ok := strings.Cut(x.SourceRepo, "/")
 		if x.SourceKind != profile.KindGitHub || !ok || x.IgnoreUpdates {
@@ -80,14 +86,18 @@ func (s *Service) githubUpdates(ctx context.Context, mods []framework.Mod, have 
 		if s.Throttle != nil {
 			r, err := s.Throttle(ctx, profile.KindGitHub)
 			if err != nil {
-				return out
+				return out, true
 			}
 			release = r
 		}
 		all, err := s.GitHub.Releases(ctx, owner, repo)
 		release()
 		if err != nil {
-			return out
+			slog.Warn("problems: update check", "source", profile.KindGitHub, "repo", x.SourceRepo, "err", err)
+			if notFound(err) {
+				continue
+			}
+			return out, true
 		}
 		all = source.ReleasesWithin(all, source.CutoffOf(ctx))
 		r, _, err := github.Select(all, "", profile.NormalizeChannel(x.UpdateChannel) == profile.ChannelBeta)
@@ -104,7 +114,7 @@ func (s *Service) githubUpdates(ctx context.Context, mods []framework.Mod, have 
 			URL: cmp.Or(r.HTMLURL, "https://github.com/"+x.SourceRepo+"/releases/tag/"+r.Tag), GitHubRepo: x.SourceRepo, Source: "GitHub",
 		})
 	}
-	return out
+	return out, false
 }
 
 // thunderstoreTwins maps the key of each package not installed from Thunderstore to the Thunderstore package
@@ -160,6 +170,10 @@ func (s *Service) searchUpdates(ctx context.Context, gameID string, src componen
 			continue
 		}
 		items, err := ss.items(ctx, x, text)
+		if notFound(err) {
+			slog.Warn("problems: update check", "source", src.ID, "mod", x.Name, "err", err)
+			continue
+		}
 		if err != nil {
 			return out, err
 		}
@@ -360,6 +374,10 @@ func (s *Service) throttledItems(ctx context.Context, lister source.ItemLister, 
 		out := map[string]source.Item{}
 		for _, id := range ids {
 			one, err := s.throttledItems(ctx, lister, src, []string{id})
+			if notFound(err) {
+				slog.Warn("problems: update check", "source", src.ID, "mod", id, "err", err)
+				continue
+			}
 			if err != nil {
 				return out, err
 			}
@@ -450,10 +468,10 @@ func (p NexusPagesOf) Requirements(gameID string) RequirementsOf {
 // key, so SMAPI's API cannot answer for them (every mod of a game with another loader): one batched lookup for all of
 // them, at a handful of requests per hundred mods. A mod is offered only when the loader's version scheme orders both
 // versions and the page's is strictly newer; a pair it cannot order is not guessed at.
-func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) []Update {
+func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []framework.Mod, have []Update) ([]Update, bool) {
 	title, err := game.NexusTitle(gameID)
 	if s.NexusPages == nil || err != nil {
-		return nil
+		return nil, false
 	}
 	var ids []int
 	byID := map[int][]framework.Mod{}
@@ -467,10 +485,13 @@ func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []fr
 		byID[x.SourceModID] = append(byID[x.SourceModID], x)
 	}
 	if len(ids) == 0 {
-		return nil
+		return nil, false
 	}
 	scheme := game.VersionScheme(gameID)
-	pages, _ := s.NexusPages(ctx, gameID, ids)
+	pages, err := s.NexusPages(ctx, gameID, ids)
+	if err != nil {
+		slog.Warn("problems: update check", "source", profile.KindNexus, "err", err)
+	}
 	var out []Update
 	for _, id := range ids {
 		page, ok := pages[id]
@@ -488,5 +509,5 @@ func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []fr
 			})
 		}
 	}
-	return out
+	return out, err != nil
 }

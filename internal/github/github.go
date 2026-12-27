@@ -87,13 +87,22 @@ func recording(hc *http.Client) *http.Client {
 	return &cp
 }
 
+// statusError words a status answer while keeping it, so usererr still tells a missing repository from a failing site.
+type statusError struct {
+	msg string
+	err error
+}
+
+func (e *statusError) Error() string { return e.msg }
+func (e *statusError) Unwrap() error { return e.err }
+
 // words puts the module's errors in the wording players read. api names the endpoint in a status answer.
 func words(err error, api string) error {
 	if rl, ok := errors.AsType[*httpkit.RateLimitError](err); ok {
 		return &RateLimitError{Reset: rl.Reset}
 	}
 	if se, ok := errors.AsType[*httpkit.StatusError](err); ok {
-		return fmt.Errorf("GitHub's %s API answered %s", api, se.Status)
+		return &statusError{msg: fmt.Sprintf("GitHub's %s API answered %s", api, se.Status), err: err}
 	}
 	if _, ok := errors.AsType[*url.Error](err); ok {
 		return fmt.Errorf("could not reach GitHub: %w", httpkit.RedactError(err))

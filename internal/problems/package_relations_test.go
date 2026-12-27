@@ -148,7 +148,7 @@ func TestAGitHubInstallFindsItsThunderstoreTwinByPluginGUID(t *testing.T) {
 	s := NewService(t.TempDir(), nil, profiles, nil)
 	ghMod := framework.Mod{Key: key, SourceKind: profile.KindGitHub, SourceRepo: gh.Repo, SourceVersion: "3.6.0"}
 	ghMod.Name, ghMod.Version, ghMod.Author = "Amrv.ConfigurableCompany", "3.6.0", "Amrv"
-	got := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{ghMod}, nil)
+	got, _ := s.sourceUpdates(t.Context(), "lethal-company", []framework.Mod{ghMod}, nil)
 	if len(got) != 1 || got[0].Key != key || got[0].Package != "AMRV-ConfigurableCompany" || !got[0].Switch || got[0].Version != "3.7.0" {
 		t.Fatalf("updates = %+v, want the Thunderstore twin's 3.7.0", got)
 	}
