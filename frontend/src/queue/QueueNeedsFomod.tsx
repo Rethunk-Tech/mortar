@@ -1,24 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from '@mui/material'
-import { FomodPreview } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
 import type { Item } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/models.ts'
 import { Skip } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/service.ts'
-import { useFomod } from '../fomod/store.ts'
+import { openWaiting } from '../fomod/store.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { Callout } from './Callout.tsx'
-
-function choose(item: Item) {
-  FomodPreview(item.game, item.profileId, item.fomodKey ?? '', {}).then((ask) => {
-    useFomod.getState().open({
-      game: item.game,
-      profileId: item.profileId,
-      key: item.fomodKey ?? '',
-      source: ask.source,
-      queueId: item.id,
-      ask,
-    })
-  }, reportUnexpected)
-}
 
 // Reopens the installer choices when the dialog was closed, or the app restarted with the download waiting.
 export function QueueNeedsFomod({ items }: { items: Item[] }) {
@@ -44,7 +30,7 @@ export function QueueNeedsFomod({ items }: { items: Item[] }) {
           <Button
             variant="contained"
             disabled={!item.fomodKey}
-            onClick={() => choose(item)}
+            onClick={() => openWaiting(item)}
             sx={{ alignSelf: 'flex-start' }}
           >
             {t`Choose options…`}

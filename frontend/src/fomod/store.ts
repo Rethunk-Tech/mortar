@@ -8,6 +8,7 @@ import {
   FomodPreview,
   InstallFomod,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
+import type { Item } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/models.ts'
 import {
   AnswerFomod,
   Skip,
@@ -73,6 +74,24 @@ export const useFomod = create<{
   },
 }))
 
+// Opens the installer choices of a download waiting for them, unless its dialog is already open.
+export function openWaiting(item: Item) {
+  const key = item.fomodKey
+  if (!key || useFomod.getState().session?.queueId === item.id) {
+    return
+  }
+  FomodPreview(item.game, item.profileId, key, {}).then((ask) => {
+    useFomod.getState().open({
+      game: item.game,
+      profileId: item.profileId,
+      key,
+      source: ask.source,
+      queueId: item.id,
+      ask,
+    })
+  }, reportUnexpected)
+}
+
 export function watchFomodQueue() {
   if (watching) {
     return
@@ -80,28 +99,9 @@ export function watchFomodQueue() {
   watching = true
   Events.On('queue:changed', (event) => {
     const items = event.data.items ?? []
-    const key = items.find((i) => i.state === 'needs-fomod')?.fomodKey
     const waiting = items.find((i) => i.state === 'needs-fomod' && i.fomodKey)
-    if (!(waiting && key)) {
-      return
+    if (waiting && openTarget()) {
+      openWaiting(waiting)
     }
-    const at = openTarget()
-    if (!at) {
-      return
-    }
-    const cur = useFomod.getState().session
-    if (cur?.queueId === waiting.id) {
-      return
-    }
-    FomodPreview(at.game, at.id, key, {}).then((ask) => {
-      useFomod.getState().open({
-        game: at.game,
-        profileId: at.id,
-        key,
-        source: ask.source,
-        queueId: waiting.id,
-        ask,
-      })
-    }, reportUnexpected)
   })
 }
