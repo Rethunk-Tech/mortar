@@ -159,6 +159,7 @@ func TestUploadModpackExportsThenSendsAndSubmits(t *testing.T) {
 	keyring.MockInit()
 	var calls []string
 	var zipped int
+	var fail bool
 	var submitted map[string]any
 	var srv *httptest.Server
 	srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -175,6 +176,10 @@ func TestUploadModpackExportsThenSendsAndSubmits(t *testing.T) {
 			zipped = len(body)
 			w.Header().Set("ETag", `"e1"`)
 		case strings.HasSuffix(r.URL.Path, "/submission/submit/"):
+			if fail {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			_ = json.Unmarshal(body, &submitted)
 			_, _ = w.Write([]byte(`{"available_communities":[{"url":"https://thunderstore.io/c/lethal-company/p/Ab/Friday_Night/"}]}`))
 		}
@@ -195,6 +200,11 @@ func TestUploadModpackExportsThenSendsAndSubmits(t *testing.T) {
 	if err := s.SetThunderstoreToken("Ab", "tok"); err != nil {
 		t.Fatal(err)
 	}
+	fail = true
+	if _, err := s.UploadModpack(t.Context(), "lethal-company", "p1", o, "Ab", []string{"modpacks"}); err == nil || len(ps.drafts) != 0 {
+		t.Fatalf("a failed upload: err = %v, drafts %d", err, len(ps.drafts))
+	}
+	fail, calls = false, nil
 	page, err := s.UploadModpack(t.Context(), "lethal-company", "p1", o, "Ab", []string{"modpacks"})
 	if err != nil || page != "https://thunderstore.io/c/lethal-company/p/Ab/Friday_Night/" {
 		t.Fatalf("page = %q, %v", page, err)

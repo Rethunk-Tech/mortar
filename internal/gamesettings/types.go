@@ -2,10 +2,10 @@
 package gamesettings
 
 import (
-	"encoding/json"
 	"fmt"
+	"io/fs"
 
-	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/datadir"
 )
 
 type Settings struct {
@@ -51,12 +51,12 @@ func (s Settings) Validate() error {
 }
 
 func Load(path string) (Settings, error) {
-	data, err := safefs.ReadFile(path)
-	if err != nil {
-		return Settings{}, err
-	}
 	var settings Settings
-	if err := json.Unmarshal(data, &settings); err != nil {
+	found, err := datadir.ReadJSON(path, &settings)
+	if err == nil && !found {
+		err = &fs.PathError{Op: "open", Path: path, Err: fs.ErrNotExist}
+	}
+	if err != nil {
 		return Settings{}, err
 	}
 	if err := settings.Validate(); err != nil {
@@ -69,10 +69,5 @@ func Save(path string, settings Settings) error {
 	if err := settings.Validate(); err != nil {
 		return err
 	}
-	data, err := json.MarshalIndent(settings, "", "  ")
-	if err != nil {
-		return err
-	}
-	data = append(data, '\n')
-	return safefs.WriteFileAtomic(path, data, 0o600)
+	return datadir.WriteJSON(path, settings)
 }

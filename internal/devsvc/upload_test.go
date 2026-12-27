@@ -327,3 +327,11 @@ func TestSiteErrorMapsEachFailureToItsKind(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadSaysAnOversizedManifestIsTooLarge(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "big.zip")
+	writeZipAt(t, path, strings.Repeat("1", 2<<20))
+	if err := requirePackageVersion(path, "1.0.0"); !errors.Is(err, safefs.ErrTooLarge) {
+		t.Fatalf("err = %v", err)
+	}
+}

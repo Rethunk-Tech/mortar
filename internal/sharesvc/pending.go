@@ -1,7 +1,6 @@
 package sharesvc
 
 import (
-	"encoding/json"
 	"path/filepath"
 	"slices"
 
@@ -17,12 +16,8 @@ func loadPending(dir string) []*pending {
 	if dir == "" {
 		return nil
 	}
-	b, err := safefs.ReadFile(filepath.Join(dir, pendingFile))
-	if err != nil {
-		return nil
-	}
 	var saved []*pending
-	if json.Unmarshal(b, &saved) != nil {
+	if _, err := datadir.ReadJSON(filepath.Join(dir, pendingFile), &saved); err != nil {
 		return nil
 	}
 	return saved

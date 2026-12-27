@@ -473,23 +473,26 @@ func (s *Service) Peers(ctx context.Context) ([]Peer, error) {
 	return out, nil
 }
 
-// Send sends a profile's .mortar payload to a discovered peer.
-func (s *Service) Send(ctx context.Context, peerID, game, profileID string, include share.Include) error {
+// Send sends a profile's .mortar payload to a discovered peer and returns the config files left out of it.
+func (s *Service) Send(ctx context.Context, peerID, game, profileID string, include share.Include) ([]string, error) {
 	if err := s.ensureStarted(ctx); err != nil {
-		return err
+		return nil, err
 	}
 	if s.deps.Shares == nil {
-		return errors.New("LAN sharing is unavailable")
+		return nil, errors.New("LAN sharing is unavailable")
 	}
-	return s.sendPayload(ctx, peerID, game, profileID, func(paired bool) ([]byte, error) {
+	left := []string{}
+	err := s.sendPayload(ctx, peerID, game, profileID, func(paired bool) ([]byte, error) {
 		inc := include
 		// Archives installed from disk exist nowhere else, so they go only to a paired computer, which copies them.
 		inc.LocalFiles = paired
 		// Config files can hold keys and tokens, so only a computer the player paired gets them.
 		inc.ConfigFiles = inc.ConfigFiles && paired
-		payload, _, err := s.deps.Shares.ExportBytes(game, profileID, inc)
+		payload, skipped, err := s.deps.Shares.ExportBytes(game, profileID, inc)
+		left = append(left[:0], skipped...)
 		return payload, err
 	})
+	return left, err
 }
 
 // handshake greets the peer for a fresh nonce; key and session are nil when the two are not paired.

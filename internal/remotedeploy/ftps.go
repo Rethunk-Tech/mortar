@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Rethunk-Tech/go-safefs"
+
 	"github.com/jlaffaye/ftp"
 )
 
@@ -94,7 +96,7 @@ func (r *ftpsRemote) read(path string) ([]byte, error) {
 		return nil, mapFTP(err)
 	}
 	defer func() { _ = resp.Close() }()
-	return io.ReadAll(io.LimitReader(resp, maxManifest))
+	return safefs.ReadCapped(resp, maxManifest)
 }
 
 func (r *ftpsRemote) write(path string, src io.Reader) error { return r.c.Stor(path, src) }

@@ -50,7 +50,9 @@ import (
 const (
 	readTimeout    = 2 * time.Minute
 	installTimeout = 10 * time.Minute
-	launchTimeout  = 4 * time.Minute
+	// transferTimeout outlasts a LAN copy of a whole library, which the app carries on with if the CLI stops waiting.
+	transferTimeout = 24 * time.Hour
+	launchTimeout   = 4 * time.Minute
 )
 
 // leadingFlags are the global output flags a script puts before the verb.

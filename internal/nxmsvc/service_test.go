@@ -318,6 +318,11 @@ func TestReceiveQueuesAThunderstoreLink(t *testing.T) {
 	if got := <-s.Assigned; got.Package != "Me-Mod" || got.Version != "1.2.3" || got.Game != "riskofrain2" {
 		t.Fatalf("assigned %+v", got)
 	}
+	s.Receive([]string{"ror2mm://v1/install/thunderstore.io/Me/Mod/1.2.3/"})
+	s.Receive([]string{"ror2mm://v1/install/thunderstore.io/Me/Mod/1.2.3/"})
+	if n := len(s.Inbox().Arrivals); n != 1 {
+		t.Fatalf("%d arrivals after clicking an installed link twice more", n)
+	}
 }
 
 func TestOptInSourceLinksAreEnabledAndReleasedPerSource(t *testing.T) {

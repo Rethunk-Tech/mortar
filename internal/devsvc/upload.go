@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -213,7 +212,7 @@ func requirePackageVersion(zipPath, version string) error {
 		if err != nil {
 			return usererr.Wrap(usererr.Damaged, err)
 		}
-		err = json.NewDecoder(io.LimitReader(rc, 1<<20)).Decode(&m)
+		err = json.NewDecoder(safefs.CapReader(rc, 1<<20)).Decode(&m)
 		_ = rc.Close()
 		if err != nil {
 			return usererr.Wrap(usererr.Damaged, fmt.Errorf("the package's manifest.json: %w", err))

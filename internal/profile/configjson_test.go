@@ -2,6 +2,7 @@ package profile
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -52,5 +53,16 @@ func TestConfigInModJoinsTheConfigOntoTheModFolder(t *testing.T) {
 	}
 	if filepath.Dir(got) != filepath.Clean(root) || filepath.Base(got) != configFile {
 		t.Fatalf("config = %q", got)
+	}
+}
+
+func TestConfigInModRefusesALinkedConfig(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	if err := os.Symlink(filepath.Join(t.TempDir(), "elsewhere.json"), filepath.Join(root, configFile)); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := configInMod(root); err == nil {
+		t.Fatalf("linked config accepted: %q", got)
 	}
 }

@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strings"
 
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/loader/smapi/smapimanifest"
@@ -177,15 +176,12 @@ func (s *Store) ResetConfig(game, id, key string, uniqueID mod.ID) error {
 	})
 }
 
-// configInMod joins configFile onto the mod folder and refuses a folder with a link in it.
+// configInMod joins configFile onto the mod folder and refuses one that is a link.
 func configInMod(modDir string) (string, error) {
-	root := filepath.Clean(modDir)
-	cfg := filepath.Join(root, configFile)
-	out, err := filepath.Rel(root, cfg)
-	if err != nil || filepath.IsAbs(out) || strings.HasPrefix(out, "..") {
-		return "", fmt.Errorf("config.json is not in the mod folder")
+	if linkOnPath(modDir, configFile) {
+		return "", fmt.Errorf("config.json is a link")
 	}
-	return cfg, nil
+	return filepath.Join(modDir, configFile), nil
 }
 
 // ReadConfig returns the mod's config.json text.

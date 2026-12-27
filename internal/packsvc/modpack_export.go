@@ -231,28 +231,38 @@ func (o ModpackOptions) check() error {
 // a changelog file when there is one, and the chosen files of the profile's BepInEx/config folder as config/, where
 // r2modman and Mortar's own import read them. The form is remembered on the profile for the next export.
 func (s *Service) ExportModpack(gameID, profileID, dest string, o ModpackOptions) (ModpackResult, error) {
+	res, draft, err := s.writeModpack(gameID, profileID, dest, o)
+	if err != nil {
+		return res, err
+	}
+	_, err = s.Profiles.SetModpackDraft(gameID, profileID, draft)
+	return res, err
+}
+
+// writeModpack is ExportModpack without remembering the form, which it returns.
+func (s *Service) writeModpack(gameID, profileID, dest string, o ModpackOptions) (res ModpackResult, draft profile.ModpackDraft, err error) {
 	p, err := s.find(gameID, profileID)
 	if err != nil {
-		return ModpackResult{}, err
+		return res, draft, err
 	}
 	if err := o.check(); err != nil {
-		return ModpackResult{}, err
+		return res, draft, err
 	}
-	res := modpackPackages(p, o.IncludeDisabled)
+	res = modpackPackages(p, o.IncludeDisabled)
 	res.Path = dest
 	if len(res.Dependencies) == 0 {
-		return res, usererr.Wrap(usererr.Invalid, errors.New("the profile holds no enabled Thunderstore packages"))
+		return res, draft, usererr.Wrap(usererr.Invalid, errors.New("the profile holds no enabled Thunderstore packages"))
 	}
 	files := map[string][]byte{}
 	if len(o.Configs) > 0 {
 		cfgs, err := s.configFiles(gameID, profileID)
 		if err != nil {
-			return res, err
+			return res, draft, err
 		}
 		for _, name := range o.Configs {
 			i := slices.IndexFunc(cfgs, func(f pack.File) bool { return f.Path == "config/"+name })
 			if i < 0 {
-				return res, usererr.New(usererr.Invalid, "the profile has no config file "+name)
+				return res, draft, usererr.New(usererr.Invalid, "the profile has no config file "+name)
 			}
 			files[cfgs[i].Path] = cfgs[i].Data
 		}
@@ -266,7 +276,7 @@ func (s *Service) ExportModpack(gameID, profileID, dest string, o ModpackOptions
 		"dependencies":   res.Dependencies,
 	}, "", "  ")
 	if err != nil {
-		return res, err
+		return res, draft, err
 	}
 	files["manifest.json"] = manifest
 	files["README.md"] = []byte(o.Readme)
@@ -277,20 +287,20 @@ func (s *Service) ExportModpack(gameID, profileID, dest string, o ModpackOptions
 		files["CHANGELOG.md"] = []byte(o.Changelog)
 	}
 	if files["icon.png"], err = iconFile(o.IconPath); err != nil {
-		return res, err
+		return res, draft, err
 	}
 	zipped, err := pack.Zip(pack.SortedFiles(files))
 	if err != nil {
-		return res, err
+		return res, draft, err
 	}
 	if err := safefs.WriteFile(dest, zipped, 0o600); err != nil {
-		return res, err
+		return res, draft, err
 	}
-	_, err = s.Profiles.SetModpackDraft(gameID, profileID, profile.ModpackDraft{
+	draft = profile.ModpackDraft{
 		Name: o.Name, Author: o.Author, Team: o.Team, Version: o.Version, Description: o.Description, Website: o.Website, Icon: o.IconPath,
 		Readme: o.Readme, Changelog: o.Changelog, IncludeDisabled: o.IncludeDisabled, Exported: res.Dependencies,
-	})
-	return res, err
+	}
+	return res, draft, nil
 }
 
 // configFiles are the profile's BepInEx/config files as a pack holds them, under config/.
@@ -423,7 +433,8 @@ func (s *Service) UploadModpack(ctx context.Context, gameID, profileID string, o
 	}
 	defer func() { _ = safefs.RemoveAll(dir) }()
 	zipPath := filepath.Join(dir, o.Name+"-"+o.Version+".zip")
-	if _, err := s.ExportModpack(gameID, profileID, zipPath, o); err != nil {
+	_, draft, err := s.writeModpack(gameID, profileID, zipPath, o)
+	if err != nil {
 		return "", err
 	}
 	client, site := s.HTTP, s.ThunderstoreURL
@@ -433,7 +444,13 @@ func (s *Service) UploadModpack(ctx context.Context, gameID, profileID string, o
 	if site == "" {
 		site = tsupload.Site
 	}
-	return tsupload.Upload(ctx, client, site, zipPath, team, community, categories)
+	page, err := tsupload.Upload(ctx, client, site, zipPath, team, community, categories)
+	if err != nil {
+		return "", err
+	}
+	// Remembered only once published: the next version number and changelog start from it.
+	_, err = s.Profiles.SetModpackDraft(gameID, profileID, draft)
+	return page, err
 }
 
 // Category is one of a Thunderstore community's package categories; Slug is what an upload files a package under.

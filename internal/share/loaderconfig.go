@@ -114,7 +114,7 @@ func (w *loaderWalk) visit(p string, d fs.DirEntry, walkErr error) error {
 	if strings.EqualFold(rel, w.state) || !slices.Contains(loaderConfigExts, strings.ToLower(path.Ext(rel))) {
 		return nil
 	}
-	data, err := readCapped(p)
+	data, err := safefs.ReadFileCapped(p, MaxConfigBytes)
 	if errors.Is(err, safefs.ErrTooLarge) || (err == nil && (!utf8.Valid(data) || !validLoaderConfigPath(rel))) {
 		w.skipped = append(w.skipped, rel)
 		return nil

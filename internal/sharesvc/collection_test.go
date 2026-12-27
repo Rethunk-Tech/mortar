@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -313,5 +314,18 @@ func TestCollectionImportAppliesArchiveForPremiumOnly(t *testing.T) {
 		if len(rec.reqs) != 1 || !reflect.DeepEqual(rec.reqs[0].Fomod["Install Type"]["Options"], []string{"Full"}) {
 			t.Fatalf("queued = %+v", rec.reqs)
 		}
+	}
+}
+
+func TestCollectionExportNamesModsNexusCouldNotBeAskedAbout(t *testing.T) {
+	s, profiles := collectionService(t, fakeMeta{})
+	s.d.Files = func(context.Context, nexusmods.Title, int) ([]nexusmods.File, error) {
+		return nil, errors.New("offline")
+	}
+	p := testenv.Profile(t, profiles, "stardew", "Mine")
+	p.Entries = []profile.Entry{{Key: "k", Source: profile.Source{Kind: profile.KindNexus, ModID: 7, FileID: 2, Name: "Seven"}}}
+	got, err := s.writeCollection(t.Context(), p, nexusmods.Title{Domain: "stardewvalley", ID: 1303}, t.TempDir(), filepath.Join(t.TempDir(), "c.zip"))
+	if err != nil || !slices.Equal(got.Unverified, []string{"Seven"}) {
+		t.Fatalf("export %+v %v", got, err)
 	}
 }

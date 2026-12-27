@@ -2,11 +2,11 @@ package launchsvc
 
 import (
 	"bytes"
-	"encoding/json"
 	"encoding/xml"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -146,12 +146,12 @@ func writeSettingsRestore(path string, restore *settingsRestore) error {
 }
 
 func readSettingsRestore(path string) (*settingsRestore, error) {
-	body, err := safefs.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
 	var record settingsRestoreRecord
-	if err := json.Unmarshal(body, &record); err != nil {
+	found, err := datadir.ReadJSON(path, &record)
+	if err == nil && !found {
+		err = &fs.PathError{Op: "open", Path: path, Err: fs.ErrNotExist}
+	}
+	if err != nil {
 		return nil, err
 	}
 	return &settingsRestore{

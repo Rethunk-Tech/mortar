@@ -211,7 +211,8 @@ func (s *Services) lanMethod(ctx context.Context, method string, p Params) (any,
 		return s.Lan.Peers(ctx)
 	case "lan.send":
 		return s.profileCall(p, func(id string) (any, error) {
-			return nil, s.Lan.Send(ctx, p.Name, p.Game, id, share.IncludeOf(s.Settings.Get()))
+			skipped, err := s.Lan.Send(ctx, p.Name, p.Game, id, share.IncludeOf(s.Settings.Get()))
+			return Exported{Skipped: skipped}, err
 		})
 	case "lan.inbox":
 		return s.Lan.Pending(), nil

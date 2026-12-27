@@ -2,6 +2,7 @@ package syncsvc
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/Rethunk-Tech/mortar/internal/game"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -53,7 +54,10 @@ func (a *AppSource) Profiles(gameID string) ([]Ref, error) {
 // Export carries the profile as it is: the other machine is the same player's, and a payload without its switched-off
 // mods would remove them there and, written back, here.
 func (a *AppSource) Export(gameID, id string) ([]byte, error) {
-	b, _, err := a.shares.ExportBytes(gameID, id, share.OwnInclude())
+	b, skipped, err := a.shares.ExportBytes(gameID, id, share.OwnInclude())
+	if len(skipped) > 0 {
+		slog.Warn("sync: settings files left out (too large or an unusual name)", "game", gameID, "profile", id, "files", skipped)
+	}
 	return b, err
 }
 
@@ -69,9 +73,13 @@ func (a *AppSource) Preview(ctx context.Context, gameID, id string, payload []by
 	if err != nil {
 		return Diff{}, err
 	}
-	d := Diff{Add: []string{}, Remove: append([]string{}, pv.Replace.Remove...)}
+	d := Diff{Add: []string{}, Remove: append([]string{}, pv.Replace.Remove...), Unavailable: []string{}}
 	for _, m := range pv.Mods {
-		if m.State != sharesvc.StateInstalled {
+		switch m.State {
+		case sharesvc.StateInstalled:
+		case sharesvc.StateUnavailable:
+			d.Unavailable = append(d.Unavailable, m.Name)
+		default:
 			d.Add = append(d.Add, m.Name)
 		}
 	}

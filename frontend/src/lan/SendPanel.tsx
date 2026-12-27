@@ -7,6 +7,7 @@ import type { Peer } from '../../bindings/github.com/Rethunk-Tech/mortar/interna
 import { Send } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import { buildProfileProjects } from '../develop/builds.ts'
 import { modsLabel } from '../i18n/counts.ts'
+import { listNames } from '../i18n/list.ts'
 import { getProfile } from '../profiles/store.ts'
 import { useSettings } from '../settings/store.ts'
 import { ShareItem, SharePage, ShareRows } from '../share/ShareRow.tsx'
@@ -86,9 +87,14 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
           })
           return
         }
-        await Send(target.id, game, profileId, toShareInclude(include))
+        const left = (await Send(target.id, game, profileId, toShareInclude(include))) ?? []
         useToasts.getState().push({
-          kind: 'success',
+          kind: left.length > 0 ? 'warning' : 'success',
+          ...(left.length > 0
+            ? {
+                body: t`Settings files left out (too large or an unusual name): ${{ names: listNames(left, left.length) }}`,
+              }
+            : {}),
           title: target.paired
             ? t`Sent ${{ profile: profileName }} to ${{ name: target.name }}; they will copy the files from you`
             : t`Sent to ${{ name: target.name }}`,

@@ -1,11 +1,13 @@
 package syncsvc
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -345,5 +347,24 @@ func TestAnOversizedPayloadInTheSyncFolderIsNeverRead(t *testing.T) {
 	}
 	if offers := scan(t, a); len(offers) != 0 {
 		t.Fatalf("an oversized payload was offered: %+v", offers)
+	}
+}
+
+type unlistable struct{ *machine }
+
+func (unlistable) Profiles(string) ([]Ref, error) { return nil, errors.New("disk unplugged") }
+
+func TestRunLogsAFailedScan(t *testing.T) {
+	var log bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&log, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+	s, m := newMachine(t, t.TempDir(), "Desktop", new(time.Time))
+	s.d.Source = unlistable{m}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	s.Run(ctx, time.Hour)
+	if !strings.Contains(log.String(), "disk unplugged") {
+		t.Fatalf("log %q", log.String())
 	}
 }
