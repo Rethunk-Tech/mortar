@@ -1,6 +1,7 @@
 package contentpatcher
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -60,7 +61,7 @@ func whenSummary(w cp.When) string {
 	if w.Spouse != "" && w.Spouse != "\x00" {
 		parts = append(parts, "Spouse "+w.Spouse)
 	}
-	for _, token := range sortedMapKeys(w.Places) {
+	for _, token := range slices.Sorted(maps.Keys(w.Places)) {
 		parts = append(parts, token+"="+strings.Join(w.Places[token], ", "))
 	}
 	if len(w.Assumed) > 0 {
@@ -82,15 +83,6 @@ func keyLabel(key string) string {
 
 // packScope matches the "@<pack folder>|" packScopedKey puts before a token key.
 var packScope = regexp.MustCompile(`@[^|]*\|`)
-
-func sortedMapKeys(m map[string][]string) []string {
-	out := make([]string, 0, len(m))
-	for key := range m {
-		out = append(out, key)
-	}
-	slices.Sort(out)
-	return out
-}
 
 func compactSortedStrings(values []string) []string {
 	out := slices.Clone(values)
