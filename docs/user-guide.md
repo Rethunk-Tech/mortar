@@ -153,8 +153,8 @@ Lethal Company's mods are Thunderstore packages on BepInEx. Mortar installs BepI
 A profile sent between two paired computers carries its mod files. An unpaired computer still receives the profile and downloads each mod from its source.
 
 1. On both, enable **Share profiles on the local network** in **Settings › General › Sharing**.
-2. On the first choose **Pair a computer**; it shows a code like `ABCD-EFGH`, valid once for five minutes.
-3. On the second choose **Enter code** and type the code; Mortar finds the computer showing it. If it cannot, also type that computer's `host:port`. Without a code, pick the computer (or type its address) and choose **Pair**: both screens show a six-digit number, and each person chooses **Numbers match** if they agree. Five wrong codes lock entry from that computer for ten minutes.
+2. On either one choose **Pair a computer**, then **Pair** beside the other. Both screens show a six-digit number, and each person chooses **Numbers match** if they agree.
+3. Not in the list? Choose **Use a code…**: type the code shown (like `ABCD-EFGH`, valid once for five minutes) on the other computer's **Use a code** page, or type its code on yours. **Use an address…** pairs by `host:port`. Five wrong codes lock entry from that computer for ten minutes.
 4. Both list each other under **Paired computers**; **Unpair** forgets one.
 
 To send, use **Share…**, **Send to a computer**, and choose **Send** beside it. The receiver is asked to accept unless **Auto-accept from paired computers** is on.

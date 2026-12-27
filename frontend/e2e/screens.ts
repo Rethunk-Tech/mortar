@@ -280,6 +280,7 @@ const SITE: Scene[] = [
     steps: async (page) => {
       await settings(page, 'General')
       await click(page, 'button', 'Pair a computer')
+      await click(page, 'button', 'Use a code…')
       await page
         .getByRole('dialog')
         .getByText(/works once/u)

@@ -2,9 +2,9 @@ import { useLingui } from '@lingui/react/macro'
 import { Box, Button, CircularProgress, TextField, Typography } from '@mui/material'
 import { Events } from '@wailsio/runtime'
 import { Inbox, Monitor } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Peer } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
-import { Peers, Send } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
+import { Send } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import { buildProfileProjects } from '../develop/builds.ts'
 import { modsLabel } from '../i18n/counts.ts'
 import { getProfile } from '../profiles/store.ts'
@@ -18,14 +18,11 @@ import { errorKind } from '../toasts/errorKind.ts'
 import { toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { askPair } from './match.ts'
-import { ShowCodeDialog } from './PairedComputers.tsx'
+import { PairDialog } from './PairDialog.tsx'
 import { peerSecondary } from './peerSecondary.ts'
+import { usePeerLook } from './usePeerLook.ts'
 
 const ICON = 24
-
-// Under the service's 6 s peer lifetime, so a computer that leaves drops off within one look, and well inside its 30 s
-// browse interest, which each look renews.
-const refreshInterval = 5000
 
 // One empty list, so a computer with no saved addresses selects the same array each time.
 const NO_ADDRESSES: string[] = []
@@ -114,42 +111,6 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
       .finally(() => setSending(null))
   }
   return { sending, send }
-}
-
-// The computers sharing nearby: one look now, then another on a timer.
-function usePeerLook() {
-  const { t } = useLingui()
-  const [peers, setPeers] = useState<Peer[]>([])
-  const [looked, setLooked] = useState(false)
-  const lookedOnce = useRef<boolean>(false)
-  const lastPeers = useRef('[]')
-  const look = useCallback(() => {
-    Peers()
-      .then((next) => {
-        // An unchanged answer sets nothing: even an updater that keeps the old list commits a render.
-        const seen = JSON.stringify(next ?? [])
-        if (seen !== lastPeers.current) {
-          lastPeers.current = seen
-          setPeers(next ?? [])
-        }
-      })
-      .catch((error: unknown) => {
-        toastError(t`Could not find Mortar users`, error)
-      })
-      .finally(() => {
-        // Set once: a repeated set still commits a render that changes nothing.
-        if (!lookedOnce.current) {
-          lookedOnce.current = true
-          setLooked(true)
-        }
-      })
-  }, [t])
-  useEffect(() => {
-    look()
-    const timer = globalThis.setInterval(look, refreshInterval)
-    return () => globalThis.clearInterval(timer)
-  }, [look])
-  return { peers, looked, look }
 }
 
 // The computers a profile can go to, with pairing and sending to an address, as a page of the Share dialog.
@@ -282,7 +243,7 @@ export function SendPanel({
           ))}
         </ShareRows>
       ) : null}
-      <ShowCodeDialog open={pairing} onClose={() => setPairing(false)} />
+      <PairDialog open={pairing} onClose={() => setPairing(false)} start="code" />
     </SharePage>
   )
 }
