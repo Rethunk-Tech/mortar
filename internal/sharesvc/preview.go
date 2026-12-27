@@ -247,9 +247,11 @@ type resolver struct {
 	icons        map[string]string
 	meta         problems.Meta
 	files        func(ctx context.Context, t nexusmods.Title, modID int) ([]nexusmods.File, error)
-	signedIn     bool
-	premium      bool
-	env          problems.Environment
+	// filesOf lists many mods' files in one GraphQL request per 50; nil asks files once per mod.
+	filesOf  func(ctx context.Context, t nexusmods.Title, modIDs []int) (map[int][]nexusmods.BatchFile, error)
+	signedIn bool
+	premium  bool
+	env      problems.Environment
 	// requirements reads what Nexus pages list as required; nil skips that check.
 	requirements problems.RequirementsOf
 	game         string
@@ -282,6 +284,65 @@ type modInfo struct {
 	failed  bool
 }
 
+// listFiles asks which files Nexus offers for the mods not already here.
+func (r *resolver) listFiles(ctx context.Context, ids []int) {
+	if !r.signedIn {
+		return
+	}
+	ask := slices.DeleteFunc(slices.Clone(ids), func(id int) bool { return r.held[id] })
+	if len(ask) == 0 {
+		return
+	}
+	if r.filesOf == nil {
+		for _, id := range ask {
+			files, err := r.files(ctx, r.env.Nexus, id)
+			r.listed(id, files, err)
+		}
+		return
+	}
+	batched, err := r.filesOf(ctx, r.env.Nexus, ask)
+	if err != nil {
+		slog.Warn("share: could not list the mods' files", "mods", len(ask), "listed", len(batched), "err", err)
+	}
+	for _, id := range ask {
+		var files []nexusmods.File
+		for _, f := range batched[id] {
+			files = append(files, nexusmods.File{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category})
+		}
+		// The batched list marks no primary file, so the newest main one stands in.
+		newest := -1
+		for i, f := range files {
+			if f.Category == categoryMain && (newest < 0 || f.FileID > files[newest].FileID) {
+				newest = i
+			}
+		}
+		if newest >= 0 {
+			files[newest].IsPrimary = true
+		}
+		if len(files) > 0 {
+			r.listed(id, files, nil)
+		} else {
+			r.listed(id, nil, err)
+		}
+	}
+}
+
+// listed records what Nexus answered about one mod's files.
+func (r *resolver) listed(id int, files []nexusmods.File, err error) {
+	info := r.infos[id]
+	var status *httpkit.StatusError
+	switch {
+	case err == nil:
+		info.files, info.checked = files, true
+		info.gone = len(files) == 0
+	case errors.As(err, &status) && status.Code == 404:
+		info.checked, info.gone = true, true
+	default:
+		info.failed = true
+		slog.Warn("share: could not list a mod's files", "mod", id, "err", err)
+	}
+}
+
 // load looks up the mod pages not looked up yet.
 func (r *resolver) load(ctx context.Context, modIDs []int) {
 	if r.infos == nil {
@@ -294,6 +355,7 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 			fresh = append(fresh, id)
 		}
 	}
+	r.listFiles(ctx, fresh)
 	var (
 		wg   sync.WaitGroup
 		mu   sync.Mutex
@@ -319,21 +381,6 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 			info := r.infos[id]
 			if page, err := r.meta.Page(ctx, id); err == nil {
 				info.page = &page
-			}
-			if !r.signedIn || r.held[id] {
-				return
-			}
-			files, err := r.files(ctx, r.env.Nexus, id)
-			var status *httpkit.StatusError
-			switch {
-			case err == nil:
-				info.files, info.checked = files, true
-				info.gone = len(files) == 0
-			case errors.As(err, &status) && status.Code == 404:
-				info.checked, info.gone = true, true
-			default:
-				info.failed = true
-				slog.Warn("share: could not list a mod's files", "mod", id, "err", err)
 			}
 		}()
 	}

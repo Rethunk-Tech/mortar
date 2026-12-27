@@ -238,3 +238,23 @@ func TestOnlyModsWithAMissingFileAreAskedForTheirFiles(t *testing.T) {
 		t.Fatalf("held = %v", held)
 	}
 }
+
+// The batched list names no primary file, and one request covers every mod not already here.
+func TestMissingModsAreListedInOneBatchedCall(t *testing.T) {
+	t.Parallel()
+	var asked [][]int
+	r := &resolver{
+		signedIn: true, held: map[int]bool{1: true}, infos: map[int]*modInfo{1: {}, 2: {}, 3: {}},
+		filesOf: func(_ context.Context, _ nexusmods.Title, ids []int) (map[int][]nexusmods.BatchFile, error) {
+			asked = append(asked, ids)
+			return map[int][]nexusmods.BatchFile{2: {{FileID: 5, Category: categoryMain}, {FileID: 9, Category: categoryMain}}}, nil
+		},
+	}
+	r.listFiles(t.Context(), []int{1, 2, 3})
+	if len(asked) != 1 || !slices.Equal(asked[0], []int{2, 3}) || !r.infos[3].gone {
+		t.Fatalf("asked %v", asked)
+	}
+	if got := substitute(r.infos[2].files, ""); got == nil || got.FileID != 9 {
+		t.Fatalf("substitute = %+v", got)
+	}
+}

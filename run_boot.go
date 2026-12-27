@@ -776,6 +776,7 @@ func (c *boot) shareSync() error {
 		Profiles:   c.profiles,
 		Meta:       c.modMeta,
 		Files:      c.nexusFiles1,
+		FilesOf:    c.nexusFiles,
 		SignedIn:   func() bool { return c.store.Get().NexusUserID != 0 },
 		Premium:    func() bool { return c.store.Get().NexusPremium },
 		NexusPages: c.nexusPages,

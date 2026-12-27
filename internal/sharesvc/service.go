@@ -103,7 +103,9 @@ type Deps struct {
 	Profiles *profile.Store
 	Meta     problems.Meta
 	// Files lists a Nexus mod's files; it is only called while SignedIn.
-	Files    func(ctx context.Context, t nexusmods.Title, modID int) ([]nexusmods.File, error)
+	Files func(ctx context.Context, t nexusmods.Title, modID int) ([]nexusmods.File, error)
+	// FilesOf is Files for many mods, batched; nil asks Files for each.
+	FilesOf  func(ctx context.Context, t nexusmods.Title, modIDs []int) (map[int][]nexusmods.BatchFile, error)
 	SignedIn func() bool
 	Premium  func() bool
 	// CollectionArchive downloads a collection's curator archive by the API path Nexus reports; nil disables it.
@@ -827,7 +829,7 @@ func (s *Service) preview(ctx context.Context, game string, shared share.Shared,
 // resolverFor resolves against profileID, whose mods count as installed, or against nothing when it is empty.
 func (s *Service) resolverFor(game, profileID string) (*resolver, error) {
 	r := &resolver{
-		meta: problems.ForGame(game, s.d.Meta), files: s.d.Files, signedIn: s.d.SignedIn(), premium: s.d.Premium(), env: s.d.Env(game),
+		meta: problems.ForGame(game, s.d.Meta), files: s.d.Files, filesOf: s.d.FilesOf, signedIn: s.d.SignedIn(), premium: s.d.Premium(), env: s.d.Env(game),
 		game: game, stored: s.d.Stored, storedKeys: map[string]bool{}, requirements: s.d.NexusPages.Requirements(game),
 		curseforgeUnavailable: curseforgeUnavailable, curseforgeName: curseforgeProjectName, modioUnavailable: modioUnavailable,
 		vsmoddbRelease: vsmoddb.Driver{}.Resolve, paradoxVersion: paradox.Driver{}.Resolve,
