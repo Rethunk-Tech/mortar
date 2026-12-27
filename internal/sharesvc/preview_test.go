@@ -17,6 +17,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/problems"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 )
 
 type fakeMeta struct {
@@ -226,5 +227,14 @@ func TestResolveGitHubInstalled(t *testing.T) {
 	mods, _ := r.resolve(t.Context(), []share.Ref{{GitHub: "o/r@v1/a.zip"}, {GitHub: "o/r@v2/a.zip", Implicit: true}})
 	if mods[0].State != StateInstalled || mods[1].State != StateDependency || !mods[1].Implicit || !mods[1].Unverified || mods[1].Tag != "v2" {
 		t.Errorf("mods = %+v", mods)
+	}
+}
+
+func TestOnlyModsWithAMissingFileAreAskedForTheirFiles(t *testing.T) {
+	t.Parallel()
+	r := &resolver{game: "stardew", stored: func(_, key string) bool { return key != store.NexusKey(2, 3) }}
+	held := r.heldMods([]share.Ref{{ModID: 1, FileID: 1}, {ModID: 2, FileID: 2}, {ModID: 2, FileID: 3}, {ModID: 2, FileID: 4}})
+	if !held[1] || held[2] {
+		t.Fatalf("held = %v", held)
 	}
 }

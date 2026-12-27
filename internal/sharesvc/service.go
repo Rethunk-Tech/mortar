@@ -832,6 +832,11 @@ func (s *Service) resolverFor(game, profileID string) (*resolver, error) {
 		curseforgeUnavailable: curseforgeUnavailable, curseforgeName: curseforgeProjectName, modioUnavailable: modioUnavailable,
 		vsmoddbRelease: vsmoddb.Driver{}.Resolve, paradoxVersion: paradox.Driver{}.Resolve,
 	}
+	if s.d.NexusPages != nil {
+		r.pages = func(ctx context.Context, ids []int) (map[int]nexusmods.Page, error) {
+			return s.d.NexusPages(ctx, game, ids)
+		}
+	}
 	if s.d.Unresolvable != nil {
 		r.unresolvable = func(ctx context.Context, reqs []queue.Request) (map[string]string, map[string][]string) {
 			return s.d.Unresolvable(ctx, game, profileID, reqs)

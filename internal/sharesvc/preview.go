@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"path"
 	"slices"
 	"strconv"
@@ -230,6 +231,10 @@ const (
 // resolver looks one import up. Its answers come from the mod dataset and, when signed in, Nexus's file lists;
 // a lookup that fails leaves the mod as the link named it rather than failing the preview.
 type resolver struct {
+	// pages gives many Nexus pages in one batched lookup, for their pictures; nil asks nothing.
+	pages func(ctx context.Context, modIDs []int) (map[int]nexusmods.Page, error)
+	// held are the Nexus mods whose every listed file is already here, so their file lists need no asking.
+	held map[int]bool
 	// progress, which may be nil, hears how many of the mod pages being looked up are done.
 	progress func(done, total int)
 	// unresolvable names the Thunderstore packages the index cannot resolve (see Deps.Unresolvable); unresolved is its answer.
@@ -315,7 +320,7 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 			if page, err := r.meta.Page(ctx, id); err == nil {
 				info.page = &page
 			}
-			if !r.signedIn {
+			if !r.signedIn || r.held[id] {
 				return
 			}
 			files, err := r.files(ctx, r.env.Nexus, id)
@@ -328,6 +333,7 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 				info.checked, info.gone = true, true
 			default:
 				info.failed = true
+				slog.Warn("share: could not list a mod's files", "mod", id, "err", err)
 			}
 		}()
 	}
@@ -634,8 +640,49 @@ func nexusIDs(refs []share.Ref) []int {
 	return ids
 }
 
+// heldMods are the Nexus mods of refs that the profile or the store has every listed file of.
+func (r *resolver) heldMods(refs []share.Ref) map[int]bool {
+	held := map[int]bool{}
+	for _, ref := range refs {
+		if ref.ModID == 0 {
+			continue
+		}
+		has := r.hasNexus(ref.ModID, ref.FileID) || r.stored != nil && r.stored(r.game, store.NexusKey(ref.ModID, ref.FileID))
+		if before, seen := held[ref.ModID]; !seen || before {
+			held[ref.ModID] = has
+		}
+	}
+	return held
+}
+
+// picture gives the Nexus rows without one their page's picture. A failed lookup leaves the letter tiles.
+func (r *resolver) picture(ctx context.Context, mods []Mod) {
+	if r.pages == nil {
+		return
+	}
+	var ids []int
+	for _, m := range mods {
+		if m.Site == SiteNexus && m.Icon == "" {
+			ids = append(ids, m.ModID)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	pages, err := r.pages(ctx, ids)
+	if err != nil {
+		slog.Warn("share: could not read the mods' pictures", "err", err)
+	}
+	for i := range mods {
+		if mods[i].Site == SiteNexus && mods[i].Icon == "" {
+			mods[i].Icon = pages[mods[i].ModID].PictureURL
+		}
+	}
+}
+
 // resolve looks every shared file up, then the dependencies the shared mods need.
 func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Problem) {
+	r.held = r.heldMods(refs)
 	r.load(ctx, nexusIDs(refs))
 	r.checkPackages(ctx, refs)
 	mods := make([]Mod, 0, len(refs))
@@ -687,6 +734,7 @@ func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Prob
 	}
 	deps, probs := r.dependencies(ctx, mods)
 	mods = append(mods, deps...)
+	r.picture(ctx, mods)
 	return mods, r.findings(mods, probs)
 }
 
