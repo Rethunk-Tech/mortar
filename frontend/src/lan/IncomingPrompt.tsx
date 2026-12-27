@@ -11,7 +11,6 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
-import { List as ListGames } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/game/service.ts'
 import type {
   Arrival,
   TransferProgress,
@@ -21,6 +20,7 @@ import {
   Pending,
   Transfer,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
+import { useGameInfo } from '../games/info.ts'
 import { formatBytes } from '../i18n/bytes.ts'
 import { isGameId, useNav } from '../nav/store.ts'
 import { useProfiles } from '../profiles/store.ts'
@@ -143,16 +143,6 @@ function useResumedProfile(arrival: Arrival | undefined) {
     arrival && loadedGame === arrival.game ? lanOriginOf(arrival) : undefined,
     profiles,
   )
-}
-
-function useGameName(game: string): string {
-  const [listedName, setListedName] = useState('')
-  useEffect(() => {
-    ListGames()
-      .then((games) => setListedName((games ?? []).find((g) => g.id === game)?.name ?? ''))
-      .catch(reportUnexpected)
-  }, [game])
-  return listedName || game
 }
 
 type Choice = ReturnType<typeof choose>
@@ -284,7 +274,7 @@ export function IncomingPrompt() {
   const profiles = useProfiles((state) => state.profiles)
   const loadedGame = useProfiles((state) => state.game?.id)
   const incomingGame = incoming?.game ?? ''
-  const gameName = useGameName(incomingGame)
+  const gameName = useGameInfo(incomingGame)?.name || incomingGame
   const progress = useIncomingShares((state) =>
     incoming ? state.progress[incoming.id] : undefined,
   )
@@ -386,10 +376,15 @@ export function IncomingPrompt() {
             : t`The files will download from each mod's source.`}
         </Typography>
         {transferError ? (
-          <ErrorRetry
-            error={transferError}
-            onRetry={() => accept(chosenId.current).catch(reportUnexpected)}
-          />
+          <>
+            <ErrorRetry
+              error={transferError}
+              onRetry={() => accept(chosenId.current).catch(reportUnexpected)}
+            />
+            <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
+              {transferError.details}
+            </Typography>
+          </>
         ) : null}
       </AppDialog>
       <CopyingDialog
