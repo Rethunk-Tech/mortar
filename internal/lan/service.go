@@ -3,6 +3,7 @@ package lan
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
@@ -164,6 +165,8 @@ type Service struct {
 	sharesInFlight int
 	// receiveIdle overrides storeIdle for a receiving copy; tests shorten it.
 	receiveIdle time.Duration
+	// shareIdle overrides httpTimeout for a share's upload; tests shorten it.
+	shareIdle time.Duration
 	// now is the clock the progress throttle reads; nil means time.Now. A test pins it so a loaded runner's slow
 	// unpacking cannot pass a window the test did not open.
 	now func() time.Time
@@ -582,17 +585,22 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 	if err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, httpTimeout)
+	// The profile can be large, so the bound is on silence, not on the whole upload.
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	idle := newIdleWatch(s.uploadIdle(), cancel)
+	defer idle.stop()
+	upload := idle.reader(bytes.NewReader(body))
 	var resp *http.Response
 	if session != nil {
-		resp, err = sealedDo(ctx, http.MethodPost, endpoint, session, "", bytes.NewReader(body), "application/json", senderHeader, selfID, nonceHeader, hello.Nonce)
+		resp, err = sealedDo(ctx, http.MethodPost, endpoint, session, "", upload, "application/json", senderHeader, selfID, nonceHeader, hello.Nonce)
 	} else {
 		var req *http.Request
-		req, err = http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
+		req, err = http.NewRequestWithContext(ctx, http.MethodPost, endpoint, upload)
 		if err != nil {
 			return fmt.Errorf("prepare profile share: %w", err)
 		}
+		req.ContentLength = int64(len(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set(senderHeader, selfID)
 		resp, err = peerClient.Do(req)
@@ -805,7 +813,7 @@ func newHTTPServer(handler http.Handler) *http.Server {
 func (s *Service) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello", withDeadline(s.handleHello))
-	mux.HandleFunc("POST /share", jsonOnly(withDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
+	mux.HandleFunc("POST /share", jsonOnly(s.withIdleDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
 	mux.HandleFunc("POST "+preparingPath, jsonOnly(withDeadline(s.sealed(s.resolveShare, false, s.handlePreparing))))
 	mux.HandleFunc("GET /store/", s.sealed(s.resolveGrant, false, s.handleStore))
 	mux.HandleFunc("POST /outgoing", jsonOnly(withDeadline(s.sealed(s.resolveOutgoing, false, s.handleOutgoing))))
@@ -848,6 +856,40 @@ func withDeadline(next http.HandlerFunc) http.HandlerFunc {
 		}()
 		next(w, r)
 	}
+}
+
+// uploadIdle is how long a share's upload may go silent, on either end.
+func (s *Service) uploadIdle() time.Duration { return cmp.Or(s.shareIdle, httpTimeout) }
+
+// withIdleDeadline is withDeadline for a large body: every read moves the deadlines on.
+func (s *Service) withIdleDeadline(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rc := http.NewResponseController(w)
+		extend := func() {
+			_ = rc.SetReadDeadline(time.Now().Add(s.uploadIdle()))
+			_ = rc.SetWriteDeadline(time.Now().Add(s.uploadIdle()))
+		}
+		extend()
+		defer func() {
+			_ = rc.SetReadDeadline(time.Time{})
+			_ = rc.SetWriteDeadline(time.Time{})
+		}()
+		r.Body = deadlineBody{r.Body, extend}
+		next(w, r)
+	}
+}
+
+type deadlineBody struct {
+	io.ReadCloser
+	extend func()
+}
+
+func (b deadlineBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if n > 0 {
+		b.extend()
+	}
+	return n, err
 }
 
 func (s *Service) handleHello(w http.ResponseWriter, r *http.Request) {

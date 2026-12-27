@@ -367,3 +367,33 @@ func TestAFailedCopyCanBeRetriedAfterTheFirstWindow(t *testing.T) {
 		t.Fatalf("retry = %v", err)
 	}
 }
+
+func TestASlowShareUploadOutlastsTheIdleDeadline(t *testing.T) {
+	t.Parallel()
+	s := NewService(Deps{})
+	s.shareIdle = 300 * time.Millisecond
+	server := httptest.NewServer(s.handler())
+	defer server.Close()
+	body, write := io.Pipe()
+	go func() {
+		for range 10 {
+			time.Sleep(50 * time.Millisecond)
+			_, _ = write.Write([]byte("x"))
+		}
+		_ = write.Close()
+	}()
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, server.URL+"/share", body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	// 400 means the whole body was read and found not to be a share.
+	if response.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status = %d", response.StatusCode)
+	}
+}
