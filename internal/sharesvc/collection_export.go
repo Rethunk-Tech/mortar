@@ -290,8 +290,8 @@ func (s *Service) writeCollection(ctx context.Context, p profile.Profile, t nexu
 	return ExportedCollection{Path: dest, Skipped: append([]string{}, skipped...), External: external}, nil
 }
 
-// ShowExportedCollection opens the folder of the draft ExportCollection last wrote.
-func (s *Service) ShowExportedCollection() error {
+// ShowExported opens the folder of the file SaveFile or ExportCollection last wrote.
+func (s *Service) ShowExported() error {
 	s.mu.Lock()
 	dest := s.lastExport
 	s.mu.Unlock()

@@ -777,6 +777,17 @@ func TestLocalArchivesTravelOnlyWhenAsked(t *testing.T) {
 	if err != nil || len(pv.Entries) != 1 || pv.Entries[0].Local != key || pv.Entries[0].LocalName != "PkA.zip" || !pv.Entries[0].MatchesEntry(p.Entries[0]) {
 		t.Fatalf("with LocalFiles = %+v, %v", pv.Entries, err)
 	}
+	// A copied-in mod whose Nexus file is unknown has only its files to go by.
+	page := profile.Profile{Name: "Desk", Entries: []profile.Entry{
+		{Key: key, Source: profile.Source{Kind: profile.KindNexus, ModID: 5}, Mods: []profile.Component{{ID: "smapi:a.b", Name: "Fish/Farm"}}},
+	}}
+	if _, left, _ := Collect(page, OwnInclude()); len(left) != 1 {
+		t.Fatalf("a link left out %+v", left)
+	}
+	s, left, _ := Collect(page, inc)
+	if len(left) != 0 || len(s.Entries) != 1 || s.Entries[0].Local != key || s.Entries[0].LocalName != "Fish-Farm" || !s.Entries[0].MatchesEntry(page.Entries[0]) {
+		t.Fatalf("a paired computer gets %+v, left %+v", s.Entries, left)
+	}
 	for _, bad := range []Ref{{Local: "local-zz"}, {Local: key, LocalName: "../x.zip"}, {Local: key, LocalName: "a.zip", ModID: 1}} {
 		if bad.valid() {
 			t.Fatalf("%+v passed", bad)

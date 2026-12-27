@@ -4,6 +4,7 @@ package share
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -572,7 +573,7 @@ func importEntryNoteTags(note string, tags []string) (string, []string) {
 // MatchesEntry reports whether the ref names the same mod file as the profile entry.
 func (r Ref) MatchesEntry(e profile.Entry) bool {
 	if r.Local != "" {
-		return e.Source.Kind == profile.KindLocal && e.StoreKey() == r.Local
+		return e.StoreKey() == r.Local
 	}
 	if r.Patreon != "" {
 		return e.Source.Kind == profile.KindPatreon && e.Source.Name == r.Patreon
@@ -781,9 +782,19 @@ func refOf(e profile.Entry, inc Include) (Ref, string) {
 		r.Fomod = cloneFomod(e.Fomod)
 	}
 	if !r.valid() {
-		return Ref{}, missing
+		// A paired computer copies the files, so an item whose site file is unknown can still go, as an archive does.
+		r = Ref{Local: e.StoreKey(), LocalName: localName(e), Disabled: r.Disabled, Fomod: r.Fomod}
+		if !inc.LocalFiles || e.IsOverlay() || !r.valid() {
+			return Ref{}, missing
+		}
 	}
 	return r, ""
+}
+
+// localName is what the receiver calls an item sent as files alone.
+func localName(e profile.Entry) string {
+	name := cmp.Or(e.Source.Name, e.Source.ModName, e.Label())
+	return strings.NewReplacer("/", "-", `\\`, "-").Replace(name)
 }
 
 // Enabled reports whether any mod of the entry is switched on; an entry with no recorded mods counts as on.

@@ -303,6 +303,9 @@ func TestDescribeGroupsAndLeftOut(t *testing.T) {
 	if !slices.Equal(info.LeftOut, wantLeft) {
 		t.Errorf("left out = %+v", info.LeftOut)
 	}
+	if info.Paired != 2 {
+		t.Errorf("paired = %d", info.Paired)
+	}
 	if info.Mods != 2 {
 		t.Errorf("mods carried = %d, want 2", info.Mods)
 	}

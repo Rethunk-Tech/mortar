@@ -143,7 +143,7 @@ type Service struct {
 	retry   *time.Timer
 	// closed stops armPendingRetry from starting a retry after Close, which no longer waits on one.
 	closed bool
-	// lastExport is the collection draft ExportCollection last wrote.
+	// lastExport is the file SaveFile or ExportCollection last wrote.
 	lastExport string
 	lastQ      queue.State
 	recheck    time.Duration
@@ -246,7 +246,9 @@ type Info struct {
 	Count int `json:"count"`
 	// Mods is how many of the profile's mods the share carries, counted as the profile's own mod count is; added to
 	// the Count of every LeftOut entry it is that count, so the dialog never leaves a mod unexplained.
-	Mods     int       `json:"mods"`
+	Mods int `json:"mods"`
+	// Paired is how many mods a paired computer gets: Mods, and the ones only their files can carry.
+	Paired   int       `json:"paired"`
 	TooLarge bool      `json:"tooLarge"`
 	Groups   []Group   `json:"groups"`
 	LeftOut  []Omitted `json:"leftOut"`
@@ -420,7 +422,21 @@ func describe(game string, p profile.Profile, facts profile.ShareFacts, include 
 		}
 		info.LeftOut = append(info.LeftOut, Omitted{Name: storeNames(byStore[key]), Reason: reason, Count: modsIn(byStore[key])})
 	}
+	info.Paired = info.Mods + filesOnly(p, inc, left, byStore)
 	return info, nil
+}
+
+// filesOnly counts the mods of the left-out items a paired computer still gets, since it copies their files.
+func filesOnly(p profile.Profile, inc share.Include, left []share.LeftOut, byStore map[string][]profile.Entry) int {
+	inc.LocalFiles = true
+	_, still, _ := share.Collect(p, inc)
+	n := 0
+	for _, l := range left {
+		if !slices.ContainsFunc(still, func(o share.LeftOut) bool { return o.Key == l.Key }) {
+			n += modsIn(byStore[l.Key])
+		}
+	}
+	return n
 }
 
 // modsIn counts the mods the entries cut from one store item hold, as the profile's own mod count does.
@@ -488,6 +504,9 @@ func (s *Service) SaveFile(game, profileID string, keys []string, include share.
 	if err := safefs.WriteFileAtomic(dest, buf.Bytes(), filePerm); err != nil {
 		return Saved{}, err
 	}
+	s.mu.Lock()
+	s.lastExport = dest
+	s.mu.Unlock()
 	return Saved{Path: dest, Skipped: append([]string{}, skipped...)}, nil
 }
 
