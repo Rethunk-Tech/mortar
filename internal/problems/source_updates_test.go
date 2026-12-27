@@ -2,6 +2,7 @@ package problems
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -15,6 +16,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/github"
+	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/modrinth"
@@ -81,6 +83,31 @@ func TestThrottledItemsTakesOneSlotPerModOnAPerModSite(t *testing.T) {
 	got, err := s.throttledItems(t.Context(), fakeLister{}, components.GameSource{ID: profile.KindParadox}, []string{"1", "2", "3"})
 	if err != nil || len(got) != 3 || turns != 3 {
 		t.Fatalf("got %v, turns %d, err %v", got, turns, err)
+	}
+}
+
+type archivedAll struct{ asked *int }
+
+func (a archivedAll) Standings(_ context.Context, _ string, ids []string) (map[string]source.Standing, error) {
+	*a.asked += len(ids)
+	return map[string]source.Standing{ids[0]: {State: "archived"}}, nil
+}
+
+func TestRepoStandingsReachesEveryRepositoryOverSeveralPasses(t *testing.T) {
+	var ids []string
+	for i := range repoBudget + 5 {
+		ids = append(ids, fmt.Sprintf("owner/repo%02d", i))
+	}
+	asked := 0
+	cl := &meta.Client{CacheDir: t.TempDir()}
+	s := &Service{}
+	first, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
+	if len(first) != repoBudget || !failed {
+		t.Fatalf("first pass: %d flags, failed %v", len(first), failed)
+	}
+	second, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
+	if len(second) != len(ids) || failed || asked != len(ids) {
+		t.Fatalf("second pass: %d flags, failed %v, asked %d", len(second), failed, asked)
 	}
 }
 

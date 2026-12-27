@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"log/slog"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -107,8 +109,30 @@ func (s *Service) siteFlagged(ctx context.Context, cl *meta.Client, gameID, kind
 		return nil, false
 	}
 	ids := slices.Sorted(maps.Keys(byID))
+	var flags map[string]source.Standing
+	if kind == profile.KindGitHub {
+		flags, failed = s.repoStandings(ctx, cl, checker, ids)
+	} else {
+		var err error
+		if flags, err = s.cachedStandings(ctx, cl, kind, checker, ids); err != nil {
+			slog.Warn("problems: site flags", "source", kind, "err", err)
+			return nil, true
+		}
+	}
+	for _, id := range ids {
+		if st, hit := flags[id]; hit {
+			for _, im := range byID[id] {
+				out = append(out, flagRow(im, site, st))
+			}
+		}
+	}
+	return out, failed
+}
+
+// cachedStandings is the checker's answer for the set of ids, kept on disk.
+func (s *Service) cachedStandings(ctx context.Context, cl *meta.Client, kind string, checker source.StandingChecker, ids []string) (map[string]source.Standing, error) {
 	sum := sha256.Sum256([]byte(strings.Join(ids, "\n")))
-	flags, err := diskcache.Cached(cl.Cache(), meta.StandingPrefix+kind+"-"+hex.EncodeToString(sum[:8])+".json", standingTTL, func() (map[string]source.Standing, error) {
+	return diskcache.Cached(cl.Cache(), meta.StandingPrefix+kind+"-"+hex.EncodeToString(sum[:8])+".json", standingTTL, func() (map[string]source.Standing, error) {
 		if s.Throttle != nil {
 			release, err := s.Throttle(ctx, kind)
 			if err != nil {
@@ -118,17 +142,48 @@ func (s *Service) siteFlagged(ctx context.Context, cl *meta.Client, gameID, kind
 		}
 		return checker.Standings(ctx, "", ids)
 	})
-	if err != nil {
-		return nil, true
-	}
+}
+
+// repoBudget is how many GitHub repositories one pass asks after: GitHub has no batch read and allows sixty anonymous
+// calls an hour.
+const repoBudget = 20
+
+var errRepoLater = errors.New("left for the next pass")
+
+// repoStandings keeps each repository's answer on its own, so every pass asks about the next repoBudget not yet
+// known. failed reports that some are still unknown.
+func (s *Service) repoStandings(ctx context.Context, cl *meta.Client, checker source.StandingChecker, ids []string) (map[string]source.Standing, bool) {
+	out := map[string]source.Standing{}
+	left, failed := repoBudget, false
 	for _, id := range ids {
-		if st, hit := flags[id]; hit {
-			for _, im := range byID[id] {
-				out = append(out, flagRow(im, site, st))
+		got, err := diskcache.Cached(cl.Cache(), repoStandingName(id), standingTTL, func() (map[string]source.Standing, error) {
+			if left == 0 {
+				return nil, errRepoLater
 			}
-		}
+			left--
+			if s.Throttle != nil {
+				release, err := s.Throttle(ctx, profile.KindGitHub)
+				if err != nil {
+					return nil, err
+				}
+				defer release()
+			}
+			got, err := checker.Standings(ctx, "", []string{id})
+			if err != nil {
+				slog.Warn("problems: site flags", "source", profile.KindGitHub, "repo", id, "err", err)
+				left = 0
+			}
+			return got, err
+		})
+		failed = failed || err != nil
+		maps.Copy(out, got)
 	}
-	return out, false
+	return out, failed
+}
+
+func repoStandingName(repo string) string {
+	sum := sha256.Sum256([]byte(repo))
+	return meta.StandingPrefix + "repo-" + hex.EncodeToString(sum[:8]) + ".json"
 }
 
 func flagRow(im framework.Mod, site string, st source.Standing) Broken {
