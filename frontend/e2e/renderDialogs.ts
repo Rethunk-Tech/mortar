@@ -359,6 +359,19 @@ function toolAndWizardCases(kit: ReturnType<typeof dialogKit>): Case[] {
   ]
 }
 
+function pairingCases({ dialog, button }: ReturnType<typeof dialogKit>): Case[] {
+  return [
+    dialog(
+      'enter-code',
+      (p) => button(p, /^Enter code$/),
+      undefined,
+      async (p) => {
+        await openSettings(p)
+      },
+    ),
+  ]
+}
+
 export function dialogCases(h: Helpers): Case[] {
   const kit = dialogKit(h)
   const { view, row, typeInto } = h
@@ -427,6 +440,7 @@ export function dialogCases(h: Helpers): Case[] {
     },
     ...shareCases(kit),
     ...toolAndWizardCases(kit),
+    ...pairingCases(kit),
     ...stubbedCases(kit),
     ...uploadDialogCases(kit),
     ...remoteDeployCases(kit),
@@ -470,14 +484,6 @@ export function dialogCases(h: Helpers): Case[] {
           .getByRole('navigation', { name: 'Settings sections' })
           .getByRole('button', { name: 'About', exact: true })
           .click()
-      },
-    ),
-    dialog(
-      'enter-code',
-      (p) => button(p, /^Enter code$/),
-      undefined,
-      async (p) => {
-        await openSettings(p)
       },
     ),
     // Typing twelve characters re-renders the form once per character.
