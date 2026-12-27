@@ -247,7 +247,7 @@ type resolver struct {
 	reported   time.Time
 	// seeded are file lists the caller already read.
 	seeded map[int][]nexusmods.File
-	// sizes gives the sizes in KB, by file id, that are already saved for these mods, which the batched list lacks; nil
+	// sizes gives the sizes in KB, by file id, that are already saved for these mods; nil
 	// knows none. fileSizes holds its answers.
 	sizes     func(modIDs []int) map[int]int64
 	fileSizes map[int]int64
@@ -331,7 +331,7 @@ func (r *resolver) listFiles(ctx context.Context, ids []int) {
 	for _, id := range ask {
 		var files []nexusmods.File
 		for _, f := range batched[id] {
-			files = append(files, nexusmods.File{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category})
+			files = append(files, nexusmods.File{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category, SizeKB: f.SizeBytes / 1024})
 		}
 		if len(files) > 0 {
 			r.listed(id, files, nil)

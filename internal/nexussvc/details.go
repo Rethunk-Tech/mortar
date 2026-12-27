@@ -98,7 +98,7 @@ func (s *Service) CachedFiles(t nexusmods.Title, modIDs []int) map[int][]nexusmo
 		}
 		list := make([]nexusmods.BatchFile, len(d.Files))
 		for i, f := range d.Files {
-			list[i] = nexusmods.BatchFile{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category, ReplacedBy: f.ReplacedBy}
+			list[i] = nexusmods.BatchFile{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category, ReplacedBy: f.ReplacedBy, SizeBytes: f.SizeKB * 1024}
 		}
 		out[id] = list
 	}

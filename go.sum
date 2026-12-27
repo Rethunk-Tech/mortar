@@ -50,8 +50,8 @@ github.com/Rethunk-Tech/go-modrinth v0.2.2 h1:iOOmMx5MjCpVGvC01oDvPAEmTTJYwf01mK
 github.com/Rethunk-Tech/go-modrinth v0.2.2/go.mod h1:eMNFrr+m0Z4/M/HgF7H6fiB1A1o+UWF+n91ZqOJlGKQ=
 github.com/Rethunk-Tech/go-nettrace v0.2.2 h1:zanXvEDz+ZeBvUqYqSbVif/Bly6mgsJMUXXN/jl9HBk=
 github.com/Rethunk-Tech/go-nettrace v0.2.2/go.mod h1:oz5YYnNcj/126vddYTaBOxeJOePN2m3XAqat8xp2vqs=
-github.com/Rethunk-Tech/go-nexusmods v0.7.1 h1:LkxHfUFP0pKmCKRND2zwXQwQe3O7nH7RqT8yqZld+UY=
-github.com/Rethunk-Tech/go-nexusmods v0.7.1/go.mod h1:Ke3HgcDv7npFE0TJyenQALR7BtVLU1QANgpk4fvxGPE=
+github.com/Rethunk-Tech/go-nexusmods v0.8.0 h1:uKYWQg2JeC0TR4dIjIeUJOvJcqVu6pWuwedALtnKcdw=
+github.com/Rethunk-Tech/go-nexusmods v0.8.0/go.mod h1:O+kDBPPiMkteK/n+yMwjAWIjHhQHeDgDR+RKdjs1Z7Y=
 github.com/Rethunk-Tech/go-paradoxmods v0.1.2 h1:6jYSsR2Hyd+4ZNSigKew2C/PD4H36JNW0T4qJFN+O84=
 github.com/Rethunk-Tech/go-paradoxmods v0.1.2/go.mod h1:pNffz9g4YyOawcdozpc9MT8TioTuAwtnI9TzmJWhs70=
 github.com/Rethunk-Tech/go-safefs v0.10.1 h1:B4HFZfvMfIfsEO+xSmagfSPp+edeoFc+RodI6lSlXFo=

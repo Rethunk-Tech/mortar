@@ -247,14 +247,14 @@ func TestMissingModsAreListedInOneBatchedCall(t *testing.T) {
 		signedIn: true, held: map[int]bool{1: true}, infos: map[int]*modInfo{1: {}, 2: {}, 3: {}},
 		filesOf: func(_ context.Context, _ nexusmods.Title, ids []int) (map[int][]nexusmods.BatchFile, error) {
 			asked = append(asked, ids)
-			return map[int][]nexusmods.BatchFile{2: {{FileID: 5, Category: categoryMain}, {FileID: 9, Category: categoryMain}}}, nil
+			return map[int][]nexusmods.BatchFile{2: {{FileID: 5, Category: categoryMain}, {FileID: 9, Category: categoryMain, SizeBytes: 2048}}}, nil
 		},
 	}
 	r.listFiles(t.Context(), []int{1, 2, 3})
 	if len(asked) != 1 || !slices.Equal(asked[0], []int{2, 3}) || !r.infos[3].gone {
 		t.Fatalf("asked %v", asked)
 	}
-	if got := substitute(r.infos[2].files, ""); got == nil || got.FileID != 9 {
+	if got := substitute(r.infos[2].files, ""); got == nil || got.FileID != 9 || got.SizeKB != 2 {
 		t.Fatalf("substitute = %+v", got)
 	}
 }

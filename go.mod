@@ -25,7 +25,7 @@ require (
 	github.com/Rethunk-Tech/go-modmanagers v0.4.1
 	github.com/Rethunk-Tech/go-modrinth v0.2.2
 	github.com/Rethunk-Tech/go-nettrace v0.2.2
-	github.com/Rethunk-Tech/go-nexusmods v0.7.1
+	github.com/Rethunk-Tech/go-nexusmods v0.8.0
 	github.com/Rethunk-Tech/go-paradoxmods v0.1.2
 	github.com/Rethunk-Tech/go-safefs v0.10.1
 	github.com/Rethunk-Tech/go-semverish v0.3.2
