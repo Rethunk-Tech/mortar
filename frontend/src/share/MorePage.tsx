@@ -50,13 +50,20 @@ function NexusRow({ game, profileId, blocked }: SiteRow) {
     }
     const skipped = r.skipped ?? []
     const next = t`${{ source: sourceLabel('nexus') }} expects a 7z. Repack collection.zip as a 7z with 7-Zip before uploading.`
+    const unverified = r.unverified ?? []
+    const lines = [next]
+    if (skipped.length > 0) {
+      lines.push(t`Left out: ${{ names: listNames(skipped, skipped.length) }}`)
+    }
+    if (unverified.length > 0) {
+      lines.push(
+        t`Saved without a checksum or size, because ${{ source: sourceLabel('nexus') }} could not be asked: ${{ names: listNames(unverified, unverified.length) }}`,
+      )
+    }
     useToasts.getState().push({
-      kind: skipped.length > 0 ? 'warning' : 'success',
+      kind: lines.length > 1 ? 'warning' : 'success',
       title: t`Collection draft saved`,
-      body:
-        skipped.length > 0
-          ? `${next}\n${t`Left out: ${{ names: listNames(skipped, skipped.length) }}`}`
-          : next,
+      body: lines.join('\n'),
       action: {
         label: t`Show file`,
         run: () => ShowExported().catch(reportUnexpected),

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -214,11 +215,13 @@ func zipCollection(manifestJSON []byte, files []pack.File) ([]byte, error) {
 }
 
 // ExportedCollection is the outcome of ExportCollection. Path is empty when the dialog was cancelled; Skipped lists
-// config files left out for their size or name.
+// config files left out for their size or name, Unverified the Nexus mods written without a checksum and size because
+// Nexus was not or could not be asked.
 type ExportedCollection struct {
-	Path     string   `json:"path"`
-	Skipped  []string `json:"skipped"`
-	External int      `json:"external"`
+	Path       string   `json:"path"`
+	Skipped    []string `json:"skipped"`
+	External   int      `json:"external"`
+	Unverified []string `json:"unverified"`
 }
 
 // ExportCollection asks where to save the profile's collection draft, a zip of collection.json and a bundled/
@@ -239,7 +242,7 @@ func (s *Service) ExportCollection(ctx context.Context, game, profileID string) 
 	t := nexusmods.Title{Domain: info.NexusDomain(), ID: info.NexusID()}
 	dest, err := s.App.SaveFile(winhost.Dialog{Filename: "collection.zip", Filters: []winhost.Filter{{Name: i18n.T("{source} collection draft (zip)", "source", "Nexus"), Pattern: "*.zip"}}})
 	if err != nil || dest == "" {
-		return ExportedCollection{Skipped: []string{}}, err
+		return ExportedCollection{Skipped: []string{}, Unverified: []string{}}, err
 	}
 	return s.writeCollection(ctx, p, t, modsDir, dest)
 }
@@ -253,10 +256,12 @@ func (s *Service) writeCollection(ctx context.Context, p profile.Profile, t nexu
 		byID, ok := cache[modID]
 		if !ok {
 			byID = map[int]nexusmods.File{}
-			if files, err := s.d.Files(ctx, t, modID); err == nil {
-				for _, f := range files {
-					byID[f.FileID] = f
-				}
+			files, err := s.d.Files(ctx, t, modID)
+			if err != nil {
+				slog.Warn("share: collection export could not list a mod's files", "mod", modID, "err", err)
+			}
+			for _, f := range files {
+				byID[f.FileID] = f
 			}
 			cache[modID] = byID
 		}
@@ -279,15 +284,19 @@ func (s *Service) writeCollection(ctx context.Context, p profile.Profile, t nexu
 		return ExportedCollection{}, err
 	}
 	external := 0
+	unverified := []string{}
 	for _, m := range doc.Mods {
-		if m.Source.Type != "nexus" {
+		switch {
+		case m.Source.Type != "nexus":
 			external++
+		case m.Source.MD5 == "" && m.Source.FileSize == 0:
+			unverified = append(unverified, m.Name)
 		}
 	}
 	s.mu.Lock()
 	s.lastExport = dest
 	s.mu.Unlock()
-	return ExportedCollection{Path: dest, Skipped: append([]string{}, skipped...), External: external}, nil
+	return ExportedCollection{Path: dest, Skipped: append([]string{}, skipped...), External: external, Unverified: unverified}, nil
 }
 
 // ShowExported opens the folder of the file SaveFile or ExportCollection last wrote.
