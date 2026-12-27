@@ -46,8 +46,12 @@ function notifyExpired(expired: Expired): void {
 
 // One toast per computer while a share is hashed, which takes minutes for a big library and shows nothing else.
 const preparing = new Map<string, number>()
+// The sender reports every couple of seconds, so a silent one has quit or given up.
+const PREPARING_SILENT_MS = 30_000
+const silent = new Map<string, ReturnType<typeof setTimeout>>()
 
 function endPreparing(key: string): void {
+  clearTimeout(silent.get(key))
   const id = preparing.get(key)
   if (id !== undefined) {
     preparing.delete(key)
@@ -61,9 +65,18 @@ function notifyPreparing({ peer, incoming, current, total }: Preparing): void {
     endPreparing(key)
     return
   }
-  const title = incoming
-    ? i18n._(msg`${peer} is preparing a share for you. This can take several minutes.`)
-    : i18n._(msg`Preparing files for ${peer}: ${current} of ${total}`)
+  let title = i18n._(msg`Preparing files for ${peer}: ${current} of ${total}`)
+  if (incoming) {
+    title =
+      total > 0
+        ? i18n._(msg`${peer} is preparing files for you: ${current} of ${total}`)
+        : i18n._(msg`${peer} is preparing a share for you.`)
+    clearTimeout(silent.get(key))
+    silent.set(
+      key,
+      setTimeout(() => endPreparing(key), PREPARING_SILENT_MS),
+    )
+  }
   const id = preparing.get(key)
   if (id === undefined) {
     preparing.set(key, useToasts.getState().push({ kind: 'info', title, sticky: true }))

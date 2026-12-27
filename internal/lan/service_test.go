@@ -19,6 +19,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -954,15 +955,22 @@ func TestAWrongAddressDoesNotSpendThePairingSession(t *testing.T) {
 func TestAShareSlowerThanItsNonceStillArrivesAndIsAnnounced(t *testing.T) {
 	t.Parallel()
 	rig := newPairRig(t)
-	var events []Preparing
+	var (
+		mu     sync.Mutex
+		events []Preparing
+	)
 	rig.receiver.deps.Emit = func(_ string, data any) {
 		if p, ok := data.(Preparing); ok {
+			mu.Lock()
+			defer mu.Unlock()
 			events = append(events, p)
 		}
 	}
 	rig.sender.deps.Emit = func(_ string, data any) {
 		if p, ok := data.(Preparing); ok {
+			mu.Lock()
 			events = append(events, p)
+			mu.Unlock()
 			rig.receiver.mu.Lock()
 			clear(rig.receiver.nonces)
 			rig.receiver.mu.Unlock()
@@ -971,7 +979,10 @@ func TestAShareSlowerThanItsNonceStillArrivesAndIsAnnounced(t *testing.T) {
 	if _, err := rig.send(t, rig.receiverAddr); err != nil {
 		t.Fatal(err)
 	}
-	if len(events) != 2 || !events[0].Incoming || events[1].Current != events[1].Total {
+	mu.Lock()
+	defer mu.Unlock()
+	sent := slices.DeleteFunc(slices.Clone(events), func(p Preparing) bool { return p.Incoming })
+	if len(events) < 2 || !events[0].Incoming || len(sent) != 1 || sent[0].Current != sent[0].Total {
 		t.Fatalf("events = %+v", events)
 	}
 }

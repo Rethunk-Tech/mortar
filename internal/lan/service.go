@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -551,9 +552,20 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		// expires long before the hashing ends.
 		items := transferItems(shared)
 		items = s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, game, items)
+		var done atomic.Int64
+		reporting, stop := context.WithCancel(ctx)
+		defer stop()
+		var reports sync.WaitGroup
+		if len(items) > 0 {
+			reports.Go(func() { s.reportPreparing(reporting, peerID, len(items), &done) })
+		}
 		request.Digests = s.entryDigests(key, game, items, func(current int) {
+			done.Store(int64(current))
 			s.emitPreparing(Preparing{Peer: name, Current: current, Total: len(items)})
 		})
+		// No report may land after the share itself, which would bring the receiver's notice back.
+		stop()
+		reports.Wait()
 		var again []byte
 		if hello, again, session, err = s.handshake(ctx, peerID); err != nil {
 			return err

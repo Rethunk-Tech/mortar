@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"sync/atomic"
+	"time"
 
 	"github.com/Rethunk-Tech/go-safefs"
 )
@@ -30,7 +32,13 @@ type preparingRequest struct {
 	Sender string   `json:"sender"`
 	Game   string   `json:"game"`
 	Keys   []string `json:"keys"`
+	// Current and Total, sent without Keys, report how far the hashing is.
+	Current int `json:"current,omitempty"`
+	Total   int `json:"total,omitempty"`
 }
+
+// reportEvery is how often the receiver hears how far the sender's hashing is.
+const reportEvery = 2 * time.Second
 
 // preparingReply names the listed entries the receiver lacks, the only ones worth hashing.
 type preparingReply struct {
@@ -77,10 +85,59 @@ func (s *Service) announcePreparing(ctx context.Context, peerID, selfID, nonce s
 	return slices.DeleteFunc(slices.Clone(items), func(item transferItem) bool { return !missing[item.Key] })
 }
 
+// reportPreparing tells the receiver the count now and every reportEvery until ctx ends. Each report needs its own
+// handshake, the last one's nonce being spent.
+func (s *Service) reportPreparing(ctx context.Context, peerID string, total int, done *atomic.Int64) {
+	tick := time.NewTicker(reportEvery)
+	defer tick.Stop()
+	for {
+		hello, _, session, err := s.handshake(ctx, peerID)
+		if err == nil && session != nil {
+			err = s.postPreparing(ctx, peerID, hello.Nonce, session, preparingRequest{Sender: s.deviceName(), Current: int(done.Load()), Total: total})
+		}
+		if err != nil {
+			slog.Debug("lan: could not report a share's progress", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+func (s *Service) postPreparing(ctx context.Context, peerID, nonce string, session []byte, request preparingRequest) error {
+	endpoint, err := shareEndpoint(peerID, preparingPath)
+	if err != nil {
+		return err
+	}
+	selfID, err := s.book.self()
+	if err != nil {
+		return err
+	}
+	body, err := json.Marshal(request)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, httpTimeout)
+	defer cancel()
+	resp, err := sealedDo(ctx, http.MethodPost, endpoint, session, "", bytes.NewReader(body), "application/json", senderHeader, selfID, nonceHeader, nonce)
+	if err != nil {
+		return err
+	}
+	return resp.Body.Close()
+}
+
 func (s *Service) handlePreparing(w http.ResponseWriter, r *http.Request) {
 	var request preparingRequest
 	if err := json.NewDecoder(safefs.CapReader(r.Body, 1<<20)).Decode(&request); err != nil {
 		http.Error(w, "invalid notice", http.StatusBadRequest)
+		return
+	}
+	name := cleanName(request.Sender)
+	if len(request.Keys) == 0 && request.Total > 0 {
+		s.emitPreparing(Preparing{Peer: name, Incoming: true, Current: min(max(0, request.Current), request.Total), Total: request.Total})
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	reply := preparingReply{Missing: []string{}}
@@ -92,7 +149,6 @@ func (s *Service) handlePreparing(w http.ResponseWriter, r *http.Request) {
 			reply.Missing = append(reply.Missing, key)
 		}
 	}
-	name := cleanName(request.Sender)
 	slog.Info("lan: a share is being prepared", "sender", name, "files", len(request.Keys), "missing", len(reply.Missing))
 	s.emitPreparing(Preparing{Peer: name, Incoming: true, Total: len(reply.Missing)})
 	writeJSON(w, reply)
