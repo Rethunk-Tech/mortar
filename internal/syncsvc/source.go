@@ -69,9 +69,13 @@ func (a *AppSource) Preview(ctx context.Context, gameID, id string, payload []by
 	if err != nil {
 		return Diff{}, err
 	}
-	d := Diff{Add: []string{}, Remove: append([]string{}, pv.Replace.Remove...)}
+	d := Diff{Add: []string{}, Remove: append([]string{}, pv.Replace.Remove...), Unavailable: []string{}}
 	for _, m := range pv.Mods {
-		if m.State != sharesvc.StateInstalled {
+		switch m.State {
+		case sharesvc.StateInstalled:
+		case sharesvc.StateUnavailable:
+			d.Unavailable = append(d.Unavailable, m.Name)
+		default:
 			d.Add = append(d.Add, m.Name)
 		}
 	}

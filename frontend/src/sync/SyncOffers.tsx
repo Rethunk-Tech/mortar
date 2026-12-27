@@ -6,9 +6,11 @@ import {
   Diff as ReadDiff,
   Resolve,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/syncsvc/service.ts'
+import { listNames } from '../i18n/list.ts'
 import { AppDialog, DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
+import { useToasts } from '../toasts/store.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { diffIsStale, revisionToAnswer, type ShownDiff } from './revision.ts'
 import { useSync } from './store.ts'
@@ -34,10 +36,25 @@ function OfferRow({ offer }: { offer: Offer }) {
       load()
     }
   }, [offer.revision, shown, load])
+  const [reading, read] = usePending()
   const answer = (choice: string) =>
-    run(() => Resolve(offer.game, offer.remote, revisionToAnswer(offer.revision, shown), choice), {
-      quietExpected: true,
-    })
+    run(
+      async () => {
+        // Applying leaves out what cannot be fetched and the offer is gone afterwards, so it is read first and said.
+        const before =
+          choice === 'theirs' ? (diff ?? (await ReadDiff(game, remote).catch(() => null))) : null
+        await Resolve(game, remote, revisionToAnswer(offer.revision, shown), choice)
+        const gone = before?.unavailable ?? []
+        if (gone.length > 0) {
+          useToasts.getState().push({
+            kind: 'warning',
+            title: t`Some mods could not be added`,
+            body: listNames(gone, gone.length),
+          })
+        }
+      },
+      { quietExpected: true },
+    )
   return (
     <Box sx={{ py: space.gap, borderBottom: '1px solid var(--mortar-hairline)' }}>
       <Typography sx={{ fontWeight: 600 }}>
@@ -59,9 +76,10 @@ function OfferRow({ offer }: { offer: Offer }) {
         )}
         <Button
           disabled={busy}
+          loading={reading}
           onClick={() => {
             setUpdated(false)
-            load()
+            read(load)
           }}
         >{t`Show diff`}</Button>
       </Box>
@@ -78,7 +96,13 @@ function OfferRow({ offer }: { offer: Offer }) {
           {(diff.remove ?? []).map((name) => (
             <Box key={`remove-${name}`}>{t`Removes ${name}`}</Box>
           ))}
-          {(diff.add?.length ?? 0) + (diff.remove?.length ?? 0) === 0 ? (
+          {(diff.unavailable ?? []).map((name) => (
+            <Box key={`unavailable-${name}`}>{t`Cannot add ${name}: it is unavailable`}</Box>
+          ))}
+          {(diff.add?.length ?? 0) +
+            (diff.remove?.length ?? 0) +
+            (diff.unavailable?.length ?? 0) ===
+          0 ? (
             <Box>{t`Only settings and options differ.`}</Box>
           ) : null}
         </Box>

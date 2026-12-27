@@ -3,6 +3,7 @@ package syncsvc
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -14,6 +15,7 @@ type fakeShares struct {
 	previewErr error
 	replaced   []string
 	exported   share.Include
+	mods       []sharesvc.Mod
 }
 
 func (f *fakeShares) ExportBytes(_, _ string, inc share.Include) ([]byte, []string, error) {
@@ -22,7 +24,7 @@ func (f *fakeShares) ExportBytes(_, _ string, inc share.Include) ([]byte, []stri
 }
 
 func (f *fakeShares) PreviewPayload(context.Context, string, string, []byte) (sharesvc.Preview, error) {
-	return sharesvc.Preview{Session: "s1"}, f.previewErr
+	return sharesvc.Preview{Session: "s1", Mods: f.mods}, f.previewErr
 }
 
 func (f *fakeShares) Replace(_ context.Context, _, session, _ string, _ []string, _, _ bool) (sharesvc.Result, error) {
@@ -63,5 +65,13 @@ func TestAppSourceExportsSwitchedOffMods(t *testing.T) {
 	}
 	if !sh.exported.DisabledMods || !sh.exported.ConfigFiles {
 		t.Fatalf("sync export include %+v leaves mods or configs out", sh.exported)
+	}
+}
+
+func TestAppSourceDiffKeepsUnavailableModsOutOfTheAdditions(t *testing.T) {
+	a := &AppSource{shares: &fakeShares{mods: []sharesvc.Mod{{Name: "New", State: sharesvc.StateDownload}, {Name: "Gone", State: sharesvc.StateUnavailable}}}}
+	d, err := a.Preview(t.Context(), "stardew", "p1", nil)
+	if err != nil || !slices.Equal(d.Add, []string{"New"}) || !slices.Equal(d.Unavailable, []string{"Gone"}) {
+		t.Fatalf("diff %+v %v", d, err)
 	}
 }

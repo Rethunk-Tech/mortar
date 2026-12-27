@@ -46,6 +46,8 @@ type Ref struct {
 type Diff struct {
 	Add    []string `json:"add"`
 	Remove []string `json:"remove"`
+	// Unavailable are the other machine's mods this one cannot fetch, which applying leaves out.
+	Unavailable []string `json:"unavailable"`
 }
 
 // Source is the profile store and the share format as the sync sees them.
