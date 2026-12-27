@@ -2,6 +2,7 @@ package profile
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -62,6 +63,37 @@ func (s *Store) SetPinnedMany(game, id string, keys []string, pinned bool, pinRe
 	}
 	return s.updateEntries(game, id, keys, func(e *Entry, _ string) error {
 		applyPin(e, pinned, reason)
+		return nil
+	})
+}
+
+// EntryMarks is what a share recorded for one entry: a pin, and a note with tags.
+type EntryMarks struct {
+	Pin       bool
+	PinReason string
+	SetNote   bool
+	Note      string
+	Tags      []string
+}
+
+// SetEntryMarks pins and notes entries, by key, in one profile write.
+func (s *Store) SetEntryMarks(game, id string, marks map[string]EntryMarks) (Profile, error) {
+	return s.updateEntries(game, id, slices.Sorted(maps.Keys(marks)), func(e *Entry, key string) error {
+		m := marks[key]
+		if m.Pin {
+			reason, err := cleanPinReason(m.PinReason)
+			if err != nil {
+				return err
+			}
+			applyPin(e, true, reason)
+		}
+		if m.SetNote {
+			note, tags, err := CleanEntryNoteTags(m.Note, m.Tags)
+			if err != nil {
+				return err
+			}
+			e.Note, e.Tags = note, tags
+		}
 		return nil
 	})
 }

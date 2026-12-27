@@ -1046,21 +1046,24 @@ func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref
 		return err
 	}
 	notes := share.EntryNotes(p.Entries, refs)
+	marks := map[string]profile.EntryMarks{}
 	for _, e := range p.Entries {
+		var m profile.EntryMarks
 		if i := slices.IndexFunc(refs, func(r share.Ref) bool { return r.Pinned && r.MatchesEntry(e) }); i >= 0 && !e.Pinned {
-			if _, err := s.d.Profiles.SetPinned(game, profileID, e.Key, true, refs[i].PinReason); err != nil {
-				return err
-			}
+			m.Pin, m.PinReason = true, refs[i].PinReason
 		}
-		n, ok := notes[e.Key]
-		if !ok {
-			continue
+		if n, ok := notes[e.Key]; ok && (n.Note != e.Note || !slices.Equal(n.Tags, e.Tags)) {
+			m.SetNote, m.Note, m.Tags = true, n.Note, n.Tags
 		}
-		if _, err := s.d.Profiles.SetEntryNoteTags(game, profileID, e.Key, n.Note, n.Tags); err != nil {
-			return err
+		if m.Pin || m.SetNote {
+			marks[e.Key] = m
 		}
 	}
-	return nil
+	if len(marks) == 0 {
+		return nil
+	}
+	_, err = s.d.Profiles.SetEntryMarks(game, profileID, marks)
+	return err
 }
 
 // Import queues everything the preview named session lists as available, except the excluded keys, into
@@ -1416,8 +1419,12 @@ func (s *Service) createImportProfile(game string, cur *session, mods []Mod) (p 
 
 // addLocalMods puts the plan's store, external and carried mods on the profile and returns the last change's id.
 func (s *Service) addLocalMods(ctx context.Context, game, profileID string, plan importPlan) (change string, err error) {
-	for _, e := range plan.fromStore {
-		added, err := s.d.Profiles.AddEntry(game, profileID, e.key, e.source)
+	if len(plan.fromStore) > 0 {
+		items := make([]profile.NewEntry, len(plan.fromStore))
+		for i, e := range plan.fromStore {
+			items[i] = profile.NewEntry{Key: e.key, Source: e.source}
+		}
+		added, err := s.d.Profiles.AddEntries(game, profileID, items)
 		if err != nil {
 			return "", err
 		}
