@@ -483,7 +483,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@fontsource/open-sans@6.0.0
+@fontsource/open-sans@6.0.1
 licence: OFL-1.1
 https://fontsource.org/fonts/open-sans
 
@@ -6887,7 +6887,7 @@ Bundled source icon (frontend/src/brand/vendor/modio.svg) from the mod.io SDK, s
 
 --------------------------------------------------------------------------------
 
-modernc.org/libc@v1.83.5
+modernc.org/libc@v1.83.6
 licence: BSD-3-Clause
 https://pkg.go.dev/modernc.org/libc
 
@@ -7378,7 +7378,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-simple-icons@16.41.0
+simple-icons@16.42.0
 licence: CC0-1.0
 https://simpleicons.org
 

@@ -17,7 +17,7 @@
     "astro": "7.5.3",
     "brotli-dec-wasm": "2.3.2",
     "satori": "0.67.1",
-    "simple-icons": "16.41.0",
+    "simple-icons": "16.42.0",
     "typescript": "7.1.2"
   },
   "devDependencies": {
