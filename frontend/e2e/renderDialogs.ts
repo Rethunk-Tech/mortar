@@ -443,8 +443,7 @@ function launchCases({
 export function dialogCases(h: Helpers): Case[] {
   const kit = dialogKit(h)
   const { view, row, typeInto } = h
-  const { dialog, profileMenu, switcher, editProfile, importStep, pick, button, inDialog } =
-    kit
+  const { dialog, profileMenu, switcher, editProfile, importStep, pick, button, inDialog } = kit
   return [
     dialog('edit-profile-appearance', editProfile),
     ...launchCases(kit),
