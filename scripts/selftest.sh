@@ -34,6 +34,8 @@
 # $MORTAR_SELFTEST_BASE (default /var/tmp) is ever deleted: by destroy, or by reap once nothing runs from it and nothing
 # in it changed for N hours (default 6). reap only lists unless given --yes.
 #
+# MORTAR_SELFTEST_SCREEN (default 1280x720) sizes the headless display, to see a game at a player's own resolution.
+#
 # regress is the exception: it makes /var/tmp/mortar-regress-XXXXXX on a free port, copies the real data, launches the
 # first Stardew profile directly, waits for SMAPI to load every enabled mod, then stops the game and requires the game
 # folder to hash exactly as before. It deletes only its own directory, after a pass; a failure keeps it for the logs.
@@ -263,7 +265,7 @@ sleep infinity &
 wait
 HOLD
   (cd "$ROOT" && env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS -u XDG_SESSION_TYPE -u PULSE_SERVER -u PIPEWIRE_REMOTE -u PIPEWIRE_RUNTIME_DIR \
-    XDG_RUNTIME_DIR="$run" GIO_USE_VFS=local nohup dbus-run-session --config-file="$ROOT/bus.conf" -- mutter --wayland --headless --virtual-monitor 1280x720 \
+    XDG_RUNTIME_DIR="$run" GIO_USE_VFS=local nohup dbus-run-session --config-file="$ROOT/bus.conf" -- mutter --wayland --headless --virtual-monitor "${MORTAR_SELFTEST_SCREEN:-1280x720}" \
     --wayland-display mortar-hidden -- sh "$ROOT/display-hold.sh" "$SANDBOX_HOME" "$ROOT" >"$ROOT/display.log" 2>&1 &)
   for _ in $(seq 1 100); do
     [ -s "$run/display.env" ] && return
