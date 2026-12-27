@@ -13,11 +13,9 @@ test('both port fields are PrefNumber, not a hand-made range check', () => {
   }
 })
 
-// A probe that could not read the firewall or network state did not fail to save anything.
-test('the firewall and network probes report by cause, not as a save', () => {
+// A probe that could not read the firewall did not fail to save anything.
+test('the firewall probe reports by cause, not as a save', () => {
   const lines = source('General.tsx').split('\n')
-  for (const call of ['FirewallBlocked()', 'NetworkIsPublic()']) {
-    const line = lines.find((l) => l.includes(call) && l.includes('.catch(')) ?? ''
-    expect(line).toContain('reportUnexpected')
-  }
+  const line = lines.find((l) => l.includes('FirewallBlocked()') && l.includes('.catch(')) ?? ''
+  expect(line).toContain('reportUnexpected')
 })

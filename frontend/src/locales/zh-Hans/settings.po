@@ -748,10 +748,6 @@ msgstr "加载存档以查看数值"
 msgid "Place as packed"
 msgstr "按打包放置"
 
-#: src/settings/sections/General.tsx
-msgid "Nearby computers cannot reach Mortar. Set the network to Private in {os} network settings."
-msgstr "附近的电脑无法访问 Mortar。请在 {os} 网络设置中将网络设为“专用”。"
-
 #: src/settings/sections/checkDetail.ts
 msgid "{game} with {loader} {version} in {path} ({where})"
 msgstr "{path} 中的 {game}，带有 {loader} {version}（{where}）"
@@ -1355,10 +1351,6 @@ msgstr "这些进程之间等待的秒数"
 #: src/settings/sections/Shortcuts.tsx
 msgid "Reset {name}"
 msgstr "重置 {name}"
-
-#: src/settings/sections/General.tsx
-msgid "This network is set to Public in {os}"
-msgstr "此网络在 {os} 中被设为“公用”"
 
 #: src/settings/prefCopy.ts
 msgid "The banner at the top of a profile"

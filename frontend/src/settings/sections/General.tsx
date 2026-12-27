@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   FirewallBlocked,
   FixFirewall,
-  NetworkIsPublic,
 } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import type { ImportPreview } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/settings/models.ts'
 import {
@@ -164,30 +163,23 @@ function Sharing() {
   const { t } = useLingui()
   const [firewallBlocked, setFirewallBlocked] = useState(false)
   const [fixingFirewall, setFixingFirewall] = useState(false)
-  const [networkPublic, setNetworkPublic] = useState(false)
-  const allowAny = useSettings((s) => s.lanAllowAnyAddress)
   const lanSharing = useSettings((s) => s.lanSharing)
   const lanPort = useSettings((s) => s.lanPort)
   const loadStatus = useCallback(() => {
     FirewallBlocked().then(setFirewallBlocked).catch(reportUnexpected)
-    NetworkIsPublic().then(setNetworkPublic).catch(reportUnexpected)
   }, [])
-  // The firewall rules depend on both settings, so a change to either rereads the status; with sharing off, or a search
-  // these rows do not match, there is nothing to show.
-  const publicLabel = t`This network is set to Public in ${{ os: WINDOWS }}`
-  const publicText = t`Nearby computers cannot reach Mortar. Set the network to Private in ${{ os: WINDOWS }} network settings.`
+  // With sharing off, or a search this row does not match, there is nothing to show.
   const firewallLabel = t`${{ os: WINDOWS }} Firewall blocks incoming sends to Mortar`
   const firewallText = t`Allow Mortar through the firewall so nearby users can send profiles.`
-  const relevant = useSettingsRelevant(publicLabel, publicText, firewallLabel, firewallText)
-  const statusKey = `${lanSharing && relevant}:${allowAny}`
+  const relevant = useSettingsRelevant(firewallLabel, firewallText)
+  const showStatus = lanSharing && relevant
   useEffect(() => {
-    if (!statusKey.startsWith('true')) {
+    if (!showStatus) {
       setFirewallBlocked(false)
-      setNetworkPublic(false)
       return
     }
     loadStatus()
-  }, [statusKey, loadStatus])
+  }, [showStatus, loadStatus])
   return (
     <SettingsSection title={t`Sharing`}>
       <SettingRow
@@ -224,11 +216,6 @@ function Sharing() {
             label={t`LAN port`}
             width={140}
           />
-        </SettingRow>
-      ) : null}
-      {lanSharing && networkPublic && !allowAny ? (
-        <SettingRow label={publicLabel} description={publicText}>
-          <span />
         </SettingRow>
       ) : null}
       {lanSharing && firewallBlocked ? (

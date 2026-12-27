@@ -754,10 +754,6 @@ msgstr ""
 msgid "Place as packed"
 msgstr ""
 
-#: src/settings/sections/General.tsx
-msgid "Nearby computers cannot reach Mortar. Set the network to Private in {os} network settings."
-msgstr ""
-
 #: src/settings/sections/checkDetail.ts
 msgid "{game} with {loader} {version} in {path} ({where})"
 msgstr ""
@@ -1360,10 +1356,6 @@ msgstr ""
 
 #: src/settings/sections/Shortcuts.tsx
 msgid "Reset {name}"
-msgstr ""
-
-#: src/settings/sections/General.tsx
-msgid "This network is set to Public in {os}"
 msgstr ""
 
 #: src/settings/prefCopy.ts

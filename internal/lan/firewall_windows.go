@@ -3,7 +3,6 @@
 package lan
 
 import (
-	"context"
 	"fmt"
 	"os"
 
@@ -11,11 +10,12 @@ import (
 )
 
 const (
-	ruleName       = "Mortar"
+	ruleName = "Mortar"
+	// publicRuleName is the Public-network block earlier releases wrote; AllowFirewall removes it.
 	publicRuleName = "Mortar (public networks)"
 )
 
-func firewallBlocked(_ context.Context, anyAddr bool) (bool, error) {
+func firewallBlocked() (bool, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return true, fmt.Errorf("find Mortar executable: %w", err)
@@ -24,32 +24,27 @@ func firewallBlocked(_ context.Context, anyAddr bool) (bool, error) {
 	if err != nil {
 		return true, err
 	}
-	return firewall.Blocked(rules, exe, anyAddr), nil
+	connected, err := firewall.CurrentProfileTypes()
+	if err != nil {
+		return true, err
+	}
+	return rulesBlock(rules, exe, connected), nil
 }
 
-func networkIsPublic() bool {
-	current, err := firewall.CurrentProfileTypes()
-	return publicNetwork(current, err)
-}
-
-// AllowFirewall is the elevated step. It writes Mortar's inbound allow rule (and the Public-network block unless
-// anyAddr) so Windows never prompts.
-func AllowFirewall(anyAddr bool) error {
+// AllowFirewall is the elevated step. It writes Mortar's inbound allow rule for every network type, Public
+// included, so Windows never prompts; lanListener still refuses peers outside the local network.
+func AllowFirewall() error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	return firewall.Add(exe, ruleName, publicRuleName, anyAddr)
+	return firewall.Add(exe, ruleName, publicRuleName, true)
 }
 
-func fixFirewall(_ context.Context, anyAddr bool) error {
+func fixFirewall() error {
 	exe, err := os.Executable()
 	if err != nil {
 		return fmt.Errorf("find Mortar executable: %w", err)
 	}
-	flag := AllowFirewallFlag
-	if anyAddr {
-		flag = AllowFirewallAny
-	}
-	return firewall.Elevate(exe, flag)
+	return firewall.Elevate(exe, AllowFirewallFlag)
 }

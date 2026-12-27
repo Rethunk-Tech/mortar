@@ -121,16 +121,12 @@ type Service struct {
 
 	useMu sync.Mutex
 	// checkFirewall reads the firewall state; tests replace it.
-	checkFirewall func(ctx context.Context, anyAddr bool) (bool, error)
-	// networkPublic reports that every connected network is Public; tests replace it.
-	networkPublic func() bool
-	// rulesAny is the allow-any-address setting the firewall rules were last written for.
-	rulesAny bool
-	lifeMu   sync.Mutex
-	mu       sync.RWMutex
-	closed   bool
-	enabled  bool
-	peers    map[string]peerRecord
+	checkFirewall func() (bool, error)
+	lifeMu        sync.Mutex
+	mu            sync.RWMutex
+	closed        bool
+	enabled       bool
+	peers         map[string]peerRecord
 	// wantUntil is when discovery stops unless Peers is asked again; wake starts it.
 	wantUntil time.Time
 	wake      chan struct{}
@@ -202,7 +198,6 @@ func NewService(deps Deps) *Service {
 		decoyKey:      decoy,
 		deps:          deps,
 		checkFirewall: firewallBlocked,
-		networkPublic: networkIsPublic,
 		name:          localName(),
 		instanceID:    instanceID,
 		peers:         map[string]peerRecord{},
@@ -264,43 +259,16 @@ func (s *Service) Apply() error {
 	if cfg.LanStarted && !s.listening() {
 		// Listening with the rules gone makes Windows prompt and write its own block rules, and a prompt at launch
 		// has no context for the user: forget the flag instead, so the next LAN use runs the elevated step.
-		if blocked, err := s.checkFirewall(context.Background(), cfg.LanAllowAnyAddress); err != nil || blocked {
+		if blocked, err := s.checkFirewall(); err != nil || blocked {
 			slog.Warn("LAN sharing: firewall rules are missing, so it stays off until it is used", "err", err)
 			_, uerr := s.deps.Settings.Update(func(v *settings.Settings) { v.LanStarted = false })
 			return uerr
 		}
 	}
 	if cfg.LanStarted || s.listening() {
-		if !s.listening() {
-			if s.publicBlocksListening(cfg.LanAllowAnyAddress) {
-				return errPublicNetwork()
-			}
-			s.mu.Lock()
-			s.rulesAny = cfg.LanAllowAnyAddress
-			s.mu.Unlock()
-		}
-		s.refreshRules(cfg.LanAllowAnyAddress)
 		return s.SetEnabled(true)
 	}
 	return nil
-}
-
-// refreshRules rewrites the firewall rules when the allow-any-address setting flips under a running listener, once per
-// flip: the change is the user's own, so the prompt that follows is expected.
-func (s *Service) refreshRules(anyAddr bool) {
-	s.useMu.Lock()
-	defer s.useMu.Unlock()
-	s.mu.Lock()
-	changed := s.enabled && s.rulesAny != anyAddr
-	if changed {
-		s.rulesAny = anyAddr
-	}
-	s.mu.Unlock()
-	if changed {
-		if err := fixFirewall(context.Background(), anyAddr); err != nil {
-			slog.Warn("LAN sharing firewall", "err", err)
-		}
-	}
 }
 
 // ensureStarted starts the listener on first use, adding the firewall rule first on Windows so the system prompt
@@ -314,18 +282,14 @@ func (s *Service) ensureStarted(ctx context.Context) error {
 	if s.deps.Settings == nil || !s.deps.Settings.Get().LanSharing {
 		return usererr.Wrap(usererr.Permission, errors.New("LAN sharing is disabled"))
 	}
-	anyAddr := s.allowAnyAddress()
-	if s.publicBlocksListening(anyAddr) {
-		return errPublicNetwork()
-	}
-	blocked, err := firewallBlocked(ctx, anyAddr)
+	blocked, err := s.checkFirewall()
 	if err != nil || blocked {
-		if err := fixFirewall(ctx, anyAddr); err != nil {
+		if err := fixFirewall(); err != nil {
 			slog.Warn("LAN sharing firewall", "err", err)
 		}
 		// Listening without the rule is what makes Windows raise its own prompt, so an unreadable firewall counts
 		// as blocked too.
-		if blocked, err = firewallBlocked(ctx, anyAddr); err != nil || blocked {
+		if blocked, err = s.checkFirewall(); err != nil || blocked {
 			if err != nil {
 				slog.Warn("LAN sharing firewall", "err", err)
 			}
@@ -335,9 +299,6 @@ func (s *Service) ensureStarted(ctx context.Context) error {
 	if err := s.start(ctx); err != nil {
 		return err
 	}
-	s.mu.Lock()
-	s.rulesAny = anyAddr
-	s.mu.Unlock()
 	_, err = s.deps.Settings.Update(func(v *settings.Settings) { v.LanStarted = true })
 	return err
 }

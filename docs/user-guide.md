@@ -159,7 +159,7 @@ A profile sent between two paired computers carries its mod files. An unpaired c
 
 To send, use **Share…**, **Nearby**, and pick the computer. The receiver is asked to accept unless **Auto-accept from paired computers** is on.
 
-On Windows, sharing is off while every connected network is **Public**; set it to **Private**, and use **Fix** in Settings › General if the firewall still blocks Mortar.
+On Windows, sharing works whether the network is set to **Public** or **Private**. If the firewall blocks Mortar, choose **Allow through firewall** in **Settings › General › Sharing**.
 
 ## Switch games
 

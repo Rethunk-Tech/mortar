@@ -754,10 +754,6 @@ msgstr "Load a save to see values"
 msgid "Place as packed"
 msgstr "Place as packed"
 
-#: src/settings/sections/General.tsx
-msgid "Nearby computers cannot reach Mortar. Set the network to Private in {os} network settings."
-msgstr "Nearby computers cannot reach Mortar. Set the network to Private in {os} network settings."
-
 #: src/settings/sections/checkDetail.ts
 msgid "{game} with {loader} {version} in {path} ({where})"
 msgstr "{game} with {loader} {version} in {path} ({where})"
@@ -1361,10 +1357,6 @@ msgstr "Seconds to wait between those processes"
 #: src/settings/sections/Shortcuts.tsx
 msgid "Reset {name}"
 msgstr "Reset {name}"
-
-#: src/settings/sections/General.tsx
-msgid "This network is set to Public in {os}"
-msgstr "This network is set to Public in {os}"
 
 #: src/settings/prefCopy.ts
 msgid "The banner at the top of a profile"
