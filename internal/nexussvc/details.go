@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/Rethunk-Tech/go-nexusmods"
@@ -102,6 +103,14 @@ func (s *Service) CachedFiles(t nexusmods.Title, modIDs []int) map[int][]nexusmo
 		out[id] = list
 	}
 	return out
+}
+
+// FreshFiles is CachedFiles for the mods whose file lists were fetched within the details TTL, so they need no asking.
+func (s *Service) FreshFiles(t nexusmods.Title, modIDs []int) map[int][]nexusmods.BatchFile {
+	fresh := slices.DeleteFunc(slices.Clone(modIDs), func(id int) bool {
+		return !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id), detailsTTL)
+	})
+	return s.CachedFiles(t, fresh)
 }
 
 // CachedDetails returns whatever details are cached for modIDs, however old, without a network call, so a list of

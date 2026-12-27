@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -776,7 +778,7 @@ func (c *boot) shareSync() error {
 		Profiles:   c.profiles,
 		Meta:       c.modMeta,
 		Files:      c.nexusFiles1,
-		FilesOf:    c.nexusFiles,
+		FilesOf:    c.previewFiles,
 		SignedIn:   func() bool { return c.store.Get().NexusUserID != 0 },
 		Premium:    func() bool { return c.store.Get().NexusPremium },
 		NexusPages: c.nexusPages,
@@ -1645,6 +1647,18 @@ func (c *boot) fillPackageLooks() {
 			slog.Info("package icons and categories", "id", g.ID, "err", err)
 		}
 	}
+}
+
+// previewFiles is nexusFiles for the mods with no fresh list already saved: a preview need not be newer than that.
+func (c *boot) previewFiles(ctx context.Context, t nexusmods.Title, ids []int) (map[int][]nexusmods.BatchFile, error) {
+	out := c.nexusSvc.FreshFiles(t, ids)
+	ask := slices.DeleteFunc(slices.Clone(ids), func(id int) bool { return len(out[id]) > 0 })
+	if len(ask) == 0 {
+		return out, nil
+	}
+	got, err := c.nexusFiles(ctx, t, ask)
+	maps.Copy(out, got)
+	return out, err
 }
 
 // nexusFiles lists each mod's files from the signed-in account, filling gaps and successor links from the cache.
