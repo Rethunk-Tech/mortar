@@ -104,6 +104,12 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	defer func() {
 		s.mu.Lock()
 		delete(s.active, id)
+		// The window runs from the last try, so a copy that failed can be retried.
+		if in, ok := s.incoming[id]; ok {
+			in.Expires = time.Now().Add(transferTTL)
+			s.incoming[id] = in
+			time.AfterFunc(transferTTL, func() { s.expireShare(id) })
+		}
 		s.mu.Unlock()
 	}()
 

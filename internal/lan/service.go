@@ -1021,7 +1021,12 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 // running or the share was already dismissed.
 func (s *Service) expireShare(id int) {
 	s.mu.Lock()
-	_, waiting := s.incoming[id]
+	incoming, waiting := s.incoming[id]
+	if waiting && time.Now().Before(incoming.Expires) {
+		// A copy attempt moved the window on and set its own timer.
+		s.mu.Unlock()
+		return
+	}
 	idx := slices.IndexFunc(s.inbox, func(a Arrival) bool { return a.ID == id })
 	_, running := s.active[id]
 	// A paired share lives while its transfer window does; an unpaired one has no window and ages out of the inbox.

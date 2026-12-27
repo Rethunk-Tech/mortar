@@ -345,3 +345,25 @@ func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
 		t.Fatalf("last progress = %+v, want one file skipped", last)
 	}
 }
+
+func TestAFailedCopyCanBeRetriedAfterTheFirstWindow(t *testing.T) {
+	t.Parallel()
+	key := store.NexusKey(7, 1)
+	receiver, incoming, flaky := fetchRig(t, []string{key}, nil)
+	flaky.refuse.Store(key)
+	// The window closes while the copy is still running.
+	receiver.fetchTried = func() {
+		receiver.mu.Lock()
+		incoming.Expires = time.Now().Add(-time.Second)
+		receiver.incoming[1] = incoming
+		receiver.mu.Unlock()
+	}
+	if err := receiver.Transfer(t.Context(), 1); err == nil {
+		t.Fatal("a refused file copied")
+	}
+	receiver.fetchTried = nil
+	flaky.refuse.Store("")
+	if err := receiver.Transfer(t.Context(), 1); err != nil {
+		t.Fatalf("retry = %v", err)
+	}
+}
