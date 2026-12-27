@@ -472,6 +472,14 @@ export function dialogCases(h: Helpers): Case[] {
           .click()
       },
     ),
+    dialog(
+      'enter-code',
+      (p) => button(p, /^Enter code$/),
+      undefined,
+      async (p) => {
+        await openSettings(p)
+      },
+    ),
     // Typing twelve characters re-renders the form once per character.
     dialog(
       'add-game-filled',
