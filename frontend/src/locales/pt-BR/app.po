@@ -235,10 +235,6 @@ msgstr "Copiando arquivos do(s) mod(s)"
 msgid "Open {game} ({count, plural, one {# more profile} other {# more profiles}})"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
-msgid "{name} is broken for {detail}"
-msgstr "{name} está quebrado por {detail}"
-
 #: src/saves/SaveBackupsButton.tsx
 msgid "Kept by the game"
 msgstr "Mantido pelo jogo"
@@ -250,10 +246,6 @@ msgstr "Trocar jogo"
 #: src/queue/store.ts
 msgid "{name} needs its main file first"
 msgstr "{name} precisa do seu arquivo principal primeiro"
-
-#: src/share/ImportProblems.tsx
-msgid "{name} needs {detail}, which Mortar cannot install"
-msgstr "{name} precisa de {detail}, que Mortar não pode instalar"
 
 #: src/tidy/report.ts
 msgid "Removed a leftover mod folder"
@@ -378,7 +370,7 @@ msgstr ""
 
 #: src/game/HomeNotes.tsx
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Notes"
 msgstr ""
 
@@ -434,10 +426,6 @@ msgstr ""
 #: src/install/noModText.ts
 #: src/launch/PlayControl.tsx
 msgid "Mod loader"
-msgstr ""
-
-#: src/share/ImportFooter.tsx
-msgid "Fill in missing dependencies"
 msgstr ""
 
 #: src/share/importCompletion.ts
@@ -599,6 +587,7 @@ msgid "Zip, RAR, 7z, tar, gzip, xz, lzma, zstd and bzip2. Mortar reads the mods 
 msgstr ""
 
 #: src/browse/BrowseShow.tsx
+#: src/share/ImportProblems.tsx
 msgid "Broken"
 msgstr ""
 
@@ -732,10 +721,6 @@ msgstr ""
 msgid "Loading saved groups…"
 msgstr ""
 
-#: src/share/ImportFooter.tsx
-msgid "How to install"
-msgstr ""
-
 #: src/develop/NewModDialog.tsx
 #: src/develop/ownParams.ts
 msgid "Content"
@@ -779,7 +764,6 @@ msgstr ""
 
 #: src/queue/store.ts
 #: src/share/importCompletion.ts
-#: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr ""
 
@@ -867,16 +851,16 @@ msgstr ""
 msgid "{name} needs {other}: {choice}."
 msgstr ""
 
+#: src/share/ImportFooter.tsx
+msgid "{count, plural, one {Import # mod} other {Import # mods}}"
+msgstr ""
+
 #: src/lan/IncomingPrompt.tsx
 msgid "The mod files can be copied directly from this Mortar."
 msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "The game crashed inside this mod's code."
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{count} unavailable"
 msgstr ""
 
 #: src/shell/ViewToggle.tsx
@@ -1010,10 +994,6 @@ msgstr ""
 
 #: src/shell/BugReportDialog.tsx
 msgid "Opens a {source} issue with these filled in. You review it before posting."
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{name} was removed from {source}"
 msgstr ""
 
 #: src/browse/ResultCard.tsx
@@ -1377,7 +1357,6 @@ msgstr ""
 #: src/firstrun/ProfileStep.tsx
 #: src/game/NewProfileDialog.tsx
 #: src/nxm/ArrivalDialog.tsx
-#: src/share/ImportFooter.tsx
 msgid "New profile"
 msgstr ""
 
@@ -1662,10 +1641,6 @@ msgstr ""
 msgid "Collection draft saved"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
-msgid "{count} checked later"
-msgstr ""
-
 #: src/game/ProfileMenu.tsx
 #: src/game/ProfileMenuItems.tsx
 msgid "Compare…"
@@ -1703,10 +1678,6 @@ msgstr ""
 #: src/develop/GameCodeDialog.tsx
 #: src/loader/store.ts
 msgid "Could not install {loader}"
-msgstr ""
-
-#: src/share/ImportFooter.tsx
-msgid "New profile from link"
 msgstr ""
 
 #: src/develop/LicenseChart.tsx
@@ -1844,7 +1815,7 @@ msgstr ""
 msgid "Choose folder…"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "{count, plural, one {with # settings file, written once its mod is installed} other {with # settings files, written once their mods are installed}}"
 msgstr ""
 
@@ -1892,7 +1863,7 @@ msgstr ""
 msgid "Check again"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "different file"
 msgstr ""
 
@@ -1915,6 +1886,10 @@ msgstr ""
 
 #: src/commandPalette/CommandPalette.tsx
 msgid "Accounts"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "Broken: {detail}"
 msgstr ""
 
 #: src/share/ImportFooter.tsx
@@ -1955,6 +1930,10 @@ msgstr ""
 
 #: src/saves/SaveDetails.tsx
 msgid "Saved on version {gameVersion}"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# has a problem} other {# have a problem}}"
 msgstr ""
 
 #: src/develop/GameCodeDialog.tsx
@@ -2027,6 +2006,10 @@ msgstr ""
 
 #: src/share/UploadModpackDialog.tsx
 msgid "Paste the team's service account token."
+msgstr ""
+
+#: src/share/ImportFooter.tsx
+msgid "Into a new profile"
 msgstr ""
 
 #: src/shell/AppMenu.tsx
@@ -2353,7 +2336,7 @@ msgid "Delete template"
 msgstr ""
 
 #: src/game/FarmMenuItem.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/ImportPreview.tsx
 #: src/share/useImportFlow.ts
 msgid "Nothing to download"
 msgstr ""
@@ -2534,8 +2517,8 @@ msgid "{names} cannot be reached; showing what Mortar saved at {time}"
 msgstr ""
 
 #: src/saves/SaveGapLine.tsx
-#: src/share/ImportPreview.tsx
 #: src/share/ListFormat.tsx
+#: src/share/useModNotes.ts
 msgid "Disabled"
 msgstr ""
 
@@ -2567,7 +2550,7 @@ msgstr ""
 msgid "Installing…"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "program files from this code"
 msgstr ""
 
@@ -2721,7 +2704,6 @@ msgstr ""
 
 #: src/browse/CardProgress.tsx
 #: src/develop/ProjectCard.tsx
-#: src/share/ImportPreview.tsx
 msgid "Installed"
 msgstr ""
 
@@ -2744,10 +2726,6 @@ msgstr ""
 #: src/share/SendPages.tsx
 #: src/share/useShareBuild.ts
 msgid "File saved"
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{name} has no file Mortar can use in place of the one shared"
 msgstr ""
 
 #: src/toasts/report.ts
@@ -2993,10 +2971,6 @@ msgstr ""
 
 #: src/launch/UpdateWarnDialog.tsx
 msgid "Broken for this version"
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# dependency} other {# dependencies}}"
 msgstr ""
 
 #: src/develop/GameCodeDialog.tsx
@@ -3332,10 +3306,6 @@ msgstr ""
 msgid "No downloads in history"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
-msgid "Ready to import"
-msgstr ""
-
 #: src/browse/BrowseFilters.tsx
 msgid "This source has no categories to filter by"
 msgstr ""
@@ -3433,6 +3403,10 @@ msgstr ""
 msgid "No notifications yet"
 msgstr ""
 
+#: src/share/ImportFooter.tsx
+msgid "Import into"
+msgstr ""
+
 #: src/games/AddGameDialog.tsx
 msgid "Choose the game's program"
 msgstr ""
@@ -3517,7 +3491,6 @@ msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr ""
 
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
 msgid "Config files"
 msgstr ""
 
@@ -3545,7 +3518,7 @@ msgstr ""
 msgid "Letters, digits and underscores only."
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 msgid "Include {name}"
 msgstr ""
 
@@ -3604,7 +3577,7 @@ msgid "Could not save the open profile"
 msgstr ""
 
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Problem choices"
 msgstr ""
 
@@ -3664,7 +3637,7 @@ msgstr ""
 msgid "Deprecated or obsolete"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "copied from this computer"
 msgstr ""
 
@@ -3672,13 +3645,13 @@ msgstr ""
 #: src/browse/CardAction.tsx
 #: src/develop/ReleaseEverywhere.tsx
 #: src/develop/uploadSites.ts
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 #: src/share/UploadModpackDialog.tsx
 msgid "Open page"
 msgstr ""
 
 #: src/game/FarmMenuItem.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/ImportPreview.tsx
 msgid "{count} to download"
 msgstr ""
 
@@ -4099,7 +4072,7 @@ msgstr ""
 msgid "What is new in Mortar {version}"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportProblems.tsx
 msgid "Unavailable"
 msgstr ""
 
@@ -4208,10 +4181,6 @@ msgstr ""
 msgid "Download them"
 msgstr ""
 
-#: src/share/ImportFooter.tsx
-msgid "New profile from file"
-msgstr ""
-
 #: src/share/MorePage.tsx
 msgid "A file to send, with your config files"
 msgstr ""
@@ -4308,10 +4277,6 @@ msgstr ""
 
 #: src/sync/pins.tsx
 msgid "Only on this computer"
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "Sign in to import"
 msgstr ""
 
 #: src/develop/ownParams.ts
@@ -4436,6 +4401,7 @@ msgid "An empty profile. Add mods from {source} or from archives."
 msgstr ""
 
 #: src/commandPalette/paletteLabels.ts
+#: src/share/ImportFooter.tsx
 msgid "Import"
 msgstr ""
 
@@ -4453,6 +4419,10 @@ msgstr ""
 
 #: src/launch/LaunchScreen.tsx
 msgid "Starting"
+msgstr ""
+
+#: src/share/ImportFooter.tsx
+msgid "Off installs the same versions and mods as shared, which may be outdated or broken."
 msgstr ""
 
 #: src/tools/ToolEditorDialog.tsx
@@ -4532,7 +4502,7 @@ msgstr ""
 msgid "Paused at {percent}%"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a file from its {source} page"
 msgstr ""
 
@@ -4799,6 +4769,10 @@ msgstr ""
 msgid "The rest of Mortar still works. Try again, or copy the details for a bug report."
 msgstr ""
 
+#: src/share/ImportProblems.tsx
+msgid "Removed from {source}"
+msgstr ""
+
 #: src/shell/BugReportDialog.tsx
 msgid "Title"
 msgstr ""
@@ -4945,7 +4919,6 @@ msgstr ""
 
 #: src/browse/CardAction.tsx
 #: src/queue/UnmoderatedDialog.tsx
-#: src/share/ImportPreview.tsx
 msgid "Download"
 msgstr ""
 
@@ -5171,7 +5144,7 @@ msgstr ""
 msgid "The download queue is empty."
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "unverified until downloaded"
 msgstr ""
 
@@ -5229,8 +5202,12 @@ msgstr ""
 msgid "Archive contents"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Includes: {names}"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "Not on {source}"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -5331,10 +5308,6 @@ msgstr ""
 msgid "Upload"
 msgstr ""
 
-#: src/share/ImportFooter.tsx
-msgid "As shared: same versions, no added dependencies (mods may be outdated or broken)"
-msgstr ""
-
 #: src/install/DownloadsDialog.tsx
 msgid "Choose an archive to see what is inside"
 msgstr ""
@@ -5343,7 +5316,7 @@ msgstr ""
 msgid "Could not start {name}"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Check later"
 msgstr ""
 
@@ -5391,10 +5364,6 @@ msgstr ""
 msgid "A zip to publish on {source}"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
-msgid "{count} left out"
-msgstr ""
-
 #: src/develop/DevelopTab.tsx
 msgid "No mods in development"
 msgstr ""
@@ -5434,6 +5403,10 @@ msgstr ""
 
 #: src/install/overlayPlace.ts
 msgid "Could not add the optional file"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "Left out unless you tick them"
 msgstr ""
 
 #: src/saves/lackChipActions.tsx
@@ -5638,6 +5611,10 @@ msgstr ""
 msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
 msgstr ""
 
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
+msgstr ""
+
 #: src/browse/stats.ts
 msgid "{count, plural, one {# positive rating} other {# positive ratings}}"
 msgstr ""
@@ -5792,6 +5769,10 @@ msgstr ""
 msgid "Preview link…"
 msgstr ""
 
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# program file was} other {# program files were}} left out; Mortar copies settings, not programs"
+msgstr ""
+
 #: src/screenshots/ScreenshotsTab.tsx
 msgid "Could not set the cover"
 msgstr ""
@@ -5875,6 +5856,10 @@ msgstr ""
 
 #: src/templates/useTemplates.ts
 msgid "Could not read the templates"
+msgstr ""
+
+#: src/share/ImportDialog.tsx
+msgid "Import {name}"
 msgstr ""
 
 #: src/browse/browseConstants.ts
@@ -6192,7 +6177,7 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs your {source} access token in Settings, Accounts"
 msgstr ""
 
@@ -6332,6 +6317,10 @@ msgstr ""
 
 #: src/toasts/EarlierChanges.tsx
 msgid "Show changes"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "Has no file Mortar can use in place of the one shared"
 msgstr ""
 
 #: src/games/AddGameDialog.tsx
@@ -6495,7 +6484,7 @@ msgstr ""
 msgid "Sent {profile} to {name}; they will copy the files from you"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Dependency"
 msgstr ""
 
@@ -6869,7 +6858,7 @@ msgstr ""
 msgid "Change folder…"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a {source} key, or the file from its page"
 msgstr ""
 
@@ -7078,6 +7067,10 @@ msgstr ""
 msgid "{game} was updated: mods to check"
 msgstr ""
 
+#: src/share/ImportFooter.tsx
+msgid "Add missing dependencies"
+msgstr ""
+
 #: src/browse/BrowseToolbar.tsx
 msgid "Source"
 msgstr ""
@@ -7225,7 +7218,7 @@ msgstr ""
 msgid "Sending to {peer} stopped: {why}"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "about {size} to download"
 msgstr ""
 
@@ -7293,10 +7286,6 @@ msgstr ""
 msgid "Could not download {name}"
 msgstr ""
 
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# program file was} other {# program files were}} left out; Mortar copies settings, not programs:"
-msgstr ""
-
 #: src/toasts/HistoryButton.tsx
 msgid "Clear"
 msgstr ""
@@ -7328,6 +7317,10 @@ msgstr ""
 
 #: src/games/useOpenGame.ts
 msgid "Could not save the last game"
+msgstr ""
+
+#: src/share/ImportProblems.tsx
+msgid "Needs {detail}, which Mortar cannot install"
 msgstr ""
 
 #: src/develop/RepositoryChoice.tsx
@@ -7390,7 +7383,7 @@ msgstr ""
 msgid "Enable Disabled mods to include them"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 msgid "Open post"
 msgstr ""
 
@@ -7412,10 +7405,6 @@ msgstr ""
 
 #: src/saves/SaveBackupsButton.tsx
 msgid "Backups of {name}"
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# settings file was left out (too large):} other {# settings files were left out (too large):}}"
 msgstr ""
 
 #: src/queue/QueueNeedsFomod.tsx
@@ -7621,6 +7610,10 @@ msgstr ""
 msgid "Could not add the shortcut"
 msgstr ""
 
+#: src/share/ImportPreview.tsx
+msgid "{count} already installed"
+msgstr ""
+
 #: src/share/ModpackDialog.tsx
 msgid "The version must look like 1.0.0."
 msgstr ""
@@ -7711,7 +7704,7 @@ msgstr ""
 msgid "incompatible with: {list}"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a file from its {source} post"
 msgstr ""
 
@@ -7729,10 +7722,6 @@ msgstr ""
 
 #: src/develop/ReleaseDialog.tsx
 msgid "Commits the changelog, tags the version and pushes both to {remote}, whose CI publishes it."
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "Leave out"
 msgstr ""
 
 #: src/game/Home.tsx
@@ -7774,10 +7763,6 @@ msgstr ""
 
 #: src/share/NearbyPage.tsx
 msgid "Other Mortar users on your network can find this computer and send you profiles. Turn it off again in Settings › General."
-msgstr ""
-
-#: src/share/ImportProblems.tsx
-msgid "{name} is not on {source}"
 msgstr ""
 
 #: src/develop/DevelopTab.tsx

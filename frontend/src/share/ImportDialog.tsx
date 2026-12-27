@@ -17,15 +17,16 @@ import { CollectionNotes } from './CollectionNotes.tsx'
 import { CompareSummary } from './CompareSummary.tsx'
 import { ImportFooter } from './ImportFooter.tsx'
 import { ImportInput } from './ImportInput.tsx'
-import { Tiles } from './ImportPreview.tsx'
-import { Problems } from './ImportProblems.tsx'
+import { ImportMods } from './ImportPreview.tsx'
+import { CarriedFiles, ImportNotes } from './ImportProblems.tsx'
 import { type ImportSource, ImportSources } from './ImportSources.tsx'
-import { missingModName, summarize } from './logic.ts'
+import { missingModName, type ShownPreview, summarize } from './logic.ts'
 import { useManagerPane } from './ManagerPane.tsx'
 import { SaveImportedTemplateHost } from './SaveImportedTemplate.tsx'
 import { seedPreview } from './seedPreview.ts'
 import { type ImportRequest, useImportDialog } from './store.ts'
 import { type Tab as TabId, useImportFlow } from './useImportFlow.ts'
+import { useImportSubtitle } from './useImportSubtitle.ts'
 
 function MissingMods({
   ids,
@@ -151,6 +152,10 @@ function ImportPane({
   return <ImportInput flow={flow} />
 }
 
+// The preview's mods, without the dependencies it would add when the player asked for the share as it is.
+const chosenMods = (preview: ShownPreview, asIs: boolean) =>
+  asIs ? preview.mods.filter((m) => m.state !== 'dependency') : preview.mods
+
 // The other-managers step keeps its own footer; a preview has the import's; the other steps have none.
 function dialogFooter(
   managers: ReturnType<typeof useManagerPane>,
@@ -169,7 +174,7 @@ function dialogFooter(
     <ImportFooter
       flow={flow}
       preview={preview}
-      summary={summarize(preview.mods, flow.excluded)}
+      summary={summarize(chosenMods(preview, flow.asIs), flow.excluded)}
       targetName={targetName}
       signedIn={signedIn}
     />
@@ -185,6 +190,38 @@ function canGoBack(
     return flow.tab !== 'choose' && !flow.external
   }
   return !(request.tab === 'data' || request.collectionUpdate || request.external)
+}
+
+// Everything between a preview's header and footer; it scrolls as one.
+function PreviewBody({
+  flow,
+  preview,
+  targetName,
+}: {
+  flow: ReturnType<typeof useImportFlow>
+  preview: ShownPreview
+  targetName: string
+}) {
+  const missing = flow.external?.missing ?? []
+  return (
+    <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 3, py: space.pad }}>
+      {missing.length > 0 ? <MissingMods ids={missing} mods={preview.mods} /> : null}
+      {targetName && !flow.external ? (
+        <CompareSummary preview={preview} targetName={targetName} />
+      ) : null}
+      {preview.collection ? <CollectionNotes collection={preview.collection} /> : null}
+      <ImportNotes problems={preview.problems} />
+      <CarriedFiles preview={preview} />
+      <ImportMods
+        preview={preview}
+        mods={chosenMods(preview, flow.asIs)}
+        excluded={flow.excluded}
+        onToggle={flow.toggle}
+        withCode={flow.withCode}
+        onWithCode={flow.setWithCode}
+      />
+    </Box>
+  )
 }
 
 function Body({ request }: { request: ImportRequest }) {
@@ -209,13 +246,16 @@ function Body({ request }: { request: ImportRequest }) {
   const { preview } = flow
   // Closing mid-import would fail the profile in flight, which has no preview left.
   const working = flow.busy || managers.busy
-  const hasMods = preview !== null && preview.mods.length > 0
+  const summary = preview ? summarize(chosenMods(preview, flow.asIs), flow.excluded) : null
+  const subtitle = useImportSubtitle()
+  const named = preview?.name.trim() ?? ''
   const steps: Record<TabId, string> = {
     choose: '',
     link: t`Link or code`,
     file: t`File`,
     manager: t`Another mod manager`,
   }
+  const heading = manager ? t`Import from ${manager}` : t`Import a profile`
   const step = flow.external ? '' : steps[flow.tab]
   const back = () => {
     const previewing = preview !== null
@@ -236,8 +276,12 @@ function Body({ request }: { request: ImportRequest }) {
       open={true}
       onClose={working ? () => undefined : flow.dismiss}
       onBack={canBack && !working ? back : undefined}
-      title={manager ? t`Import from ${manager}` : t`Import a profile`}
-      subtitle={step}
+      title={named ? t`Import ${{ name: named }}` : heading}
+      subtitle={
+        preview && summary
+          ? [named ? manager : '', subtitle(preview, summary)].filter(Boolean).join(' · ')
+          : step
+      }
       // A link or file to choose needs a narrow dialog; the preview's tiles need the room.
       size={preview ? 'xl' : 'lg'}
       flush={true}
@@ -248,34 +292,7 @@ function Body({ request }: { request: ImportRequest }) {
         {flow.busy ? <LinearProgress sx={{ height: 2 }} aria-label={t`Working`} /> : null}
       </Box>
       {preview ? (
-        <Box
-          sx={{
-            flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            p: space.gap,
-            bgcolor: 'var(--mortar-overlay-20)',
-          }}
-        >
-          {flow.external?.missing && flow.external.missing.length > 0 ? (
-            <MissingMods ids={flow.external.missing} mods={preview.mods} />
-          ) : null}
-          {targetName && !flow.external ? (
-            <CompareSummary preview={preview} targetName={targetName} />
-          ) : null}
-          {preview.collection ? <CollectionNotes collection={preview.collection} /> : null}
-          <Problems preview={preview} excluded={flow.excluded} onLeaveOut={flow.toggle} />
-          {hasMods ? (
-            <Tiles
-              mods={preview.mods}
-              excluded={flow.excluded}
-              onToggle={flow.toggle}
-              codeFiles={preview.codeFiles ?? []}
-              withCode={flow.withCode}
-              onWithCode={flow.setWithCode}
-            />
-          ) : null}
-        </Box>
+        <PreviewBody flow={flow} preview={preview} targetName={targetName ?? ''} />
       ) : (
         <ImportPane flow={flow} game={game} close={close} manager={managers.body} />
       )}

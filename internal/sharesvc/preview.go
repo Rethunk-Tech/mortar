@@ -726,7 +726,7 @@ func (r *resolver) dependencies(ctx context.Context, mods []Mod) ([]Mod, []Probl
 		all = append(all, framework.Mod{Key: i.Key, SourceKind: i.Source.Kind, Enabled: i.Enabled, Manifest: i.Manifest})
 	}
 	shared := map[string]Mod{}
-	dependents := map[string]bool{}
+	dependents := map[string]string{}
 	for _, m := range mods {
 		if m.Site != SiteNexus || m.State != StateDownload {
 			continue
@@ -734,7 +734,7 @@ func (r *resolver) dependencies(ctx context.Context, mods []Mod) ([]Mod, []Probl
 		if df := datasetFile(r.infos[m.ModID].page, m.FileID); df != nil {
 			shared[m.Key] = m
 			for _, i := range asInstalled(m, df) {
-				dependents[i.ModID().Fold()] = true
+				dependents[i.ModID().Fold()] = m.Key
 				all = append(all, i)
 			}
 		}
@@ -743,10 +743,11 @@ func (r *resolver) dependencies(ctx context.Context, mods []Mod) ([]Mod, []Probl
 	var deps []Mod
 	var probs []Problem
 	for _, miss := range found.Missing {
-		if miss.External || !dependents[miss.DependentID.Fold()] || r.addDependency(ctx, miss.Where, mods, &deps) {
+		key, ok := dependents[miss.DependentID.Fold()]
+		if miss.External || !ok || r.addDependency(ctx, miss.Where, mods, &deps) {
 			continue
 		}
-		p := Problem{Kind: ProblemMissing, Name: miss.DependentName, Detail: miss.ID.Local()}
+		p := Problem{Kind: ProblemMissing, Key: key, Name: miss.DependentName, Detail: miss.ID.Local()}
 		if miss.Where != nil {
 			p.URL = miss.Where.URL
 		}

@@ -235,10 +235,6 @@ msgstr "正在复制模组文件"
 msgid "Open {game} ({count, plural, one {# more profile} other {# more profiles}})"
 msgstr "打开 {game}（另有 {count, plural, one {# 个配置文件} other {# 个配置文件}}）"
 
-#: src/share/ImportProblems.tsx
-msgid "{name} is broken for {detail}"
-msgstr "{name} 因 {detail} 而损坏"
-
 #: src/saves/SaveBackupsButton.tsx
 msgid "Kept by the game"
 msgstr "由游戏保留"
@@ -250,10 +246,6 @@ msgstr "切换游戏"
 #: src/queue/store.ts
 msgid "{name} needs its main file first"
 msgstr "{name} 需要先有其主文件"
-
-#: src/share/ImportProblems.tsx
-msgid "{name} needs {detail}, which Mortar cannot install"
-msgstr "{name} 需要 {detail}，而 Mortar 无法安装它"
 
 #: src/tidy/report.ts
 msgid "Removed a leftover mod folder"
@@ -378,7 +370,7 @@ msgstr "Mortar 没有此模组的布局，设置会拒绝此类模组。"
 
 #: src/game/HomeNotes.tsx
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Notes"
 msgstr "备注"
 
@@ -435,10 +427,6 @@ msgstr "下载…"
 #: src/launch/PlayControl.tsx
 msgid "Mod loader"
 msgstr "模组加载器"
-
-#: src/share/ImportFooter.tsx
-msgid "Fill in missing dependencies"
-msgstr "补全缺失的依赖项"
 
 #: src/share/importCompletion.ts
 msgid "{skipped} skipped"
@@ -599,6 +587,7 @@ msgid "Zip, RAR, 7z, tar, gzip, xz, lzma, zstd and bzip2. Mortar reads the mods 
 msgstr "Zip、RAR、7z、tar、gzip、xz、lzma、zstd 和 bzip2。Mortar 会读取其中的模组并显示已添加的内容。"
 
 #: src/browse/BrowseShow.tsx
+#: src/share/ImportProblems.tsx
 msgid "Broken"
 msgstr "已损坏"
 
@@ -732,10 +721,6 @@ msgstr "更新现有配置…"
 msgid "Loading saved groups…"
 msgstr "正在加载已保存的分组…"
 
-#: src/share/ImportFooter.tsx
-msgid "How to install"
-msgstr "安装方法"
-
 #: src/develop/NewModDialog.tsx
 #: src/develop/ownParams.ts
 msgid "Content"
@@ -779,7 +764,6 @@ msgstr "所有结果"
 
 #: src/queue/store.ts
 #: src/share/importCompletion.ts
-#: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr "{count, plural, one {已安装 # 个模组} other {已安装 # 个模组}}"
 
@@ -867,6 +851,10 @@ msgstr "{name} 在 {machine} 和此处都已被修改"
 msgid "{name} needs {other}: {choice}."
 msgstr "{name} 需要 {other}：{choice}。"
 
+#: src/share/ImportFooter.tsx
+msgid "{count, plural, one {Import # mod} other {Import # mods}}"
+msgstr ""
+
 #: src/lan/IncomingPrompt.tsx
 msgid "The mod files can be copied directly from this Mortar."
 msgstr "可以直接从这台 Mortar 复制模组文件。"
@@ -874,10 +862,6 @@ msgstr "可以直接从这台 Mortar 复制模组文件。"
 #: src/i18n/reasonText.ts
 msgid "The game crashed inside this mod's code."
 msgstr "游戏在这个模组的代码中崩溃了。"
-
-#: src/share/ImportProblems.tsx
-msgid "{count} unavailable"
-msgstr "{count} 项不可用"
 
 #: src/shell/ViewToggle.tsx
 msgid "Grid view"
@@ -1011,10 +995,6 @@ msgstr "重试"
 #: src/shell/BugReportDialog.tsx
 msgid "Opens a {source} issue with these filled in. You review it before posting."
 msgstr "会打开一个已填好这些内容的 {source} 问题。发布前你可以先审阅。"
-
-#: src/share/ImportProblems.tsx
-msgid "{name} was removed from {source}"
-msgstr "{name} 已从 {source} 中移除"
 
 #: src/browse/ResultCard.tsx
 msgid "Marked broken"
@@ -1377,7 +1357,6 @@ msgstr "搜索 {source}。“添加”会将模组放入此配置。"
 #: src/firstrun/ProfileStep.tsx
 #: src/game/NewProfileDialog.tsx
 #: src/nxm/ArrivalDialog.tsx
-#: src/share/ImportFooter.tsx
 msgid "New profile"
 msgstr "新建配置"
 
@@ -1662,10 +1641,6 @@ msgstr "将 {game} 的 Mods 文件夹中已有的模组复制到新配置。游�
 msgid "Collection draft saved"
 msgstr "合集草稿已保存"
 
-#: src/share/ImportProblems.tsx
-msgid "{count} checked later"
-msgstr "{count} 项稍后检查"
-
 #: src/game/ProfileMenu.tsx
 #: src/game/ProfileMenuItems.tsx
 msgid "Compare…"
@@ -1704,10 +1679,6 @@ msgstr "配对"
 #: src/loader/store.ts
 msgid "Could not install {loader}"
 msgstr "无法安装 {loader}"
-
-#: src/share/ImportFooter.tsx
-msgid "New profile from link"
-msgstr "从链接新建配置"
 
 #: src/develop/LicenseChart.tsx
 msgid "Combine it with closed code"
@@ -1844,7 +1815,7 @@ msgstr "无法打开文件对话框"
 msgid "Choose folder…"
 msgstr "选择文件夹…"
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "{count, plural, one {with # settings file, written once its mod is installed} other {with # settings files, written once their mods are installed}}"
 msgstr "{count, plural, one {包含 # 个设置文件，在安装其模组后写入} other {包含 # 个设置文件，在安装其模组后写入}}"
 
@@ -1892,7 +1863,7 @@ msgstr ""
 msgid "Check again"
 msgstr "再次检查"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "different file"
 msgstr "其他文件"
 
@@ -1916,6 +1887,10 @@ msgstr "添加游戏…"
 #: src/commandPalette/CommandPalette.tsx
 msgid "Accounts"
 msgstr "账户"
+
+#: src/share/ImportProblems.tsx
+msgid "Broken: {detail}"
+msgstr ""
 
 #: src/share/ImportFooter.tsx
 msgid "Replace {name}"
@@ -1956,6 +1931,10 @@ msgstr "将此文件夹添加为项目"
 #: src/saves/SaveDetails.tsx
 msgid "Saved on version {gameVersion}"
 msgstr "保存于版本 {gameVersion}"
+
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# has a problem} other {# have a problem}}"
+msgstr ""
 
 #: src/develop/GameCodeDialog.tsx
 msgid "Install {loader} to read the game's code"
@@ -2028,6 +2007,10 @@ msgstr "请几秒后重试。"
 #: src/share/UploadModpackDialog.tsx
 msgid "Paste the team's service account token."
 msgstr "粘贴团队的服务账户令牌。"
+
+#: src/share/ImportFooter.tsx
+msgid "Into a new profile"
+msgstr ""
 
 #: src/shell/AppMenu.tsx
 msgid "Help"
@@ -2353,7 +2336,7 @@ msgid "Delete template"
 msgstr "删除模板"
 
 #: src/game/FarmMenuItem.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/ImportPreview.tsx
 #: src/share/useImportFlow.ts
 msgid "Nothing to download"
 msgstr "没有可下载的内容"
@@ -2534,8 +2517,8 @@ msgid "{names} cannot be reached; showing what Mortar saved at {time}"
 msgstr "无法访问 {names}；正在显示 Mortar 在 {time} 保存的内容"
 
 #: src/saves/SaveGapLine.tsx
-#: src/share/ImportPreview.tsx
 #: src/share/ListFormat.tsx
+#: src/share/useModNotes.ts
 msgid "Disabled"
 msgstr "已禁用"
 
@@ -2567,7 +2550,7 @@ msgstr "包含已禁用的模组"
 msgid "Installing…"
 msgstr "正在安装…"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "program files from this code"
 msgstr "从此代码生成程序文件"
 
@@ -2721,7 +2704,6 @@ msgstr "工作目录"
 
 #: src/browse/CardProgress.tsx
 #: src/develop/ProjectCard.tsx
-#: src/share/ImportPreview.tsx
 msgid "Installed"
 msgstr "已安装"
 
@@ -2745,10 +2727,6 @@ msgstr "浏览模组"
 #: src/share/useShareBuild.ts
 msgid "File saved"
 msgstr "文件已保存"
-
-#: src/share/ImportProblems.tsx
-msgid "{name} has no file Mortar can use in place of the one shared"
-msgstr "{name} 没有可替代所分享文件供 Mortar 使用的文件"
 
 #: src/toasts/report.ts
 msgid "That is for another game. Open that game and import it there."
@@ -2994,10 +2972,6 @@ msgstr "删除 {name}？"
 #: src/launch/UpdateWarnDialog.tsx
 msgid "Broken for this version"
 msgstr "不适用于此版本"
-
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# dependency} other {# dependencies}}"
-msgstr "{count, plural, one {# 个依赖项} other {# 个依赖项}}"
 
 #: src/develop/GameCodeDialog.tsx
 msgid "Pick a method"
@@ -3332,10 +3306,6 @@ msgstr ""
 msgid "No downloads in history"
 msgstr "历史记录中没有下载"
 
-#: src/share/ImportProblems.tsx
-msgid "Ready to import"
-msgstr "可以导入"
-
 #: src/browse/BrowseFilters.tsx
 msgid "This source has no categories to filter by"
 msgstr "此来源没有可筛选的分类"
@@ -3433,6 +3403,10 @@ msgstr "{mod} 是 {name} 的可选依赖项"
 msgid "No notifications yet"
 msgstr "暂无通知"
 
+#: src/share/ImportFooter.tsx
+msgid "Import into"
+msgstr ""
+
 #: src/games/AddGameDialog.tsx
 msgid "Choose the game's program"
 msgstr "选择游戏程序"
@@ -3517,7 +3491,6 @@ msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr "保存自早先的访问。请登录以刷新。"
 
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
 msgid "Config files"
 msgstr "配置文件"
 
@@ -3545,7 +3518,7 @@ msgstr "配置已备份"
 msgid "Letters, digits and underscores only."
 msgstr "仅允许字母、数字和下划线。"
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 msgid "Include {name}"
 msgstr "包含 {name}"
 
@@ -3604,7 +3577,7 @@ msgid "Could not save the open profile"
 msgstr "无法保存当前打开的配置"
 
 #: src/share/ChoosePages.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Problem choices"
 msgstr "问题选项"
 
@@ -3664,7 +3637,7 @@ msgstr "加载顺序"
 msgid "Deprecated or obsolete"
 msgstr "已弃用或过时"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "copied from this computer"
 msgstr "从此电脑复制"
 
@@ -3672,13 +3645,13 @@ msgstr "从此电脑复制"
 #: src/browse/CardAction.tsx
 #: src/develop/ReleaseEverywhere.tsx
 #: src/develop/uploadSites.ts
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 #: src/share/UploadModpackDialog.tsx
 msgid "Open page"
 msgstr "打开页面"
 
 #: src/game/FarmMenuItem.tsx
-#: src/share/ImportProblems.tsx
+#: src/share/ImportPreview.tsx
 msgid "{count} to download"
 msgstr "{count} 个待下载"
 
@@ -4099,7 +4072,7 @@ msgstr "Mortar 无法读取此内容。请检查链接、代码或文件是否�
 msgid "What is new in Mortar {version}"
 msgstr "Mortar {version} 的新内容"
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportProblems.tsx
 msgid "Unavailable"
 msgstr "不可用"
 
@@ -4208,10 +4181,6 @@ msgstr "项目文件夹"
 msgid "Download them"
 msgstr "下载它们"
 
-#: src/share/ImportFooter.tsx
-msgid "New profile from file"
-msgstr "从文件新建配置"
-
 #: src/share/MorePage.tsx
 msgid "A file to send, with your config files"
 msgstr "一个包含配置文件的发送文件"
@@ -4309,10 +4278,6 @@ msgstr "更新已就绪：关闭 Mortar 后应用。"
 #: src/sync/pins.tsx
 msgid "Only on this computer"
 msgstr "仅在此电脑上"
-
-#: src/share/ImportProblems.tsx
-msgid "Sign in to import"
-msgstr "登录以导入"
 
 #: src/develop/ownParams.ts
 #: src/share/UploadModpackDialog.tsx
@@ -4436,6 +4401,7 @@ msgid "An empty profile. Add mods from {source} or from archives."
 msgstr "一个空配置。请从 {source} 或压缩包添加模组。"
 
 #: src/commandPalette/paletteLabels.ts
+#: src/share/ImportFooter.tsx
 msgid "Import"
 msgstr "导入"
 
@@ -4454,6 +4420,10 @@ msgstr "已完成的下载会显示在这里。"
 #: src/launch/LaunchScreen.tsx
 msgid "Starting"
 msgstr "正在启动"
+
+#: src/share/ImportFooter.tsx
+msgid "Off installs the same versions and mods as shared, which may be outdated or broken."
+msgstr ""
 
 #: src/tools/ToolEditorDialog.tsx
 msgid "Edit tool"
@@ -4532,7 +4502,7 @@ msgstr "分享…"
 msgid "Paused at {percent}%"
 msgstr "已暂停，进度 {percent}%"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a file from its {source} page"
 msgstr "需要从其 {source} 页面获取文件"
 
@@ -4799,6 +4769,10 @@ msgstr "包"
 msgid "The rest of Mortar still works. Try again, or copy the details for a bug report."
 msgstr "Mortar 的其他部分仍可正常使用。请重试，或复制详细信息以提交错误报告。"
 
+#: src/share/ImportProblems.tsx
+msgid "Removed from {source}"
+msgstr ""
+
 #: src/shell/BugReportDialog.tsx
 msgid "Title"
 msgstr "标题"
@@ -4945,7 +4919,6 @@ msgstr "不再询问此游戏"
 
 #: src/browse/CardAction.tsx
 #: src/queue/UnmoderatedDialog.tsx
-#: src/share/ImportPreview.tsx
 msgid "Download"
 msgstr "下载"
 
@@ -5171,7 +5144,7 @@ msgstr "{name} {version} 在配置中，而不在项目中"
 msgid "The download queue is empty."
 msgstr "下载队列为空。"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "unverified until downloaded"
 msgstr "下载前未验证"
 
@@ -5229,9 +5202,13 @@ msgstr "消息已复制"
 msgid "Archive contents"
 msgstr "压缩包内容"
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "Includes: {names}"
 msgstr "包含：{names}"
+
+#: src/share/ImportProblems.tsx
+msgid "Not on {source}"
+msgstr ""
 
 #: src/games/AddGameDialog.tsx
 msgid "{app} games with {path} beside the game"
@@ -5331,10 +5308,6 @@ msgstr "附近未找到 Mortar 电脑。"
 msgid "Upload"
 msgstr "上传"
 
-#: src/share/ImportFooter.tsx
-msgid "As shared: same versions, no added dependencies (mods may be outdated or broken)"
-msgstr "按分享原样：相同版本，不添加依赖项（模组可能已过时或损坏）"
-
 #: src/install/DownloadsDialog.tsx
 msgid "Choose an archive to see what is inside"
 msgstr "选择压缩包以查看内容"
@@ -5343,7 +5316,7 @@ msgstr "选择压缩包以查看内容"
 msgid "Could not start {name}"
 msgstr "无法启动 {name}"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Check later"
 msgstr "稍后检查"
 
@@ -5391,10 +5364,6 @@ msgstr "{count, plural, one {# 个关注者} other {# 个关注者}}"
 msgid "A zip to publish on {source}"
 msgstr "用于在 {source} 上发布的 zip"
 
-#: src/share/ImportProblems.tsx
-msgid "{count} left out"
-msgstr "已排除 {count} 个"
-
 #: src/develop/DevelopTab.tsx
 msgid "No mods in development"
 msgstr "没有开发中的模组"
@@ -5435,6 +5404,10 @@ msgstr "代码已发布"
 #: src/install/overlayPlace.ts
 msgid "Could not add the optional file"
 msgstr "无法添加可选文件"
+
+#: src/share/ImportProblems.tsx
+msgid "Left out unless you tick them"
+msgstr ""
 
 #: src/saves/lackChipActions.tsx
 msgid "Open the page of {name}"
@@ -5638,6 +5611,10 @@ msgstr ""
 msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
 msgstr "任何人都可以在 {sites} 上发布文件，且无人审核或扫描恶意软件。请只下载你信任的作者的文件。Mortar 会针对每个站点询问一次。"
 
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
+msgstr ""
+
 #: src/browse/stats.ts
 msgid "{count, plural, one {# positive rating} other {# positive ratings}}"
 msgstr "{count, plural, one {# 个好评} other {# 个好评}}"
@@ -5792,6 +5769,10 @@ msgstr "取消隐藏"
 msgid "Preview link…"
 msgstr "预览链接…"
 
+#: src/share/ImportProblems.tsx
+msgid "{count, plural, one {# program file was} other {# program files were}} left out; Mortar copies settings, not programs"
+msgstr ""
+
 #: src/screenshots/ScreenshotsTab.tsx
 msgid "Could not set the cover"
 msgstr "无法设置封面"
@@ -5876,6 +5857,10 @@ msgstr "显示模组"
 #: src/templates/useTemplates.ts
 msgid "Could not read the templates"
 msgstr "无法读取模板"
+
+#: src/share/ImportDialog.tsx
+msgid "Import {name}"
+msgstr ""
 
 #: src/browse/browseConstants.ts
 msgid "Search {source}. Download installs the mod into this profile."
@@ -6192,7 +6177,7 @@ msgstr "创造建筑"
 msgid "Quit"
 msgstr "退出"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs your {source} access token in Settings, Accounts"
 msgstr "需要在“设置 › 账户”中填写你的 {source} 访问令牌"
 
@@ -6333,6 +6318,10 @@ msgstr "打开 {name}"
 #: src/toasts/EarlierChanges.tsx
 msgid "Show changes"
 msgstr "显示更改"
+
+#: src/share/ImportProblems.tsx
+msgid "Has no file Mortar can use in place of the one shared"
+msgstr ""
 
 #: src/games/AddGameDialog.tsx
 #: src/tools/ToolsManageDialog.tsx
@@ -6495,7 +6484,7 @@ msgstr "展开侧边栏"
 msgid "Sent {profile} to {name}; they will copy the files from you"
 msgstr "已将 {profile} 发送给 {name}；对方将从你这里复制文件"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Dependency"
 msgstr "依赖项"
 
@@ -6869,7 +6858,7 @@ msgstr "配置"
 msgid "Change folder…"
 msgstr "更改文件夹…"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a {source} key, or the file from its page"
 msgstr "需要 {source} 密钥，或从其页面获取文件"
 
@@ -7078,6 +7067,10 @@ msgstr "游戏在启动前退出了。控制台中有其输出。"
 msgid "{game} was updated: mods to check"
 msgstr "{game} 已更新：有模组需要检查"
 
+#: src/share/ImportFooter.tsx
+msgid "Add missing dependencies"
+msgstr ""
+
 #: src/browse/BrowseToolbar.tsx
 msgid "Source"
 msgstr "来源"
@@ -7225,7 +7218,7 @@ msgstr "请以 owner/name 或其 github.com 地址命名仓库。"
 msgid "Sending to {peer} stopped: {why}"
 msgstr "向 {peer} 发送已停止：{why}"
 
-#: src/share/ImportProblems.tsx
+#: src/share/useImportSubtitle.ts
 msgid "about {size} to download"
 msgstr "约 {size} 待下载"
 
@@ -7293,10 +7286,6 @@ msgstr "已游玩 {hours} 小时"
 msgid "Could not download {name}"
 msgstr "无法下载 {name}"
 
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# program file was} other {# program files were}} left out; Mortar copies settings, not programs:"
-msgstr "{count, plural, one {# 个程序文件被} other {# 个程序文件被}}排除；Mortar 复制的是设置，而非程序："
-
 #: src/toasts/HistoryButton.tsx
 msgid "Clear"
 msgstr "清除"
@@ -7329,6 +7318,10 @@ msgstr "依赖项"
 #: src/games/useOpenGame.ts
 msgid "Could not save the last game"
 msgstr "无法保存上次游戏"
+
+#: src/share/ImportProblems.tsx
+msgid "Needs {detail}, which Mortar cannot install"
+msgstr ""
 
 #: src/develop/RepositoryChoice.tsx
 msgid "Keep it on this computer"
@@ -7390,7 +7383,7 @@ msgstr "请尝试更少的字词，或模组的准确名称。"
 msgid "Enable Disabled mods to include them"
 msgstr ""
 
-#: src/share/ImportPreview.tsx
+#: src/share/ImportTile.tsx
 msgid "Open post"
 msgstr "打开帖子"
 
@@ -7413,10 +7406,6 @@ msgstr "任何人都可输入的代码；会上传该配置"
 #: src/saves/SaveBackupsButton.tsx
 msgid "Backups of {name}"
 msgstr "{name} 的备份"
-
-#: src/share/ImportProblems.tsx
-msgid "{count, plural, one {# settings file was left out (too large):} other {# settings files were left out (too large):}}"
-msgstr "{count, plural, one {# 个设置文件被排除（过大）：} other {# 个设置文件被排除（过大）：}}"
 
 #: src/queue/QueueNeedsFomod.tsx
 msgid "This mod's installer has options to pick before it installs."
@@ -7621,6 +7610,10 @@ msgstr "无法连接 {source}"
 msgid "Could not add the shortcut"
 msgstr "无法添加快捷方式"
 
+#: src/share/ImportPreview.tsx
+msgid "{count} already installed"
+msgstr ""
+
 #: src/share/ModpackDialog.tsx
 msgid "The version must look like 1.0.0."
 msgstr "版本格式必须类似 1.0.0。"
@@ -7711,7 +7704,7 @@ msgstr "仅存在于该文件夹中的工作也会随之移动：{summary}。"
 msgid "incompatible with: {list}"
 msgstr "不兼容：{list}"
 
-#: src/share/ImportPreview.tsx
+#: src/share/useModNotes.ts
 msgid "Needs a file from its {source} post"
 msgstr "需要从其 {source} 帖子获取文件"
 
@@ -7730,10 +7723,6 @@ msgstr "分享"
 #: src/develop/ReleaseDialog.tsx
 msgid "Commits the changelog, tags the version and pushes both to {remote}, whose CI publishes it."
 msgstr "提交更新日志、为版本打标签并将两者推送到 {remote}，由其 CI 发布。"
-
-#: src/share/ImportProblems.tsx
-msgid "Leave out"
-msgstr "排除"
 
 #: src/game/Home.tsx
 #: src/saves/SavesTab.tsx
@@ -7775,10 +7764,6 @@ msgstr "由 {name} 导致"
 #: src/share/NearbyPage.tsx
 msgid "Other Mortar users on your network can find this computer and send you profiles. Turn it off again in Settings › General."
 msgstr "你网络中的其他 Mortar 用户可以找到此电脑并向你发送配置。可在“设置 › 常规”中再次关闭。"
-
-#: src/share/ImportProblems.tsx
-msgid "{name} is not on {source}"
-msgstr "{name} 不在 {source} 上"
 
 #: src/develop/DevelopTab.tsx
 msgid "Show all projects"

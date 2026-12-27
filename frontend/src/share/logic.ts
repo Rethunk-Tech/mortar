@@ -67,7 +67,8 @@ export const isModState = (s: string): s is ModState => MOD_STATES.some((x) => x
 
 export type Summary = {
   counts: Record<ModState, number>
-  leftOut: number
+  // Mods the profile ends up with, installed or queued.
+  total: number
   // Mods the import would queue.
   toImport: number
   // Of those, the ones that come from Nexus, which need a signed-in account.
@@ -79,27 +80,72 @@ export type Summary = {
 export function summarize(mods: readonly Mod[], excluded: ReadonlySet<string>): Summary {
   const s: Summary = {
     counts: { installed: 0, download: 0, dependency: 0, later: 0, unavailable: 0 },
-    leftOut: 0,
+    total: 0,
     toImport: 0,
     fromNexus: 0,
     sizeKb: 0,
   }
   for (const m of mods) {
-    if (isModState(m.state)) {
-      if (excluded.has(m.key) && m.state !== 'unavailable') {
-        s.leftOut += 1
-      } else {
-        s.counts[m.state] += 1
-        if (downloads(m.state)) {
-          s.toImport += 1
-          s.sizeKb += m.sizeKb
-          s.fromNexus += m.site === SOURCE_SITE_NEXUS ? 1 : 0
-        }
+    if (isModState(m.state) && (m.state === 'unavailable' || !excluded.has(m.key))) {
+      s.counts[m.state] += 1
+      s.total += m.state === 'unavailable' ? 0 : 1
+      if (downloads(m.state)) {
+        s.toImport += 1
+        s.sizeKb += m.sizeKb
+        s.fromNexus += m.site === SOURCE_SITE_NEXUS ? 1 : 0
       }
     }
   }
   return s
 }
+
+/** A mod with something wrong, once, however many problems name it. */
+export type ProblemMod = {
+  key: string
+  name: string
+  mod?: Mod | undefined
+  problems: Problem[]
+  // False when there is nothing to import, so there is no choice to offer.
+  importable: boolean
+}
+
+// Notes about the whole import rather than about one mod.
+export const isNote = (p: Problem) => p.kind === 'free' || p.kind === 'unconfirmed'
+
+export function problemMods({
+  mods,
+  problems,
+}: Pick<ShownPreview, 'mods' | 'problems'>): ProblemMod[] {
+  const byKey = new Map(mods.map((m) => [m.key, m]))
+  const out = new Map<string, ProblemMod>()
+  const add = (key: string, name: string) => {
+    const mod = byKey.get(key)
+    const row = out.get(key) ?? {
+      key,
+      name: mod?.name ?? name,
+      mod,
+      problems: [],
+      importable: mod !== undefined && mod.state !== 'unavailable' && mod.filesFrom !== 'code',
+    }
+    out.set(key, row)
+    return row
+  }
+  for (const p of problems.filter((x) => !isNote(x))) {
+    add(p.key || p.name, p.name).problems.push(p)
+  }
+  for (const m of mods.filter((x) => x.state === 'unavailable')) {
+    add(m.key, m.name)
+  }
+  return [...out.values()]
+}
+
+/** The mods left out until the player ticks them: importable, but with a problem. */
+export const leftOutAtFirst = (preview: ShownPreview): Set<string> =>
+  new Set(
+    problemMods(preview)
+      .filter((row) => row.importable)
+      .map((row) => row.key),
+  )
 
 export type Carried = 'notes' | 'configFiles' | 'problemChoices'
 

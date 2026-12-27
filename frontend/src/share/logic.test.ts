@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test'
 import type { Mod } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/models.ts'
 import {
   carriedBy,
+  leftOutAtFirst,
   meter,
   missingModName,
+  problemMods,
   SUGGEST_FILE_AT,
   shownInfo,
   shownPreview,
@@ -60,12 +62,38 @@ test('summary counts each state, sums only what downloads and skips unticked mod
   ]
   const s = summarize(mods, new Set(['g']))
   expect(s.counts).toEqual({ installed: 1, download: 2, dependency: 1, later: 1, unavailable: 1 })
-  expect(s.leftOut).toBe(1)
+  expect(s.total).toBe(5)
   expect(s.toImport).toBe(4)
   expect(s.fromNexus).toBe(3)
   expect(s.sizeKb).toBe(2048 + 1024 + 512)
   // An unavailable mod is never importable, so unticking it changes nothing.
   expect(summarize(mods, new Set(['f'])).counts.unavailable).toBe(1)
+})
+
+test('a mod with problems is listed once and left out only when it could be imported', () => {
+  const problem = (kind: string, key: string) => ({
+    kind,
+    key,
+    name: key,
+    detail: '',
+    url: '',
+    site: '',
+  })
+  const preview = shownPreview({
+    ...JSON.parse('{"name":"x"}'),
+    mods: [mod('a', 'installed', 0), mod('b', 'download', 1), mod('c', 'unavailable', 0)],
+    problems: [
+      problem('broken', 'b'),
+      problem('missing', 'b'),
+      problem('removed', 'c'),
+      problem('free', ''),
+    ],
+  })
+  expect(problemMods(preview).map((r) => [r.key, r.problems.length, r.importable])).toEqual([
+    ['b', 2, true],
+    ['c', 1, false],
+  ])
+  expect(leftOutAtFirst(preview)).toEqual(new Set(['b']))
 })
 
 // Go writes a nil slice as null, whatever the generated types say.

@@ -32,7 +32,7 @@ import { useToasts } from '../toasts/store.ts'
 import { beginWork } from '../toasts/usePending.ts'
 import { trackImport } from './importCompletion.ts'
 import { importErrorMessage } from './importError.ts'
-import { type ShownPreview, shownPreview } from './logic.ts'
+import { leftOutAtFirst, type ShownPreview, shownPreview } from './logic.ts'
 import { promptSaveImported } from './savePrompt.ts'
 import {
   type ImportOptions,
@@ -98,7 +98,7 @@ async function showPreview(pending: Promise<Preview>, state: PreviewState) {
     const shown = shownPreview(await pending)
     if (n === latest.current) {
       setPreview(shown)
-      setExcluded(new Set())
+      setExcluded(leftOutAtFirst(shown))
     }
   } catch (e) {
     if (n === latest.current) {

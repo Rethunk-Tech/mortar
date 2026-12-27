@@ -1,6 +1,14 @@
+import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Box, Button, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material'
-import { ChevronRight } from 'lucide-react'
+import {
+  Box,
+  Button,
+  FormControlLabel,
+  MenuItem,
+  Switch,
+  TextField,
+  Typography,
+} from '@mui/material'
 import { useState } from 'react'
 import { sourceLabel } from '../brand/sources/sourceLabel.ts'
 import { listNames } from '../i18n/list.ts'
@@ -9,15 +17,15 @@ import { useProfileLocked } from '../mods/useLocked.ts'
 import { DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { ConfirmationDialog } from '../shell/dialog/ConfirmationDialog.tsx'
 import { Fold } from '../shell/Fold.tsx'
+import { Tooltip } from '../shell/Tooltip.tsx'
 import { calloutFill, calloutLine } from '../theme/callout.ts'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
-import { StatusBar } from './ImportProblems.tsx'
 import type { ShownPreview, Summary } from './logic.ts'
 import { useImportDialog } from './store.ts'
 import type { ImportFlow } from './useImportFlow.ts'
 
-// The preview's status bar and actions. Nothing downloads until one of the two import buttons is pressed.
+// Where the import goes and the button that starts it. Nothing downloads until that button is pressed.
 export function ImportFooter({
   flow,
   preview,
@@ -34,15 +42,18 @@ export function ImportFooter({
   const { t } = useLingui()
   const needsSignIn = summary.fromNexus > 0 && !signedIn
   const canRun = !(flow.busy || needsSignIn)
-  // A share sent from a nearby Mortar shows under the file tab, but nobody picked a file.
-  const fromNearby = useImportDialog((s) => s.request?.tab === 'data')
-  let runLabel = flow.tab === 'file' ? t`New profile from file` : t`New profile from link`
-  if (flow.external || fromNearby) {
-    runLabel = t`New profile`
-  }
+  const [into, setInto] = useState<'new' | 'add' | 'replace'>('new')
   const [askReplace, setAskReplace] = useState(false)
   const targetId = useImportDialog((s) => s.request?.profileId ?? '')
   const targetLocked = useProfileLocked(targetId)
+  const blocked = targetLocked && into !== 'new'
+  const start = () => {
+    if (into === 'replace') {
+      setAskReplace(true)
+    } else {
+      flow.run(into === 'add').catch(reportUnexpected)
+    }
+  }
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {needsSignIn ? (
@@ -68,7 +79,6 @@ export function ImportFooter({
           </Button>
         </Box>
       ) : null}
-      <StatusBar preview={preview} summary={summary} needsSignIn={needsSignIn} />
       {flow.error ? (
         <Typography
           role="alert"
@@ -77,42 +87,31 @@ export function ImportFooter({
           {flow.error}
         </Typography>
       ) : null}
-      <DialogFooter aside={<InstallMode flow={flow} preview={preview} />}>
+      <DialogFooter aside={<AddDependencies flow={flow} preview={preview} />}>
         {targetName ? (
-          <LockedReason locked={targetLocked}>
-            <Button
-              variant="text"
-              disabled={!canRun || targetLocked}
-              onClick={() => {
-                flow.run(true).catch(reportUnexpected)
-              }}
-            >
-              {t`Add to ${{ name: targetName }}`}
-            </Button>
-          </LockedReason>
-        ) : null}
-        {targetName ? (
-          <LockedReason locked={targetLocked}>
-            <Button
-              variant="text"
-              color="error"
-              disabled={!canRun || targetLocked}
-              onClick={() => setAskReplace(true)}
-            >
-              {t`Replace ${{ name: targetName }}`}
-            </Button>
-          </LockedReason>
-        ) : null}
-        <Button
-          variant="contained"
-          endIcon={<ChevronRight size={14} />}
-          disabled={!canRun}
-          onClick={() => {
-            flow.run(false).catch(reportUnexpected)
-          }}
-        >
-          {runLabel}
-        </Button>
+          <TextField
+            select={true}
+            size="small"
+            value={into}
+            onChange={(e) => setInto(e.target.value as typeof into)}
+            slotProps={{ htmlInput: { 'aria-label': t`Import into` } }}
+          >
+            <MenuItem value="new">{t`Into a new profile`}</MenuItem>
+            <MenuItem value="add">{t`Add to ${{ name: targetName }}`}</MenuItem>
+            <MenuItem value="replace">{t`Replace ${{ name: targetName }}`}</MenuItem>
+          </TextField>
+        ) : (
+          <Typography sx={{ fontSize: 'medium.fontSize', color: 'text.secondary' }}>
+            {t`Into a new profile`}
+          </Typography>
+        )}
+        <LockedReason locked={blocked}>
+          <Button variant="contained" disabled={!canRun || blocked} onClick={start}>
+            {summary.total > 0
+              ? plural({ count: summary.total }, { one: 'Import # mod', other: 'Import # mods' })
+              : t`Import`}
+          </Button>
+        </LockedReason>
       </DialogFooter>
       <ConfirmationDialog
         open={askReplace}
@@ -158,29 +157,21 @@ export function ImportFooter({
 
 // Whether a share's missing dependencies are filled in or it installs exactly as shared: a modpack missing a mod on
 // purpose (a lobby whose host left one out) must not gain it. Shown only when the share could bring dependencies.
-function InstallMode({ flow, preview }: { flow: ImportFlow; preview: ShownPreview }) {
+function AddDependencies({ flow, preview }: { flow: ImportFlow; preview: ShownPreview }) {
   const { t } = useLingui()
   if (!preview.mods.some((m) => m.site === 'thunderstore' || m.state === 'dependency')) {
     return null
   }
   return (
-    <RadioGroup
-      row={true}
-      aria-label={t`How to install`}
-      value={flow.asIs ? 'as-is' : 'fill'}
-      onChange={(e) => flow.setAsIs(e.target.value === 'as-is')}
-      sx={{ color: 'text.primary' }}
+    <Tooltip
+      describeChild={true}
+      title={t`Off installs the same versions and mods as shared, which may be outdated or broken.`}
     >
       <FormControlLabel
-        value="fill"
-        control={<Radio size="small" />}
-        label={t`Fill in missing dependencies`}
+        sx={{ color: 'text.primary' }}
+        control={<Switch checked={!flow.asIs} onChange={(e) => flow.setAsIs(!e.target.checked)} />}
+        label={t`Add missing dependencies`}
       />
-      <FormControlLabel
-        value="as-is"
-        control={<Radio size="small" />}
-        label={t`As shared: same versions, no added dependencies (mods may be outdated or broken)`}
-      />
-    </RadioGroup>
+    </Tooltip>
   )
 }

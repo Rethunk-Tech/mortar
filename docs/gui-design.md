@@ -92,6 +92,7 @@ Every profile as a sortable row with colour and icon mark, summary, **Share** an
 
 A wide "Import profile from…" dialog over the dimmed game screen. Code: `frontend/src/share/ImportDialog.tsx`.
 
+- The preview lists every mod under what happens to it: problems first, then downloads, then installed ones. A mod with a problem starts unticked.
 - **Replace <profile>** asks first, lists the entries it removes, keeps local-only mods and writes a history event.
 
 ## Download queue

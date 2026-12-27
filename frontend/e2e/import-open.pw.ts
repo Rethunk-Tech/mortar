@@ -13,7 +13,7 @@ const cli = sandboxCli(
   () => env,
 )
 
-const dialog = (page: Page) => page.getByRole('dialog', { name: 'Import a profile' })
+const dialog = (page: Page) => page.getByRole('dialog', { name: /^Import / })
 
 test.beforeAll(() => {
   env = serverEnv(dir)

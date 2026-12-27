@@ -303,8 +303,7 @@ function importPreviewChangedFilesCase({ dialog, importStep }: ReturnType<typeof
   }
 }
 
-/** A large Thunderstore share's preview: long names on one line, the broken mods scrolling with the tiles, and the
- * install choice in the footer beside the import button. */
+/** A large Thunderstore share's preview: broken mods listed first and unticked, then downloads, then installed ones. */
 function importPreviewBrokenCase({ dialog, importStep }: ReturnType<typeof dialogKit>): Case {
   const names = [
     'HookGenPatcher',
@@ -336,10 +335,10 @@ function importPreviewBrokenCase({ dialog, importStep }: ReturnType<typeof dialo
     unverified: false,
     ids: [],
   }))
-  const problems = Array.from({ length: 7 }, (_, i) => ({
+  const problems = Array.from({ length: 4 }, (_, i) => ({
     kind: 'broken',
     key: mods[i * 3].key,
-    name: `BrokenModWithALongName${i}`,
+    name: mods[i * 3].name,
     detail: 'Does not work with the current version of the game',
     url: '',
   }))
@@ -364,7 +363,7 @@ function importPreviewBrokenCase({ dialog, importStep }: ReturnType<typeof dialo
         const link = p.getByRole('textbox', { name: 'Link or code' })
         await link.fill('mortar://render-check')
         await link.press('Enter')
-        await p.getByText('BrokenModWithALongName0', { exact: false }).first().waitFor()
+        await p.getByRole('heading', { name: '4 have a problem' }).waitFor()
       },
       undefined,
       async (p) => {
