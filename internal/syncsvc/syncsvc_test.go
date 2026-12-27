@@ -368,3 +368,22 @@ func TestRunLogsAFailedScan(t *testing.T) {
 		t.Fatalf("log %q", log.String())
 	}
 }
+
+func TestAnUnreadableVersionFileIsNotOverwritten(t *testing.T) {
+	folder, a, ma, b, mb := twoMachines(t)
+	ma.set("main", "v1")
+	scan(t, a)
+	offers := scan(t, b)
+	if err := b.Resolve(t.Context(), "stardew", "main", offers[0].Revision, Theirs); err != nil {
+		t.Fatal(err)
+	}
+	ma.set("main", "v2")
+	scan(t, a)
+	if err := os.Truncate(filepath.Join(folder, "stardew", "main.sync.json"), 20); err != nil {
+		t.Fatal(err)
+	}
+	mb.set("local-Main", "laptop-change")
+	if _, err := b.Scan(t.Context()); err == nil || shared1(t, folder) != "v2" {
+		t.Fatalf("err %v, payload %q", err, shared1(t, folder))
+	}
+}

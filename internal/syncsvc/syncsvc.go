@@ -343,6 +343,12 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 // scanOne writes ref out when it changed here and nothing newer is waiting, or returns the offer for what is.
 func (s *Service) scanOne(folder string, ref Ref, t tracked, lagSeen map[string]bool) (Offer, bool, error) {
 	remote, found := s.readShared(folder, ref.Game, t.Remote)
+	if !found {
+		// A version file that is there but cannot be read (half copied, denied) may name a revision not seen here.
+		if _, err := os.Lstat(s.sharedPath(folder, ref.Game, t.Remote)); !errors.Is(err, os.ErrNotExist) {
+			return Offer{}, false, fmt.Errorf("%s: the version file in the sync folder cannot be read", ref.Name)
+		}
+	}
 	dirty := t.Seen.IsZero() || !ref.Updated.Equal(t.Seen)
 	if found && remote.Vector.newer(t.Synced) {
 		if _, ok := s.payload(folder, ref.Game, t.Remote, remote); !ok {
