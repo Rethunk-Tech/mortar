@@ -851,7 +851,8 @@ func (s *Service) finish(id string, err error, unverified bool, change string) e
 		cur.State, cur.Progress, cur.key, cur.staged, cur.Unverified, cur.Change = StateDone, 100, "", "", unverified, change
 	}
 	s.mu.Unlock()
-	s.publish(true)
+	// An install reported done is saved as done.
+	s.publishState(true, true)
 	notifyDesktopDownload(rec.Name, rec.Game, rec.Profile, true)
 	if rec.Everywhere != "" && s.d.Everywhere != nil {
 		if failed := s.d.Everywhere(rec.Game, rec.Everywhere); len(failed) > 0 {
