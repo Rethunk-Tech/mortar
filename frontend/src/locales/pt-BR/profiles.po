@@ -1798,6 +1798,7 @@ msgstr ""
 
 #: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyLabel.ts
+#: src/profiles/HistoryToolbar.tsx
 msgid "Known good"
 msgstr ""
 
@@ -1826,6 +1827,7 @@ msgstr ""
 msgid "Trust the new key"
 msgstr ""
 
+#: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyTimeline.ts
 msgid "{count, plural, one {Removed # mod} other {Removed # mods}}"
 msgstr ""

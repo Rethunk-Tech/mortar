@@ -1,7 +1,10 @@
+import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Box, Button, Checkbox, Chip, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Checkbox, Chip, Typography } from '@mui/material'
 import {
   ArrowUpCircle,
+  ChevronDown,
+  ChevronRight,
   CircleDot,
   MinusCircle,
   PlusCircle,
@@ -20,7 +23,6 @@ import { Tooltip } from '../shell/Tooltip.tsx'
 import { space } from '../theme/density.ts'
 import { itemLabel, itemModKey } from './historyDiff.ts'
 import { type HistoryKind, historyKind, historySummary } from './historyTimeline.ts'
-import { ShowModsToggle } from './ShowModsToggle.tsx'
 
 const ICON_SIZE = 18
 const REVEAL = '&:hover, &:focus-within'
@@ -34,6 +36,107 @@ const ICONS: Record<HistoryKind, ReactNode> = {
   settings: <Settings2 size={ICON_SIZE} />,
   knownGood: <ShieldCheck size={ICON_SIZE} />,
   other: <CircleDot size={ICON_SIZE} />,
+}
+
+const headSx = {
+  flex: 1,
+  minWidth: 0,
+  minHeight: 32,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  gap: space.gap,
+  textAlign: 'left',
+} as const
+
+/** A row's icon, sentence and time. With onToggle it is one button that opens the row, chevron first. */
+function RowHead({
+  icon,
+  title,
+  at,
+  good = false,
+  open,
+  onToggle,
+}: {
+  icon: ReactNode
+  title: string
+  at: HistoryEvent['at']
+  good?: boolean
+  open: boolean
+  onToggle?: (() => void) | undefined
+}) {
+  const { t } = useLingui()
+  const Chevron = open ? ChevronDown : ChevronRight
+  const content = (
+    <>
+      <Box sx={{ display: 'flex', width: 14, flexShrink: 0, color: 'text.secondary' }}>
+        {onToggle ? <Chevron size={14} /> : null}
+      </Box>
+      <Box sx={{ display: 'flex', color: 'text.secondary' }}>{icon}</Box>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap, flexWrap: 'wrap' }}>
+          <Typography sx={{ fontSize: 'medium.fontSize', fontWeight: 600 }}>{title}</Typography>
+          {good ? (
+            <Chip size="small" color="success" variant="outlined" label={t`Known good`} />
+          ) : null}
+        </Box>
+        <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
+          <When value={at} withTime={true} />
+        </Typography>
+      </Box>
+    </>
+  )
+  return onToggle ? (
+    <ButtonBase aria-expanded={open} onClick={onToggle} sx={headSx}>
+      {content}
+    </ButtonBase>
+  ) : (
+    <Box sx={headSx}>{content}</Box>
+  )
+}
+
+/** Mods removed one by one, as one row that opens to each removal's own row. */
+export function HistoryRemovals({
+  events,
+  children,
+}: {
+  events: HistoryEvent[]
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const newest = events[0]
+  if (!newest) {
+    return null
+  }
+  return (
+    <Box component="li" sx={{ listStyle: 'none' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          borderRadius: '8px',
+          px: space.gap,
+          py: 0.75,
+          [REVEAL]: { bgcolor: 'var(--mortar-card-hover)' },
+        }}
+      >
+        <RowHead
+          icon={ICONS.removed}
+          title={plural(
+            { count: events.length },
+            { one: 'Removed # mod', other: 'Removed # mods' },
+          )}
+          at={newest.at}
+          open={open}
+          onToggle={() => setOpen(!open)}
+        />
+      </Box>
+      {open ? (
+        <Box component="ul" sx={{ m: 0, p: 0, pl: 3 }}>
+          {children}
+        </Box>
+      ) : null}
+    </Box>
+  )
 }
 
 // Everything in a row but its compare checkbox, memoised so entering compare mode leaves it alone.
@@ -57,34 +160,18 @@ const RowMain = memo(function RowMainView({
   const [open, setOpen] = useState(false)
   const summary = historySummary(ev)
   const trimmed = ev.kind === 'trimmed'
-  const detailed = items.length > 0
   return (
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap, minHeight: 32 }}>
-        <Box sx={{ display: 'flex', color: 'text.secondary' }}>{ICONS[historyKind(ev)]}</Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap, flexWrap: 'wrap' }}>
-            <Typography sx={{ fontSize: 'medium.fontSize', fontWeight: 600 }}>{summary}</Typography>
-            {ev.kind === 'good' ? (
-              <Chip size="small" color="success" variant="outlined" label={t`Known good`} />
-            ) : null}
-          </Box>
-          <Typography sx={{ fontSize: 'small.fontSize', color: 'text.secondary' }}>
-            <When value={ev.at} withTime={true} />
-          </Typography>
-        </Box>
-        {trimmed || !undoable ? (
-          // The same button, hidden, so every row's columns line up whether or not it can be undone.
-          <Button
-            size="small"
-            disabled={true}
-            aria-hidden={true}
-            tabIndex={-1}
-            sx={{ visibility: 'hidden' }}
-          >
-            {t`Undo these changes`}
-          </Button>
-        ) : (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap }}>
+        <RowHead
+          icon={ICONS[historyKind(ev)]}
+          title={summary}
+          at={ev.at}
+          good={ev.kind === 'good'}
+          open={open}
+          onToggle={items.length > 0 ? () => setOpen(!open) : undefined}
+        />
+        {trimmed || !undoable ? null : (
           <Tooltip
             describeChild={true}
             title={t`Put the profile back as it was before this entry. Newer entries are undone too.`}
@@ -103,10 +190,9 @@ const RowMain = memo(function RowMainView({
             </span>
           </Tooltip>
         )}
-        {detailed ? <ShowModsToggle open={open} onToggle={() => setOpen(!open)} /> : null}
       </Box>
       {open ? (
-        <Box component="ul" sx={{ m: 0, mt: 0.5, p: 0, pl: 5.5 }}>
+        <Box component="ul" sx={{ m: 0, mt: 0.5, p: 0, pl: 7.5 }}>
           {items.map((item) => (
             <Box
               component="li"

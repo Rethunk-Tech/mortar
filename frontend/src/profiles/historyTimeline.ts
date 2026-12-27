@@ -60,6 +60,26 @@ export function historySummary(
   return parts.join(' · ')
 }
 
+// Fewer single removals than this in a row stay as their own rows.
+const MIN_RUN = 3
+
+// Splits events into rows: a run of mods removed one by one is one row, every other event its own.
+export function historyRuns<T extends Pick<HistoryEvent, 'change'>>(events: readonly T[]): T[][] {
+  const runs: T[][] = []
+  for (const ev of events) {
+    const last = runs.at(-1)
+    if (
+      ev.change === HistoryChange.ChangeRemoved &&
+      last?.[0]?.change === HistoryChange.ChangeRemoved
+    ) {
+      last.push(ev)
+    } else {
+      runs.push([ev])
+    }
+  }
+  return runs.flatMap((run) => (run.length < MIN_RUN ? run.map((ev) => [ev]) : [run]))
+}
+
 export type HistoryDay<T> = {
   // The local calendar day, as YYYY-MM-DD.
   day: string

@@ -1798,6 +1798,7 @@ msgstr "已部署 {deployed}"
 
 #: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyLabel.ts
+#: src/profiles/HistoryToolbar.tsx
 msgid "Known good"
 msgstr "已知良好"
 
@@ -1826,6 +1827,7 @@ msgstr "手动安装：{names}"
 msgid "Trust the new key"
 msgstr "信任新密钥"
 
+#: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyTimeline.ts
 msgid "{count, plural, one {Removed # mod} other {Removed # mods}}"
 msgstr "{count, plural, one {已移除 # 个模组} other {已移除 # 个模组}}"

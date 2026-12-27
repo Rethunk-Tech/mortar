@@ -1804,6 +1804,7 @@ msgstr "{deployed} deployed"
 
 #: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyLabel.ts
+#: src/profiles/HistoryToolbar.tsx
 msgid "Known good"
 msgstr "Known good"
 
@@ -1832,6 +1833,7 @@ msgstr "Install by hand: {names}"
 msgid "Trust the new key"
 msgstr "Trust the new key"
 
+#: src/profiles/HistoryEventRow.tsx
 #: src/profiles/historyTimeline.ts
 msgid "{count, plural, one {Removed # mod} other {Removed # mods}}"
 msgstr "{count, plural, one {Removed # mod} other {Removed # mods}}"

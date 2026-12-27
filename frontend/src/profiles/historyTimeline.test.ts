@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test'
 import { HistoryChange } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 
-const { historyDays, historyKind, historySummary } = await import('./historyTimeline.ts')
+const { historyDays, historyKind, historyRuns, historySummary } = await import(
+  './historyTimeline.ts'
+)
 const { sentence } = await import('../i18n/sentence.ts')
 
 const NOW = new Date(2026, 9, 7, 15, 0)
@@ -28,6 +30,14 @@ test('historySummary counts a multi-mod change by kind and words the rest as the
   expect(historySummary({ change: HistoryChange.ChangeAdded, name: 'Seed Alpha' })).toBe(
     'Added Seed Alpha',
   )
+})
+
+test('historyRuns folds three or more single removals in a row and leaves the rest alone', () => {
+  const { ChangeAdded: add, ChangeRemoved: gone } = HistoryChange
+  const lengths = (changes: HistoryChange[]) =>
+    historyRuns(changes.map((change) => ({ change }))).map((run) => run.length)
+  expect(lengths([gone, gone, gone, add, gone, gone])).toEqual([3, 1, 1, 1])
+  expect(lengths([add, add, add])).toEqual([1, 1, 1])
 })
 
 test('historyKind picks an icon class and falls back to other', () => {

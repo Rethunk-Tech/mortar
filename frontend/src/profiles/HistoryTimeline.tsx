@@ -9,8 +9,8 @@ import type {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { space } from '../theme/density.ts'
 import { undoTarget } from '../toasts/history.ts'
-import { HistoryEventRow } from './HistoryEventRow.tsx'
-import { type HistoryDay, historyDays } from './historyTimeline.ts'
+import { HistoryEventRow, HistoryRemovals } from './HistoryEventRow.tsx'
+import { type HistoryDay, historyDays, historyRuns } from './historyTimeline.ts'
 
 const NO_ITEMS: HistoryItem[] = []
 // A long history draws the newest entries and adds older ones a page at a time.
@@ -59,6 +59,20 @@ export function HistoryTimeline({
       day: 'numeric',
     }).format(new Date(day.at))
   }
+  const row = (ev: HistoryEvent) => (
+    <HistoryEventRow
+      key={ev.id}
+      ev={ev}
+      items={items[ev.id] ?? NO_ITEMS}
+      comparing={comparing}
+      selected={picked.includes(ev.id)}
+      busy={busy}
+      undoable={undoTarget(events, ev.id) !== ''}
+      onToggle={toggle}
+      onUndo={undo}
+      onRevertItem={revertItem}
+    />
+  )
   return (
     <Box>
       {historyDays(events.slice(0, shown)).map((day) => (
@@ -76,20 +90,16 @@ export function HistoryTimeline({
             {dayLabel(day)}
           </Typography>
           <Box component="ul" sx={{ m: 0, p: 0 }}>
-            {day.events.map((ev) => (
-              <HistoryEventRow
-                key={ev.id}
-                ev={ev}
-                items={items[ev.id] ?? NO_ITEMS}
-                comparing={comparing}
-                selected={picked.includes(ev.id)}
-                busy={busy}
-                undoable={undoTarget(events, ev.id) !== ''}
-                onToggle={toggle}
-                onUndo={undo}
-                onRevertItem={revertItem}
-              />
-            ))}
+            {/* Comparing picks single entries, so nothing is folded then. */}
+            {(comparing ? day.events.map((ev) => [ev]) : historyRuns(day.events)).map((run) =>
+              run.length > 1 ? (
+                <HistoryRemovals key={run.at(-1)?.id} events={run}>
+                  {run.map(row)}
+                </HistoryRemovals>
+              ) : (
+                run.map(row)
+              ),
+            )}
           </Box>
         </Box>
       ))}

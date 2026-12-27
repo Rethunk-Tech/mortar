@@ -1,8 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from '@mui/material'
+import { usePopoverAnchor } from '@rethunk/react-load-hooks'
 import { GitCompare, RotateCcw, ShieldCheck } from 'lucide-react'
-import { DisabledReason } from '../shell/DisabledReason.tsx'
 import { DialogFooter } from '../shell/dialog/AppDialog.tsx'
+import { MenuAction } from '../shell/MenuAction.tsx'
+import { MenuButton } from '../shell/MenuButton.tsx'
 
 /** History's footer: what the reader can do with the timeline, and Close. */
 export function HistoryToolbar({
@@ -28,10 +30,32 @@ export function HistoryToolbar({
   onClose: () => void
 }) {
   const { t } = useLingui()
+  const menu = usePopoverAnchor()
+  const pick = (run: () => void) => () => {
+    menu.hide()
+    run()
+  }
+  const knownGood = (
+    <MenuButton menu={menu} label={t`Known good`} disabled={busy}>
+      <MenuAction
+        icon={<ShieldCheck />}
+        label={t`Mark current as known good`}
+        onClick={pick(onMark)}
+      />
+      <MenuAction
+        icon={<RotateCcw />}
+        label={t`Restore known good`}
+        disabled={!canRestore}
+        reason={t`Mark a known good point first.`}
+        onClick={pick(onRestore)}
+      />
+    </MenuButton>
+  )
   return (
-    <DialogFooter aside={comparing ? t`Pick two entries (${picked} of 2)` : ''}>
+    <DialogFooter aside={comparing ? t`Pick two entries (${picked} of 2)` : knownGood}>
       <Button onClick={onClose}>{t`Close`}</Button>
       <Button
+        variant="outlined"
         startIcon={<GitCompare size={16} />}
         aria-pressed={comparing}
         disabled={busy}
@@ -43,22 +67,7 @@ export function HistoryToolbar({
         <Button variant="contained" disabled={picked !== 2} onClick={onCompare}>
           {t`Compare`}
         </Button>
-      ) : (
-        <>
-          <DisabledReason title={t`Mark a known good point first.`} disabled={!canRestore}>
-            <Button
-              startIcon={<RotateCcw size={16} />}
-              disabled={busy || !canRestore}
-              onClick={onRestore}
-            >
-              {t`Restore known good`}
-            </Button>
-          </DisabledReason>
-          <Button startIcon={<ShieldCheck size={16} />} disabled={busy} onClick={onMark}>
-            {t`Mark current as known good`}
-          </Button>
-        </>
-      )}
+      ) : null}
     </DialogFooter>
   )
 }
