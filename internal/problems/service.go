@@ -267,16 +267,16 @@ func fingerprint(env Environment, mods []framework.Mod, runID string) string {
 }
 
 func (s *Service) installed(gameID, id string) ([]framework.Mod, error) {
-	mods, _, err := s.installedWithUnreadable(gameID, id)
+	mods, _, _, err := s.installedWithUnreadable(gameID, id)
 	return mods, err
 }
 
 // installedWithUnreadable is installed plus a Damaged row for each mod whose manifest is gone or no longer parses,
-// both from one read of the manifests.
-func (s *Service) installedWithUnreadable(gameID, id string) ([]framework.Mod, []Damaged, error) {
+// both from one read of the manifests, and the profile's packages, so a check reads them once.
+func (s *Service) installedWithUnreadable(gameID, id string) ([]framework.Mod, []Damaged, []profile.PackageRef, error) {
 	installed, bad, err := s.profiles.InstalledWithUnreadable(gameID, id)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	mods := make([]framework.Mod, len(installed))
 	for i, m := range installed {
@@ -287,10 +287,11 @@ func (s *Service) installedWithUnreadable(gameID, id string) ([]framework.Mod, [
 			LoadAfter:     m.LoadAfter, Manifest: m.Manifest,
 		}
 	}
-	if pkgs, err := s.profiles.Packages(gameID, id); err == nil {
-		withPluginDependencies(mods, pkgs)
+	all, err := s.profiles.Packages(gameID, id)
+	if err == nil {
+		withPluginDependencies(mods, all)
 	}
-	return mods, unreadableRows(bad), nil
+	return mods, unreadableRows(bad), all, nil
 }
 
 // Problems checks the profile's mods and leaves out each conflict's evidence, which is most of the result and
@@ -368,7 +369,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 			slog.Warn("problems: repair folder entries", "game", gameID, "profile", id, "err", err)
 		}
 	}
-	mods, unreadable, err := s.installedWithUnreadable(gameID, id)
+	mods, unreadable, all, err := s.installedWithUnreadable(gameID, id)
 	if err != nil {
 		return Result{}, err
 	}
@@ -395,7 +396,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 	for _, f := range settingRows {
 		fp = strings.Join([]string{fp, "setting", f.Plugin}, "|")
 	}
-	pkgs, _ := s.profiles.EnabledPackages(gameID, id)
+	pkgs := slices.DeleteFunc(slices.Clone(all), func(p profile.PackageRef) bool { return !p.Enabled })
 	pkgKeys := make([]string, len(pkgs))
 	for i, p := range pkgs {
 		pkgKeys[i] = p.Key
@@ -422,7 +423,7 @@ func (s *Service) problems(ctx context.Context, gameID, id string, wait bool) (R
 
 	r, err := s.shareCheck(ctx, checkKey, func() Result {
 		return s.runCheck(ctx, checkJob{
-			gameID: gameID, id: id, key: key, runID: runID, mods: mods, env: env, depth: depth, pkgs: pkgs,
+			gameID: gameID, id: id, key: key, runID: runID, mods: mods, env: env, depth: depth, pkgs: pkgs, allPkgs: all,
 			settingRows: settingRows, installing: installing, walk: walk,
 		})
 	})
@@ -446,9 +447,11 @@ type checkJob struct {
 	env                    Environment
 	depth                  string
 	pkgs                   []profile.PackageRef
-	settingRows            []LoadFailure
-	installing             bool
-	walk                   func() *longPathWalk
+	// allPkgs is pkgs with the switched-off ones too.
+	allPkgs     []profile.PackageRef
+	settingRows []LoadFailure
+	installing  bool
+	walk        func() *longPathWalk
 }
 
 func (s *Service) runCheck(ctx context.Context, j checkJob) Result {
@@ -466,9 +469,7 @@ func (s *Service) runCheck(ctx context.Context, j checkJob) Result {
 	s.addLoaderFailures(&r, j, owners)
 	r.LoadFailures = append(r.LoadFailures, j.settingRows...)
 	s.addPackageChecks(ctx, &r, j, enabledMods)
-	if all, err := s.profiles.Packages(gameID, id); err == nil {
-		addPluginDeps(&r, all, mods)
-	}
+	addPluginDeps(&r, j.allPkgs, mods)
 	s.addRunErrors(&r, j, owners)
 	if s.meta != nil {
 		s.addUpdateTiming(ctx, &r, j)

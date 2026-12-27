@@ -344,6 +344,8 @@ type Store struct {
 	// scans are the plugin scans of store items, which never change under their keys.
 	scans scanCache
 	// seeded is each profile's seedSignature as of its last config seed.
+	// needs caches packageNeeds by store folder.
+	needs    sync.Map
 	seededMu sync.Mutex
 	seeded   map[string]string
 	// readableSnapshots are the history snapshot files a health check already decoded; a snapshot never changes
