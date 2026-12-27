@@ -363,7 +363,6 @@ export function IncomingPrompt() {
     removeById(incoming.id)
   }
   const choice = choose(mapped)
-  const { sender } = incoming
   return (
     <>
       <AppDialog
@@ -380,7 +379,7 @@ export function IncomingPrompt() {
           <DialogFooter>
             <OfferButtons
               incomingGame={incomingGame}
-              sender={sender}
+              sender={incoming.sender}
               hasProfiles={loadedGame !== incomingGame || profiles.length > 0}
               busy={answering}
               choice={choice}
