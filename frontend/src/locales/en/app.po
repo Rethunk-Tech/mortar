@@ -775,6 +775,10 @@ msgstr "All outcomes"
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr "{count, plural, one {# mod installed} other {# mods installed}}"
 
+#: src/lan/PairedComputers.tsx
+msgid "Host:port (optional)"
+msgstr "Host:port (optional)"
+
 #: src/develop/SiteIds.tsx
 msgid "Shown under Advanced on the mod's Files tab."
 msgstr "Shown under Advanced on the mod's Files tab."
@@ -1217,7 +1221,6 @@ msgstr "{name}: at most {max} characters."
 msgid "Curator's instructions"
 msgstr "Curator's instructions"
 
-#: src/lan/PairedComputers.tsx
 #: src/lan/SendPanel.tsx
 msgid "Host:port"
 msgstr "Host:port"
@@ -2668,6 +2671,10 @@ msgstr "Back up to a file…"
 #: src/develop/DependenciesStep.tsx
 msgid "Add another mod"
 msgstr "Add another mod"
+
+#: src/lan/PairedComputers.tsx
+msgid "Type the code the other computer shows. Mortar looks for that computer on your network."
+msgstr "Type the code the other computer shows. Mortar looks for that computer on your network."
 
 #: src/develop/EditProjectDialog.tsx
 msgid "Team on {source}"
@@ -5499,10 +5506,6 @@ msgstr "A saved group keeps at least one mod; delete the saved group instead"
 msgid "The link has expired. Click Mod Manager Download on {source} again."
 msgstr "The link has expired. Click Mod Manager Download on {source} again."
 
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code."
-msgstr "Pick the computer showing the code."
-
 #: src/firstrun/FirstRun.tsx
 msgid "Want help, news or a say in what comes next? Mortar has a {app} server."
 msgstr "Want help, news or a say in what comes next? Mortar has a {app} server."
@@ -6701,10 +6704,6 @@ msgstr "needs install choices"
 #: src/game/ProfileMenuItems.tsx
 msgid "Added to {launcher}"
 msgstr "Added to {launcher}"
-
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code, then type it."
-msgstr "Pick the computer showing the code, then type it."
 
 #: src/develop/GameCodeDialog.tsx
 msgid "Side by side"

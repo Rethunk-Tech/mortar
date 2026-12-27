@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"path/filepath"
 	"slices"
@@ -31,7 +32,7 @@ import (
 // guess per run in either direction and no offline test. Posing as the joiner, its guesses are charged before the host
 // answers, which locks a computer after maxFailures and closes the code after burnFailures, so with an 8-character
 // code from a 31-letter alphabet (about 2^39.6) the chance is at most burnFailures/2^39.6. Posing as the host, it gets
-// one guess per run the user starts by typing the code, which lives five minutes.
+// one guess per address it is found at for each time the user types the code, which lives five minutes.
 const (
 	codeLength   = 8
 	codeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -432,43 +433,94 @@ func (s *Service) pairRefundLocked(remote string) {
 	s.pairing.limiter.Refund(remote, time.Now())
 }
 
-// Pair enters the code shown by the computer at peerID (host:port) and stores the key both sides derive. The joiner
-// stores it only after the host accepted its confirmation, so a refused run leaves neither side paired.
+// Pair enters the code shown by the computer at peerID (host:port), or by whichever nearby computer shows it when
+// peerID is empty.
 func (s *Service) Pair(ctx context.Context, peerID, code string) error {
 	if err := s.ensureStarted(ctx); err != nil {
 		return err
 	}
+	if strings.TrimSpace(peerID) != "" {
+		_, err := s.pairWith(ctx, peerID, code)
+		return err
+	}
+	// The other computer may have started listening only when it showed the code, so an earlier scan can miss it.
+	s.query(ctx)
+	s.mu.RLock()
+	nearby := slices.Collect(maps.Keys(s.peers))
+	s.mu.RUnlock()
+	return s.pairAny(ctx, nearby, code)
+}
+
+// pairAny tries code on every address at once and stops at the first that pairs.
+func (s *Service) pairAny(ctx context.Context, addresses []string, code string) error {
+	if len(addresses) == 0 {
+		return usererr.New(usererr.NotFound, "no Mortar computers found nearby; enter the other computer's address too")
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	type result struct {
+		proved bool
+		err    error
+	}
+	results := make(chan result, len(addresses))
+	for _, address := range addresses {
+		go func() {
+			proved, err := s.pairWith(ctx, address, code)
+			results <- result{proved, err}
+		}()
+	}
+	var failure error
+	for range addresses {
+		r := <-results
+		if r.err == nil {
+			return nil
+		}
+		// Only the computer showing the code has a reason worth telling; the others just are not pairing.
+		if r.proved || len(addresses) == 1 {
+			failure = r.err
+		}
+	}
+	if failure == nil {
+		failure = usererr.New(usererr.NotFound, "no nearby computer accepted that code; check it, or enter the other computer's address too")
+	}
+	return failure
+}
+
+// pairWith runs one pairing and stores the key both sides derive; proved reports that the other computer knew the
+// code. The joiner stores the key only after the host accepted its confirmation, so a refused run leaves neither side
+// paired.
+func (s *Service) pairWith(ctx context.Context, peerID, code string) (proved bool, err error) {
 	selfID, err := s.book.self()
 	if err != nil {
-		return err
+		return false, err
 	}
 	joiner, msg, err := pairConfig().NewJoiner(code, selfID, cleanName(s.deviceName()))
 	if err != nil {
-		return pairLibErr(err)
+		return false, pairLibErr(err)
 	}
 	var begin pairBeginResponse
 	if err := s.postJSON(ctx, peerID, pairBeginPath, pairBeginRequest{Msg: base64.RawStdEncoding.EncodeToString(msg)}, &begin); err != nil {
-		return err
+		return false, err
 	}
 	reply, err := base64.RawStdEncoding.DecodeString(begin.Reply)
 	if err != nil {
-		return errors.New("the other computer sent an invalid pairing reply")
+		return false, errors.New("the other computer sent an invalid pairing reply")
 	}
 	confirm, p, err := joiner.Finish(reply)
 	if errors.Is(err, codepair.ErrConfirmation) {
-		return errors.New("the other computer did not prove it knew the code")
+		return false, errors.New("the other computer did not prove it knew the code")
 	}
 	if err != nil || !validPeer(p) {
-		return errors.New("the other computer sent an invalid pairing reply")
+		return false, errors.New("the other computer sent an invalid pairing reply")
 	}
 	// Refused before the confirmation goes out, so the host never completes a pairing this side will not store.
 	if err := s.book.checkNew(p.PeerID); err != nil {
-		return err
+		return true, err
 	}
 	if err := s.postJSON(ctx, peerID, pairFinishPath, pairFinishRequest{Session: begin.Session, Confirm: base64.RawStdEncoding.EncodeToString(confirm)}, nil); err != nil {
-		return err
+		return true, err
 	}
-	return s.book.add(PairedPeer{ID: p.PeerID, Name: cleanName(p.PeerName)}, p.PeerKey)
+	return true, s.book.add(PairedPeer{ID: p.PeerID, Name: cleanName(p.PeerName)}, p.PeerKey)
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request, into any) bool {

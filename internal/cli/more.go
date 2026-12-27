@@ -270,18 +270,7 @@ const pairWait = 5 * time.Minute
 // lanPair enters another computer's code (--code), or shows a code here and waits until a computer pairs with it.
 func (c *cmd) lanPair() error {
 	if c.codeFlag != "" {
-		peer := c.peerFlag
-		if peer == "" {
-			var nearby []struct{ ID string }
-			if err := c.call("lan.peers", control.Params{}, &nearby, readTimeout); err != nil {
-				return err
-			}
-			if len(nearby) != 1 {
-				return usageError{fmt.Sprintf("lan pair --code needs --peer host:port (%d computers found nearby)", len(nearby))}
-			}
-			peer = nearby[0].ID
-		}
-		if err := c.call("lan.pair", control.Params{Name: peer, Value: c.codeFlag}, nil, installTimeout); err != nil {
+		if err := c.call("lan.pair", control.Params{Name: c.peerFlag, Value: c.codeFlag}, nil, installTimeout); err != nil {
 			return err
 		}
 		return c.emit(map[string]bool{"ok": true}, func() { fmt.Fprintln(c.out, "Paired.") })

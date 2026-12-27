@@ -53,12 +53,7 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
     }
   }, [open])
   const address = manual.trim() === '' ? target : manual.trim()
-  let issue = ''
-  if (address === '') {
-    issue = t`Pick the computer showing the code.`
-  } else if (code.trim() === '') {
-    issue = t`Type the code.`
-  }
+  const issue = code.trim() === '' ? t`Type the code.` : ''
   const submit = () => {
     setPairing(true)
     Pair(address, code)
@@ -82,8 +77,9 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
       onSubmit={submit}
     >
       <Typography color="text.secondary">
-        {t`Pick the computer showing the code, then type it.`}
+        {t`Type the code the other computer shows. Mortar looks for that computer on your network.`}
       </Typography>
+      <TextInput label={t`Code`} value={code} onChange={setCode} />
       <List disablePadding={true}>
         {peers?.length === 0 ? (
           <ListItem>
@@ -92,16 +88,16 @@ function EnterCodeDialog({ open, onClose }: { open: boolean; onClose: () => void
         ) : null}
         {peers?.map((peer) => (
           <ListItem key={peer.id} disablePadding={true}>
-            <ListItemButton selected={target === peer.id} onClick={() => setTarget(peer.id)}>
+            <ListItemButton
+              selected={target === peer.id}
+              onClick={() => setTarget(target === peer.id ? '' : peer.id)}
+            >
               <ListItemText primary={peer.name} />
             </ListItemButton>
           </ListItem>
         ))}
       </List>
-      {peers?.length === 0 ? (
-        <TextInput label={t`Host:port`} value={manual} onChange={setManual} />
-      ) : null}
-      <TextInput label={t`Code`} value={code} onChange={setCode} />
+      <TextInput label={t`Host:port (optional)`} value={manual} onChange={setManual} />
     </FormDialog>
   )
 }

@@ -3,6 +3,7 @@ package lan
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -166,5 +167,35 @@ func TestHelloProofIsNotAnEntryMAC(t *testing.T) {
 	key := bytes.Repeat([]byte{7}, 32)
 	if helloProof(key, "store|stardew|k", "a", "b", "h") == entryMAC(key, "stardew", "k", "hello|a|b|h") {
 		t.Fatal("a hello answer doubles as an entry MAC")
+	}
+}
+
+// A code alone finds the computer showing it among the nearby ones.
+func TestACodeAlonePairsWithTheComputerShowingIt(t *testing.T) {
+	t.Parallel()
+	host, hostAddr := pairedService(t, nil, nil)
+	_, idleAddr := pairedService(t, nil, nil)
+	other, otherAddr := pairedService(t, nil, nil)
+	joiner, _ := pairedService(t, nil, nil)
+	if _, err := other.PairCode(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	code, err := host.PairCode(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	nearby := []string{idleAddr, otherAddr, hostAddr}
+	if err := joiner.pairAny(t.Context(), nearby, code); err != nil {
+		t.Fatal(err)
+	}
+	hostID, _ := host.book.self()
+	if got := pairedIDs(t, joiner); len(got) != 1 || got[0] != hostID {
+		t.Fatalf("paired with %v, want only %s", got, hostID)
+	}
+	if code, err = host.PairCode(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := joiner.pairAny(t.Context(), nearby, code); !errors.Is(err, errAlreadyPaired) {
+		t.Fatalf("pairing again = %v, want the reason from the computer showing the code", err)
 	}
 }

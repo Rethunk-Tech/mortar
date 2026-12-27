@@ -769,6 +769,10 @@ msgstr "所有结果"
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr "{count, plural, one {已安装 # 个模组} other {已安装 # 个模组}}"
 
+#: src/lan/PairedComputers.tsx
+msgid "Host:port (optional)"
+msgstr ""
+
 #: src/develop/SiteIds.tsx
 msgid "Shown under Advanced on the mod's Files tab."
 msgstr "显示在该模组“文件”选项卡的“高级”下方。"
@@ -1211,7 +1215,6 @@ msgstr "{name}：最多 {max} 个字符。"
 msgid "Curator's instructions"
 msgstr "管理员的说明"
 
-#: src/lan/PairedComputers.tsx
 #: src/lan/SendPanel.tsx
 msgid "Host:port"
 msgstr "主机:端口"
@@ -2662,6 +2665,10 @@ msgstr "备份到文件…"
 #: src/develop/DependenciesStep.tsx
 msgid "Add another mod"
 msgstr "添加另一个模组"
+
+#: src/lan/PairedComputers.tsx
+msgid "Type the code the other computer shows. Mortar looks for that computer on your network."
+msgstr ""
 
 #: src/develop/EditProjectDialog.tsx
 msgid "Team on {source}"
@@ -5493,10 +5500,6 @@ msgstr "已保存的分组至少保留一个模组；请改为删除该已保存
 msgid "The link has expired. Click Mod Manager Download on {source} again."
 msgstr "链接已过期。请再次点击 {source} 上的“模组管理器下载”。"
 
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code."
-msgstr "选择显示代码的电脑。"
-
 #: src/firstrun/FirstRun.tsx
 msgid "Want help, news or a say in what comes next? Mortar has a {app} server."
 msgstr "想要帮助、新闻或对接下来的发展发表意见？Mortar 有一个 {app} 服务器。"
@@ -6695,10 +6698,6 @@ msgstr "需要安装选项"
 #: src/game/ProfileMenuItems.tsx
 msgid "Added to {launcher}"
 msgstr "已添加到 {launcher}"
-
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code, then type it."
-msgstr "选择显示代码的电脑，然后输入代码。"
 
 #: src/develop/GameCodeDialog.tsx
 msgid "Side by side"

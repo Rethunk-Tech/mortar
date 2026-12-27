@@ -775,6 +775,10 @@ msgstr ""
 msgid "{count, plural, one {# mod installed} other {# mods installed}}"
 msgstr ""
 
+#: src/lan/PairedComputers.tsx
+msgid "Host:port (optional)"
+msgstr ""
+
 #: src/develop/SiteIds.tsx
 msgid "Shown under Advanced on the mod's Files tab."
 msgstr ""
@@ -1217,7 +1221,6 @@ msgstr ""
 msgid "Curator's instructions"
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
 #: src/lan/SendPanel.tsx
 msgid "Host:port"
 msgstr ""
@@ -2667,6 +2670,10 @@ msgstr ""
 
 #: src/develop/DependenciesStep.tsx
 msgid "Add another mod"
+msgstr ""
+
+#: src/lan/PairedComputers.tsx
+msgid "Type the code the other computer shows. Mortar looks for that computer on your network."
 msgstr ""
 
 #: src/develop/EditProjectDialog.tsx
@@ -5499,10 +5506,6 @@ msgstr ""
 msgid "The link has expired. Click Mod Manager Download on {source} again."
 msgstr ""
 
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code."
-msgstr ""
-
 #: src/firstrun/FirstRun.tsx
 msgid "Want help, news or a say in what comes next? Mortar has a {app} server."
 msgstr ""
@@ -6700,10 +6703,6 @@ msgstr ""
 
 #: src/game/ProfileMenuItems.tsx
 msgid "Added to {launcher}"
-msgstr ""
-
-#: src/lan/PairedComputers.tsx
-msgid "Pick the computer showing the code, then type it."
 msgstr ""
 
 #: src/develop/GameCodeDialog.tsx
