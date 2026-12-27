@@ -14,14 +14,15 @@ import { useNav } from '../nav/store.ts'
 import { GO } from '../shell/destination.ts'
 import { LoadErrorRow, LoadingRow } from '../shell/LoadingRow.tsx'
 import { space } from '../theme/density.ts'
-import { type InlineError, inlineError, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError } from '../toasts/report.ts'
+import { usePending } from '../toasts/usePending.ts'
 
 // First run: the launchers that tell Mortar which games are installed. Each game is set up when first opened.
 export function FirstRun() {
   const { t } = useLingui()
   const [launchers, setLaunchers] = useState<StoreApp[] | null>(null)
   const [loadError, setLoadError] = useState<InlineError | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, run] = usePending()
   const loaded = useRef<boolean>(false)
   // Only the first read shows Loading; a refresh on window focus keeps the page, its scroll and row errors.
   const refresh = useCallback(() => {
@@ -50,15 +51,7 @@ export function FirstRun() {
   // Launchers of another OS are listed for reference; nothing searched for them.
   const here = launchers.filter((l) => !l.platform)
   const found = here.filter((l) => l.found).length
-  const finish = () => {
-    setBusy(true)
-    ConfirmLaunchers()
-      .then(() => useNav.getState().openGameSelect())
-      .catch((e: unknown) => {
-        setBusy(false)
-        reportUnexpected(e)
-      })
-  }
+  const finish = () => run(() => ConfirmLaunchers().then(() => useNav.getState().openGameSelect()))
   return (
     <Box
       sx={{
