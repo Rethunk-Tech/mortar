@@ -169,19 +169,26 @@ func (s *Service) Receive(args []string) bool {
 
 // receiveOne routes one link by the scheme a source claims.
 func (s *Service) receiveOne(arg string) {
-	if s.duplicate(arg) {
-		slog.Warn("nxm: duplicate link ignored")
-		s.reemitWaiting(arg)
-		return
-	}
 	if ref, err := tstore.ParseLink(arg); err == nil {
+		// A package link carries no one-time key, so clicking it again installs again; only one still waiting is repeated.
 		s.mu.Lock()
+		if n := slices.IndexFunc(s.arrivals, func(a Arrival) bool { return a.raw == arg }); n >= 0 {
+			waiting := s.arrivals[n]
+			s.mu.Unlock()
+			s.emit(ArrivedEvent, waiting)
+			return
+		}
 		s.nextID++
 		a := Arrival{ID: s.nextID, Package: ref.Namespace + "-" + ref.Name, Version: ref.Version, Games: gamesWith("thunderstore"), raw: arg}
 		slog.Info("nxm: link arrived for a package", "id", a.ID, "package", a.Package)
 		s.queueArrival(a)
 		s.mu.Unlock()
 		s.emit(ArrivedEvent, a)
+		return
+	}
+	if s.duplicate(arg) {
+		slog.Warn("nxm: duplicate link ignored")
+		s.reemitWaiting(arg)
 		return
 	}
 	if ref, err := gocurseforge.ParseLink(arg); err == nil {
