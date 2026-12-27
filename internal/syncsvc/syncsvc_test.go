@@ -26,6 +26,8 @@ type machine struct {
 	names    map[string]string
 	clock    *time.Time
 	applyErr error
+	// during runs inside Apply.
+	during func(id string)
 }
 
 func (m *machine) set(id, content string) {
@@ -63,8 +65,54 @@ func (m *machine) Apply(_ context.Context, _, id string, payload []byte) error {
 	if m.applyErr != nil {
 		return m.applyErr
 	}
+	if m.during != nil {
+		m.during(id)
+	}
 	m.set(id, string(payload))
 	return nil
+}
+
+func TestAScanDuringAnApplyNeitherBlocksNorExportsTheHalfAppliedProfile(t *testing.T) {
+	t.Parallel()
+	folder, a, ma, b, mb := twoMachines(t)
+	ma.set("p1", "one")
+	scan(t, a)
+	o := scan(t, b)[0]
+	before := read(t, b.sharedPath(folder, o.Game, o.Remote))
+	mb.during = func(id string) {
+		mb.set(id, "half")
+		done := make(chan []Offer)
+		go func() {
+			offers, err := b.Scan(t.Context())
+			if err != nil {
+				t.Error(err)
+			}
+			done <- offers
+		}()
+		select {
+		case offers := <-done:
+			if len(offers) != 1 {
+				t.Errorf("offers during the apply = %v, want the one being applied", offers)
+			}
+		case <-time.After(5 * time.Second):
+			t.Error("a scan waited for the apply")
+		}
+		if got := read(t, b.sharedPath(folder, o.Game, o.Remote)); got != before {
+			t.Errorf("the half-applied profile was written out: %s", got)
+		}
+	}
+	if err := b.Resolve(t.Context(), o.Game, o.Remote, o.Revision, Theirs); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func read(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Error(err)
+	}
+	return string(b)
 }
 
 func newMachine(t *testing.T, folder, name string, clock *time.Time) (*Service, *machine) {

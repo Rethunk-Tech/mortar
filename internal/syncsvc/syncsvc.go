@@ -178,6 +178,9 @@ type Service struct {
 	// stallSig is the last stall list emitted.
 	stallSig string
 	kick     chan struct{}
+	// applying holds, by game and remote, the offers whose apply runs outside mu. Their profiles are half applied, so a
+	// scan neither writes them out nor offers them again.
+	applying map[string]Offer
 }
 
 // New loads the machine's sync state.
@@ -303,6 +306,9 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 			known[key(game, cmp.Or(t.Remote, local))] = true
 		}
 	}
+	for k := range s.applying {
+		known[k] = true
+	}
 	lagSeen := map[string]bool{}
 	s.stalled = nil
 	for _, game := range s.d.Source.Games() {
@@ -321,6 +327,9 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 			continue
 		}
 		for _, ref := range refs {
+			if s.halfApplied(game, ref.ID) {
+				continue
+			}
 			t := s.st.Profiles[key(game, ref.ID)]
 			t.Remote = cmp.Or(t.Remote, ref.ID)
 			known[key(game, t.Remote)] = true
@@ -334,6 +343,9 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 		}
 		offers = append(offers, s.newOffers(folder, game, known, lagSeen)...)
 	}
+	for _, o := range s.applying {
+		offers = append(offers, o)
+	}
 	for k := range s.lagging {
 		if !lagSeen[k] {
 			delete(s.lagging, k)
@@ -343,6 +355,16 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 	s.announce()
 	s.announceStalled()
 	return append([]Offer{}, offers...), errors.Join(errs...)
+}
+
+// halfApplied reports whether an apply is changing the profile now.
+func (s *Service) halfApplied(game, id string) bool {
+	for _, o := range s.applying {
+		if o.Game == game && o.Profile == id {
+			return true
+		}
+	}
+	return false
 }
 
 // scanOne writes ref out when it changed here and nothing newer is waiting, or returns the offer for what is.
@@ -527,6 +549,9 @@ func (s *Service) Resolve(ctx context.Context, game, remote, revision, choice st
 	if folder == "" || !ok {
 		return usererr.New(usererr.NotFound, "that change is no longer waiting")
 	}
+	if _, busy := s.applying[key(game, remote)]; busy {
+		return usererr.New(usererr.Invalid, "that change is already being applied")
+	}
 	sh, ok := s.readShared(folder, game, remote)
 	if !ok {
 		return usererr.New(usererr.NotFound, "the synced profile is gone from the sync folder")
@@ -547,7 +572,7 @@ func (s *Service) Resolve(ctx context.Context, game, remote, revision, choice st
 				return err
 			}
 		}
-		if err := s.d.Source.Apply(ctx, game, local, s.repinned(game, local, payload)); err != nil {
+		if err := s.apply(ctx, o, local, s.repinned(game, local, payload)); err != nil {
 			// Left behind, the new profile would be written out to every machine on the next scan.
 			if o.New {
 				err = errors.Join(err, s.d.Source.Delete(game, local))
@@ -580,6 +605,22 @@ func (s *Service) Resolve(ctx context.Context, game, remote, revision, choice st
 	s.offers = slicesWithout(s.offers, o)
 	s.announce()
 	return nil
+}
+
+// apply runs Source.Apply with mu released, since it downloads mods. The caller holds mu.
+func (s *Service) apply(ctx context.Context, o Offer, local string, payload []byte) error {
+	if s.applying == nil {
+		s.applying = map[string]Offer{}
+	}
+	k := key(o.Game, o.Remote)
+	o.Profile = local
+	s.applying[k] = o
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		delete(s.applying, k)
+	}()
+	return s.d.Source.Apply(ctx, o.Game, local, payload)
 }
 
 func slicesWithout(offers []Offer, o Offer) []Offer {
