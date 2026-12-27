@@ -7,11 +7,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strings"
 
+	"github.com/Rethunk-Tech/go-httpkit"
 	"github.com/Rethunk-Tech/mortar/internal/appversion"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 )
@@ -40,20 +40,12 @@ func (s *Service) TranslateDescription(ctx context.Context, text, locale string)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("User-Agent", appversion.UserAgent(s.Version))
-	resp, err := cmp.Or(s.translateHTTP, http.DefaultClient).Do(req)
+	body, err := httpkit.DoCapped(cmp.Or(s.translateHTTP, http.DefaultClient), req, source.MaxBody, nil)
+	if se, ok := errors.AsType[*httpkit.StatusError](err); ok {
+		return "", &source.StatusError{Service: "translation", Code: se.Code, Status: se.Status}
+	}
 	if err != nil {
-		return "", err
-	}
-	defer func() { _ = resp.Body.Close() }()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, source.MaxBody+1))
-	if err != nil {
-		return "", err
-	}
-	if len(body) > source.MaxBody {
-		return "", errors.New("translation: answer too large")
-	}
-	if resp.StatusCode != http.StatusOK {
-		return "", &source.StatusError{Service: "translation", Code: resp.StatusCode, Status: resp.Status}
+		return "", fmt.Errorf("translation: %w", err)
 	}
 	out, err := joinedTranslation(body)
 	if err != nil {
