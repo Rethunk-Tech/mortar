@@ -9,13 +9,11 @@ import {
   GameCode,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/service.ts'
 import type { StackFrame } from '../console/stackFrame.ts'
+import { baseName } from '../shell/baseName.ts'
 import { TipIconButton } from '../shell/TipIconButton.tsx'
 import { reportUnexpected } from '../toasts/report.ts'
 
 const dotted = (type: string) => type.replaceAll('+', '.')
-
-const SEPARATOR = /[\\/]/u
-const fileName = (path: string) => path.split(SEPARATOR).at(-1) ?? ''
 
 // Where a frame's method can be: the assembly its module id names; a module id no assembly has rules out the game's
 // own, and Unity's traces print none, so those try it first, then those named after the type's root namespace.
@@ -25,7 +23,7 @@ async function placesOf(game: string, dir: string, f: StackFrame, assemblies: st
     return [named]
   }
   const root = f.type.split('.')[0] ?? ''
-  const byNamespace = assemblies.filter((a) => root !== '' && fileName(a).startsWith(`${root}.`))
+  const byNamespace = assemblies.filter((a) => root !== '' && baseName(a).startsWith(`${root}.`))
   return f.mvid ? byNamespace : ['', ...byNamespace]
 }
 

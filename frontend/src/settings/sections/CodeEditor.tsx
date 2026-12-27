@@ -4,6 +4,7 @@ import { useLoaded } from '@rethunk/react-load-hooks'
 import { Editors } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/service.ts'
 import { PickExecutable } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/picker/service.ts'
 import { SetByKey } from '../../../bindings/github.com/Rethunk-Tech/mortar/internal/settings/service.ts'
+import { baseName } from '../../shell/baseName.ts'
 import { pickSetting, saveSetting } from '../persist.ts'
 import { prefCopy } from '../prefCopy.ts'
 import { SettingRow, SettingsSection } from '../SettingsSection.tsx'
@@ -13,9 +14,6 @@ const SYSTEM = 'system'
 // Picks a program rather than being one, so it is never saved.
 const OTHER = 'other'
 
-const PATH_SEPARATOR = /[\\/]/
-const fileName = (path: string) => path.split(PATH_SEPARATOR).pop() ?? path
-
 /** Where Open in editor and a compiler error open: whichever is found first, the default app, or one program. */
 export function CodeEditor() {
   const { t, i18n } = useLingui()
@@ -24,7 +22,7 @@ export function CodeEditor() {
   const { data } = useLoaded(() => Editors(), [], null)
   const editors = data ?? []
   const known = chosen === '' || chosen === SYSTEM || editors.some((e) => e.path === chosen)
-  const listed = known ? editors : [...editors, { name: fileName(chosen), path: chosen }]
+  const listed = known ? editors : [...editors, { name: baseName(chosen), path: chosen }]
   const set = (value: string) => saveSetting(() => SetByKey('codeEditor', value, ''))
   const pick = () => pickSetting(() => PickExecutable(t`Choose a code editor`), 'codeEditor', '')
   const automatic = t`Automatic`
