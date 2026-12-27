@@ -69,6 +69,21 @@ func TestSameModMatchesANexusInstallByIDThenRepoThenName(t *testing.T) {
 	}
 }
 
+type fakeLister struct{}
+
+func (fakeLister) Items(_ context.Context, _, _ string, ids []string) (map[string]source.Item, error) {
+	return map[string]source.Item{ids[0]: {ID: ids[0]}}, nil
+}
+
+func TestThrottledItemsTakesOneSlotPerModOnAPerModSite(t *testing.T) {
+	turns := 0
+	s := &Service{Throttle: func(context.Context, string) (func(), error) { turns++; return func() {}, nil }}
+	got, err := s.throttledItems(t.Context(), fakeLister{}, components.GameSource{ID: profile.KindParadox}, []string{"1", "2", "3"})
+	if err != nil || len(got) != 3 || turns != 3 {
+		t.Fatalf("got %v, turns %d, err %v", got, turns, err)
+	}
+}
+
 func TestNexusInstalledModsMatchAThunderstoreTwinByRepoOrName(t *testing.T) {
 	source.Register(fakeThunderstore{id: "nexus"})
 	source.Register(fakeThunderstore{id: "thunderstore", items: []source.Item{

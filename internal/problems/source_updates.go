@@ -3,6 +3,7 @@ package problems
 import (
 	"cmp"
 	"context"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -352,8 +353,20 @@ func depDiff(before, after []string) (added, removed []string) {
 	return added, removed
 }
 
-// throttledItems waits for the source's slot before reading its listing.
+// throttledItems waits for the source's slot before reading its listing. The Mod DB and Paradox are asked once per
+// mod, so each of those requests takes its own slot.
 func (s *Service) throttledItems(ctx context.Context, lister source.ItemLister, src components.GameSource, ids []string) (map[string]source.Item, error) {
+	if (src.ID == profile.KindVSModDB || src.ID == profile.KindParadox) && len(ids) > 1 {
+		out := map[string]source.Item{}
+		for _, id := range ids {
+			one, err := s.throttledItems(ctx, lister, src, []string{id})
+			if err != nil {
+				return out, err
+			}
+			maps.Copy(out, one)
+		}
+		return out, nil
+	}
 	if s.Throttle != nil {
 		release, err := s.Throttle(ctx, src.ID)
 		if err != nil {
