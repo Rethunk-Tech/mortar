@@ -64,6 +64,8 @@ type TransferProgress struct {
 	Rate    int64  `json:"rate"`
 	Done    bool   `json:"done"`
 	Error   string `json:"error,omitempty"`
+	// Skipped, on the last event, counts the files this computer lacks that the sender could not serve.
+	Skipped int `json:"skipped,omitempty"`
 }
 
 type transferGrant struct {
@@ -111,9 +113,16 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	// A cancelled transfer must still tell the sender it was cancelled.
 	detached := context.WithoutCancel(ctx)
 	missing := make([]string, 0, len(incoming.Items))
+	skipped := 0
 	for _, item := range incoming.Items {
 		// An item the sender never vouched for could only arrive as damaged, so it is left to its own source.
-		if has, err := s.storeHas(incoming.Game, item.Key); err == nil && !has && item.Hash != "" {
+		has, err := s.storeHas(incoming.Game, item.Key)
+		switch {
+		case err != nil || has:
+		case item.Hash == "":
+			skipped++
+			slog.Warn("lan: the sender holds no verified copy of a file", "item", modName(item), "key", item.Key, "sender", incoming.Sender)
+		default:
 			missing = append(missing, item.Key)
 		}
 	}
@@ -124,7 +133,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	defer func() {
 		switch {
 		case err == nil:
-			slog.Info("lan: copied files", "files", len(missing), "bytes", bytes, "sender", incoming.Sender, "took", time.Since(started).Round(time.Millisecond))
+			slog.Info("lan: copied files", "files", len(missing), "not_served", skipped, "bytes", bytes, "sender", incoming.Sender, "took", time.Since(started).Round(time.Millisecond))
 			s.reportOutgoing(detached, incoming, outgoingReport{State: OutgoingDone})
 		case errors.Is(err, context.Canceled):
 			slog.Info("lan: copying files cancelled", "sender", incoming.Sender)
@@ -158,7 +167,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 		})
 	}
 	s.emitTransfer(TransferProgress{
-		ID: id, Current: total, Total: total, Bytes: bytes, Rate: transferRate(bytes, started), Done: true,
+		ID: id, Current: total, Total: total, Bytes: bytes, Rate: transferRate(bytes, started), Done: true, Skipped: skipped,
 	})
 	return nil
 }

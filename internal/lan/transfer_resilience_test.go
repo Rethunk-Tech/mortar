@@ -329,10 +329,19 @@ func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
 	a, b := store.NexusKey(7, 1), store.NexusKey(7, 2)
 	receiver, incoming, flaky := fetchRig(t, []string{a, b}, nil)
 	incoming.Items[1].Hash = ""
+	var last TransferProgress
+	receiver.deps.Emit = func(_ string, data any) {
+		if p, ok := data.(TransferProgress); ok {
+			last = p
+		}
+	}
 	if err := receiver.Transfer(t.Context(), 1); err != nil {
 		t.Fatal(err)
 	}
 	if has, _ := receiver.storeHas("stardew", a); !has || flaky.hits[b].Load() != 0 {
 		t.Fatalf("a installed = %v, requests for b = %d", has, flaky.hits[b].Load())
+	}
+	if !last.Done || last.Skipped != 1 {
+		t.Fatalf("last progress = %+v, want one file skipped", last)
 	}
 }
