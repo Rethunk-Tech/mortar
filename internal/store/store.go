@@ -93,6 +93,12 @@ var ErrIncomplete = errors.New("store item is incomplete")
 type Store struct {
 	root string
 	mu   sync.Mutex
+	// installMu runs installs and deletions one at a time. Extraction and the antivirus scan hold only it, so
+	// reads are not stalled behind them. It is taken before mu.
+	installMu sync.Mutex
+	// unsaved are verification verdicts not yet written to verify.json, and savedAt its last write; mu guards both.
+	unsaved map[Ref]verifyEntry
+	savedAt time.Time
 	// idx is the last index read or written, valid while index.json is still the file it came from. Every write
 	// replaces the file through a rename, so a new file identity means another writer changed it.
 	idxMu   sync.Mutex

@@ -75,6 +75,12 @@ func (s *Store) loadVerify() verifyState {
 	if st.Items == nil {
 		st.Items = map[string]map[string]verifyEntry{}
 	}
+	for ref, e := range s.unsaved {
+		if st.Items[ref.Game] == nil {
+			st.Items[ref.Game] = map[string]verifyEntry{}
+		}
+		st.Items[ref.Game][ref.Key] = e
+	}
 	return st
 }
 
@@ -83,8 +89,15 @@ func (s *Store) saveVerify(st verifyState) error {
 	if err := os.MkdirAll(s.root, 0o700); err != nil {
 		return err
 	}
-	return datadir.WriteVersioned(filepath.Join(s.root, verifyFile), st)
+	if err := datadir.WriteVersioned(filepath.Join(s.root, verifyFile), st); err != nil {
+		return err
+	}
+	s.unsaved, s.savedAt = nil, time.Now()
+	return nil
 }
+
+// verifySaveEvery spaces the writes of verify.json while many items are checked.
+const verifySaveEvery = time.Second
 
 // sumTree hashes every regular file under dir except the completion marker, keyed by slash-separated path.
 func sumTree(ctx context.Context, dir string) (map[string]fileSum, error) {
@@ -160,6 +173,8 @@ func (s *Store) writeManifest(game, key string, files map[string]fileSum) error 
 // failure only means the item is baselined by its first verification instead.
 func (s *Store) recordInstalled(game, key, dir string) {
 	files, err := sumTreeUntil(func() error { return nil }, dir)
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err == nil {
 		err = s.writeManifest(game, key, files)
 	}
@@ -269,6 +284,26 @@ func (s *Store) BaselineFromArchive(ctx context.Context, game, key, archivePath 
 // missing, changed and extra files. An item stored before hashes were recorded is baselined by its first
 // verification, which cannot find earlier damage. The result is remembered for Damaged and VerifyDue.
 func (s *Store) Verify(ctx context.Context, game, key string) (Damage, error) {
+	d, err := s.VerifyDeferred(ctx, game, key)
+	if err != nil {
+		return d, err
+	}
+	return d, s.SaveVerdicts()
+}
+
+// SaveVerdicts writes the verdicts VerifyDeferred has not written yet.
+func (s *Store) SaveVerdicts() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.unsaved) == 0 {
+		return nil
+	}
+	return s.saveVerify(s.loadVerify())
+}
+
+// VerifyDeferred is Verify for a caller checking many items, which calls SaveVerdicts at the end: verify.json is
+// rewritten only about once a second.
+func (s *Store) VerifyDeferred(ctx context.Context, game, key string) (Damage, error) {
 	s.mu.Lock()
 	dir, err := s.folder(game, key)
 	s.mu.Unlock()
@@ -296,16 +331,18 @@ func (s *Store) Verify(ctx context.Context, game, key string) (Damage, error) {
 	} else if err := s.writeManifest(game, key, got); err != nil {
 		return Damage{}, err
 	}
-	st := s.loadVerify()
-	if st.Items[game] == nil {
-		st.Items[game] = map[string]verifyEntry{}
-	}
 	entry := verifyEntry{Verified: time.Now().UTC()}
 	if !d.Empty() {
 		entry.Damage = &d
 	}
-	st.Items[game][key] = entry
-	return d, s.saveVerify(st)
+	if s.unsaved == nil {
+		s.unsaved = map[Ref]verifyEntry{}
+	}
+	s.unsaved[Ref{Game: game, Key: key}] = entry
+	if time.Since(s.savedAt) < verifySaveEvery {
+		return d, nil
+	}
+	return d, s.saveVerify(s.loadVerify())
 }
 
 // Damaged lists the game's items whose last verification found differences.
@@ -360,6 +397,8 @@ func (s *Store) Refs(due bool, now time.Time) ([]Ref, error) {
 // Quarantine sets a damaged item aside so a fresh copy can be stored under its key; restore puts it back when
 // that fails. A copy that is not restored is a leftover temp folder, which Cleanup deletes.
 func (s *Store) Quarantine(game, key string) (restore func() error, err error) {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -378,6 +417,8 @@ func (s *Store) Quarantine(game, key string) (restore func() error, err error) {
 		return nil, &Error{Game: game, Key: key, Err: err}
 	}
 	return func() error {
+		s.installMu.Lock()
+		defer s.installMu.Unlock()
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		if datadir.Exists(dir) {

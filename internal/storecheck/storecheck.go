@@ -6,9 +6,11 @@ import (
 	"cmp"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -34,6 +36,8 @@ const (
 	// The background pass sleeps a multiple of each item's check time, so it uses about a fifth of one core.
 	restFactor = 4
 	minRest    = time.Second
+	// checkWorkers is the most items a check from Settings hashes at once.
+	checkWorkers = 8
 )
 
 // Deps is what the checks need from the rest of the app.
@@ -162,28 +166,48 @@ func (s *Service) Check(ctx context.Context) (Summary, error) {
 	sum := Summary{Damaged: []DamagedItem{}}
 	p := Progress{Running: true, Total: len(refs)}
 	s.setProgress(p)
-	for _, r := range refs {
-		s.baseline(ctx, r)
-		d, err := s.d.Items.Verify(ctx, r.Game, r.Key)
-		switch {
-		case ctx.Err() != nil:
-			s.setProgress(Progress{})
-			return sum, ctx.Err()
-		case err != nil:
-			sum.Failed++
-			slog.Warn("store check", "game", r.Game, "key", r.Key, "err", err)
-		case !d.Empty():
-			sum.Damaged = append(sum.Damaged, DamagedItem{
-				Game: r.Game, Key: r.Key, Name: cmp.Or(s.d.Source(r.Game, r.Key).Name, r.Key),
-				Missing: len(d.Missing), Changed: len(d.Changed), Extra: len(d.Extra),
-			})
-		}
-		sum.Checked++
-		p.Done, p.Damaged = sum.Checked, len(sum.Damaged)
-		s.setProgress(p)
+	var (
+		mu   sync.Mutex
+		wg   sync.WaitGroup
+		next = make(chan store.Ref)
+	)
+	for range min(runtime.NumCPU(), checkWorkers) {
+		wg.Go(func() {
+			for r := range next {
+				s.baseline(ctx, r)
+				d, err := s.d.Items.VerifyDeferred(ctx, r.Game, r.Key)
+				if ctx.Err() != nil {
+					continue
+				}
+				mu.Lock()
+				switch {
+				case err != nil:
+					sum.Failed++
+					slog.Warn("store check", "game", r.Game, "key", r.Key, "err", err)
+				case !d.Empty():
+					sum.Damaged = append(sum.Damaged, DamagedItem{
+						Game: r.Game, Key: r.Key, Name: cmp.Or(s.d.Source(r.Game, r.Key).Name, r.Key),
+						Missing: len(d.Missing), Changed: len(d.Changed), Extra: len(d.Extra),
+					})
+				}
+				sum.Checked++
+				p.Done, p.Damaged = sum.Checked, len(sum.Damaged)
+				s.setProgress(p)
+				mu.Unlock()
+			}
+		})
 	}
+	for _, r := range refs {
+		if ctx.Err() != nil {
+			break
+		}
+		next <- r
+	}
+	close(next)
+	wg.Wait()
 	s.setProgress(Progress{})
-	return sum, nil
+	slices.SortFunc(sum.Damaged, func(a, b DamagedItem) int { return cmp.Or(cmp.Compare(a.Game, b.Game), cmp.Compare(a.Key, b.Key)) })
+	return sum, errors.Join(ctx.Err(), s.d.Items.SaveVerdicts())
 }
 
 // Run verifies due items one at a time until ctx ends, waiting while the game or a download is active and resting
