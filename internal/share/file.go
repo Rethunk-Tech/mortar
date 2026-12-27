@@ -190,7 +190,7 @@ func Write(w io.Writer, gameID string, p profile.Profile, modsDir string, includ
 	keptLoader := keepWithinCaps(&caps, loaderConfigs, func(c LoaderConfig) (int, string) { return len(c.Data), c.Path })
 	keptChanged := keepWithinCaps(&caps, changed, func(c ChangedFile) (int, string) { return len(c.Data), c.Path })
 	skipped = caps.skipped
-	head, err := json.Marshal(doc)
+	head, err := marshalHead(doc, s)
 	if err != nil {
 		return nil, err
 	}
@@ -213,6 +213,20 @@ func Write(w io.Writer, gameID string, p profile.Profile, modsDir string, includ
 		}
 	}
 	return skipped, zw.Close()
+}
+
+// marshalHead is profile.json, giving up mod metadata before it grows too big to read back.
+func marshalHead(doc fileDoc, s Shared) ([]byte, error) {
+	head, err := json.Marshal(doc)
+	for _, all := range []bool{false, true} {
+		if err != nil || len(head) <= maxProfileBytes {
+			break
+		}
+		if doc.Entries, err = json.Marshal(stripMeta(s, all).Entries); err == nil {
+			head, err = json.Marshal(doc)
+		}
+	}
+	return head, err
 }
 
 // collectModConfigs reads the config files of every enabled mod and lists those mods' ids in doc.

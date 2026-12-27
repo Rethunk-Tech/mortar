@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"path"
 	"regexp"
 	"slices"
@@ -38,6 +39,8 @@ const (
 	MaxDecoded    = 64 << 10
 	MaxEntries    = 1000
 	MaxNameLength = 60
+	// DiscordLimit is the length of a message Discord accepts; a link gives up mod metadata to stay within it.
+	DiscordLimit = 2000
 
 	maxID = 1<<31 - 1
 )
@@ -101,6 +104,11 @@ type Ref struct {
 	// and the oldest game version its mods declare they run on.
 	SizeKB  int64  `json:"sizeKb,omitempty"`
 	MinGame string `json:"minGame,omitempty"`
+	// Title, Label and Picture are the mod's name, version and picture URL as the sender saw them, for the receiver's
+	// preview only. They never decide what is installed.
+	Title   string `json:"title,omitempty"`
+	Label   string `json:"label,omitempty"`
+	Picture string `json:"picture,omitempty"`
 	key     string
 }
 
@@ -281,11 +289,14 @@ type wireRef struct {
 	Key      string                         `json:"key,omitempty"`
 	KB       int64                          `json:"kb,omitempty"`
 	Min      string                         `json:"min,omitempty"`
+	Title    string                         `json:"title,omitempty"`
+	Label    string                         `json:"label,omitempty"`
+	Pic      string                         `json:"pic,omitempty"`
 }
 
 // MarshalJSON writes the ref as its wire object.
 func (r Ref) MarshalJSON() ([]byte, error) {
-	w := wireRef{Disabled: r.Disabled, Fomod: r.Fomod, Note: r.Note, Tags: r.Tags, Files: r.Files, Overlay: r.Overlay, KB: r.SizeKB, Min: r.MinGame, Imp: r.Implicit, Pin: r.Pinned, PinR: r.PinReason, Grp: r.Groups}
+	w := wireRef{Disabled: r.Disabled, Fomod: r.Fomod, Note: r.Note, Tags: r.Tags, Files: r.Files, Overlay: r.Overlay, KB: r.SizeKB, Min: r.MinGame, Imp: r.Implicit, Pin: r.Pinned, PinR: r.PinReason, Grp: r.Groups, Title: r.Title, Label: r.Label, Pic: r.Picture}
 	switch {
 	case r.Local != "":
 		w.Source, w.Key, w.Name = "local", r.Local, r.LocalName
@@ -325,7 +336,7 @@ func parseRef(raw json.RawMessage) (Ref, error) {
 	if err := json.Unmarshal(raw, &w); err != nil {
 		return Ref{}, fmt.Errorf("%w: bad entry", ErrMalformed)
 	}
-	r := Ref{Disabled: w.Disabled, Fomod: w.Fomod, Note: w.Note, Tags: w.Tags, Files: w.Files, Overlay: w.Overlay, SizeKB: w.KB, MinGame: w.Min, Implicit: w.Imp, Pinned: w.Pin, PinReason: w.PinR, Groups: w.Grp}
+	r := Ref{Disabled: w.Disabled, Fomod: w.Fomod, Note: w.Note, Tags: w.Tags, Files: w.Files, Overlay: w.Overlay, SizeKB: w.KB, MinGame: w.Min, Implicit: w.Imp, Pinned: w.Pin, PinReason: w.PinR, Groups: w.Grp, Title: w.Title, Label: w.Label, Picture: w.Pic}
 	switch {
 	case w.Source == "local" && w.Key != "" && w.Mod == 0 && w.File == 0 && w.Repo == "" && w.NS == "":
 		r.Local, r.LocalName = w.Key, w.Name
@@ -350,7 +361,66 @@ func parseRef(raw json.RawMessage) (Ref, error) {
 	default:
 		return Ref{}, fmt.Errorf("%w: bad entry", ErrMalformed)
 	}
+	cleanMeta(&r)
 	return r, nil
+}
+
+const (
+	maxTitle   = 100
+	maxLabel   = 40
+	maxPicture = 300
+)
+
+// cleanMeta drops a title, version or picture that is over its cap, holds control or format characters, or (the
+// picture) is not an https address on the image host of the ref's own source. The share itself stays readable.
+func cleanMeta(r *Ref) {
+	text := func(s string, limit int) string {
+		if !utf8.ValidString(s) || utf8.RuneCountInString(s) > limit ||
+			strings.ContainsFunc(s, func(c rune) bool { return unicode.IsControl(c) || unicode.Is(unicode.Cf, c) }) {
+			return ""
+		}
+		return strings.TrimSpace(s)
+	}
+	r.Title, r.Label = text(r.Title, maxTitle), text(r.Label, maxLabel)
+	u, err := url.Parse(r.Picture)
+	if err != nil || len(r.Picture) > maxPicture || u.Scheme != "https" || u.User != nil || !slices.Contains(r.pictureHosts(), u.Host) {
+		r.Picture = ""
+	}
+}
+
+// pictureHosts are the image CDNs of the ref's source, a subset of what internal/modpic fetches from.
+func (r Ref) pictureHosts() []string {
+	switch {
+	case r.Local != "" || r.Patreon != "":
+		return nil
+	case r.Package != "":
+		return []string{"gcdn.thunderstore.io", "ccdn.thunderstore.io"}
+	case r.Itch != "":
+		return []string{"img.itch.zone"}
+	case r.CurseForge != 0:
+		return []string{"media.forgecdn.net"}
+	case r.Modio != 0:
+		return []string{"thumb.modcdn.io"}
+	case r.VSModDB != "":
+		return []string{"moddbcdn.vintagestory.at"}
+	case r.Paradox != "":
+		return []string{"modscontent.paradox-interactive.com"}
+	case r.GitHub != "":
+		return []string{"avatars.githubusercontent.com"}
+	}
+	return []string{"staticdelivery.nexusmods.com", "images.nexusmods.com"}
+}
+
+// stripMeta is s with every entry's picture, and with all of them its title and version too, left out.
+func stripMeta(s Shared, all bool) Shared {
+	s.Entries = slices.Clone(s.Entries)
+	for i := range s.Entries {
+		s.Entries[i].Picture = ""
+		if all {
+			s.Entries[i].Title, s.Entries[i].Label = "", ""
+		}
+	}
+	return s
 }
 
 var (
@@ -696,6 +766,9 @@ func (s Shared) payload() (string, error) {
 		raw = fmt.Appendf(raw, ",%s", gv)
 	}
 	raw = append(raw, ']')
+	if len(raw) > MaxDecoded {
+		return "", ErrTooLarge
+	}
 	var buf bytes.Buffer
 	w := brotli.NewWriterLevel(&buf, brotli.BestCompression)
 	if _, err := w.Write(raw); err != nil {
@@ -788,6 +861,19 @@ func refOf(e profile.Entry, inc Include) (Ref, string) {
 			return Ref{}, missing
 		}
 	}
+	r.Title = e.Source.ModName
+	if r.Title == "" && len(e.Mods) > 0 {
+		r.Title = e.Mods[0].Name
+	}
+	// A ref that already names its version needs no second copy of it.
+	if r.Version == "" && r.GitHub == "" {
+		r.Label = e.Source.Version
+		if r.Label == "" && len(e.Mods) > 0 {
+			r.Label = e.Mods[0].Version
+		}
+	}
+	r.Picture = e.Source.Picture
+	cleanMeta(&r)
 	return r, ""
 }
 
@@ -898,21 +984,39 @@ func Encode(gameID string, p profile.Profile, facts profile.ShareFacts, include 
 	for i, r := range s.Entries {
 		s.Entries[i].SizeKB, s.Entries[i].MinGame = roundKB(facts.SizeKB[r.key]), facts.MinGame[r.key]
 	}
-	// What the page shows goes before what the install uses: a link too large drops the sizes and minimum versions
-	// first, then the notes, choices and disabled mods.
-	payload, err := s.payload()
-	for _, fallback := range []Shared{plain, withoutDetails(plain)} {
+	web := "https://mortar.rethunk.tech/" + gameID + "/p#"
+	// Mod metadata goes first: pictures, then names and versions, for as long as that is what keeps the link inside
+	// Discord's limit. A link over it either way keeps what still fits MaxEncoded. After the metadata go the sizes and
+	// minimum versions, which only the page shows, then the notes, choices and disabled mods.
+	var payload string
+	var err error
+	chosen := s
+	for _, v := range []Shared{s, stripMeta(s, false), stripMeta(s, true)} {
+		got, e := v.payload()
+		if e == nil && (payload == "" || len(web)+len(got) <= DiscordLimit) {
+			payload, chosen = got, v
+			if len(web)+len(got) <= DiscordLimit {
+				break
+			}
+		}
+		err = e
+	}
+	if payload != "" {
+		err = nil
+	}
+	for _, fallback := range []Shared{stripMeta(plain, true), withoutDetails(plain)} {
 		if !errors.Is(err, ErrTooLarge) {
 			break
 		}
 		if payload, err = fallback.payload(); err == nil {
-			s = fallback
+			chosen = fallback
 		}
 	}
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Shared: s, Payload: payload, Web: "https://mortar.rethunk.tech/" + gameID + "/p#" + payload, App: "mortar://" + gameID + "/p/" + payload, LeftOut: left}, nil
+	s = chosen
+	return Result{Shared: s, Payload: payload, Web: web + payload, App: "mortar://" + gameID + "/p/" + payload, LeftOut: left}, nil
 }
 
 // Parse accepts the web link, the mortar:// link, or a bare payload, and returns what it names. The game id is

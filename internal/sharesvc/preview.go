@@ -462,6 +462,10 @@ func (r *resolver) planName(p *namePlan, ref share.Ref) {
 		}
 		p.keys[site+pkg] = append(p.keys[site+pkg], key)
 	}
+	// A share that names the mod needs no asking; mod.io is still asked, for its page address.
+	if ref.Title != "" && ref.Modio == 0 {
+		return
+	}
 	switch {
 	case ref.CurseForge != 0 && r.curseforgeNames != nil:
 		batched(&p.curseforge, SiteCurseForge, ref.CurseForge, r.curseforgeUnavailable)
@@ -893,6 +897,7 @@ func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Prob
 		if m.Icon == "" && m.State == StateInstalled {
 			m.Icon = r.entryPicture(ref)
 		}
+		described(ref, &m)
 		mods = append(mods, m)
 	}
 	for _, ref := range refs {
@@ -935,6 +940,19 @@ func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Prob
 	mods = append(mods, deps...)
 	r.picture(ctx, mods)
 	return mods, r.findings(mods, probs)
+}
+
+// described fills a row from what the share says about the mod. A GitHub row's name is its repository and a local
+// row's its archive, which the import keys by, so those stay.
+func described(ref share.Ref, m *Mod) {
+	if m.Site != SiteGitHub && m.Site != SiteLocal {
+		m.Name = cmp.Or(ref.Title, m.Name)
+	}
+	// A replaced file is not the version the sender had.
+	if !m.Different {
+		m.Version = cmp.Or(m.Version, ref.Label)
+	}
+	m.Icon = cmp.Or(m.Icon, ref.Picture)
 }
 
 // asInstalled presents a resolved mod to the problem checks as installed.

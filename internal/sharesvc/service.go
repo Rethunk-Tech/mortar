@@ -49,7 +49,7 @@ import (
 const ArrivedEvent = "share:arrived"
 
 // DiscordLimit is the length of a message Discord accepts, which the link's meter is drawn against.
-const DiscordLimit = 2000
+const DiscordLimit = share.DiscordLimit
 
 // Kinds of Arrival.
 const (
