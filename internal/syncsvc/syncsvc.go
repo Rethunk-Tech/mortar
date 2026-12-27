@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -259,8 +260,18 @@ func (s *Service) Kick() {
 func (s *Service) Run(ctx context.Context, interval time.Duration) {
 	tick := time.NewTicker(interval)
 	defer tick.Stop()
+	var logged string
 	for {
-		_, _ = s.Scan(ctx)
+		_, err := s.Scan(ctx)
+		// Logged once per failure, not on every interval.
+		msg := ""
+		if err != nil {
+			msg = err.Error()
+		}
+		if msg != "" && msg != logged {
+			slog.Warn("sync: scan failed", "err", err)
+		}
+		logged = msg
 		select {
 		case <-ctx.Done():
 			return
