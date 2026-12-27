@@ -831,6 +831,53 @@ func (s *Store) RecordModsSnapshot(game, id string) error {
 	return writeSnapshot(live.dir, ModsSnapshot{Folders: folders})
 }
 
+// recordChangedMods is RecordModsSnapshot for a change that rewrote only the folders of the entries holding one of
+// the store keys: the rest keep their record. A change it cannot place that narrowly measures everything.
+func (s *Store) recordChangedMods(game, id string, keys ...string) error {
+	p, dir, err := s.readDir(game, id)
+	if err != nil {
+		return err
+	}
+	changed := map[string]bool{}
+	for _, e := range p.Entries {
+		if !slices.ContainsFunc(entryStoreKeys(e), func(k string) bool { return slices.Contains(keys, k) }) {
+			continue
+		}
+		// An overlay's files live in another entry's folder.
+		if e.IsOverlay() {
+			return s.RecordModsSnapshot(game, id)
+		}
+		changed[e.Key] = true
+	}
+	if _, err := os.Stat(snapshotPath(dir)); err != nil || len(changed) == 0 {
+		return s.RecordModsSnapshot(game, id)
+	}
+	snap, err := loadSnapshot(dir)
+	if err != nil {
+		return s.RecordModsSnapshot(game, id)
+	}
+	modsDir, held := datadir.ModsDirOf(dir), holdDir(dir)
+	names, err := liveFolders(modsDir, held)
+	if err != nil {
+		return err
+	}
+	folders := map[string]FolderStat{}
+	for _, key := range entryKeys(p) {
+		if st, ok := snap.Folders[key]; ok && !changed[key] {
+			folders[key] = st
+			continue
+		}
+		if folder, ok := names[key]; ok {
+			st, err := folderStatAt(modsDir, held, folder, storePeer(s, game, key))
+			if err != nil {
+				return err
+			}
+			folders[key] = st
+		}
+	}
+	return writeSnapshot(dir, ModsSnapshot{Folders: folders})
+}
+
 // ScanModsDrift compares the profile's mods folder with the last recorded snapshot.
 func (s *Store) ScanModsDrift(game, id string) ([]Drift, error) {
 	live, err := s.liveDriftState(game, id)

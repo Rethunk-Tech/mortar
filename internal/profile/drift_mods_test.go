@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/Rethunk-Tech/mortar/internal/mod"
+
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
 )
 
@@ -51,5 +53,31 @@ func TestServiceModsKeepsMissingFoldersMissing(t *testing.T) {
 	}
 	if !datadir.Exists(filepath.Join(mods, ".a-2")) {
 		t.Fatalf("hidden copy removed: %v", names(t, mods))
+	}
+}
+
+// Recording one entry's folder leaves an edit made in another still visible.
+func TestRecordChangedModsKeepsOtherDrift(t *testing.T) {
+	e := newEnv(t)
+	p, err := e.Create("stardew", "Farm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.addLocal(t, p.ID, "local-a", "A.Mod", "1.0.0")
+	e.addLocal(t, p.ID, "local-b", "B.Mod", "1.0.0")
+	if err := e.RecordModsSnapshot("stardew", p.ID); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := e.ModFolder("stardew", p.ID, "local-a", mod.SMAPI("A.Mod"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, dir, "added-by-hand.txt", "x")
+	if err := e.recordChangedMods("stardew", p.ID, "local-b"); err != nil {
+		t.Fatal(err)
+	}
+	drift, err := e.ScanModsDrift("stardew", p.ID)
+	if err != nil || len(drift) != 1 || drift[0].Key != "local-a" {
+		t.Fatalf("drift = %+v, %v", drift, err)
 	}
 }

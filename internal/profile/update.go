@@ -85,7 +85,11 @@ func (s *Store) UpdateEntries(game, id string, moves []EntryMove) (Profile, erro
 	for _, w := range swaps {
 		w.commit()
 	}
-	if err := s.RecordModsSnapshot(game, id); err != nil {
+	moved := make([]string, 0, len(uniq))
+	for _, m := range uniq {
+		moved = append(moved, m.NewKey)
+	}
+	if err := s.recordChangedMods(game, id, moved...); err != nil {
 		return Profile{}, err
 	}
 	return p, s.items.Touch(game, movedKeys(uniq, p.Entries)...)
@@ -184,7 +188,7 @@ func (s *Store) moveToLocked(game, id, oldKey, newKey string, source *Source) (P
 		return Profile{}, errors.Join(err, sw.undo())
 	}
 	sw.commit()
-	if err := s.RecordModsSnapshot(game, id); err != nil {
+	if err := s.recordChangedMods(game, id, newKey); err != nil {
 		return Profile{}, err
 	}
 	return p, s.items.Touch(game, movedKeys([]EntryMove{{OldKey: oldKey, NewKey: newKey}}, p.Entries)...)

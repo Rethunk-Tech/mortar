@@ -252,7 +252,7 @@ func (s *Store) installKey(game, id, key string, source Source) (InstallResult, 
 		return InstallResult{}, installError(err)
 	}
 	res := InstallResult{Profile: p, Added: addedNames(p, key), Updated: updated, VersionChanged: versionChanged}
-	if err := s.RecordModsSnapshot(game, id); err != nil {
+	if err := s.recordChangedMods(game, id, key); err != nil {
 		return InstallResult{}, err
 	}
 	if err := s.recordOverride(game, id, key); err != nil {
