@@ -10,7 +10,7 @@ import (
 func TestSaveLoadRoundTrip(t *testing.T) {
 	mode, mute, vol := "borderless", true, 40
 	want := Settings{WindowMode: &mode, StartMuted: &mute, MusicVolumeLevel: &vol}
-	path := filepath.Join(t.TempDir(), "settings.json")
+	path := filepath.Join(t.TempDir(), "new", "settings.json")
 	if err := Save(path, want); err != nil {
 		t.Fatal(err)
 	}
