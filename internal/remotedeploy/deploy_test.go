@@ -13,8 +13,11 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/Rethunk-Tech/go-safefs"
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
 	"github.com/pkg/sftp"
@@ -226,6 +229,10 @@ func TestDeployBothProtocols(t *testing.T) {
 			put(t, filepath.Join(root, ManifestName), `{"version":1,"files":{"../victim":{"size":1,"sha256":"x"}}}`)
 			if _, err := Preview(cfg, local); err == nil {
 				t.Fatal("unsafe manifest accepted")
+			}
+			put(t, filepath.Join(root, ManifestName), strings.Repeat(" ", maxManifest+1))
+			if _, err := Preview(cfg, local); !errors.Is(err, safefs.ErrTooLarge) {
+				t.Fatalf("oversized manifest = %v", err)
 			}
 		})
 	}

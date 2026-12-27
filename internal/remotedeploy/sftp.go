@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Rethunk-Tech/go-safefs"
+
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )
@@ -54,7 +56,7 @@ func (r *sftpRemote) read(path string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = f.Close() }()
-	return io.ReadAll(io.LimitReader(f, maxManifest))
+	return safefs.ReadCapped(f, maxManifest)
 }
 
 func (r *sftpRemote) write(path string, src io.Reader) error {
