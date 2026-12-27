@@ -5,6 +5,7 @@ import type {
   Arrival,
   Expired,
   OutgoingTransfer,
+  Preparing,
   TransferProgress,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import {
@@ -43,12 +44,44 @@ function notifyExpired(expired: Expired): void {
   })
 }
 
+// One toast per computer while a share is hashed, which takes minutes for a big library and shows nothing else.
+const preparing = new Map<string, number>()
+
+function endPreparing(key: string): void {
+  const id = preparing.get(key)
+  if (id !== undefined) {
+    preparing.delete(key)
+    useToasts.getState().dismiss(id)
+  }
+}
+
+function notifyPreparing({ peer, incoming, current, total }: Preparing): void {
+  const key = `${incoming}:${peer}`
+  if (!incoming && current >= total) {
+    endPreparing(key)
+    return
+  }
+  const title = incoming
+    ? i18n._(msg`${peer} is preparing a share for you. This can take several minutes.`)
+    : i18n._(msg`Preparing files for ${peer}: ${current} of ${total}`)
+  const id = preparing.get(key)
+  if (id === undefined) {
+    preparing.set(key, useToasts.getState().push({ kind: 'info', title, sticky: true }))
+  } else {
+    useToasts.getState().update(id, { title })
+  }
+}
+
 async function initIncoming(): Promise<void> {
   if (initialized) {
     return
   }
   initialized = true
+  Events.On('lan:preparing', (event) => {
+    notifyPreparing(event.data)
+  })
   Events.On('lan:arrived', (event) => {
+    endPreparing(`true:${event.data.sender}`)
     useIncomingShares.getState().add(event.data)
   })
   Events.On('lan:expired', (event) => {

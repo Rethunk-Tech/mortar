@@ -288,7 +288,7 @@ func TestABackupsStoreItemIsNeitherVouchedForNorServed(t *testing.T) {
 	}
 	sender := NewService(Deps{Store: senderStore})
 	items := []transferItem{{Key: backed}, {Key: sourced}}
-	digests := sender.entryDigests([]byte("pair key"), "stardew", items)
+	digests := sender.entryDigests([]byte("pair key"), "stardew", items, nil)
 	if _, ok := digests[backed]; ok || len(digests) != 1 {
 		t.Fatalf("digests = %v: the backup's item must not be vouched for", digests)
 	}

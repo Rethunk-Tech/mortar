@@ -4238,6 +4238,10 @@ msgstr ""
 msgid "Included mods"
 msgstr ""
 
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {current} of {total}"
+msgstr ""
+
 #: src/queue/LargeDownloadDialog.tsx
 msgid "{name} is a very large download"
 msgstr ""
@@ -5836,6 +5840,10 @@ msgstr ""
 
 #: src/fomod/Dialog.tsx
 msgid "This update changed its install options. Your earlier picks are kept where they still exist."
+msgstr ""
+
+#: src/lan/incoming.ts
+msgid "{peer} is preparing a share for you. This can take several minutes."
 msgstr ""
 
 #: src/queue/QueueBody.tsx

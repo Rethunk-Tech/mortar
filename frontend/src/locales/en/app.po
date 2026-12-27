@@ -4244,6 +4244,10 @@ msgstr "Skip all"
 msgid "Included mods"
 msgstr "Included mods"
 
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {current} of {total}"
+msgstr "Preparing files for {peer}: {current} of {total}"
+
 #: src/queue/LargeDownloadDialog.tsx
 msgid "{name} is a very large download"
 msgstr "{name} is a very large download"
@@ -5843,6 +5847,10 @@ msgstr "Not in the profile: {names}"
 #: src/fomod/Dialog.tsx
 msgid "This update changed its install options. Your earlier picks are kept where they still exist."
 msgstr "This update changed its install options. Your earlier picks are kept where they still exist."
+
+#: src/lan/incoming.ts
+msgid "{peer} is preparing a share for you. This can take several minutes."
+msgstr "{peer} is preparing a share for you. This can take several minutes."
 
 #: src/queue/QueueBody.tsx
 msgid "Open download page"

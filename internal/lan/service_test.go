@@ -948,3 +948,30 @@ func TestAWrongAddressDoesNotSpendThePairingSession(t *testing.T) {
 		t.Fatal("the pairing session was spent")
 	}
 }
+
+// Hashing a big library outlasts the handshake nonce, so the share must not depend on the one from before it,
+// and both computers must hear about the wait.
+func TestAShareSlowerThanItsNonceStillArrivesAndIsAnnounced(t *testing.T) {
+	t.Parallel()
+	rig := newPairRig(t)
+	var events []Preparing
+	rig.receiver.deps.Emit = func(_ string, data any) {
+		if p, ok := data.(Preparing); ok {
+			events = append(events, p)
+		}
+	}
+	rig.sender.deps.Emit = func(_ string, data any) {
+		if p, ok := data.(Preparing); ok {
+			events = append(events, p)
+			rig.receiver.mu.Lock()
+			clear(rig.receiver.nonces)
+			rig.receiver.mu.Unlock()
+		}
+	}
+	if _, err := rig.send(t, rig.receiverAddr); err != nil {
+		t.Fatal(err)
+	}
+	if len(events) != 2 || !events[0].Incoming || events[1].Current != events[1].Total {
+		t.Fatalf("events = %+v", events)
+	}
+}

@@ -4238,6 +4238,10 @@ msgstr "全部跳过"
 msgid "Included mods"
 msgstr ""
 
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {current} of {total}"
+msgstr ""
+
 #: src/queue/LargeDownloadDialog.tsx
 msgid "{name} is a very large download"
 msgstr "{name} 是超大下载"
@@ -5837,6 +5841,10 @@ msgstr "不在配置中：{names}"
 #: src/fomod/Dialog.tsx
 msgid "This update changed its install options. Your earlier picks are kept where they still exist."
 msgstr "此更新更改了其安装选项。你之前的选择在仍然存在时会保留。"
+
+#: src/lan/incoming.ts
+msgid "{peer} is preparing a share for you. This can take several minutes."
+msgstr ""
 
 #: src/queue/QueueBody.tsx
 msgid "Open download page"

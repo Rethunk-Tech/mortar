@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -487,6 +488,29 @@ func (s *Service) Send(ctx context.Context, peerID, game, profileID string, incl
 	})
 }
 
+// handshake greets the peer for a fresh nonce; key and session are nil when the two are not paired.
+func (s *Service) handshake(ctx context.Context, peerID string) (hello helloResponse, key, session []byte, err error) {
+	if hello, err = s.hello(ctx, peerID); err != nil {
+		return
+	}
+	// A peer listed as paired (by the instance it advertised) must answer as that paired id.
+	s.mu.Lock()
+	record, listed := s.peers[peerID]
+	s.mu.Unlock()
+	if listed && hello.ID != record.instance && s.book.key(record.instance) != nil {
+		err = errUnproven
+		return
+	}
+	if key, err = s.provenKey(hello); err != nil || key == nil {
+		return
+	}
+	selfID, err := s.book.self()
+	if err == nil {
+		session = sessionKey(key, hello.challenge, hello.Nonce, selfID, hello.ID, hello.host)
+	}
+	return
+}
+
 // sendPayload sends the payload build makes, told whether the peer is paired with this computer.
 func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID string, build func(paired bool) ([]byte, error)) (err error) {
 	name := s.peerName(peerID)
@@ -495,28 +519,9 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 			slog.Warn("lan: send failed", "peer", name, "err", err)
 		}
 	}()
-	hello, err := s.hello(ctx, peerID)
+	hello, key, session, err := s.handshake(ctx, peerID)
 	if err != nil {
 		return err
-	}
-	// A peer listed as paired (by the instance it advertised) must answer as that paired id.
-	s.mu.Lock()
-	record, listed := s.peers[peerID]
-	s.mu.Unlock()
-	if listed && hello.ID != record.instance && s.book.key(record.instance) != nil {
-		return errUnproven
-	}
-	key, err := s.provenKey(hello)
-	if err != nil {
-		return err
-	}
-	var session []byte
-	if key != nil {
-		selfID, err := s.book.self()
-		if err != nil {
-			return err
-		}
-		session = sessionKey(key, hello.challenge, hello.Nonce, selfID, hello.ID, hello.host)
 	}
 	payload, err := build(key != nil)
 	if err != nil {
@@ -542,7 +547,20 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		ProfileID:  profileID,
 	}
 	if key != nil {
-		request.Digests = s.entryDigests(key, game, transferItems(shared))
+		// Hashing a big library takes minutes: tell the receiver first, then shake hands again, since the nonce
+		// expires long before the hashing ends.
+		items := transferItems(shared)
+		s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, len(items))
+		request.Digests = s.entryDigests(key, game, items, func(current int) {
+			s.emitPreparing(Preparing{Peer: name, Current: current, Total: len(items)})
+		})
+		var again []byte
+		if hello, again, session, err = s.handshake(ctx, peerID); err != nil {
+			return err
+		}
+		if !hmac.Equal(again, key) {
+			return errUnproven
+		}
 	}
 	body, err := json.Marshal(request)
 	if err != nil {
@@ -604,24 +622,51 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 }
 
 // entryDigests hashes the listed entries the store holds and vouches for each with the pair key.
-func (s *Service) entryDigests(key []byte, game string, items []transferItem) map[string]entryDigest {
+// progress, which may be nil, hears how many are done, at most every progressEvery and always for the last.
+func (s *Service) entryDigests(key []byte, game string, items []transferItem, progress func(int)) map[string]entryDigest {
 	out := make(map[string]entryDigest, len(items))
+	var (
+		mu   sync.Mutex
+		wg   sync.WaitGroup
+		done int
+		last time.Time
+	)
+	slots := make(chan struct{}, min(runtime.NumCPU(), 8))
 	for _, item := range items {
-		// A backup's item was vouched for only by the backup; the receiver downloads it from its source instead.
-		if s.deps.Store.Unverified(game, item.Key) {
-			continue
-		}
-		dir, err := s.deps.Store.Path(game, item.Key)
-		if err != nil {
-			continue
-		}
-		hash, err := store.HashDir(dir)
-		if err != nil {
-			continue
-		}
-		out[item.Key] = entryDigest{Hash: hash, MAC: entryMAC(key, game, item.Key, hash)}
+		slots <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			digest, ok := s.entryDigest(key, game, item.Key)
+			mu.Lock()
+			defer mu.Unlock()
+			if ok {
+				out[item.Key] = digest
+			}
+			done++
+			if now := time.Now(); progress != nil && (done == len(items) || now.Sub(last) >= progressEvery) {
+				last = now
+				progress(done)
+			}
+		})
 	}
+	wg.Wait()
 	return out
+}
+
+func (s *Service) entryDigest(key []byte, game, entry string) (entryDigest, bool) {
+	// A backup's item was vouched for only by the backup; the receiver downloads it from its source instead.
+	if s.deps.Store.Unverified(game, entry) {
+		return entryDigest{}, false
+	}
+	dir, err := s.deps.Store.Path(game, entry)
+	if err != nil {
+		return entryDigest{}, false
+	}
+	hash, err := store.HashDir(dir)
+	if err != nil {
+		return entryDigest{}, false
+	}
+	return entryDigest{Hash: hash, MAC: entryMAC(key, game, entry, hash)}, true
 }
 
 // provenKey returns the pairing key for the peer that answered, or nil when it is not paired or did not prove it
@@ -749,6 +794,7 @@ func (s *Service) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello", withDeadline(s.handleHello))
 	mux.HandleFunc("POST /share", jsonOnly(withDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
+	mux.HandleFunc("POST "+preparingPath, jsonOnly(withDeadline(s.sealed(s.resolveShare, false, s.handlePreparing))))
 	mux.HandleFunc("GET /store/", s.sealed(s.resolveGrant, false, s.handleStore))
 	mux.HandleFunc("POST /outgoing", jsonOnly(withDeadline(s.sealed(s.resolveOutgoing, false, s.handleOutgoing))))
 	mux.HandleFunc("POST "+pairBeginPath, jsonOnly(withDeadline(s.handlePairBegin)))
