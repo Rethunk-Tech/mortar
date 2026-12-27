@@ -8,10 +8,9 @@ import (
 
 	"github.com/Rethunk-Tech/go-dotnet"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
+	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
-
-	"github.com/Rethunk-Tech/go-semverish"
 )
 
 // dependencyCycles finds enabled SMAPI mods that wait for each other. SMAPI's ModResolver orders a mod after every
@@ -87,7 +86,7 @@ func pluginCycles(pkgs []profile.PackageRef, declared map[string]dotnet.Declared
 			own := relationsOf(d.Relations, pl.GUID)
 			node := plugin{p, cmp.Or(pl.Name, p.Name), pl.Version}
 			if i, dup := index[g]; dup {
-				if c, ok := semverish.Compare(pl.Version, nodes[i].version); ok && c > 0 {
+				if meta.Newer(pl.Version, nodes[i].version) {
 					nodes[i], relations[i] = node, own
 				}
 				continue

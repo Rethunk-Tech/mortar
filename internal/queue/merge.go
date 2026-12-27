@@ -18,7 +18,7 @@ import (
 )
 
 // pageFiles lists the item's mod page files, nil when they cannot be fetched.
-func pageFiles(ctx context.Context, c *nexusmods.Client, it Item) []nexusmods.File {
+func (s *Service) pageFiles(ctx context.Context, c *nexusmods.Client, it Item) []nexusmods.File {
 	if it.FileID == 0 || c == nil {
 		return nil
 	}
@@ -26,7 +26,7 @@ func pageFiles(ctx context.Context, c *nexusmods.Client, it Item) []nexusmods.Fi
 	if err != nil {
 		return nil
 	}
-	files, err := c.Files(ctx, t, it.ModID)
+	files, err := s.files(c).Files(ctx, t, it.ModID)
 	if err != nil {
 		slog.Warn("queue: could not list the mod's files", "mod", it.ModID, "err", err)
 		return nil
@@ -138,7 +138,7 @@ func (s *Service) contentPatcherHint(ctx context.Context, it Item, err error) er
 	if titleErr != nil {
 		return titleErr
 	}
-	files, filesErr := c.Files(ctx, t, it.ModID)
+	files, filesErr := s.files(c).Files(ctx, t, it.ModID)
 	if filesErr != nil {
 		return err
 	}

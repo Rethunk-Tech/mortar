@@ -192,6 +192,7 @@ func TestPausingFreesTheSlotForTheNextItem(t *testing.T) {
 // reloadedStates is the package, state and auto-resume flag of each item a fresh queue over f's data reads back.
 func reloadedStates(t *testing.T, f *fixture) string {
 	t.Helper()
+	f.s.flushQueue()
 	again, err := New(f.s.d)
 	if err != nil {
 		t.Fatal(err)

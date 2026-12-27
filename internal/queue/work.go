@@ -472,7 +472,7 @@ func (s *Service) resolve(ctx context.Context, it Item) error {
 	if err != nil {
 		return err
 	}
-	files, err := c.Files(ctx, t, it.ModID)
+	files, err := s.files(c).Files(ctx, t, it.ModID)
 	if err != nil {
 		return usererr.Wrap(usererr.Network, nexus.Worded(err))
 	}
@@ -635,7 +635,7 @@ func (s *Service) completeDownload(ctx context.Context, c *nexusmods.Client, t n
 	var files []nexusmods.File
 	category := it.Category
 	if category == "" {
-		files = pageFiles(ctx, c, it)
+		files = s.pageFiles(ctx, c, it)
 		category = fileCategoryOf(files, it.FileID)
 	}
 	var ask profile.MergeAsk
@@ -687,7 +687,7 @@ func (s *Service) wantedMD5(ctx context.Context, c nexusFiles, t nexusmods.Title
 		return "", nil
 	}
 	if want == "" && s.verifyMD5() {
-		return lookupMD5(ctx, c, t, it)
+		return lookupMD5(ctx, s.files(c), t, it)
 	}
 	return want, nil
 }
@@ -759,7 +759,7 @@ func (s *Service) samePage(ctx context.Context, c *nexusmods.Client, it Item, pa
 	ask, updates, merge := s.d.SamePage(it.Game, it.Profile, it.incoming(category, files, ids))
 	if merge && files == nil {
 		// Only a file from a page the profile already holds needs the page's file list to tell an update.
-		ask, updates, merge = s.d.SamePage(it.Game, it.Profile, it.incoming(category, pageFiles(ctx, c, it), ids))
+		ask, updates, merge = s.d.SamePage(it.Game, it.Profile, it.incoming(category, s.pageFiles(ctx, c, it), ids))
 	}
 	return ask, updates, merge
 }
@@ -855,7 +855,8 @@ func (s *Service) finish(id string, err error, unverified bool, change string) e
 		cur.State, cur.Progress, cur.key, cur.staged, cur.Unverified, cur.Change = StateDone, 100, "", "", unverified, change
 	}
 	s.mu.Unlock()
-	s.publish(true)
+	// An install reported done is saved as done.
+	s.publishState(true, true)
 	notifyDesktopDownload(rec.Name, rec.Game, rec.Profile, true)
 	if rec.Everywhere != "" && s.d.Everywhere != nil {
 		if failed := s.d.Everywhere(rec.Game, rec.Everywhere); len(failed) > 0 {
@@ -940,7 +941,7 @@ func (s *Service) installStored(ctx context.Context, c *nexusmods.Client, it Ite
 		_, updates, ok := s.d.SamePage(it.Game, it.Profile, it.incoming(it.Category, nil, nil))
 		if ok {
 			// Only a file from a page the profile already holds needs the page's file list to tell an update.
-			_, updates, ok = s.d.SamePage(it.Game, it.Profile, it.incoming(it.Category, pageFiles(ctx, c, it), nil))
+			_, updates, ok = s.d.SamePage(it.Game, it.Profile, it.incoming(it.Category, s.pageFiles(ctx, c, it), nil))
 		}
 		if updates > 0 {
 			s.mu.Lock()

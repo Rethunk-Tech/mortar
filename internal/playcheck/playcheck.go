@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Rethunk-Tech/mortar/internal/framework"
+	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/problems"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/savessvc"
@@ -35,6 +36,9 @@ type Group struct {
 	SaveName        string `json:"saveName,omitempty"`
 	ProfileName     string `json:"profileName,omitempty"`
 	SwitchProfileID string `json:"switchProfileId,omitempty"`
+	// SaveMissing are the ids of every mod a saveMods or saveModsOff group counts, with SaveFolder, for Play anyway
+	// to dismiss.
+	SaveMissing []mod.ID `json:"saveMissing,omitempty"`
 }
 
 // Input is everything the groups are drawn from.
@@ -211,12 +215,13 @@ func saveGroups(in Input) []Group {
 		name     string
 		disabled bool
 	}{{"saveMods", false}, {"saveModsOff", true}} {
-		g := Group{Kind: kind.name, Names: []string{}, SwitchProfileID: switchTo}
+		g := Group{Kind: kind.name, Names: []string{}, SaveFolder: fit.Folder, SwitchProfileID: switchTo}
 		for _, l := range fit.Missing {
 			if l.Disabled != kind.disabled {
 				continue
 			}
 			g.Count++
+			g.SaveMissing = append(g.SaveMissing, l.ID)
 			if len(g.Names) < NameCap {
 				g.Names = append(g.Names, cmp.Or(l.Name, l.ID.Local()))
 			}

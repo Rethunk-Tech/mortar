@@ -4,6 +4,7 @@ import { Hint } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lau
 import { State } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/models.ts'
 import * as launchsvc from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
 import * as problems from '../../bindings/github.com/Rethunk-Tech/mortar/internal/problems/service.ts'
+import * as saves from '../../bindings/github.com/Rethunk-Tech/mortar/internal/savessvc/service.ts'
 import { useLaunch } from './store.ts'
 
 let warnCalls = 0
@@ -102,4 +103,37 @@ test('the dialog after an early exit says so', async () => {
   graphicsAfterCrash = true
   await useLaunch.getState().start('peak', 'p1', false)
   expect(useLaunch.getState().graphicsAsk?.afterEarlyExit).toBe(true)
+})
+
+test('Play anyway dismisses the save gap from the check and does not look it up again', async () => {
+  const dismiss = spyOn(saves, 'Dismiss').mockImplementation(() => CancellablePromise.resolve())
+  const gap = spyOn(saves, 'LastSaveGap')
+  const start = spyOn(launchsvc, 'StartPreset').mockImplementation(() =>
+    CancellablePromise.resolve(),
+  )
+  spyOn(problems, 'UpdateWarning').mockImplementation(() =>
+    CancellablePromise.resolve({ changed: false, recorded: '', installed: '', broken: null }),
+  )
+  useLaunch.setState({
+    playCheck: {
+      game: 'stardew',
+      profile: 'p1',
+      direct: false,
+      skipPlayCheck: false,
+      groups: [
+        {
+          kind: 'saveMods',
+          count: 1,
+          names: ['Alpha'],
+          save: '',
+          saveFolder: 'Farm_1',
+          saveMissing: ['smapi:Alpha'],
+        },
+      ],
+    },
+  })
+  await useLaunch.getState().playAnyway()
+  expect(dismiss.mock.calls).toEqual([['Farm_1', 'smapi:Alpha']])
+  expect(gap).not.toHaveBeenCalled()
+  expect(start).toHaveBeenCalledTimes(1)
 })

@@ -263,6 +263,7 @@ func TestConfirmSurvivesARestartAndItsInstallIgnoresCancel(t *testing.T) {
 	g := newGitHubFixture(t)
 	id := g.awaitConfirmation().Items[0].ID
 
+	g.s.flushQueue()
 	again, err := New(g.s.d)
 	if err != nil {
 		t.Fatal(err)

@@ -29,6 +29,7 @@ import (
 const payload = "archive bytes"
 
 type fixture struct {
+	listed atomic.Int32 // file list requests
 	// installErr, when set, fails an install with the error it returns; allowed records AllowUnscanned calls.
 	installErr   func() error
 	allowed      []string
@@ -65,6 +66,7 @@ func newFixture(t *testing.T) *fixture {
 	t.Cleanup(func() {
 		if f.s != nil {
 			f.s.FlushHistory()
+			f.s.flushQueue()
 		}
 	})
 	f.clock.Store(1_000_000)
@@ -72,6 +74,7 @@ func newFixture(t *testing.T) *fixture {
 	var srv *httptest.Server
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/games/stardewvalley/mods/1/files.json", func(w http.ResponseWriter, r *http.Request) {
+		f.listed.Add(1)
 		if f.files != nil {
 			f.files(w, r)
 			return
@@ -309,6 +312,19 @@ func TestPremiumDownloadsAndInstallsWithoutClicks(t *testing.T) {
 		t.Errorf("a premium download opened pages: %v", f.opened)
 	}
 	f.leftovers()
+}
+
+func TestOneDownloadAsksNexusForTheFileListOnce(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	f.start()
+	f.add(req(10))
+	f.wait("done", f.item(StateDone))
+	f.add(req(11))
+	f.wait("both done", bothDone)
+	if n := f.listed.Load(); n != 1 {
+		t.Fatalf("file list asked %d times, want 1", n)
+	}
 }
 
 func TestSkipProfileHoldsDownloadsUntilRestore(t *testing.T) {
@@ -709,6 +725,7 @@ func TestQueueSurvivesARestart(t *testing.T) {
 	f.s.mu.Lock()
 	f.s.items[0].key = "never-saved"
 	f.s.mu.Unlock()
+	f.s.flushQueue()
 	again, err := New(f.s.d)
 	if err != nil {
 		t.Fatal(err)
@@ -726,6 +743,7 @@ func TestRestartPausesAQueueHoldingNexusFiles(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
 	f.add(req(10))
+	f.s.flushQueue()
 	again, err := New(f.s.d)
 	if err != nil {
 		t.Fatal(err)
@@ -737,6 +755,7 @@ func TestRestartPausesAQueueHoldingNexusFiles(t *testing.T) {
 	if _, err := other.s.Add(t.Context(), []Request{{Kind: KindInstall, Game: "stardew", Profile: "p1", Repo: "o/r"}}); err != nil {
 		t.Fatal(err)
 	}
+	other.s.flushQueue()
 	again, err = New(other.s.d)
 	if err != nil {
 		t.Fatal(err)
@@ -867,6 +886,7 @@ func TestDismissAndClearFinishedLeaveActiveItems(t *testing.T) {
 	if !slices.Equal(got, []string{"queued", "active", "choice"}) {
 		t.Fatalf("after clear: %v", got)
 	}
+	f.s.flushQueue()
 	b, err := os.ReadFile(filepath.Join(f.dir, fileName))
 	if err != nil {
 		t.Fatal(err)
@@ -1153,5 +1173,27 @@ func TestDownloadTransportKeepsTheUserAgentWrapAroundItsClone(t *testing.T) {
 	clone, ok := got.Base.(*http.Transport)
 	if !ok || clone == base || clone.ResponseHeaderTimeout != 20*time.Second || clone.HTTP2 == nil {
 		t.Fatalf("base %T was not cloned and tuned", got.Base)
+	}
+}
+
+// A burst of changes is written once, and flushing writes what is held back.
+func TestQueueSavesAreCoalesced(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	f.s.Pause()
+	f.add(req(10))
+	file := filepath.Join(f.dir, fileName)
+	old := time.Unix(1, 0)
+	f.s.flushQueue()
+	if err := os.Chtimes(file, old, old); err != nil {
+		t.Fatal(err)
+	}
+	f.add(req(11))
+	if info, err := os.Stat(file); err != nil || !info.ModTime().Equal(old) {
+		t.Fatalf("written at once: %v", err)
+	}
+	f.s.flushQueue()
+	if b, err := os.ReadFile(file); err != nil || !strings.Contains(string(b), `"fileId": 11`) {
+		t.Fatalf("not flushed: %v\n%s", err, b)
 	}
 }

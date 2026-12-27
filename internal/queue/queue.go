@@ -448,6 +448,12 @@ type Service struct {
 	changed chan struct{}
 	// pub orders publishes, so queue.json and the window always end on the latest state.
 	pub sync.Mutex
+	// Guarded by pub.
+	unsaved   bool
+	savedAt   time.Time
+	saveTimer *time.Timer
+	// lists holds recent Nexus file lists, guarded by mu.
+	lists map[fileKey]fileList
 	// hist guards history, the download history kept in memory and written after a short delay (FlushHistory) or at once on clear.
 	hist       sync.Mutex
 	history    []HistoryEntry
@@ -619,6 +625,7 @@ func Run(ctx context.Context, s *Service, assigned <-chan nxmsvc.Assignment) (wa
 		wg.Wait()
 		// recordHistory waits out historyFlushDelay before writing, so its own timer would write after wait returns.
 		s.FlushHistory()
+		s.flushQueue()
 	}
 }
 
@@ -787,8 +794,14 @@ func (s *Service) publishProgress(p Progress) {
 	}
 }
 
-// publish tells the window; persist also writes queue.json, which progress ticks skip.
-func (s *Service) publish(persist bool) {
+// saveEvery is the most often queue.json is rewritten: a long queue changes state several times per download.
+const saveEvery = time.Second
+
+// publish tells the window; persist also has queue.json written, which progress ticks skip.
+func (s *Service) publish(persist bool) { s.publishState(persist, false) }
+
+// publishState is publish; now writes queue.json before the window is told, whatever saveEvery says.
+func (s *Service) publishState(persist, now bool) {
 	s.pub.Lock()
 	defer s.pub.Unlock()
 	s.mu.Lock()
@@ -817,14 +830,13 @@ func (s *Service) publish(persist bool) {
 	s.changed = make(chan struct{})
 	s.mu.Unlock()
 	if persist {
-		// A queue that cannot be saved still runs; it only starts over after a restart.
-		out := saved{FormatVersion: datadir.FormatVersion, State: st, Staged: map[string]string{}}
-		for _, it := range st.Items {
-			if it.staged != "" {
-				out.Staged[it.ID] = it.staged
-			}
+		s.unsaved = true
+		switch {
+		case now || time.Since(s.savedAt) >= saveEvery:
+			s.save(st)
+		case s.saveTimer == nil:
+			s.saveTimer = time.AfterFunc(saveEvery, s.flushQueue)
 		}
-		_ = datadir.WriteVersioned(filepath.Join(s.d.Dir, fileName), out)
 	}
 	if s.d.Emit != nil {
 		s.d.Emit(ChangedEvent, st)
@@ -832,6 +844,36 @@ func (s *Service) publish(persist bool) {
 	if s.d.Changed != nil {
 		s.d.Changed(st)
 	}
+}
+
+// save writes queue.json; the caller holds pub. A queue that cannot be saved still runs; it only starts over after
+// a restart.
+func (s *Service) save(st State) {
+	out := saved{FormatVersion: datadir.FormatVersion, State: st, Staged: map[string]string{}}
+	for _, it := range st.Items {
+		if it.staged != "" {
+			out.Staged[it.ID] = it.staged
+		}
+	}
+	_ = datadir.WriteVersioned(filepath.Join(s.d.Dir, fileName), out)
+	s.unsaved, s.savedAt = false, time.Now()
+	if s.saveTimer != nil {
+		s.saveTimer.Stop()
+		s.saveTimer = nil
+	}
+}
+
+// flushQueue writes the changes publish is still holding back.
+func (s *Service) flushQueue() {
+	s.pub.Lock()
+	defer s.pub.Unlock()
+	if !s.unsaved {
+		return
+	}
+	s.mu.Lock()
+	st := s.snapshot()
+	s.mu.Unlock()
+	s.save(st)
 }
 
 // Changes returns a channel closed by the next publish. Take it before reading State, so a change between the two

@@ -816,7 +816,7 @@ func depState(scheme string, byID map[string][]framework.Mod, dep mod.Dependency
 func highest(mods []framework.Mod) string {
 	best := mods[0].Version
 	for _, x := range mods[1:] {
-		if c, ok := semverish.Compare(x.Version, best); ok && c > 0 {
+		if meta.Newer(x.Version, best) {
 			best = x.Version
 		}
 	}
@@ -899,7 +899,7 @@ func needsNewerGame(have string, enabled []framework.Mod) []Broken {
 		return out
 	}
 	for _, x := range enabled {
-		if c, ok := semverish.Compare(x.MinimumGameVersion, have); ok && c > 0 {
+		if meta.Newer(x.MinimumGameVersion, have) {
 			out = append(out, Broken{Key: x.Key, ID: x.ModID(), Name: x.Name, Status: "needs-game", NeedsGame: x.MinimumGameVersion})
 		}
 	}

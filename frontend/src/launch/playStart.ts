@@ -174,6 +174,8 @@ async function startWithWarning(opts: {
   direct: boolean
   skipPrePlay?: boolean
   forceUpdate?: boolean
+  // The player just accepted the newest save's missing mods, so they are not looked up again.
+  saveAccepted?: boolean
 }) {
   if (opts.get().starting) {
     return
@@ -272,11 +274,14 @@ async function saveCheckThenStart(opts: {
   profile: string
   direct: boolean
   update: UpdateContext | undefined
+  saveAccepted?: boolean
 }) {
   const update = opts.update
   try {
-    const [save, gap] = await LastSaveGap(opts.game, opts.profile)
-    if (gap) {
+    const [save, gap] = opts.saveAccepted
+      ? [null, false]
+      : await LastSaveGap(opts.game, opts.profile)
+    if (gap && save) {
       opts.set({
         starting: false,
         startingProfile: '',
@@ -326,18 +331,26 @@ async function answerGraphics(get: LaunchGet, set: LaunchSet, choice: string) {
 }
 
 // Playing anyway accepts the save's missing mods, so the same list does not stop the next launch.
-async function acceptSaveGap(game: string, profile: string) {
-  const [fit, gap] = await LastSaveGap(game, profile)
-  if (gap) {
-    await Promise.all((fit.missing ?? []).map((m) => Dismiss(fit.folder, m.id)))
-  }
+async function acceptSaveGap(folder: string, ids: string[]) {
+  await Promise.all(ids.map((id) => Dismiss(folder, id)))
 }
 
 async function playAnyway(get: LaunchGet, set: LaunchSet) {
   const check = get().playCheck
   if (check) {
     set({ playCheck: null })
-    await acceptSaveGap(check.game, check.profile).catch(reportUnexpected)
+    const gaps = check.groups.filter((g) => g.saveMissing?.length)
+    const accepted =
+      gaps.length > 0 &&
+      (await Promise.all(
+        gaps.map((g) => acceptSaveGap(g.saveFolder ?? '', g.saveMissing ?? [])),
+      ).then(
+        () => true,
+        (e) => {
+          reportUnexpected(e)
+          return false
+        },
+      ))
     await startWithWarning({
       get,
       set,
@@ -345,6 +358,7 @@ async function playAnyway(get: LaunchGet, set: LaunchSet) {
       profile: check.profile,
       direct: check.direct,
       skipPrePlay: true,
+      saveAccepted: accepted,
     })
     return
   }
@@ -365,7 +379,10 @@ async function playAnyway(get: LaunchGet, set: LaunchSet) {
   if (!warn) {
     return
   }
-  await acceptSaveGap(warn.game, warn.profile).catch(reportUnexpected)
+  await acceptSaveGap(
+    warn.save.folder,
+    (warn.save.missing ?? []).map((m) => m.id),
+  ).catch(reportUnexpected)
   set({ starting: true, startingProfile: warn.profile })
   await startProfile({
     set,

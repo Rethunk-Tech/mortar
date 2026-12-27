@@ -997,9 +997,6 @@ func (s *Service) target(g game.Game, profileID, installID string) (dir, modsDir
 		return "", "", fmt.Errorf("%s is not installed", g.Name())
 	}
 	dir = inst.Dir
-	if err := s.profiles.Rebuild(g.ID(), profileID); err != nil {
-		return "", "", err
-	}
 	modsDir, err = s.profiles.ModsDir(g.ID(), profileID)
 	return dir, modsDir, err
 }
@@ -1016,6 +1013,9 @@ func (s *Service) PreviewCommand(gameID, profileID, options, prefix, env string)
 		return fail(err)
 	}
 	if _, _, err := s.target(g, profileID, ""); err != nil {
+		return fail(err)
+	}
+	if err := s.profiles.Rebuild(gameID, profileID); err != nil {
 		return fail(err)
 	}
 	inst, err := game.ResolveInstall(s.home, s.settings.Get(), gameID, s.profiles.InstallOf(gameID, profileID))
