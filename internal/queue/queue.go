@@ -452,6 +452,8 @@ type Service struct {
 	unsaved   bool
 	savedAt   time.Time
 	saveTimer *time.Timer
+	// lists holds recent Nexus file lists, guarded by mu.
+	lists map[fileKey]fileList
 	// hist guards history, the download history kept in memory and written after a short delay (FlushHistory) or at once on clear.
 	hist       sync.Mutex
 	history    []HistoryEntry

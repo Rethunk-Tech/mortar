@@ -29,6 +29,7 @@ import (
 const payload = "archive bytes"
 
 type fixture struct {
+	listed atomic.Int32 // file list requests
 	// installErr, when set, fails an install with the error it returns; allowed records AllowUnscanned calls.
 	installErr   func() error
 	allowed      []string
@@ -73,6 +74,7 @@ func newFixture(t *testing.T) *fixture {
 	var srv *httptest.Server
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/games/stardewvalley/mods/1/files.json", func(w http.ResponseWriter, r *http.Request) {
+		f.listed.Add(1)
 		if f.files != nil {
 			f.files(w, r)
 			return
@@ -310,6 +312,19 @@ func TestPremiumDownloadsAndInstallsWithoutClicks(t *testing.T) {
 		t.Errorf("a premium download opened pages: %v", f.opened)
 	}
 	f.leftovers()
+}
+
+func TestOneDownloadAsksNexusForTheFileListOnce(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	f.start()
+	f.add(req(10))
+	f.wait("done", f.item(StateDone))
+	f.add(req(11))
+	f.wait("both done", bothDone)
+	if n := f.listed.Load(); n != 1 {
+		t.Fatalf("file list asked %d times, want 1", n)
+	}
 }
 
 func TestSkipProfileHoldsDownloadsUntilRestore(t *testing.T) {
