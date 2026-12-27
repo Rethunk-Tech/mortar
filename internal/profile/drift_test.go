@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/datadir"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/testenv/testfs"
 )
@@ -583,5 +584,28 @@ func TestListingsSaveInTheBackgroundAndEndsOnItsHook(t *testing.T) {
 		if _, err := os.Stat(path); err == nil {
 			return
 		}
+	}
+}
+
+func TestRebuildTrashesTheHeldCopyOfAPlacedMod(t *testing.T) {
+	t.Parallel()
+	s := newEnv(t)
+	s.item(t, "local-a", map[string]string{"manifest.json": manifestJSON("X.A")})
+	p := mustCreate(t, s, "Farm")
+	if _, err := s.AddEntry("stardew", p.ID, "local-a", Source{}); err != nil {
+		t.Fatal(err)
+	}
+	hold := filepath.Join(s.root, "stardew", p.ID, modsHoldDir)
+	writeFile(t, hold, "local-a/config.json", "mine")
+	writeFile(t, hold, "dropped/keep.txt", "keep")
+	if _, err := s.Mods("stardew", p.ID); err != nil {
+		t.Fatal(err)
+	}
+	if datadir.Exists(filepath.Join(hold, "local-a")) || !datadir.Exists(filepath.Join(hold, "dropped")) {
+		t.Fatal("only the copy of the placed mod should leave the held-back folder")
+	}
+	kept, _ := filepath.Glob(filepath.Join(s.removedModsDir("stardew", p.ID), "*", "local-a", "config.json"))
+	if len(kept) != 1 || testfs.Read(t, kept[0]) != "mine" {
+		t.Fatalf("trashed copies = %v", kept)
 	}
 }

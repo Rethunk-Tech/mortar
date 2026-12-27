@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -966,7 +967,29 @@ func (s *Store) rebuild(game, dir string, p Profile) error {
 		}
 		s.tidied("rebuiltModFolder", "Rebuilt a mod folder from the store", p.Name, e.Key)
 	}
+	if err := s.trashStaleHolds(game, dir, p); err != nil {
+		return err
+	}
 	return s.repairSnapshot(game, dir, p)
+}
+
+// trashStaleHolds moves a held-back copy to the trash once its entry has a folder in mods/ again: the next update
+// changes the entry's key, and the copy would then be reported as an unknown folder.
+func (s *Store) trashStaleHolds(game, dir string, p Profile) error {
+	for _, name := range knownEntryFolders(p) {
+		held := filepath.Join(holdDir(dir), name)
+		if !datadir.Exists(held) || !entryDirExists(datadir.ModsDirOf(dir), entryFolderName(name)) {
+			continue
+		}
+		dst := filepath.Join(s.removedModsDir(game, p.ID), strconv.FormatInt(time.Now().UnixNano(), 10), name)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+			return err
+		}
+		if err := safefs.Rename(held, dst); err != nil {
+			return renameBusy(err)
+		}
+	}
+	return nil
 }
 
 // finishInterrupted renames the folder an interrupted run left under a temp name back to the entry's own: an update's
