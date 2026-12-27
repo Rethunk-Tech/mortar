@@ -454,7 +454,7 @@ func (s *Service) Pair(ctx context.Context, peerID, code string) error {
 // pairAny tries code on every address at once and stops at the first that pairs.
 func (s *Service) pairAny(ctx context.Context, addresses []string, code string) error {
 	if len(addresses) == 0 {
-		return usererr.New(usererr.NotFound, "no Mortar computers found nearby; enter the other computer's address too")
+		return errors.New("no Mortar computers found nearby; enter the other computer's address too")
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -481,7 +481,7 @@ func (s *Service) pairAny(ctx context.Context, addresses []string, code string) 
 		}
 	}
 	if failure == nil {
-		failure = usererr.New(usererr.NotFound, "no nearby computer accepted that code; check it, or enter the other computer's address too")
+		failure = errors.New("no nearby computer accepted that code; check it, or enter the other computer's address too")
 	}
 	return failure
 }

@@ -73,3 +73,26 @@ func TestListenerClosesConnectionsFromOutsideTheLAN(t *testing.T) {
 		t.Fatalf("unix addr: err=%v closed=%v", err, unix.closed)
 	}
 }
+
+func TestAdvertisesOnlyAddressesTheListenerAccepts(t *testing.T) {
+	t.Parallel()
+	home, vpn := net.ParseIP("192.168.1.5"), net.ParseIP("100.101.70.116")
+	adapters := []net.Addr{
+		&net.IPNet{IP: net.ParseIP("127.0.0.1")}, &net.IPNet{IP: vpn}, &net.IPNet{IP: net.ParseIP("fe80::1")}, &net.IPNet{IP: home},
+	}
+	for name, tc := range map[string]struct {
+		outgoing net.IP
+		adapters []net.Addr
+		want     int
+	}{
+		"outgoing on the LAN": {home, nil, 1},
+		"outgoing is a VPN":   {vpn, adapters, 1},
+		"no route":            {nil, adapters, 1},
+		"no LAN adapter":      {vpn, adapters[:3], 0},
+	} {
+		got := pickAdvertised(tc.outgoing, tc.adapters)
+		if len(got) != tc.want || (tc.want == 1 && !got[0].Equal(home)) {
+			t.Errorf("%s: pickAdvertised = %v", name, got)
+		}
+	}
+}

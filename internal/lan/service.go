@@ -358,7 +358,7 @@ func (s *Service) start(ctx context.Context) error {
 		"local.",
 		"",
 		port,
-		nil,
+		advertisedIPs(ctx),
 		[]string{
 			fmt.Sprintf("version=%s", s.deps.Version),
 			"instance=" + s.instanceID,
