@@ -11,7 +11,7 @@ import (
 func TestACurseForgeFileForAGameWithNoCurseForgeSourceIsNotOfferedForDownload(t *testing.T) {
 	t.Parallel()
 	r := &resolver{game: "repo", curseforgeUnavailable: func() string { return "" }, storedKeys: map[string]bool{}}
-	if m := r.curseforge(t.Context(), share.Ref{CurseForge: 7, FileID: 9}); m.State == StateDownload {
+	if m := r.curseforge(share.Ref{CurseForge: 7, FileID: 9}); m.State == StateDownload {
 		t.Fatalf("offered for download: %+v", m)
 	}
 }

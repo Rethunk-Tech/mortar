@@ -787,6 +787,15 @@ func (c *boot) shareSync() error {
 		SignedIn:   func() bool { return c.store.Get().NexusUserID != 0 },
 		Premium:    func() bool { return c.store.Get().NexusPremium },
 		NexusPages: c.nexusPages,
+		FileSizes: func(gameID string, ids []int) map[int]int64 {
+			out := map[int]int64{}
+			for _, d := range c.nexusSvc.CachedDetails(gameID, ids) {
+				for _, f := range d.Files {
+					out[f.FileID] = f.SizeKB
+				}
+			}
+			return out
+		},
 		CollectionArchive: func(ctx context.Context, link string) ([]byte, error) {
 			return nexusAuthedCall(c, func(client *nexusmods.Client) ([]byte, error) {
 				return client.PremiumCollectionArchive(ctx, link)

@@ -546,23 +546,34 @@ var (
 	names   = map[string]projectName{}
 )
 
-// ProjectName is the name of project id, kept for ten minutes so a preview of many shared files asks once per project.
-func (d Driver) ProjectName(ctx context.Context, id string) (string, error) {
-	key := cmp.Or(d.URL, cf.BaseURL) + "|" + id
+// ProjectNames are the names of the projects ids, by id, asked for in one request per fifty and kept for ten minutes.
+func (d Driver) ProjectNames(ctx context.Context, ids []string) (map[string]string, error) {
+	prefix := cmp.Or(d.URL, cf.BaseURL) + "|"
+	out := map[string]string{}
+	var ask []int
 	namesMu.Lock()
-	held, ok := names[key]
-	namesMu.Unlock()
-	if ok && time.Since(held.at) <= rowsTTL {
-		return held.name, nil
+	for _, id := range ids {
+		if held, ok := names[prefix+id]; ok && time.Since(held.at) <= rowsTTL {
+			out[id] = held.name
+		} else if n, err := projectID(id); err == nil {
+			ask = append(ask, n)
+		}
 	}
-	m, err := d.mod(ctx, id)
-	if err != nil {
-		return "", err
-	}
-	namesMu.Lock()
-	names[key] = projectName{name: m.Name, at: time.Now()}
 	namesMu.Unlock()
-	return m.Name, nil
+	for chunk := range slices.Chunk(ask, 50) {
+		mods, err := call(d, func(c *cf.Client) ([]cf.Mod, error) { return c.Mods(ctx, chunk) })
+		if err != nil {
+			return out, err
+		}
+		namesMu.Lock()
+		for _, m := range mods {
+			id := strconv.Itoa(m.ID)
+			out[id] = m.Name
+			names[prefix+id] = projectName{name: m.Name, at: time.Now()}
+		}
+		namesMu.Unlock()
+	}
+	return out, nil
 }
 
 // Details reads the mod's description, its file names and the required mods of its newest file. The long description

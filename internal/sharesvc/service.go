@@ -39,6 +39,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/queue"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/paradox"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
@@ -113,7 +114,9 @@ type Deps struct {
 	Env               func(game string) problems.Environment
 	// NexusPages gives many Nexus pages' data in a few batched requests, for the requirements they list; nil skips them.
 	NexusPages problems.NexusPagesOf
-	Queue      Queue
+	// FileSizes gives the sizes in KB, by file id, already saved for these Nexus mods; nil knows none.
+	FileSizes func(game string, modIDs []int) map[int]int64
+	Queue     Queue
 	// Unresolvable maps each Thunderstore package of reqs the community's index cannot resolve to why, so the preview
 	// shows it as unavailable instead of the import failing; nil checks nothing.
 	Unresolvable func(ctx context.Context, game, profileID string, reqs []queue.Request) (unavailable map[string]string, missing map[string][]string)
@@ -150,6 +153,8 @@ type Service struct {
 	nextID  int
 	inbox   []Arrival
 	current *session
+	// synced is the preview sync made for itself, apart from the one the import dialog is showing.
+	synced *session
 	// gen counts previews started and discards, so a preview that finishes after a newer one does not replace it.
 	gen     int
 	pending []*pending
@@ -191,8 +196,13 @@ func (s *Service) Close() {
 
 // session is the preview the dialog is showing, kept so Import acts on exactly what was shown.
 type session struct {
-	id        string
-	game      string
+	id   string
+	game string
+	// detached marks sync's preview, which is kept in synced.
+	detached bool
+	// infos and names are what the preview looked up, which resolving again against another profile reuses.
+	infos     map[int]*modInfo
+	names     map[string]source.Item
 	preview   Preview
 	notes     string
 	favourite bool
@@ -665,14 +675,14 @@ func (s *Service) previewShared(ctx context.Context, game string, pv share.Previ
 	out.ChangedFiles = changedPaths(pv.ChangedFiles)
 	out.Choices = pv.Choices.Count()
 	s.mu.Lock()
-	if s.current != nil && s.current.id == out.Session {
-		s.current.favourite = pv.Favourite
-		s.current.groups = pv.Groups
-		s.current.choices = pv.Choices
-		s.current.loaderConfigs = pv.LoaderConfigs
-		s.current.changedFiles = pv.ChangedFiles
-		s.current.preview.Settings = out.Settings
-		s.current.preview.ChangedFiles = out.ChangedFiles
+	if cur := s.sessionByID(out.Session); cur != nil {
+		cur.favourite = pv.Favourite
+		cur.groups = pv.Groups
+		cur.choices = pv.Choices
+		cur.loaderConfigs = pv.LoaderConfigs
+		cur.changedFiles = pv.ChangedFiles
+		cur.preview.Settings = out.Settings
+		cur.preview.ChangedFiles = out.ChangedFiles
 	}
 	s.mu.Unlock()
 	return out, nil
@@ -794,16 +804,24 @@ func externalKey(index int) string {
 	return fmt.Sprintf("external:%d", index)
 }
 
-func (s *Service) preview(ctx context.Context, game string, shared share.Shared, notes string, configs []share.Config, profileID, origin string) (Preview, error) {
+func (s *Service) preview(ctx context.Context, game string, shared share.Shared, notes string, configs []share.Config, profileID, origin string, opts ...func(*resolver)) (Preview, error) {
+	detached := ctx.Value(detachedPreview{}) != nil
 	s.mu.Lock()
-	s.gen++
+	if !detached {
+		s.gen++
+	}
 	gen := s.gen
 	s.mu.Unlock()
 	r, err := s.resolverFor(game, profileID)
 	if err != nil {
 		return Preview{}, err
 	}
-	r.progress = func(done, total int) { s.emit(PreviewProgressEvent, PreviewProgress{Done: done, Total: total}) }
+	if !detached {
+		r.progress = func(done, total int) { s.emit(PreviewProgressEvent, PreviewProgress{Done: done, Total: total}) }
+	}
+	for _, opt := range opts {
+		opt(r)
+	}
 	mods, probs := r.resolve(ctx, shared.Entries)
 	pv := Preview{
 		Session: ids.New(), Name: shared.Name, Notes: notes, Settings: len(configs), Mods: mods, Problems: probs,
@@ -815,11 +833,17 @@ func (s *Service) preview(ctx context.Context, game string, shared share.Shared,
 		}
 	}
 	s.mu.Lock()
-	if s.gen == gen {
-		s.current = &session{
+	if detached || s.gen == gen {
+		made := &session{
+			detached: detached, infos: r.infos, names: r.names,
 			id: pv.Session, game: game, preview: pv, notes: notes, configs: configs, origin: origin, target: profileID, refs: shared.Entries,
 			groups: share.RefGroups(shared.Entries),
 			stored: maps.Clone(r.storedKeys),
+		}
+		if detached {
+			s.synced = made
+		} else {
+			s.current = made
 		}
 	}
 	s.mu.Unlock()
@@ -831,8 +855,11 @@ func (s *Service) resolverFor(game, profileID string) (*resolver, error) {
 	r := &resolver{
 		meta: problems.ForGame(game, s.d.Meta), files: s.d.Files, filesOf: s.d.FilesOf, signedIn: s.d.SignedIn(), premium: s.d.Premium(), env: s.d.Env(game),
 		game: game, stored: s.d.Stored, storedKeys: map[string]bool{}, requirements: s.d.NexusPages.Requirements(game),
-		curseforgeUnavailable: curseforgeUnavailable, curseforgeName: curseforgeProjectName, modioUnavailable: modioUnavailable,
+		curseforgeUnavailable: curseforgeUnavailable, curseforgeNames: curseforgeProjectNames, modioMods: modioMods(game), modioUnavailable: modioUnavailable,
 		vsmoddbRelease: vsmoddb.Driver{}.Resolve, paradoxVersion: paradox.Driver{}.Resolve,
+	}
+	if s.d.FileSizes != nil {
+		r.sizes = func(ids []int) map[int]int64 { return s.d.FileSizes(game, ids) }
 	}
 	if s.d.NexusPages != nil {
 		r.pages = func(ctx context.Context, ids []int) (map[int]nexusmods.Page, error) {
@@ -1046,21 +1073,24 @@ func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref
 		return err
 	}
 	notes := share.EntryNotes(p.Entries, refs)
+	marks := map[string]profile.EntryMarks{}
 	for _, e := range p.Entries {
+		var m profile.EntryMarks
 		if i := slices.IndexFunc(refs, func(r share.Ref) bool { return r.Pinned && r.MatchesEntry(e) }); i >= 0 && !e.Pinned {
-			if _, err := s.d.Profiles.SetPinned(game, profileID, e.Key, true, refs[i].PinReason); err != nil {
-				return err
-			}
+			m.Pin, m.PinReason = true, refs[i].PinReason
 		}
-		n, ok := notes[e.Key]
-		if !ok {
-			continue
+		if n, ok := notes[e.Key]; ok && (n.Note != e.Note || !slices.Equal(n.Tags, e.Tags)) {
+			m.SetNote, m.Note, m.Tags = true, n.Note, n.Tags
 		}
-		if _, err := s.d.Profiles.SetEntryNoteTags(game, profileID, e.Key, n.Note, n.Tags); err != nil {
-			return err
+		if m.Pin || m.SetNote {
+			marks[e.Key] = m
 		}
 	}
-	return nil
+	if len(marks) == 0 {
+		return nil
+	}
+	_, err = s.d.Profiles.SetEntryMarks(game, profileID, marks)
+	return err
 }
 
 // Import queues everything the preview named session lists as available, except the excluded keys, into
@@ -1107,7 +1137,9 @@ func (s *Service) importWithBatch(ctx context.Context, game, session, profileID 
 func (s *Service) restorePreview(cur *session) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.current == nil {
+	if cur.detached {
+		s.synced = cur
+	} else if s.current == nil {
 		s.current = cur
 	}
 }
@@ -1150,6 +1182,14 @@ func (r *importRun) prepare(ctx context.Context, exclude []string) error {
 		rs, err := s.resolverFor(game, r.profileID)
 		if err != nil {
 			return err
+		}
+		// Only Nexus's real answers carry over: a mod it was not asked about, or could not answer for, is asked now.
+		rs.names = maps.Clone(cur.names)
+		rs.infos = map[int]*modInfo{}
+		for id, info := range cur.infos {
+			if info.checked {
+				rs.infos[id] = info
+			}
 		}
 		mods, _ = rs.resolve(ctx, cur.refs)
 		mods = append(append(externalLocalMods(cur.external), carriedRows(cur.carried)...), mods...)
@@ -1296,15 +1336,37 @@ func (r *importRun) finish() error {
 func (s *Service) takePreview(game, session string) (*session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cur := s.current
-	switch {
-	case cur == nil || cur.game != game:
-		return nil, ErrNoPreview
-	case cur.id != session:
-		return nil, ErrStalePreview
+	cur, err := s.shownPreview(game, session)
+	if err != nil {
+		return nil, err
 	}
-	s.current = nil
+	if cur.detached {
+		s.synced = nil
+	} else {
+		s.current = nil
+	}
 	return cur, nil
+}
+
+// sessionByID is the dialog's or sync's preview with that id. The caller holds mu.
+func (s *Service) sessionByID(id string) *session {
+	for _, cur := range []*session{s.current, s.synced} {
+		if cur != nil && cur.id == id {
+			return cur
+		}
+	}
+	return nil
+}
+
+// shownPreview is the preview of game named id. The caller holds mu.
+func (s *Service) shownPreview(game, id string) (*session, error) {
+	if cur := s.sessionByID(id); cur != nil && cur.game == game {
+		return cur, nil
+	}
+	if s.current == nil || s.current.game != game {
+		return nil, ErrNoPreview
+	}
+	return nil, ErrStalePreview
 }
 
 // importPlan is what an import does with the mods of a preview.
@@ -1416,8 +1478,12 @@ func (s *Service) createImportProfile(game string, cur *session, mods []Mod) (p 
 
 // addLocalMods puts the plan's store, external and carried mods on the profile and returns the last change's id.
 func (s *Service) addLocalMods(ctx context.Context, game, profileID string, plan importPlan) (change string, err error) {
-	for _, e := range plan.fromStore {
-		added, err := s.d.Profiles.AddEntry(game, profileID, e.key, e.source)
+	if len(plan.fromStore) > 0 {
+		items := make([]profile.NewEntry, len(plan.fromStore))
+		for i, e := range plan.fromStore {
+			items[i] = profile.NewEntry{Key: e.key, Source: e.source}
+		}
+		added, err := s.d.Profiles.AddEntries(game, profileID, items)
 		if err != nil {
 			return "", err
 		}
@@ -1476,13 +1542,10 @@ func (s *Service) Replace(ctx context.Context, game, session, profileID string, 
 		return Result{}, usererr.Wrap(usererr.Invalid, errors.New("replace needs a profile"))
 	}
 	s.mu.Lock()
-	cur := s.current
+	_, err := s.shownPreview(game, session)
 	s.mu.Unlock()
-	if cur == nil || cur.game != game || cur.id != session {
-		if cur == nil || cur.game != game {
-			return Result{}, ErrNoPreview
-		}
-		return Result{}, ErrStalePreview
+	if err != nil {
+		return Result{}, err
 	}
 	batchID := historyBatchID()
 	if err := s.d.Profiles.OpenHistoryBatch(game, profileID, batchID); err != nil {
@@ -1559,25 +1622,75 @@ func refRank(refs []share.Ref) func(profile.Entry) (int, bool) {
 	}
 }
 
+// wantedIndex finds the wanted files that could match an entry or a queue item without reading them all.
+type wantedIndex map[wantedFile][]wantedFile
+
+// bucket is the part of a wanted file that entry and item always compare.
+func (w wantedFile) bucket() wantedFile {
+	switch {
+	case w.Package != "":
+		return wantedFile{Package: strings.ToLower(w.Package)}
+	case w.Repo != "":
+		return wantedFile{Repo: strings.ToLower(w.Repo)}
+	}
+	return wantedFile{ModID: w.ModID, FileID: w.FileID}
+}
+
+func indexWanted(wanted []wantedFile) wantedIndex {
+	idx := make(wantedIndex, len(wanted))
+	for _, w := range wanted {
+		idx[w.bucket()] = append(idx[w.bucket()], w)
+	}
+	return idx
+}
+
+// keys are the buckets something with these fields can fall in.
+func wantedKeys(modID, fileID int, pkg, repo string) [3]wantedFile {
+	return [3]wantedFile{{Package: strings.ToLower(pkg)}, {Repo: strings.ToLower(repo)}, {ModID: modID, FileID: fileID}}
+}
+
+func (idx wantedIndex) wantsItem(it queue.Item) bool {
+	for _, k := range wantedKeys(it.ModID, it.FileID, it.Package, it.Repo) {
+		if slices.ContainsFunc(idx[k], func(w wantedFile) bool { return w.item(it) }) {
+			return true
+		}
+	}
+	return false
+}
+
 func (p *pending) wants(e profile.Entry) bool {
 	return slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return w.entry(e) })
+}
+
+// allOn reports whether every wanted file has an entry.
+func allOn(wanted []wantedFile, entries []profile.Entry) bool {
+	held := map[wantedFile][]profile.Entry{}
+	for _, e := range entries {
+		var pkg string
+		if e.Source.Kind == profile.KindThunderstore {
+			pkg = e.Source.Name
+		}
+		for _, k := range wantedKeys(e.Source.ModID, e.Source.FileID, pkg, e.Source.Repo) {
+			if k != (wantedFile{}) {
+				held[k] = append(held[k], e)
+			}
+		}
+	}
+	return !slices.ContainsFunc(wanted, func(w wantedFile) bool { return !slices.ContainsFunc(held[w.bucket()], w.entry) })
 }
 
 // wantedState reports whether every wanted file is already on the profile, and whether the profile is gone (listed
 // without error, absent from the list), so nothing it waits on can ever land.
 func (s *Service) wantedState(p *pending) (installed, gone bool) {
-	all, err := s.d.Profiles.List(p.Game)
-	if err != nil {
-		return false, false
-	}
-	i := slices.IndexFunc(all, func(pr profile.Profile) bool { return pr.ID == p.Profile })
-	if i < 0 {
+	// Only this import's profile is read: this runs on every queue change.
+	prof, err := s.d.Profiles.Get(p.Game, p.Profile)
+	if errors.Is(err, os.ErrNotExist) || usererr.KindOf(err) == usererr.NotFound {
 		return false, true
 	}
-	if len(p.Wanted) == 0 || all[i].Error != "" {
+	if err != nil || len(p.Wanted) == 0 {
 		return false, false
 	}
-	return !slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return !slices.ContainsFunc(all[i].Entries, w.entry) }), false
+	return allOn(p.Wanted, prof.Entries), false
 }
 
 // queueChanged runs on every full queue state, which progress ticks do not publish, and saves only when a pending import changed.
@@ -1612,6 +1725,7 @@ func (s *Service) dropPending(p *pending) {
 // pendingProgress counts the queue items of p's wanted files that finished (settled) and, of those, the ids that
 // succeeded (done).
 func pendingProgress(st queue.State, p *pending) (done []string, settled int) {
+	wanted := indexWanted(p.Wanted)
 	for _, it := range st.Items {
 		if it.Game != p.Game || it.Profile != p.Profile {
 			continue
@@ -1619,7 +1733,7 @@ func pendingProgress(st queue.State, p *pending) (done []string, settled int) {
 		if p.BatchID != "" && it.BatchID != p.BatchID {
 			continue
 		}
-		if !slices.ContainsFunc(p.Wanted, func(w wantedFile) bool { return w.item(it) }) {
+		if !wanted.wantsItem(it) {
 			continue
 		}
 		if it.State == queue.StateDone || it.State == queue.StateFailed || it.State == queue.StateSkipped || it.State == queue.StateCancelled {

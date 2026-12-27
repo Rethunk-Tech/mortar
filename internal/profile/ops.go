@@ -378,6 +378,87 @@ func commitPlaced(placed, final string) {
 	}
 }
 
+// NewEntry is one store item for AddEntries.
+type NewEntry struct {
+	Key    string
+	Source Source
+}
+
+// AddEntries is AddEntry for many items: each run of items that only need staging shares one profile write, history
+// event and store touch. An optional file or a shared-folder package is still added on its own, in its turn.
+func (s *Store) AddEntries(game, id string, items []NewEntry) (Profile, error) {
+	if err := s.lockUnlocked(game, id); err != nil {
+		return Profile{}, err
+	}
+	defer s.mu.Unlock()
+	var out Profile
+	var run []NewEntry
+	flush := func() error {
+		if len(run) == 0 {
+			return nil
+		}
+		p, err := s.stageEntriesLocked(game, id, run)
+		out, run = p, nil
+		return err
+	}
+	for _, it := range items {
+		alone, err := s.placedAlone(game, it)
+		if err != nil {
+			return Profile{}, err
+		}
+		if !alone {
+			run = append(run, it)
+			continue
+		}
+		if err := flush(); err != nil {
+			return Profile{}, err
+		}
+		if out, err = s.addEntryLocked(game, id, it.Key, it.Source); err != nil {
+			return Profile{}, err
+		}
+	}
+	err := flush()
+	return out, err
+}
+
+// placedAlone reports whether it is an optional file or a shared-folder package, which AddEntries cannot stage with others.
+func (s *Store) placedAlone(game string, it NewEntry) (bool, error) {
+	if over, err := s.isOverlayItem(game, it.Key, it.Source); err != nil || over {
+		return over, err
+	}
+	_, isPackage, err := s.packageMods(game, it.Key, it.Source.ModName)
+	return isPackage && (slices.Contains(installerGame(game).Loaders, folderLoader) || s.placesInSharedFolders(game, it.Key)), err
+}
+
+// stageEntriesLocked adds items in one profile write.
+func (s *Store) stageEntriesLocked(game, id string, items []NewEntry) (Profile, error) {
+	type move struct{ placed, final string }
+	var moves []move
+	keys := make([]string, 0, len(items))
+	p, err := s.updateLockedCommit(game, id, func(p *Profile, dir string) error {
+		for _, it := range items {
+			placed, final, err := s.addToStaged(game, p, dir, it.Key, it.Source, nil, true)
+			if err != nil {
+				return err
+			}
+			moves = append(moves, move{placed, final})
+			keys = append(keys, it.Key)
+		}
+		return nil
+	}, func() {
+		for _, m := range moves {
+			commitPlaced(m.placed, m.final)
+		}
+	})
+	if err != nil {
+		for _, m := range moves {
+			err = errors.Join(err, safefs.RemoveAll(m.placed))
+		}
+		return Profile{}, err
+	}
+	return p, s.items.Touch(game, keys...)
+}
+
 // AddEntry copies the store item key into the profile and records the mods it holds.
 func (s *Store) AddEntry(game, id, key string, source Source) (Profile, error) {
 	if err := s.lockUnlocked(game, id); err != nil {

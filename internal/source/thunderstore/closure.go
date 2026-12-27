@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Rethunk-Tech/go-semverish"
@@ -106,6 +107,41 @@ const (
 	DepsNone
 )
 
+// byIDMemo is the last listing's map. Building it costs milliseconds over a large community, and a preview resolves
+// every root on its own. It is dropped once idle, so it does not outlast the client's own release of the listing.
+var byIDMemo struct {
+	idle *time.Timer
+	sync.Mutex
+	first *tstore.Package
+	n     int
+	byID  map[string]tstore.Package
+}
+
+// packagesByID maps a listing by package id; the map is shared and only read.
+func packagesByID(list []tstore.Package) map[string]tstore.Package {
+	if len(list) == 0 {
+		return nil
+	}
+	byIDMemo.Lock()
+	defer byIDMemo.Unlock()
+	if byIDMemo.first != &list[0] || byIDMemo.n != len(list) {
+		byID := make(map[string]tstore.Package, len(list))
+		for _, p := range list {
+			byID[p.ID()] = p
+		}
+		byIDMemo.first, byIDMemo.n, byIDMemo.byID = &list[0], len(list), byID
+	}
+	if byIDMemo.idle != nil {
+		byIDMemo.idle.Stop()
+	}
+	byIDMemo.idle = time.AfterFunc(time.Minute, func() {
+		byIDMemo.Lock()
+		defer byIDMemo.Unlock()
+		byIDMemo.first, byIDMemo.n, byIDMemo.byID = nil, 0, nil
+	})
+	return byIDMemo.byID
+}
+
 // Closure resolves roots and everything they depend on from the community's cached index. Each package appears once,
 // at the highest version anything in the closure asks for, and dependencies come before the packages that need them,
 // in a deterministic order; deps chooses the dependencies' versions, or leaves them out. A missing package, a loader
@@ -115,10 +151,7 @@ func (d Driver) Closure(ctx context.Context, key string, roots []tstore.Ref, mor
 	if err != nil {
 		return nil, err
 	}
-	byID := make(map[string]tstore.Package, len(list))
-	for _, p := range list {
-		byID[p.ID()] = p
-	}
+	byID := packagesByID(list)
 	// A root named at an exact version (an imported profile or modpack) keeps it when another root depends on it;
 	// every other dependency takes the newest version, as r2modman installs them.
 	exact := map[string]bool{}
