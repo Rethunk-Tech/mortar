@@ -26,7 +26,7 @@ test('a failed restore closes the question and offers Retry', async () => {
   )
   fireEvent.click(screen.getByRole('button', { name: 'Undo all' }))
   await waitFor(() => {
-    expect(useToasts.getState().toasts[0]?.action?.label).toBe('Retry')
+    expect(useToasts.getState().toasts.at(-1)?.action?.label).toBe('Retry')
   })
   expect(useUndoAll.getState().target).toBeNull()
 })
