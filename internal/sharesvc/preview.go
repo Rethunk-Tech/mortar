@@ -367,8 +367,11 @@ func (r *resolver) nexus(modID, fileID int, state string) Mod {
 	}
 	fallbackName := func(fileName string) {
 		m.fileName = fileName
-		m.Name = cmp.Or(m.Name, cleanFileName(fileName))
-		m.Name = cmp.Or(m.Name, fmt.Sprintf("Nexus mod %d", modID))
+		// Nexus may not answer (signed out, offline), but a mod already here says its own name.
+		if i := slices.IndexFunc(r.installed, func(i profile.Installed) bool { return i.Key == m.Key }); i >= 0 {
+			m.Name, m.Author = cmp.Or(m.Name, r.installed[i].Name), cmp.Or(m.Author, r.installed[i].Author)
+		}
+		m.Name = cmp.Or(m.Name, cleanFileName(fileName), fmt.Sprintf("Nexus mod %d", modID))
 	}
 	if r.hasNexus(modID, fileID) {
 		m.State = StateInstalled

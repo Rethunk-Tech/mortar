@@ -28,15 +28,13 @@ export function CompareSummary({ preview, targetName }: { preview: Preview; targ
   return (
     <Box
       sx={{
-        px: space.gap,
-        pt: 0.5,
         pb: space.gap,
         display: 'flex',
         flexDirection: 'column',
         gap: 0.75,
       }}
     >
-      <Typography sx={{ fontSize: 'base.fontSize', color: 'text.secondary' }}>
+      <Typography sx={{ fontSize: 'medium.fontSize', color: 'text.secondary' }}>
         {t`${plural({ count: matching.length }, { one: `# mod already matches ${targetName}.`, other: `# mods already match ${targetName}.` })}`}
       </Typography>
       {rows
