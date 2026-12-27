@@ -21,6 +21,7 @@ import { AppDialog, DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { ConfirmationDialog } from '../shell/dialog/ConfirmationDialog.tsx'
 import { FormSection, SelectField, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
+import { errorDetails } from '../toasts/errorKind.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 
 const DEFAULT_PORT = { sftp: '22', ftps: '21' } as const
@@ -122,7 +123,7 @@ function DeployDialog({
     setPhase(next)
   }
   const fail = (e: unknown) => {
-    setError(e instanceof Error ? e.message : String(e))
+    setError(errorDetails(e))
     setPhase('ready')
   }
   useEffect(
@@ -279,7 +280,7 @@ function RemoteHostForm({
           setStatus(t`Connected.`)
         }
       })
-      .catch((e) => setStatus(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setStatus(errorDetails(e)))
   }
   const accept = () => {
     if (!trust) {
