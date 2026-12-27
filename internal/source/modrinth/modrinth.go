@@ -79,6 +79,23 @@ func (d Driver) PageURL(ctx context.Context, id string) (string, error) {
 	return d.ModPageURL("", project.Slug), nil
 }
 
+// PageURLs is each project's page address, keyed by the id or slug as given, in one request.
+func (d Driver) PageURLs(ctx context.Context, ids []string) (map[string]string, error) {
+	projects, err := d.projects(ctx, ids, "")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for _, p := range projects {
+		for _, id := range ids {
+			if strings.EqualFold(id, p.ID) || strings.EqualFold(id, p.Slug) {
+				out[id] = d.ModPageURL("", p.Slug)
+			}
+		}
+	}
+	return out, nil
+}
+
 // ModPageURL is the project's page; id is the project id or slug, and gameKey does not enter the address.
 func (Driver) ModPageURL(_, id string) string {
 	if id == "" {

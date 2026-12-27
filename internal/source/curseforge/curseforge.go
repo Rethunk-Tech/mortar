@@ -686,6 +686,16 @@ func (d Driver) Newest(ctx context.Context, ids []string) (map[string]Resolved, 
 	return out, nil
 }
 
+// PageURLs is each project's page address by id, one request per hundred projects.
+func (d Driver) PageURLs(ctx context.Context, ids []string) (map[string]string, error) {
+	mods, err := d.batch(ctx, ids)
+	out := map[string]string{}
+	for _, m := range mods {
+		out[strconv.Itoa(m.ID)] = m.Links.WebsiteURL
+	}
+	return out, err
+}
+
 func (d Driver) batch(ctx context.Context, ids []string) ([]cf.Mod, error) {
 	var asked []int
 	for _, id := range ids {
