@@ -83,19 +83,53 @@ func (ps *packageSet) add(key, rel, src string) error {
 	return nil
 }
 
+// itemLayout is where an entry's store item is read from and the files it lays out. It is kept, since listing every
+// package's files is the cost of laying a profile out and an item never changes: the store folder, which names its
+// content and chosen root, what the store records about it and the FOMOD choices are all that decide it.
+type itemLayout struct {
+	dir   string
+	files []installer.File
+}
+
+func (s *Store) itemLayout(gameID, id string, e Entry) (itemLayout, error) {
+	key := e.StoreKey()
+	var cacheKey string
+	if s.items != nil {
+		if dir, err := s.items.Path(gameID, key); err == nil {
+			source, pkg, _, _ := s.items.Meta(gameID, key)
+			cacheKey = fmt.Sprintf("%q %q %q %q %q %v", gameID, dir, source, pkg, s.items.Name(gameID, key), e.Fomod)
+		}
+	}
+	if v, ok := s.layouts.Load(cacheKey); ok && cacheKey != "" {
+		if l, ok := v.(itemLayout); ok {
+			return l, nil
+		}
+	}
+	arch, l, driver, err := s.layoutOf(gameID, id, key, e.Fomod)
+	if err != nil {
+		return itemLayout{}, err
+	}
+	out := itemLayout{dir: arch.Dir, files: l.Files}
+	// A FOMOD's conditions read what else is installed, so it is evaluated every time.
+	if cacheKey != "" && driver != "fomod" {
+		s.layouts.Store(cacheKey, out)
+	}
+	return out, nil
+}
+
 // addEntryFiles lays out the files of the entry e, converted to a REDmod when it was.
 func (s *Store) addEntryFiles(set *packageSet, info components.GameInfo, dir, gameID, id string, e Entry) error {
-	arch, l, _, err := s.layoutOf(gameID, id, e.StoreKey(), e.Fomod)
+	arch, err := s.itemLayout(gameID, id, e)
 	if err != nil {
 		return err
 	}
 	ginfo := installerGame(gameID)
-	layoutFiles, generated := s.convertedLayout(gameID, e, l.Files)
+	layoutFiles, generated := s.convertedLayout(gameID, e, arch.files)
 	for _, f := range layoutFiles {
 		if (e.File != "" && f.Rel != e.File) || ginfo.IsShared(f.Target) {
 			continue
 		}
-		src := filepath.Join(arch.Dir, filepath.FromSlash(f.Src))
+		src := filepath.Join(arch.dir, filepath.FromSlash(f.Src))
 		if f.Zip {
 			if src, err = zipCached(dir, e.StoreKey(), src); err != nil {
 				return err

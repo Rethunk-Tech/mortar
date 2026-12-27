@@ -345,7 +345,9 @@ type Store struct {
 	scans scanCache
 	// seeded is each profile's seedSignature as of its last config seed.
 	// needs caches packageNeeds by store folder.
-	needs    sync.Map
+	needs sync.Map
+	// layouts caches itemLayout.
+	layouts  sync.Map
 	seededMu sync.Mutex
 	seeded   map[string]string
 	// readableSnapshots are the history snapshot files a health check already decoded; a snapshot never changes
