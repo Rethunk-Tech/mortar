@@ -19,6 +19,7 @@ import (
 	cp "github.com/Rethunk-Tech/go-contentpatcher"
 	"github.com/Rethunk-Tech/go-dotnet"
 	"github.com/Rethunk-Tech/go-safefs/diskcache"
+	"github.com/Rethunk-Tech/go-smapiweb"
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/game"
@@ -76,6 +77,7 @@ type Service struct {
 	cache        map[string]cached
 	updates      map[string]cachedUpdates
 	checks       map[string]*problemCall
+	smapi        map[string]func() smapiAnswer
 	assets       map[string]cachedIndex
 	// orphans are the keys of the unneeded implicit mods the last check outside an install reported, per profile.
 	orphans map[string]map[string]bool
@@ -455,7 +457,15 @@ func (s *Service) runCheck(ctx context.Context, j checkJob) Result {
 	gameID, id, mods, env := j.gameID, j.id, j.mods, j.env
 	env.SkipImageOverlap = j.depth == settings.ConflictScanSkipImages
 	env.DropIns = components.KnownBrokenFor(ctx, gameID).DropIns()
-	r := Check(ctx, s.metaFor(gameID), env, mods, s.NexusPages.Requirements(gameID))
+	// Updates are asked first, so the broken-mod check reads the same answers instead of asking again.
+	var updates Result
+	m := Meta(s.metaFor(gameID))
+	if s.meta != nil {
+		if got := s.addUpdateTiming(ctx, &updates, j); len(got) > 0 {
+			m = &answeredMeta{Meta: m, got: maps.Clone(got)}
+		}
+	}
+	r := Check(ctx, m, env, mods, s.NexusPages.Requirements(gameID))
 	owners := sync.OnceValue(func() map[string]framework.Mod { return pluginOwners(mods) })
 	enabledMods := slices.DeleteFunc(slices.Clone(mods), func(x framework.Mod) bool { return !x.Enabled })
 	r.Broken = append(r.Broken, authorMarkedMods(s.nexusCache, env.Nexus.Domain, enabledMods)...)
@@ -470,9 +480,7 @@ func (s *Service) runCheck(ctx context.Context, j checkJob) Result {
 		addPluginDeps(&r, all, mods)
 	}
 	s.addRunErrors(&r, j, owners)
-	if s.meta != nil {
-		s.addUpdateTiming(ctx, &r, j)
-	}
+	r.Timings = append(r.Timings, updates.Timings...)
 	logCheckTimings(id, r.Timings)
 	r.Cleanup = s.settleOrphans(j.key, r.Cleanup, j.installing)
 	// The walk starts once the rest of the check is done, so it never slows an answer that does not wait for it.
@@ -558,13 +566,84 @@ func (s *Service) addRunErrors(r *Result, j checkJob, owners func() map[string]f
 	})
 }
 
-func (s *Service) addUpdateTiming(ctx context.Context, r *Result, j checkJob) {
+// sharedUpdates asks SMAPI's API about the profile once for every caller waiting on it: a Problems check and the
+// Updates call that loads beside it want the same answer.
+func (s *Service) sharedUpdates(ctx context.Context, gameID, id, fp string, env Environment, mods []framework.Mod, enabledOnly bool) smapiAnswer {
+	key := gameID + "/" + id + "\x00" + strconv.FormatBool(enabledOnly) + fp
+	s.mu.Lock()
+	call, ok := s.smapi[key]
+	if !ok {
+		call = sync.OnceValue(func() smapiAnswer {
+			defer func() {
+				s.mu.Lock()
+				delete(s.smapi, key)
+				s.mu.Unlock()
+			}()
+			m := &answeredMeta{Meta: s.metaFor(gameID), got: map[string]smapiweb.UpdateResult{}}
+			// One caller giving up must not leave the others with an unknown answer.
+			r := checkUpdates(context.WithoutCancel(ctx), m, env, mods, enabledOnly, false, s.NexusFiles)
+			return smapiAnswer{result: r, got: m.got}
+		})
+		if s.smapi == nil {
+			s.smapi = map[string]func() smapiAnswer{}
+		}
+		s.smapi[key] = call
+	}
+	s.mu.Unlock()
+	a := call()
+	a.result.Updates = slices.Clone(a.result.Updates)
+	return a
+}
+
+type smapiAnswer struct {
+	result UpdatesResult
+	got    map[string]smapiweb.UpdateResult
+}
+
+// answeredMeta remembers each mod's update answer and asks only about the mods it has none for. It is used by one
+// goroutine at a time.
+type answeredMeta struct {
+	Meta
+	got map[string]smapiweb.UpdateResult
+}
+
+func (a *answeredMeta) CheckUpdates(ctx context.Context, req meta.UpdateRequest) []smapiweb.UpdateResult {
+	key := func(m smapiweb.InstalledMod) string {
+		return m.ID + "|" + strings.Join(m.UpdateKeys, ",") + "|" + m.Version
+	}
+	ask := req
+	ask.Mods = nil
+	for _, m := range req.Mods {
+		if _, ok := a.got[key(m)]; !ok {
+			ask.Mods = append(ask.Mods, m)
+		}
+	}
+	if len(ask.Mods) > 0 {
+		got := a.Meta.CheckUpdates(ctx, ask)
+		if len(got) != len(ask.Mods) {
+			return nil // a game with no update service answers nothing
+		}
+		for i, r := range got {
+			a.got[key(ask.Mods[i])] = r
+		}
+	}
+	out := make([]smapiweb.UpdateResult, len(req.Mods))
+	for i, m := range req.Mods {
+		out[i] = a.got[key(m)]
+	}
+	return out
+}
+
+// addUpdateTiming asks for the profile's updates, keeps the answer for Updates, and returns what SMAPI said per mod.
+func (s *Service) addUpdateTiming(ctx context.Context, r *Result, j checkJob) map[string]smapiweb.UpdateResult {
 	enabledOnly := false
 	if s.settings != nil {
 		enabledOnly = s.settings.Get().CheckOnlyEnabledMods
 	}
 	updateStart := time.Now()
-	ur := checkUpdates(ctx, s.metaFor(j.gameID), j.env, j.mods, enabledOnly, false, s.NexusFiles)
+	ufp := s.updatesFingerprint(j.gameID, j.id, j.env, j.mods)
+	a := s.sharedUpdates(ctx, j.gameID, j.id, ufp, j.env, j.mods, enabledOnly)
+	ur := a.result
 	asked := 0
 	for _, x := range j.mods {
 		if (profile.Source{Kind: x.SourceKind}).Bundled() || (enabledOnly && !x.Enabled) {
@@ -574,14 +653,14 @@ func (s *Service) addUpdateTiming(ctx context.Context, r *Result, j checkJob) {
 	}
 	r.Timings = append(r.Timings, CheckTiming{Name: "updates", Ms: time.Since(updateStart).Milliseconds(), Count: asked})
 	if s.updates == nil || ur.Unknown {
-		return
+		return a.got
 	}
-	ufp := s.updatesFingerprint(j.gameID, j.id, j.env, j.mods)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if c, ok := s.updates[j.key]; !ok || c.smapiOnly || c.fingerprint != ufp {
 		s.updates[j.key] = cachedUpdates{fingerprint: ufp, at: time.Now(), result: ur, smapiOnly: true}
 	}
+	return a.got
 }
 
 // settleOrphans keeps the count steady while the queue installs: a dependency lands before the mod that needs it, so
@@ -944,7 +1023,11 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 		// A Problems check kept this answer without applying it.
 		s.fixStaleManifests(gameID, id, r.Held)
 	} else {
-		r = checkUpdates(ctx, s.metaFor(gameID), env, mods, set.CheckOnlyEnabledMods, fresh, s.NexusFiles)
+		if fresh {
+			r = checkUpdates(ctx, s.metaFor(gameID), env, mods, set.CheckOnlyEnabledMods, true, s.NexusFiles)
+		} else {
+			r = s.sharedUpdates(ctx, gameID, id, fp, env, mods, set.CheckOnlyEnabledMods).result
+		}
 		s.fixStaleManifests(gameID, id, r.Held)
 	}
 	r.Updates = s.curseforgeSwitches(ctx, mods, r.Updates)

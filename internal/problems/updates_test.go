@@ -2,6 +2,7 @@ package problems
 
 import (
 	"context"
+	"path/filepath"
 	"reflect"
 	"sync/atomic"
 	"testing"
@@ -13,7 +14,10 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
+	"github.com/Rethunk-Tech/mortar/internal/settings"
 	_ "github.com/Rethunk-Tech/mortar/internal/source/all"
+	"github.com/Rethunk-Tech/mortar/internal/testenv"
+	"github.com/Rethunk-Tech/mortar/internal/testenv/testfs"
 )
 
 type recordingMeta struct {
@@ -327,5 +331,37 @@ func TestHoldDevelopedHoldsTheirPackagesOnly(t *testing.T) {
 	}
 	if len(r.Held) != 2 || r.Held[0].Key != "a" || r.Held[1].Key != "d" || r.Held[0].Reason != HeldDevelop {
 		t.Fatalf("held: %+v", r.Held)
+	}
+}
+
+// A Problems check asks for updates once, and Updates reads that answer, after a later recheck too.
+func TestProblemsAndUpdatesShareOneUpdateCheck(t *testing.T) {
+	testfs.DataHome(t)
+	_, profiles := testenv.Stores(t)
+	p := testenv.Profile(t, profiles, "stardew", "A")
+	zip := testfs.WriteZip(t, filepath.Join(t.TempDir(), "m.zip"), map[string]string{"Mod/manifest.json": `{"Name":"Mod","UniqueID":"me.mod","Version":"1.0.0","EntryDll":"Mod.dll"}`, "Mod/Mod.dll": "x"})
+	if _, err := profiles.InstallArchive(t.Context(), "stardew", p.ID, zip); err != nil {
+		t.Fatal(err)
+	}
+	set, err := settings.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewService(t.TempDir(), set, profiles, nil)
+	t.Cleanup(func() { waitLongPaths(s) })
+	rm := &recordingMeta{}
+	s.meta = rm
+	for range 2 {
+		s.cache = map[string]cached{}
+		before := rm.calls.Load()
+		if _, err := s.Problems(t.Context(), "stardew", p.ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Updates(t.Context(), "stardew", p.ID); err != nil {
+			t.Fatal(err)
+		}
+		if n := rm.calls.Load() - before; n != 1 {
+			t.Fatalf("update checks = %d, want 1", n)
+		}
 	}
 }
