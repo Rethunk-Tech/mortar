@@ -509,12 +509,18 @@ func (s *Store) ImportGameMods(ctx context.Context, game, modsDir string, move b
 	}
 	done := 0
 	for _, slot := range slots {
+		if ctx.Err() != nil {
+			break
+		}
 		if !slot.ready {
 			continue
 		}
 		s.reportGameModsProgress(game, created.ID, done, total, slot.folder.label)
 		done++
 		res.Outcomes = append(res.Outcomes, s.importSlot(ctx, game, created.ID, slot.folder, move, &res))
+	}
+	if ctx.Err() != nil && res.Imported == 0 {
+		return GameModsResult{}, errors.Join(ctx.Err(), s.Delete(game, created.ID))
 	}
 	p, err := s.read(game, created.ID)
 	if err != nil {
@@ -536,7 +542,8 @@ func (s *Store) ImportGameMods(ctx context.Context, game, modsDir string, move b
 			return res, err
 		}
 	}
-	return res, nil
+	// A cancelled import keeps, and records, what had already come in.
+	return res, ctx.Err()
 }
 
 // ImportExternalMods copies the selected external-manager folders into an existing profile and returns the history
@@ -567,6 +574,9 @@ func (s *Store) ImportExternalMods(ctx context.Context, game, id string, mods []
 	resolveDuplicates(slots)
 	var changes []string
 	for _, slot := range slots {
+		if err := ctx.Err(); err != nil {
+			return changes, errors.Join(err, s.RecordModsSnapshot(game, id))
+		}
 		if !slot.ready {
 			continue
 		}
