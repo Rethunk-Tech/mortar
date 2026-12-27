@@ -2796,7 +2796,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/ncruces/go-strftime@v1.2.2
+github.com/ncruces/go-strftime@v1.3.0
 licence: MIT
 https://github.com/ncruces/go-strftime
 
