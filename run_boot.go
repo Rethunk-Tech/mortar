@@ -281,7 +281,7 @@ func (c *boot) newApp() error {
 		// abandoned after this long, not waited for 30 s by Wails' default.
 		Server: application.ServerOptions{ShutdownTimeout: serverShutdownTimeout},
 		// A bound call's error reaches the window with its usererr kind as the Wails cause.
-		MarshalError: usererr.Marshal,
+		MarshalError: logAndMarshal,
 		PanicHandler: panicHandler(c.dataDir),
 		// ApplicationID is the GtkApplication / Wayland app_id and the Linux desktop file id. It must not equal
 		// UniqueID: both become D-Bus names, and GApplication also owns ApplicationID on the session bus.
@@ -1698,4 +1698,12 @@ func (c *boot) recentLog(gameID, profileID string) string {
 		fmt.Fprintf(&b, "[%s %s %s] %s", e.Time, e.Level, e.Mod, e.Message)
 	}
 	return b.String()
+}
+
+// logAndMarshal sees every error a window call fails with: the toast says little, so the log must say what happened.
+func logAndMarshal(err error) []byte {
+	if !errors.Is(err, context.Canceled) {
+		slog.Warn("window call failed", "kind", usererr.KindOf(err), "err", err)
+	}
+	return usererr.Marshal(err)
 }
