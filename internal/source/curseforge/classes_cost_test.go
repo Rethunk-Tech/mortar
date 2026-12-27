@@ -68,22 +68,22 @@ func TestProjectNameIsReadOnceAndKept(t *testing.T) {
 	var requests atomic.Int64
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
-		if r.URL.Path != "/mods/309243" || r.Header.Get("X-Api-Key") != "k" {
+		if r.URL.Path != "/mods" || r.Header.Get("X-Api-Key") != "k" {
 			http.NotFound(w, r)
 			return
 		}
-		_, _ = w.Write([]byte(`{"data":{"id":309243,"name":"Content Patcher"}}`))
+		_, _ = w.Write([]byte(`{"data":[{"id":309243,"name":"Content Patcher"},{"id":7,"name":"Seven"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 	d := Driver{URL: srv.URL, Key: func() string { return "k" }}
 	for range 2 {
-		name, err := d.ProjectName(t.Context(), "309243")
-		if err != nil || name != "Content Patcher" {
-			t.Fatalf("%q %v", name, err)
+		names, err := d.ProjectNames(t.Context(), []string{"309243", "7"})
+		if err != nil || names["309243"] != "Content Patcher" || names["7"] != "Seven" {
+			t.Fatalf("%v %v", names, err)
 		}
 	}
 	if requests.Load() != 1 {
-		t.Fatalf("%d requests for one project", requests.Load())
+		t.Fatalf("%d requests for two projects asked twice", requests.Load())
 	}
 }
 

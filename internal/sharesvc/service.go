@@ -39,6 +39,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/queue"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/paradox"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
@@ -113,7 +114,9 @@ type Deps struct {
 	Env               func(game string) problems.Environment
 	// NexusPages gives many Nexus pages' data in a few batched requests, for the requirements they list; nil skips them.
 	NexusPages problems.NexusPagesOf
-	Queue      Queue
+	// FileSizes gives the sizes in KB, by file id, already saved for these Nexus mods; nil knows none.
+	FileSizes func(game string, modIDs []int) map[int]int64
+	Queue     Queue
 	// Unresolvable maps each Thunderstore package of reqs the community's index cannot resolve to why, so the preview
 	// shows it as unavailable instead of the import failing; nil checks nothing.
 	Unresolvable func(ctx context.Context, game, profileID string, reqs []queue.Request) (unavailable map[string]string, missing map[string][]string)
@@ -150,6 +153,8 @@ type Service struct {
 	nextID  int
 	inbox   []Arrival
 	current *session
+	// synced is the preview sync made for itself, apart from the one the import dialog is showing.
+	synced *session
 	// gen counts previews started and discards, so a preview that finishes after a newer one does not replace it.
 	gen     int
 	pending []*pending
@@ -191,8 +196,13 @@ func (s *Service) Close() {
 
 // session is the preview the dialog is showing, kept so Import acts on exactly what was shown.
 type session struct {
-	id        string
-	game      string
+	id   string
+	game string
+	// detached marks sync's preview, which is kept in synced.
+	detached bool
+	// infos and names are what the preview looked up, which resolving again against another profile reuses.
+	infos     map[int]*modInfo
+	names     map[string]source.Item
 	preview   Preview
 	notes     string
 	favourite bool
@@ -665,14 +675,14 @@ func (s *Service) previewShared(ctx context.Context, game string, pv share.Previ
 	out.ChangedFiles = changedPaths(pv.ChangedFiles)
 	out.Choices = pv.Choices.Count()
 	s.mu.Lock()
-	if s.current != nil && s.current.id == out.Session {
-		s.current.favourite = pv.Favourite
-		s.current.groups = pv.Groups
-		s.current.choices = pv.Choices
-		s.current.loaderConfigs = pv.LoaderConfigs
-		s.current.changedFiles = pv.ChangedFiles
-		s.current.preview.Settings = out.Settings
-		s.current.preview.ChangedFiles = out.ChangedFiles
+	if cur := s.sessionByID(out.Session); cur != nil {
+		cur.favourite = pv.Favourite
+		cur.groups = pv.Groups
+		cur.choices = pv.Choices
+		cur.loaderConfigs = pv.LoaderConfigs
+		cur.changedFiles = pv.ChangedFiles
+		cur.preview.Settings = out.Settings
+		cur.preview.ChangedFiles = out.ChangedFiles
 	}
 	s.mu.Unlock()
 	return out, nil
@@ -794,16 +804,24 @@ func externalKey(index int) string {
 	return fmt.Sprintf("external:%d", index)
 }
 
-func (s *Service) preview(ctx context.Context, game string, shared share.Shared, notes string, configs []share.Config, profileID, origin string) (Preview, error) {
+func (s *Service) preview(ctx context.Context, game string, shared share.Shared, notes string, configs []share.Config, profileID, origin string, opts ...func(*resolver)) (Preview, error) {
+	detached := ctx.Value(detachedPreview{}) != nil
 	s.mu.Lock()
-	s.gen++
+	if !detached {
+		s.gen++
+	}
 	gen := s.gen
 	s.mu.Unlock()
 	r, err := s.resolverFor(game, profileID)
 	if err != nil {
 		return Preview{}, err
 	}
-	r.progress = func(done, total int) { s.emit(PreviewProgressEvent, PreviewProgress{Done: done, Total: total}) }
+	if !detached {
+		r.progress = func(done, total int) { s.emit(PreviewProgressEvent, PreviewProgress{Done: done, Total: total}) }
+	}
+	for _, opt := range opts {
+		opt(r)
+	}
 	mods, probs := r.resolve(ctx, shared.Entries)
 	pv := Preview{
 		Session: ids.New(), Name: shared.Name, Notes: notes, Settings: len(configs), Mods: mods, Problems: probs,
@@ -815,11 +833,17 @@ func (s *Service) preview(ctx context.Context, game string, shared share.Shared,
 		}
 	}
 	s.mu.Lock()
-	if s.gen == gen {
-		s.current = &session{
+	if detached || s.gen == gen {
+		made := &session{
+			detached: detached, infos: r.infos, names: r.names,
 			id: pv.Session, game: game, preview: pv, notes: notes, configs: configs, origin: origin, target: profileID, refs: shared.Entries,
 			groups: share.RefGroups(shared.Entries),
 			stored: maps.Clone(r.storedKeys),
+		}
+		if detached {
+			s.synced = made
+		} else {
+			s.current = made
 		}
 	}
 	s.mu.Unlock()
@@ -831,8 +855,11 @@ func (s *Service) resolverFor(game, profileID string) (*resolver, error) {
 	r := &resolver{
 		meta: problems.ForGame(game, s.d.Meta), files: s.d.Files, filesOf: s.d.FilesOf, signedIn: s.d.SignedIn(), premium: s.d.Premium(), env: s.d.Env(game),
 		game: game, stored: s.d.Stored, storedKeys: map[string]bool{}, requirements: s.d.NexusPages.Requirements(game),
-		curseforgeUnavailable: curseforgeUnavailable, curseforgeName: curseforgeProjectName, modioUnavailable: modioUnavailable,
+		curseforgeUnavailable: curseforgeUnavailable, curseforgeNames: curseforgeProjectNames, modioMods: modioMods(game), modioUnavailable: modioUnavailable,
 		vsmoddbRelease: vsmoddb.Driver{}.Resolve, paradoxVersion: paradox.Driver{}.Resolve,
+	}
+	if s.d.FileSizes != nil {
+		r.sizes = func(ids []int) map[int]int64 { return s.d.FileSizes(game, ids) }
 	}
 	if s.d.NexusPages != nil {
 		r.pages = func(ctx context.Context, ids []int) (map[int]nexusmods.Page, error) {
@@ -1110,7 +1137,9 @@ func (s *Service) importWithBatch(ctx context.Context, game, session, profileID 
 func (s *Service) restorePreview(cur *session) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.current == nil {
+	if cur.detached {
+		s.synced = cur
+	} else if s.current == nil {
 		s.current = cur
 	}
 }
@@ -1153,6 +1182,14 @@ func (r *importRun) prepare(ctx context.Context, exclude []string) error {
 		rs, err := s.resolverFor(game, r.profileID)
 		if err != nil {
 			return err
+		}
+		// Only Nexus's real answers carry over: a mod it was not asked about, or could not answer for, is asked now.
+		rs.names = maps.Clone(cur.names)
+		rs.infos = map[int]*modInfo{}
+		for id, info := range cur.infos {
+			if info.checked {
+				rs.infos[id] = info
+			}
 		}
 		mods, _ = rs.resolve(ctx, cur.refs)
 		mods = append(append(externalLocalMods(cur.external), carriedRows(cur.carried)...), mods...)
@@ -1299,15 +1336,37 @@ func (r *importRun) finish() error {
 func (s *Service) takePreview(game, session string) (*session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cur := s.current
-	switch {
-	case cur == nil || cur.game != game:
-		return nil, ErrNoPreview
-	case cur.id != session:
-		return nil, ErrStalePreview
+	cur, err := s.shownPreview(game, session)
+	if err != nil {
+		return nil, err
 	}
-	s.current = nil
+	if cur.detached {
+		s.synced = nil
+	} else {
+		s.current = nil
+	}
 	return cur, nil
+}
+
+// sessionByID is the dialog's or sync's preview with that id. The caller holds mu.
+func (s *Service) sessionByID(id string) *session {
+	for _, cur := range []*session{s.current, s.synced} {
+		if cur != nil && cur.id == id {
+			return cur
+		}
+	}
+	return nil
+}
+
+// shownPreview is the preview of game named id. The caller holds mu.
+func (s *Service) shownPreview(game, id string) (*session, error) {
+	if cur := s.sessionByID(id); cur != nil && cur.game == game {
+		return cur, nil
+	}
+	if s.current == nil || s.current.game != game {
+		return nil, ErrNoPreview
+	}
+	return nil, ErrStalePreview
 }
 
 // importPlan is what an import does with the mods of a preview.
@@ -1483,13 +1542,10 @@ func (s *Service) Replace(ctx context.Context, game, session, profileID string, 
 		return Result{}, usererr.Wrap(usererr.Invalid, errors.New("replace needs a profile"))
 	}
 	s.mu.Lock()
-	cur := s.current
+	_, err := s.shownPreview(game, session)
 	s.mu.Unlock()
-	if cur == nil || cur.game != game || cur.id != session {
-		if cur == nil || cur.game != game {
-			return Result{}, ErrNoPreview
-		}
-		return Result{}, ErrStalePreview
+	if err != nil {
+		return Result{}, err
 	}
 	batchID := historyBatchID()
 	if err := s.d.Profiles.OpenHistoryBatch(game, profileID, batchID); err != nil {

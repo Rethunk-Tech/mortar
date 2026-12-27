@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"path"
 	"slices"
 	"strconv"
@@ -25,12 +26,14 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/mod"
+	"github.com/Rethunk-Tech/mortar/internal/nexus"
 
 	"github.com/Rethunk-Tech/mortar/internal/loader/smapi/smapimanifest"
 	"github.com/Rethunk-Tech/mortar/internal/problems"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/queue"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/curseforge"
 	"github.com/Rethunk-Tech/mortar/internal/source/paradox"
 	"github.com/Rethunk-Tech/mortar/internal/source/patreon"
@@ -235,8 +238,21 @@ type resolver struct {
 	pages func(ctx context.Context, modIDs []int) (map[int]nexusmods.Page, error)
 	// held are the Nexus mods whose every listed file is already here, so their file lists need no asking.
 	held map[int]bool
-	// progress, which may be nil, hears how many of the mod pages being looked up are done.
-	progress func(done, total int)
+	// progress, which may be nil, hears how many of the mods being looked up are done. The total grows when the
+	// dependencies add lookups of their own.
+	progress   func(done, total int)
+	progressMu sync.Mutex
+	done       int
+	total      int
+	reported   time.Time
+	// seeded are file lists the caller already read.
+	seeded map[int][]nexusmods.File
+	// sizes gives the sizes in KB, by file id, that are already saved for these mods, which the batched list lacks; nil
+	// knows none. fileSizes holds its answers.
+	sizes     func(modIDs []int) map[int]int64
+	fileSizes map[int]int64
+	// names are what the sites other than Nexus said about the rows asked about, by row key.
+	names map[string]source.Item
 	// unresolvable names the Thunderstore packages the index cannot resolve (see Deps.Unresolvable); unresolved is its answer.
 	unresolvable func(ctx context.Context, reqs []queue.Request) (map[string]string, map[string][]string)
 	unresolved   map[string]string
@@ -262,8 +278,10 @@ type resolver struct {
 	installed []profile.Installed
 	// curseforgeUnavailable says why CurseForge cannot be used now (no key), or "" when it can; nil means it can.
 	curseforgeUnavailable func() string
-	// curseforgeName is a CurseForge project's name, or "" when it cannot be read; nil asks nothing.
-	curseforgeName func(ctx context.Context, project string) string
+	// curseforgeNames reads many CurseForge projects' names at once; nil asks nothing.
+	curseforgeNames func(ctx context.Context, projects []string) map[string]string
+	// modioMods reads many mod.io mods at once; nil asks nothing.
+	modioMods func(ctx context.Context, ids []string) map[string]source.Item
 	// modioUnavailable says why mod.io cannot be used now (no token), or "" when it can; nil means it can.
 	modioUnavailable func() string
 	// vsmoddbRelease reads a Mod DB release's mod name; nil asks nothing.
@@ -289,7 +307,13 @@ func (r *resolver) listFiles(ctx context.Context, ids []int) {
 	if !r.signedIn {
 		return
 	}
-	ask := slices.DeleteFunc(slices.Clone(ids), func(id int) bool { return r.held[id] })
+	ask := slices.DeleteFunc(slices.Clone(ids), func(id int) bool {
+		files, known := r.seeded[id]
+		if known {
+			r.listed(id, files, nil)
+		}
+		return known || r.held[id]
+	})
 	if len(ask) == 0 {
 		return
 	}
@@ -308,16 +332,6 @@ func (r *resolver) listFiles(ctx context.Context, ids []int) {
 		var files []nexusmods.File
 		for _, f := range batched[id] {
 			files = append(files, nexusmods.File{FileID: f.FileID, Name: f.Name, Version: f.Version, Category: f.Category})
-		}
-		// The batched list marks no primary file, so the newest main one stands in.
-		newest := -1
-		for i, f := range files {
-			if f.Category == categoryMain && (newest < 0 || f.FileID > files[newest].FileID) {
-				newest = i
-			}
-		}
-		if newest >= 0 {
-			files[newest].IsPrimary = true
 		}
 		if len(files) > 0 {
 			r.listed(id, files, nil)
@@ -355,36 +369,177 @@ func (r *resolver) load(ctx context.Context, modIDs []int) {
 			fresh = append(fresh, id)
 		}
 	}
+	if len(fresh) == 0 {
+		return
+	}
+	r.expect(len(fresh))
 	r.listFiles(ctx, fresh)
-	var (
-		wg   sync.WaitGroup
-		mu   sync.Mutex
-		done int
-		last time.Time
-	)
+	if r.sizes != nil {
+		if r.fileSizes == nil {
+			r.fileSizes = map[int]int64{}
+		}
+		maps.Copy(r.fileSizes, r.sizes(fresh))
+	}
+	each(fresh, func(id int) {
+		info := r.infos[id]
+		if page, err := r.meta.Page(ctx, id); err == nil {
+			info.page = &page
+		}
+		r.step()
+	})
+}
+
+// each runs fn over items, fetchParallel at a time.
+func each[T any](items []T, fn func(T)) {
+	var wg sync.WaitGroup
 	slots := make(chan struct{}, fetchParallel)
-	for _, id := range fresh {
-		wg.Add(1)
+	for _, item := range items {
 		slots <- struct{}{}
-		go func() {
-			defer func() {
-				<-slots
-				mu.Lock()
-				defer mu.Unlock()
-				done++
-				if r.progress != nil && (done == len(fresh) || time.Since(last) >= progressEvery) {
-					last = time.Now()
-					r.progress(done, len(fresh))
-				}
-				wg.Done()
-			}()
-			info := r.infos[id]
-			if page, err := r.meta.Page(ctx, id); err == nil {
-				info.page = &page
-			}
-		}()
+		wg.Go(func() {
+			defer func() { <-slots }()
+			fn(item)
+		})
 	}
 	wg.Wait()
+}
+
+// expect adds n lookups to the total progress counts towards.
+func (r *resolver) expect(n int) {
+	r.progressMu.Lock()
+	defer r.progressMu.Unlock()
+	r.total += n
+}
+
+// step counts one lookup done.
+func (r *resolver) step() {
+	r.progressMu.Lock()
+	defer r.progressMu.Unlock()
+	r.done++
+	if r.progress != nil && (r.done == r.total || time.Since(r.reported) >= progressEvery) {
+		r.reported = time.Now()
+		r.progress(r.done, r.total)
+	}
+}
+
+// planNames counts the rows the sites other than Nexus must be asked about, and returns the asking. A mod the profile
+// holds already has its name here.
+func (r *resolver) planNames(refs []share.Ref) func(context.Context) {
+	if r.names == nil {
+		r.names = map[string]source.Item{}
+	}
+	batch := namePlan{keys: map[string][]string{}}
+	for _, ref := range refs {
+		r.planName(&batch, ref)
+	}
+	r.expect(len(batch.curseforge) + len(batch.modio) + len(batch.single))
+	return func(ctx context.Context) { r.askNames(ctx, batch) }
+}
+
+// namePlan is what planNames found to ask: projects asked in one batch per site, their row keys, and the releases asked
+// one by one.
+type namePlan struct {
+	curseforge, modio []string
+	keys              map[string][]string
+	single            []share.Ref
+}
+
+// nameKey is the row key of ref's release on site, and whether its name still has to be asked.
+func (r *resolver) nameKey(ref share.Ref, site, pkg string) (string, bool) {
+	key := r.fileRow(ref, site, pkg, "", "", ref.Version).Key
+	_, known := r.names[key]
+	return key, !known && r.catalogAllows(site) && !slices.ContainsFunc(r.target, ref.MatchesEntry)
+}
+
+func (r *resolver) planName(p *namePlan, ref share.Ref) {
+	batched := func(ids *[]string, site string, id int, unavailable func() string) {
+		pkg := strconv.Itoa(id)
+		key, ask := r.nameKey(ref, site, pkg)
+		if !ask || unavailable != nil && unavailable() != "" {
+			return
+		}
+		if p.keys[site+pkg] == nil {
+			*ids = append(*ids, pkg)
+		}
+		p.keys[site+pkg] = append(p.keys[site+pkg], key)
+	}
+	switch {
+	case ref.CurseForge != 0 && r.curseforgeNames != nil:
+		batched(&p.curseforge, SiteCurseForge, ref.CurseForge, r.curseforgeUnavailable)
+	case ref.Modio != 0 && r.modioMods != nil:
+		batched(&p.modio, SiteModio, ref.Modio, r.modioUnavailable)
+	case ref.VSModDB != "" && r.vsmoddbRelease != nil:
+		if _, ask := r.nameKey(ref, SiteVSModDB, ref.VSModDB); ask {
+			p.single = append(p.single, ref)
+		}
+	case ref.Paradox != "" && r.paradoxVersion != nil:
+		if _, ask := r.nameKey(ref, SiteParadox, ref.Paradox); ask {
+			p.single = append(p.single, ref)
+		}
+	}
+}
+
+func (r *resolver) askNames(ctx context.Context, p namePlan) {
+	put := func(site, id string, item source.Item) {
+		for _, key := range p.keys[site+id] {
+			r.names[key] = item
+		}
+		r.step()
+	}
+	if len(p.curseforge) > 0 {
+		found := r.curseforgeNames(ctx, p.curseforge)
+		for _, id := range p.curseforge {
+			put(SiteCurseForge, id, source.Item{Name: found[id]})
+		}
+	}
+	if len(p.modio) > 0 {
+		found := r.modioMods(ctx, p.modio)
+		for _, id := range p.modio {
+			put(SiteModio, id, found[id])
+		}
+	}
+	var mu sync.Mutex
+	each(p.single, func(ref share.Ref) {
+		defer r.step()
+		key, item := r.askRelease(ctx, ref)
+		mu.Lock()
+		defer mu.Unlock()
+		r.names[key] = item
+	})
+}
+
+// askRelease asks the Mod DB or Paradox about one release. The keys it needs are the ref's own, so it reads no shared state.
+func (r *resolver) askRelease(ctx context.Context, ref share.Ref) (string, source.Item) {
+	id := strconv.Itoa(ref.FileID)
+	if ref.VSModDB != "" {
+		key := SiteVSModDB + ":" + ref.VSModDB + ":" + id
+		found, err := r.vsmoddbRelease(ctx, ref.VSModDB, id)
+		if err != nil {
+			return key, source.Item{}
+		}
+		return key, source.Item{Name: found.Name, Picture: found.Picture}
+	}
+	key := SiteParadox + ":" + ref.Paradox + ":" + id
+	found, err := r.paradoxVersion(ctx, ref.Paradox, id)
+	if err != nil {
+		return key, source.Item{}
+	}
+	return key, source.Item{Name: found.Name}
+}
+
+// catalogAllows is catalogHas for a resolver that may name no game.
+func (r *resolver) catalogAllows(site string) bool { return r.game == "" || r.catalogHas(site) }
+
+// named gives a row what its site said, or what the profile's own entry says.
+func (r *resolver) named(ref share.Ref, m Mod) Mod {
+	found := r.names[m.Key]
+	m.Name, m.Icon = cmp.Or(found.Name, m.Name), cmp.Or(found.Picture, m.Icon)
+	if i := slices.IndexFunc(r.target, ref.MatchesEntry); i >= 0 {
+		key := r.target[i].Key
+		if j := slices.IndexFunc(r.installed, func(in profile.Installed) bool { return in.Key == key }); j >= 0 {
+			m.Name, m.Author = cmp.Or(r.installed[j].Name, m.Name), cmp.Or(m.Author, r.installed[j].Author)
+		}
+	}
+	return m
 }
 
 func (r *resolver) hasNexus(modID, fileID int) bool {
@@ -411,18 +566,20 @@ func datasetFile(p *smapiweb.Page, fileID int) *smapiweb.File {
 	return nil
 }
 
-// substitute picks the file that stands in for one Nexus no longer offers: the MAIN file of the same version,
-// else the mod's primary file.
+// substitute picks the file that stands in for one Nexus no longer offers: the one nexus.ChooseFile picks for version,
+// else, where no file is marked primary (the batched list marks none), the newest MAIN file.
 func substitute(files []nexusmods.File, version string) *nexusmods.File {
-	if version != "" {
-		if i := slices.IndexFunc(files, func(f nexusmods.File) bool { return f.Category == categoryMain && f.Version == version }); i >= 0 {
-			return &files[i]
+	if f, ok := nexus.ChooseFile(files, version, 0); ok {
+		return &f
+	}
+	var best *nexusmods.File
+	for i := range files {
+		f := &files[i]
+		if f.Category == categoryMain && (best == nil || f.Uploaded.After(best.Uploaded) || f.Uploaded.Equal(best.Uploaded) && f.FileID > best.FileID) {
+			best = f
 		}
 	}
-	if i := slices.IndexFunc(files, func(f nexusmods.File) bool { return f.IsPrimary }); i >= 0 {
-		return &files[i]
-	}
-	return nil
+	return best
 }
 
 func nexusMod(domain string, modID, fileID int, state string) Mod {
@@ -486,6 +643,7 @@ func (r *resolver) nexus(modID, fileID int, state string) Mod {
 		}
 		m.Version, m.SizeKB, fileName = chosen.Version, chosen.SizeKB, chosen.FileName
 	}
+	m.SizeKB = cmp.Or(m.SizeKB, r.fileSizes[m.FileID])
 	df := datasetFile(info.page, m.FileID)
 	if df != nil {
 		m.Version = cmp.Or(m.Version, df.Version)
@@ -527,22 +685,17 @@ func (r *resolver) itch(ref share.Ref) Mod {
 
 // curseforge resolves a shared CurseForge file: installed when the profile or the store holds it, downloaded when the
 // receiver has a CurseForge key, and otherwise listed as a file to fetch by hand from its page.
-func (r *resolver) curseforge(ctx context.Context, ref share.Ref) Mod {
+func (r *resolver) curseforge(ref share.Ref) Mod {
 	project := strconv.Itoa(ref.CurseForge)
 	m := r.fileRow(ref, SiteCurseForge, project, "CurseForge project "+project, curseforge.Driver{}.ModPageURL("", project), strconv.Itoa(ref.FileID))
 	switch {
-	case r.game != "" && !r.catalogHas("curseforge"):
+	case !r.catalogAllows("curseforge"):
 		m.State, m.Reason = StateUnavailable, ReasonNoSource
 	case m.State == StateInstalled:
 	case r.curseforgeUnavailable != nil && r.curseforgeUnavailable() != "":
 		m.State, m.Reason = StateUnavailable, ReasonCurseForgeKey
 	}
-	if m.Reason == "" && r.curseforgeName != nil {
-		if name := r.curseforgeName(ctx, project); name != "" {
-			m.Name = name
-		}
-	}
-	return m
+	return r.named(ref, m)
 }
 
 // modio resolves a shared mod.io file: installed when the profile or the store holds it, downloaded when the receiver
@@ -553,29 +706,18 @@ func (r *resolver) modio(ref share.Ref) Mod {
 	if m.State != StateInstalled && r.modioUnavailable != nil && r.modioUnavailable() != "" {
 		m.State, m.Reason = StateUnavailable, ReasonModioToken
 	}
-	return m
+	m.PageURL = r.names[m.Key].URL
+	return r.named(ref, m)
 }
 
 // vsmoddb resolves a shared Mod DB release: installed when the profile or the store holds it, else downloaded.
-func (r *resolver) vsmoddb(ctx context.Context, ref share.Ref) Mod {
-	m := r.fileRow(ref, SiteVSModDB, ref.VSModDB, "Mod DB mod "+ref.VSModDB, vsmoddb.Driver{}.ModPageURL("", ref.VSModDB), ref.Version)
-	if r.vsmoddbRelease != nil {
-		if found, err := r.vsmoddbRelease(ctx, ref.VSModDB, strconv.Itoa(ref.FileID)); err == nil && found.Name != "" {
-			m.Name, m.Icon = found.Name, found.Picture
-		}
-	}
-	return m
+func (r *resolver) vsmoddb(ref share.Ref) Mod {
+	return r.named(ref, r.fileRow(ref, SiteVSModDB, ref.VSModDB, "Mod DB mod "+ref.VSModDB, vsmoddb.Driver{}.ModPageURL("", ref.VSModDB), ref.Version))
 }
 
 // paradox resolves a shared Paradox Mods version: installed when the profile or the store holds it, else downloaded.
-func (r *resolver) paradox(ctx context.Context, ref share.Ref) Mod {
-	m := r.fileRow(ref, SiteParadox, ref.Paradox, "Paradox mod "+ref.Paradox, paradox.Driver{}.ModPageURL("", ref.Paradox), ref.Version)
-	if r.paradoxVersion != nil {
-		if found, err := r.paradoxVersion(ctx, ref.Paradox, strconv.Itoa(ref.FileID)); err == nil && found.Name != "" {
-			m.Name = found.Name
-		}
-	}
-	return m
+func (r *resolver) paradox(ref share.Ref) Mod {
+	return r.named(ref, r.fileRow(ref, SiteParadox, ref.Paradox, "Paradox mod "+ref.Paradox, paradox.Driver{}.ModPageURL("", ref.Paradox), ref.Version))
 }
 
 // fileRow is the row for a shared release of site's mod pkg, named by its file id: installed when the profile or the
@@ -738,7 +880,9 @@ func (r *resolver) picture(ctx context.Context, mods []Mod) {
 // resolve looks every shared file up, then the dependencies the shared mods need.
 func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Problem) {
 	r.held = r.heldMods(refs)
+	names := r.planNames(refs)
 	r.load(ctx, nexusIDs(refs))
+	names(ctx)
 	r.checkPackages(ctx, refs)
 	mods := make([]Mod, 0, len(refs))
 	// A source is the game's only by the receiver's own catalog; the link's sourceKeys never decide it.
@@ -760,13 +904,13 @@ func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Prob
 		case ref.Itch != "":
 			add("itch", ref, r.itch(ref))
 		case ref.CurseForge != 0:
-			add("curseforge", ref, r.curseforge(ctx, ref))
+			add("curseforge", ref, r.curseforge(ref))
 		case ref.Modio != 0:
 			add("modio", ref, r.modio(ref))
 		case ref.VSModDB != "":
-			add("vsmoddb", ref, r.vsmoddb(ctx, ref))
+			add("vsmoddb", ref, r.vsmoddb(ref))
 		case ref.Paradox != "":
-			add("paradox", ref, r.paradox(ctx, ref))
+			add("paradox", ref, r.paradox(ref))
 		case ref.Package != "":
 			add("thunderstore", ref, r.thunderstore(ref))
 		case ref.GitHub != "":
@@ -866,6 +1010,14 @@ func (r *resolver) dependencies(ctx context.Context, mods []Mod) ([]Mod, []Probl
 	found := problems.Check(ctx, r.meta, r.env, all, r.requirements)
 	var deps []Mod
 	var probs []Problem
+	// One batched listing for every dependency's page, not one per dependency.
+	var wanted []int
+	for _, miss := range found.Missing {
+		if _, ok := dependents[miss.DependentID.Fold()]; ok && !miss.External && miss.Where != nil && miss.Where.Site == "Nexus" && miss.Where.FileID > 0 {
+			wanted = append(wanted, miss.Where.PageID)
+		}
+	}
+	r.load(ctx, wanted)
 	for _, miss := range found.Missing {
 		key, ok := dependents[miss.DependentID.Fold()]
 		if miss.External || !ok || r.addDependency(ctx, miss.Where, mods, &deps) {

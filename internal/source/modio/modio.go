@@ -344,6 +344,31 @@ func (d Driver) Latest(ctx context.Context, src components.GameSource, _ string,
 	return out, nil
 }
 
+// Mods reads the mods named by id, a hundred a request.
+func (d Driver) Mods(ctx context.Context, key string, ids []string) (map[string]source.Item, error) {
+	c, gid, err := d.game(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]source.Item{}
+	for chunk := range slices.Chunk(ids, gomodio.MaxPageSize) {
+		nums := make([]int, 0, len(chunk))
+		for _, id := range chunk {
+			if n, err := modID(id); err == nil {
+				nums = append(nums, n)
+			}
+		}
+		list, err := wrap(c.Search(ctx, gomodio.SearchQuery{GameID: gid, IDs: nums}))
+		if err != nil {
+			return out, err
+		}
+		for _, m := range list.Data {
+			out[strconv.Itoa(m.ID)] = d.item(m)
+		}
+	}
+	return out, nil
+}
+
 // Validate checks token against the API and returns the account's username.
 func (d Driver) Validate(ctx context.Context, token string) (string, error) {
 	if apiKeyShape.MatchString(strings.TrimSpace(token)) {
