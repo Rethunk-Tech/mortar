@@ -2,6 +2,7 @@ package problems
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -15,6 +16,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/github"
+	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/modrinth"
@@ -58,6 +60,54 @@ func TestSameModMatchesANexusInstallByIDThenRepoThenName(t *testing.T) {
 		if got := sameMod(c.mod, c.item); got != c.want {
 			t.Errorf("%s: sameMod = %v, want %v", c.name, got, c.want)
 		}
+	}
+	// Paradox lists no name or author, and a Mod DB author line may differ from the installed one: the id decides.
+	for _, kind := range []string{profile.KindParadox, profile.KindVSModDB} {
+		m := framework.Mod{SourceKind: kind, SourceName: "890-4405"}
+		m.Name, m.Author = "Cool", "x"
+		if !sameMod(m, source.Item{Source: kind, ID: "890-4405"}) {
+			t.Errorf("%s install did not match its own id", kind)
+		}
+	}
+}
+
+type fakeLister struct{}
+
+func (fakeLister) Items(_ context.Context, _, _ string, ids []string) (map[string]source.Item, error) {
+	return map[string]source.Item{ids[0]: {ID: ids[0]}}, nil
+}
+
+func TestThrottledItemsTakesOneSlotPerModOnAPerModSite(t *testing.T) {
+	turns := 0
+	s := &Service{Throttle: func(context.Context, string) (func(), error) { turns++; return func() {}, nil }}
+	got, err := s.throttledItems(t.Context(), fakeLister{}, components.GameSource{ID: profile.KindParadox}, []string{"1", "2", "3"})
+	if err != nil || len(got) != 3 || turns != 3 {
+		t.Fatalf("got %v, turns %d, err %v", got, turns, err)
+	}
+}
+
+type archivedAll struct{ asked *int }
+
+func (a archivedAll) Standings(_ context.Context, _ string, ids []string) (map[string]source.Standing, error) {
+	*a.asked += len(ids)
+	return map[string]source.Standing{ids[0]: {State: "archived"}}, nil
+}
+
+func TestRepoStandingsReachesEveryRepositoryOverSeveralPasses(t *testing.T) {
+	var ids []string
+	for i := range repoBudget + 5 {
+		ids = append(ids, fmt.Sprintf("owner/repo%02d", i))
+	}
+	asked := 0
+	cl := &meta.Client{CacheDir: t.TempDir()}
+	s := &Service{}
+	first, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
+	if len(first) != repoBudget || !failed {
+		t.Fatalf("first pass: %d flags, failed %v", len(first), failed)
+	}
+	second, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
+	if len(second) != len(ids) || failed || asked != len(ids) {
+		t.Fatalf("second pass: %d flags, failed %v, asked %d", len(second), failed, asked)
 	}
 }
 

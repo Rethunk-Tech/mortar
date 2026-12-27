@@ -6,31 +6,24 @@ import (
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/profile"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
 )
 
 type fakeModDB map[string]vsmoddb.Resolved
 
-func (f fakeModDB) Resolve(_ context.Context, id, _ string) (vsmoddb.Resolved, error) {
+func (f fakeModDB) ResolveOrNewest(_ context.Context, id, _ string) (vsmoddb.Resolved, error) {
 	if r, ok := f[id]; ok {
 		return r, nil
 	}
 	return vsmoddb.Resolved{}, errors.New("not on the Mod DB")
 }
 
-// fakeModDBVersions knows each mod only at its newest release, so a versioned lookup fails and the unversioned one
-// answers, the way a site that dropped the recorded version behaves.
-type fakeModDBVersions map[string]vsmoddb.Resolved
+type busyModDB struct{ asked *int }
 
-func (f fakeModDBVersions) Resolve(_ context.Context, id, version string) (vsmoddb.Resolved, error) {
-	r, ok := f[id]
-	if !ok {
-		return vsmoddb.Resolved{}, errors.New("not on the Mod DB")
-	}
-	if version != "" {
-		return vsmoddb.Resolved{}, errors.New("no such release")
-	}
-	return r, nil
+func (b busyModDB) ResolveOrNewest(context.Context, string, string) (vsmoddb.Resolved, error) {
+	*b.asked++
+	return vsmoddb.Resolved{}, &source.BusyError{Source: "Vintage Story Mod DB"}
 }
 
 func TestModDBSourcesMatchOneModIDAndSkipAmbiguousOrUnknown(t *testing.T) {
@@ -57,19 +50,15 @@ func TestModDBSourcesMatchOneModIDAndSkipAmbiguousOrUnknown(t *testing.T) {
 	}
 }
 
-func TestModDBSourcesKeepNoReleaseIDWhenTheVersionFellBack(t *testing.T) {
+func TestModDBSourcesStopAskingABusySite(t *testing.T) {
 	local := profile.Source{Kind: profile.KindLocal}
-	got := modDBSources(t.Context(), []profile.Entry{
-		{Key: "pinned", Source: local, Mods: []profile.Component{{ModID: "carryon", Version: "1.0.0"}}},
-	}, fakeModDBVersions{"carryon": {ID: "890-4405", ReleaseID: 7}})
-	if len(got) != 1 || got["pinned"].FileID != 0 {
-		t.Fatalf("got %+v", got)
-	}
-	got = modDBSources(t.Context(), []profile.Entry{
-		{Key: "newest", Source: local, Mods: []profile.Component{{ModID: "carryon"}}},
-	}, fakeModDBVersions{"carryon": {ID: "890-4405", ReleaseID: 7}})
-	if len(got) != 1 || got["newest"].FileID != 7 {
-		t.Fatalf("got %+v", got)
+	asked := 0
+	modDBSources(t.Context(), []profile.Entry{
+		{Key: "a", Source: local, Mods: []profile.Component{{ModID: "a"}}},
+		{Key: "b", Source: local, Mods: []profile.Component{{ModID: "b"}}},
+	}, busyModDB{&asked})
+	if asked != 1 {
+		t.Fatalf("asked %d times, want 1", asked)
 	}
 }
 

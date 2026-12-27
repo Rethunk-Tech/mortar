@@ -16,8 +16,12 @@ type fakeCF struct {
 
 func (fakeCF) Unavailable() string { return "" }
 
-func (f fakeCF) Resolve(context.Context, string, string) (curseforge.Resolved, error) {
-	return f.res, f.err
+func (f fakeCF) Newest(_ context.Context, ids []string) (map[string]curseforge.Resolved, error) {
+	out := map[string]curseforge.Resolved{}
+	for _, id := range ids {
+		out[id] = f.res
+	}
+	return out, f.err
 }
 
 func cfUpdate() (framework.Mod, []Update) {
@@ -46,7 +50,7 @@ func TestCurseForgeKeyUpdateWithoutANewerFileIsDropped(t *testing.T) {
 
 func TestCurseForgeKeyUpdateOfAForbiddenProjectIsFlagged(t *testing.T) {
 	x, ups := cfUpdate()
-	got := (&Service{}).switchUpdates(t.Context(), fakeCF{err: &curseforge.NotDistributableError{Mod: "Bush", PageURL: "https://x"}}, []framework.Mod{x}, ups)
+	got := (&Service{}).switchUpdates(t.Context(), fakeCF{res: curseforge.Resolved{Restricted: true}}, []framework.Mod{x}, ups)
 	if len(got) != 1 || !got[0].NotDistributable || got[0].Package != "" {
 		t.Fatalf("updates = %+v", got)
 	}

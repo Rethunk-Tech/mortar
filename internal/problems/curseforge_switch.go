@@ -2,7 +2,7 @@ package problems
 
 import (
 	"context"
-	"errors"
+	"log/slog"
 	"regexp"
 
 	"github.com/Rethunk-Tech/go-smapi"
@@ -18,7 +18,7 @@ import (
 // cfResolver is the CurseForge driver's file lookup, which also refuses a project that forbids outside downloads.
 type cfResolver interface {
 	Unavailable() string
-	Resolve(ctx context.Context, id, version string) (curseforge.Resolved, error)
+	Newest(ctx context.Context, ids []string) (map[string]curseforge.Resolved, error)
 }
 
 var versionToken = regexp.MustCompile(`\d+(?:\.\d+)+`)
@@ -62,32 +62,46 @@ func (s *Service) switchUpdates(ctx context.Context, driver cfResolver, mods []f
 	for _, m := range mods {
 		byKey[m.Key+"\x00"+string(m.ModID())] = m
 	}
+	// projectOf is the CurseForge project an update is to be resolved from, "" when it is not one.
+	projectOf := func(u Update) string {
+		x, found := byKey[u.Key+"\x00"+string(u.ID)]
+		if !found || u.Source != "CurseForge" || u.Package != "" || u.GitHubRepo != "" || u.NexusID != 0 {
+			return ""
+		}
+		return cfProject(x.UpdateKeys)
+	}
+	var ids []string
+	for _, u := range updates {
+		if p := projectOf(u); p != "" {
+			ids = append(ids, p)
+		}
+	}
+	if len(ids) == 0 {
+		return updates
+	}
+	if s.Throttle != nil {
+		release, err := s.Throttle(ctx, profile.KindCurseForge)
+		if err != nil {
+			return updates
+		}
+		defer release()
+	}
+	newest, err := driver.Newest(ctx, ids)
+	if err != nil {
+		slog.Warn("updates: CurseForge files", "projects", len(ids), "err", err)
+		return updates
+	}
 	out := make([]Update, 0, len(updates))
 	for _, u := range updates {
-		x, found := byKey[u.Key+"\x00"+string(u.ID)]
-		project := cfProject(x.UpdateKeys)
-		if !found || project == "" || u.Source != "CurseForge" || u.Package != "" || u.GitHubRepo != "" || u.NexusID != 0 {
-			out = append(out, u)
-			continue
-		}
-		release := func() {}
-		if s.Throttle != nil {
-			r, err := s.Throttle(ctx, profile.KindCurseForge)
-			if err != nil {
-				out = append(out, u)
-				continue
-			}
-			release = r
-		}
-		res, err := driver.Resolve(ctx, project, "")
-		release()
-		var manual *curseforge.NotDistributableError
+		x := byKey[u.Key+"\x00"+string(u.ID)]
+		project := projectOf(u)
+		res, ok := newest[project]
 		switch {
-		case errors.As(err, &manual):
-			u.NotDistributable = true
-		case err != nil:
+		case !ok:
 			out = append(out, u)
 			continue
+		case res.Restricted:
+			u.NotDistributable = true
 		case !cfFileIsNewer(res.Version, u.Installed, u.Version):
 			continue
 		default:

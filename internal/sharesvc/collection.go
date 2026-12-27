@@ -3,6 +3,7 @@ package sharesvc
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
 
@@ -180,7 +181,9 @@ func (s *Service) CollectionStatus(ctx context.Context, game, profileID string) 
 		URL:      collectionURL(p.Collection.Domain, p.Collection.Slug),
 	}
 	col, metaErr := s.d.Meta.Collection(ctx, p.Collection.Domain, p.Collection.Slug, 0)
-	if metaErr == nil {
+	if metaErr != nil {
+		slog.Warn("share: could not read the collection", "slug", p.Collection.Slug, "err", metaErr)
+	} else {
 		st.Latest = col.Revision
 		if col.Name != "" {
 			st.Name = col.Name

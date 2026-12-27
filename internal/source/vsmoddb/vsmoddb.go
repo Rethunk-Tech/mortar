@@ -238,14 +238,41 @@ type Resolved struct {
 // Resolve finds the mod's release whose version or release id is version; an empty version means the newest stable
 // release. id is a Mortar id, a modid, or the mod id a modinfo.json names.
 func (d Driver) Resolve(ctx context.Context, id, version string) (Resolved, error) {
+	m, err := d.fetchMod(ctx, id)
+	if err != nil {
+		return Resolved{}, err
+	}
+	return resolved(m, version)
+}
+
+// ResolveOrNewest is Resolve, except that a version the site no longer lists answers with the newest stable release
+// and no release id, from the same request.
+func (d Driver) ResolveOrNewest(ctx context.Context, id, version string) (Resolved, error) {
+	m, err := d.fetchMod(ctx, id)
+	if err != nil {
+		return Resolved{}, err
+	}
+	if r, err := resolved(m, version); err == nil {
+		return r, nil
+	}
+	r, err := resolved(m, "")
+	r.ReleaseID = 0
+	return r, err
+}
+
+func (d Driver) fetchMod(ctx context.Context, id string) (moddb.Mod, error) {
 	ref := id
 	if modID, _, ok := moddb.SplitID(id); ok {
 		ref = modID
 	}
 	m, err := d.client().Mod(ctx, ref)
 	if err != nil {
-		return Resolved{}, busy(err)
+		return m, busy(err)
 	}
+	return m, nil
+}
+
+func resolved(m moddb.Mod, version string) (Resolved, error) {
 	pick, ok := m.Newest(false)
 	if version != "" {
 		ok = false

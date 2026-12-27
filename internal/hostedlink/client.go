@@ -6,11 +6,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"strings"
 
 	"github.com/Rethunk-Tech/go-httpkit"
+	"github.com/Rethunk-Tech/go-safefs"
 )
 
 // DefaultBaseURL is the hosted share service the app talks to.
@@ -57,6 +57,9 @@ func (c *Client) base() string {
 	return DefaultBaseURL
 }
 
+// maxAnswer bounds what the share API may answer: a code, a token and a version, or an error message.
+const maxAnswer = 64 << 10
+
 type payloadBody struct {
 	Payload string `json:"payload"`
 }
@@ -83,15 +86,10 @@ func (c *Client) Ready(ctx context.Context) bool {
 	if err != nil {
 		return false
 	}
-	res, err := c.http().Do(req)
-	if err != nil {
-		return false
-	}
-	defer func() { _ = res.Body.Close() }()
 	var body struct {
 		Ready bool `json:"ready"`
 	}
-	return res.StatusCode == http.StatusOK && json.NewDecoder(io.LimitReader(res.Body, 1024)).Decode(&body) == nil && body.Ready
+	return httpkit.DoJSON(c.http(), req, &body, httpkit.JSONOptions{Limit: 1024}) == nil && body.Ready
 }
 
 // ShortURL is the public page for a hosted share.
@@ -117,7 +115,7 @@ func (c *Client) do(ctx context.Context, method, path, token string, body any, w
 		return err
 	}
 	defer func() { _ = res.Body.Close() }()
-	slurp, err := io.ReadAll(res.Body)
+	slurp, err := safefs.ReadCapped(res.Body, maxAnswer)
 	if err != nil {
 		return err
 	}

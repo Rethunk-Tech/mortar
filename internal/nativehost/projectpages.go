@@ -2,6 +2,7 @@ package nativehost
 
 import (
 	"context"
+	"log/slog"
 	"net/url"
 	"path"
 	"path/filepath"
@@ -41,19 +42,27 @@ func slugOf(src, page string) string {
 	return path.Base(strings.TrimRight(u.Path, "/"))
 }
 
-// fetchPage asks the site for one project's page address; id is what the site's driver takes.
-func fetchPage(ctx context.Context, src, id string) (string, error) {
+// fetchPages asks the site for the projects' page addresses by id, in one batch where the site has one; ids are what
+// the site's driver takes. The answer may be partial beside an error.
+func fetchPages(ctx context.Context, src string, ids []string) (map[string]string, error) {
 	switch src {
 	case "curseforge":
-		return curseforge.Driver{}.PageURL(ctx, id)
+		return curseforge.Driver{}.PageURLs(ctx, ids)
 	case "modrinth":
-		return modrinth.Driver{}.PageURL(ctx, id)
+		return modrinth.Driver{}.PageURLs(ctx, ids)
 	}
-	items, err := vsmoddb.Driver{}.Items(ctx, "", "", []string{id})
-	for _, it := range items {
-		return it.URL, err
+	out := map[string]string{}
+	for _, id := range ids {
+		// The Mod DB has no batch read; the first failure ends the pass, so a busy site is not asked again.
+		items, err := vsmoddb.Driver{}.Items(ctx, "", "", []string{id})
+		if err != nil {
+			return out, err
+		}
+		for _, it := range items {
+			out[id] = it.URL
+		}
 	}
-	return "", err
+	return out, nil
 }
 
 // withSlugs fills in the cached slug of each project and starts a background lookup for the rest. ids are the
@@ -89,17 +98,18 @@ func withSlugs(src string, projects []hostProject, ids []string) {
 func fillPages(dir, src string, ids []string) {
 	ctx, cancel := context.WithTimeout(context.Background(), pageLookupTimeout)
 	defer cancel()
-	for _, id := range ids {
-		page, err := fetchPage(ctx, src, id)
-		if err == nil && page != "" {
-			pagesMu.Lock()
-			pages := readPages(dir)
-			pages[src+":"+id] = page
-			_ = datadir.WriteJSONCompact(filepath.Join(dir, pagesCacheRel), pages)
-			pagesMu.Unlock()
-		}
-		pagesMu.Lock()
-		delete(pagesFilling, src+":"+id)
-		pagesMu.Unlock()
+	found, err := fetchPages(ctx, src, ids)
+	if err != nil {
+		slog.Warn("extension: project pages", "source", src, "asked", len(ids), "found", len(found), "err", err)
 	}
+	pagesMu.Lock()
+	defer pagesMu.Unlock()
+	pages := readPages(dir)
+	for _, id := range ids {
+		if page := found[id]; page != "" {
+			pages[src+":"+id] = page
+		}
+		delete(pagesFilling, src+":"+id)
+	}
+	_ = datadir.WriteJSONCompact(filepath.Join(dir, pagesCacheRel), pages)
 }

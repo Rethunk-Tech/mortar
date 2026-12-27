@@ -2,6 +2,8 @@ package nexussvc
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"maps"
 	"slices"
 
@@ -9,12 +11,13 @@ import (
 
 	"github.com/Rethunk-Tech/go-dotnet"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
 )
 
 // modDBResolver finds a mod on the Vintage Story Mod DB by the mod id its modinfo.json names.
 type modDBResolver interface {
-	Resolve(ctx context.Context, id, version string) (vsmoddb.Resolved, error)
+	ResolveOrNewest(ctx context.Context, id, version string) (vsmoddb.Resolved, error)
 }
 
 // findOnSites gives the source-less entries of p their Thunderstore package (a BepInEx plugin GUID the game's other
@@ -25,7 +28,7 @@ func (s *Service) findOnSites(ctx context.Context, gameID, profileID string, p p
 		maps.Copy(found, thunderstoreSources(p.Entries, s.Profiles.PluginTwins(gameID, func(dir string) []dotnet.Plugin { return plugins.ScanDir(dir).Plugins })))
 	}
 	if slices.Contains(sites, "vsmoddb") {
-		maps.Copy(found, modDBSources(ctx, p.Entries, vsmoddb.Driver{}))
+		maps.Copy(found, modDBSources(ctx, p.Entries, throttledModDB{vsmoddb.Driver{}, s.Throttle}))
 	}
 	left := 0
 	for _, e := range p.Entries {
@@ -51,6 +54,23 @@ func thunderstoreSources(entries []profile.Entry, twins map[string]string) map[s
 	return out
 }
 
+// throttledModDB takes the Mod DB's turn for each lookup.
+type throttledModDB struct {
+	db       modDBResolver
+	throttle func(context.Context, string) (func(), error)
+}
+
+func (t throttledModDB) ResolveOrNewest(ctx context.Context, id, version string) (vsmoddb.Resolved, error) {
+	if t.throttle != nil {
+		release, err := t.throttle(ctx, profile.KindVSModDB)
+		if err != nil {
+			return vsmoddb.Resolved{}, err
+		}
+		defer release()
+	}
+	return t.db.ResolveOrNewest(ctx, id, version)
+}
+
 // modDBSources is the Mod DB source of each source-less entry whose mods name one mod id on the site. An entry whose
 // mods resolve to several pages, or whose id the site does not know, stays as it is.
 func modDBSources(ctx context.Context, entries []profile.Entry, r modDBResolver) map[string]profile.Source {
@@ -66,14 +86,15 @@ func modDBSources(ctx context.Context, entries []profile.Entry, r modDBResolver)
 			if m.ModID == "" {
 				continue
 			}
-			got, err := r.Resolve(ctx, m.ModID, m.Version)
-			releaseID = got.ReleaseID
-			if err != nil {
-				// The recorded version may be gone from the site; the newest release answers then, and no release id
-				// is pinned, so the source installs the newest one.
-				got, err = r.Resolve(ctx, m.ModID, "")
-				releaseID = 0
+			got, err := r.ResolveOrNewest(ctx, m.ModID, m.Version)
+			if errors.Is(err, source.ErrBusy) {
+				slog.Warn("find sources: Mod DB is busy", "found", len(out), "err", err)
+				return out
 			}
+			if err != nil {
+				slog.Warn("find sources: Mod DB lookup", "mod", m.ModID, "err", err)
+			}
+			releaseID = got.ReleaseID
 			if err != nil || pick.ID != "" && pick.ID != got.ID {
 				ok = false
 				break

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"log/slog"
 	"strings"
 
 	"github.com/Rethunk-Tech/go-nexusmods"
@@ -27,6 +28,7 @@ func pageFiles(ctx context.Context, c *nexusmods.Client, it Item) []nexusmods.Fi
 	}
 	files, err := c.Files(ctx, t, it.ModID)
 	if err != nil {
+		slog.Warn("queue: could not list the mod's files", "mod", it.ModID, "err", err)
 		return nil
 	}
 	return files

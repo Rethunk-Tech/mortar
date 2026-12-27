@@ -88,8 +88,13 @@ func TestSiteFlaggedRowsNameTheSiteAndAreCached(t *testing.T) {
 				t.Fatalf("%s rows = %+v", kind, rows)
 			}
 		}
-		if checker.calls != 1 {
-			t.Errorf("%s asked %d times, want 1", kind, checker.calls)
+		// GitHub is asked once per repository, the others once for the set.
+		want := 1
+		if kind == profile.KindGitHub {
+			want = len(mods)
+		}
+		if checker.calls != want {
+			t.Errorf("%s asked %d times, want %d", kind, checker.calls, want)
 		}
 	}
 }

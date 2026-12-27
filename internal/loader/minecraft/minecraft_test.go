@@ -1,12 +1,15 @@
 package minecraft
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/Rethunk-Tech/go-httpkit"
 
 	"github.com/Rethunk-Tech/mortar/internal/launchplan"
 	"github.com/Rethunk-Tech/mortar/internal/loader"
@@ -94,6 +97,9 @@ func TestVersionsReadsFabricAndMavenLists(t *testing.T) {
 	got, err = mavenVersions(body)
 	if err != nil || !slices.Equal(got, []string{"2", "1"}) {
 		t.Fatalf("maven %v %v", got, err)
+	}
+	if _, err := fab.get(t.Context(), srv.URL+"/gone"); !errors.Is(err, httpkit.ErrNotFound) {
+		t.Fatalf("a missing list reads as %v", err)
 	}
 }
 
