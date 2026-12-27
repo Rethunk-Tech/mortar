@@ -350,6 +350,7 @@ func (s *Store) syncPackages(gameID, id string, withDev bool) error {
 	if err := writePlaced(dir, run.next); err != nil {
 		return err
 	}
+	defer run.discardStaged()
 	for _, rel := range slices.Sorted(maps.Keys(files)) {
 		if isConfig(rel, roots) {
 			continue
@@ -357,6 +358,9 @@ func (s *Store) syncPackages(gameID, id string, withDev bool) error {
 		if err := run.place(rel); err != nil {
 			return err
 		}
+	}
+	if err := run.commitStaged(); err != nil {
+		return err
 	}
 	if err := seedConfigs(dir, p, roots, files); err != nil {
 		return err
@@ -373,6 +377,54 @@ type syncRun struct {
 	next    map[string]placedRec
 	succ    map[string]string
 	srcHash map[string]string
+	// staged are the files copied beside their destination, waiting for commitStaged.
+	staged []string
+}
+
+// stagedSuffix names a copy that is not yet known to be on disk.
+const stagedSuffix = ".mortar-new"
+
+// commitStaged flushes the staged copies, renames them into place, flushes the renames and only then records them, so
+// the record never names a file a crash could leave short.
+func (r *syncRun) commitStaged() error {
+	dsts := make([]string, len(r.staged))
+	tmps := make([]string, len(r.staged))
+	for i, rel := range r.staged {
+		dsts[i] = filepath.Join(r.dir, filepath.FromSlash(rel))
+		tmps[i] = dsts[i] + stagedSuffix
+	}
+	if err := flushUnder(r.dir, tmps); err != nil {
+		return err
+	}
+	for i := range dsts {
+		// An empty folder in the way goes too.
+		if err := safefs.Remove(dsts[i]); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		if err := safefs.Rename(tmps[i], dsts[i]); err != nil {
+			return err
+		}
+	}
+	if err := flushUnder(r.dir, dsts); err != nil {
+		return err
+	}
+	for i, rel := range r.staged {
+		h, err := r.hashOf(rel)
+		if err != nil {
+			return err
+		}
+		if r.next[rel], err = recordOf(h, dsts[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// discardStaged removes the copies a failed sync left staged.
+func (r *syncRun) discardStaged() {
+	for _, rel := range r.staged {
+		_ = safefs.Remove(filepath.Join(r.dir, filepath.FromSlash(rel)) + stagedSuffix)
+	}
 }
 
 func (r *syncRun) hashOf(rel string) (string, error) {
@@ -494,18 +546,8 @@ func (r *syncRun) place(rel string) error {
 			return err
 		}
 	}
-	if err := safefs.Remove(dst); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	if err := datadir.CopyFile(r.files[rel].src, dst); err != nil {
-		return err
-	}
-	h, err := r.hashOf(rel)
-	if err != nil {
-		return err
-	}
-	r.next[rel], err = recordOf(h, dst)
-	return err
+	r.staged = append(r.staged, rel)
+	return datadir.CopyFileNoSync(r.files[rel].src, dst+stagedSuffix)
 }
 
 // clearChanged moves a changed copy out of the way of the entry that now lays rel out, unless that entry is the copy's
