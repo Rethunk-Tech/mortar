@@ -11,8 +11,10 @@ func queueHumanState(state string) string {
 		return "waiting"
 	case state == queue.StateDownloading || state == queue.StateInstalling:
 		return "downloading"
-	case queue.NeedsPlayer(state):
+	case state == queue.StateWaitingClick:
 		return "needs a click"
+	case queue.NeedsPlayer(state):
+		return "needs an answer"
 	case state == queue.StatePaused:
 		return "paused"
 	case state == queue.StateFailed:

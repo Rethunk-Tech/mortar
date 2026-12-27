@@ -756,6 +756,7 @@ func TestQueueRetrySkipAndHumanStates(t *testing.T) {
 			{"id": "1", "name": "Alpha", "version": "1", "state": "queued", "error": ""},
 			{"id": "2", "name": "Beta", "version": "1", "state": "failed", "error": "[network] timeout"},
 			{"id": "3", "name": "Gamma", "version": "1", "state": "waiting-click", "error": ""},
+			{"id": "4", "name": "Delta", "version": "1", "state": "needs-merge", "error": ""},
 		},
 	}
 	results := map[string]any{
@@ -764,7 +765,7 @@ func TestQueueRetrySkipAndHumanStates(t *testing.T) {
 		"queue.skip":  map[string]any{"items": st["items"], "changed": 2},
 	}
 	r := invoke(t, results, "queue")
-	if r.code != 0 || !strings.Contains(r.out, "waiting") || !strings.Contains(r.out, "failed") || !strings.Contains(r.out, "needs a click") {
+	if r.code != 0 || !strings.Contains(r.out, "waiting") || !strings.Contains(r.out, "failed") || !strings.Contains(r.out, "needs a click") || !strings.Contains(r.out, "needs an answer") {
 		t.Fatalf("queue table: %q", r.out)
 	}
 	if !strings.Contains(r.out, "A network request failed.") {
