@@ -576,7 +576,7 @@ func (s *Service) addUpdateTiming(ctx context.Context, r *Result, j checkJob) {
 	if s.updates == nil || ur.Unknown {
 		return
 	}
-	ufp := fingerprint(j.env, j.mods, "")
+	ufp := s.updatesFingerprint(j.gameID, j.id, j.env, j.mods)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if c, ok := s.updates[j.key]; !ok || c.smapiOnly || c.fingerprint != ufp {
@@ -927,7 +927,7 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 	}
 	env := s.Environment(gameID)
 	cutoff := s.profiles.ModsUpTo(gameID, id)
-	fp := fingerprint(env, mods, "cutoff:"+cutoff.String())
+	fp := s.updatesFingerprint(gameID, id, env, mods)
 	key := gameID + "/" + id
 	s.mu.Lock()
 	c, ok := s.updates[key]
@@ -941,6 +941,8 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 	if cachedSMAPI {
 		r = c.result
 		r.Updates = slices.Clone(r.Updates)
+		// A Problems check kept this answer without applying it.
+		s.fixStaleManifests(gameID, id, r.Held)
 	} else {
 		r = checkUpdates(ctx, s.metaFor(gameID), env, mods, set.CheckOnlyEnabledMods, fresh, s.NexusFiles)
 		s.fixStaleManifests(gameID, id, r.Held)
@@ -953,6 +955,15 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 		s.mu.Unlock()
 	}
 	return withRequests(withKnownBroken(components.KnownBrokenFor(ctx, gameID), env.GameVersion, withCautions(s.hideDeveloped(gameID, mods, hideUpdates(r, mods, set)), mods)), gameID, id), nil
+}
+
+// updatesFingerprint keys a saved update answer; the profile's cutoff changes which versions the sources offer.
+func (s *Service) updatesFingerprint(gameID, id string, env Environment, mods []framework.Mod) string {
+	var cutoff time.Time
+	if s.profiles != nil {
+		cutoff = s.profiles.ModsUpTo(gameID, id)
+	}
+	return fingerprint(env, mods, "cutoff:"+cutoff.String())
 }
 
 // fixStaleManifests sets each manifest whose download is already the suggested version to that version, so SMAPI
@@ -1020,7 +1031,7 @@ func (s *Service) visibleUpdateCount(gameID, id string, env Environment, mods []
 	if s.settings == nil {
 		return 0
 	}
-	fp := fingerprint(env, mods, "")
+	fp := s.updatesFingerprint(gameID, id, env, mods)
 	key := gameID + "/" + id
 	s.mu.Lock()
 	c, ok := s.updates[key]

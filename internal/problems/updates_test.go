@@ -3,6 +3,7 @@ package problems
 import (
 	"context"
 	"reflect"
+	"sync/atomic"
 	"testing"
 
 	"github.com/Rethunk-Tech/go-smapiweb"
@@ -17,10 +18,12 @@ import (
 
 type recordingMeta struct {
 	fakeMeta
-	got meta.UpdateRequest
+	got   meta.UpdateRequest
+	calls atomic.Int32
 }
 
 func (r *recordingMeta) CheckUpdates(ctx context.Context, req meta.UpdateRequest) []smapiweb.UpdateResult {
+	r.calls.Add(1)
 	r.got = req
 	return r.fakeMeta.CheckUpdates(ctx, req)
 }

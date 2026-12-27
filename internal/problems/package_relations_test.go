@@ -70,13 +70,24 @@ func TestUpdatesAfterAProblemsCheckStillAskTheGameSources(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := NewService(t.TempDir(), set, profiles, nil)
-	s.meta = fakeMeta{}
+	rm := &recordingMeta{}
+	s.meta = rm
 	if _, err := s.Problems(t.Context(), "lethal-company", p.ID); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.Updates(t.Context(), "lethal-company", p.ID)
 	if err != nil || len(got.Updates) != 1 || got.Updates[0].Version != "2.0.0" {
 		t.Fatalf("updates after a Problems check = %+v, %v", got.Updates, err)
+	}
+	// A later problems check leaves the saved answer in place.
+	s.cache = map[string]cached{}
+	if _, err := s.Problems(t.Context(), "lethal-company", p.ID); err != nil {
+		t.Fatal(err)
+	}
+	asked := rm.calls.Load()
+	got, err = s.Updates(t.Context(), "lethal-company", p.ID)
+	if err != nil || len(got.Updates) != 1 || rm.calls.Load() != asked {
+		t.Fatalf("saved updates = %+v, %v after %d more checks", got.Updates, err, rm.calls.Load()-asked)
 	}
 }
 
