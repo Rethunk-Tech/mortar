@@ -752,6 +752,7 @@ func (c *boot) wireQueue() error {
 	c.problemsSvc.Runs = c.launches
 	c.problemsSvc.SaveFarms = c.savesSvc.FarmTypes
 	c.problemsSvc.Throttle = c.queueSvc.SourceSlot
+	c.nexusSvc.Throttle = c.queueSvc.SourceSlot
 	c.problemsSvc.Installing = c.queueSvc.InstallingInto
 	c.problemsSvc.GitHub = &github.Client{}
 	c.problemsSvc.DevPackages = c.devSvc.Packages

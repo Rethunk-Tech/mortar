@@ -82,6 +82,17 @@ func TestResolvePrefersTheNewestStableReleaseAndMatchesAReleaseID(t *testing.T) 
 	}
 }
 
+func TestResolveOrNewestFallsBackToTheNewestWithoutAReleaseID(t *testing.T) {
+	d := fake(t)
+	got, err := d.ResolveOrNewest(t.Context(), "890", "0.0.1")
+	if err != nil || got.Version != "1.14.3" || got.ReleaseID != 0 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if got, err = d.ResolveOrNewest(t.Context(), "890", "1.14.3"); err != nil || got.ReleaseID != 2 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+}
+
 func TestCategoriesHandsOutACopyOfTheCachedTags(t *testing.T) {
 	tags.Lock()
 	tags.ids, tags.names, tags.until = map[string]string{"library": "1"}, []string{"Library"}, now().Add(time.Hour)

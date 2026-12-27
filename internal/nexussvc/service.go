@@ -58,6 +58,8 @@ type Service struct {
 	Profiles *profile.Store
 	// GitHub serves release notes for updates that come from GitHub.
 	GitHub *github.Client
+	// Throttle waits for a turn on a source's limit; nil asks at once.
+	Throttle func(ctx context.Context, source string) (func(), error)
 
 	oauth sso.OAuth
 	run   ssoRun
