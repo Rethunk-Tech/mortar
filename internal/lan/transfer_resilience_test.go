@@ -322,3 +322,17 @@ func TestExtractTarStopsAtTheSharesRemainingBudget(t *testing.T) {
 		t.Fatalf("an item inside the budget was refused: %v", err)
 	}
 }
+
+// The sender could not hash b, so it vouched for nothing and the pull must not fail on it.
+func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
+	t.Parallel()
+	a, b := store.NexusKey(7, 1), store.NexusKey(7, 2)
+	receiver, incoming, flaky := fetchRig(t, []string{a, b}, nil)
+	incoming.Items[1].Hash = ""
+	if err := receiver.Transfer(t.Context(), 1); err != nil {
+		t.Fatal(err)
+	}
+	if has, _ := receiver.storeHas("stardew", a); !has || flaky.hits[b].Load() != 0 {
+		t.Fatalf("a installed = %v, requests for b = %d", has, flaky.hits[b].Load())
+	}
+}

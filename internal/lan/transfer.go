@@ -84,8 +84,6 @@ type incomingTransfer struct {
 	Expires time.Time
 }
 
-var errRemoteStoreEntryMissing = errors.New("peer does not have this store entry")
-
 // Transfer copies missing store entries for an accepted paired share.
 func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	s.mu.Lock()
@@ -114,7 +112,8 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	detached := context.WithoutCancel(ctx)
 	missing := make([]string, 0, len(incoming.Items))
 	for _, item := range incoming.Items {
-		if has, err := s.storeHas(incoming.Game, item.Key); err == nil && !has {
+		// An item the sender never vouched for could only arrive as damaged, so it is left to its own source.
+		if has, err := s.storeHas(incoming.Game, item.Key); err == nil && !has && item.Hash != "" {
 			missing = append(missing, item.Key)
 		}
 	}
@@ -146,11 +145,9 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 			s.emitTransferError(id, current, total, bytes, started, err)
 			return err
 		}
-		if !exists {
+		if !exists && item.Hash != "" {
 			n, err := s.fetchEntry(ctx, incoming, item, id, current, total, bytes, started)
-			if errors.Is(err, errRemoteStoreEntryMissing) {
-				n = 0
-			} else if err != nil {
+			if err != nil {
 				s.emitTransferError(id, current, total, bytes, started, err)
 				return err
 			}
@@ -303,11 +300,6 @@ func (s *Service) fetchOnce(
 		return 0, usererr.Wrap(usererr.Network, fmt.Errorf("%s went away before sending a file: %w", incoming.Sender, err))
 	}
 	defer func() { _ = response.Body.Close() }()
-	// A reply status is not authenticated, so a 404 counts as "missing" only for an item the sender never vouched
-	// for; a vouched item that 404s fails the transfer rather than leaving it Done without that file.
-	if response.StatusCode == http.StatusNotFound && item.Hash == "" {
-		return 0, errRemoteStoreEntryMissing
-	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return 0, usererr.Wrap(usererr.Network, refusedError{sender: incoming.Sender, status: response.StatusCode})
 	}
@@ -343,7 +335,7 @@ func (s *Service) fetchOnce(
 	if err != nil {
 		return 0, installError("check", item, incoming.Sender, err)
 	}
-	if item.Hash == "" || got != item.Hash {
+	if got != item.Hash {
 		return 0, usererr.New(usererr.Damaged, fmt.Sprintf("%s from %s arrived damaged: it does not match what they vouched for", modName(item), incoming.Sender))
 	}
 	// The sender's hash proves this folder, not the key: a key names a source's file or, for a local item, the
