@@ -476,7 +476,10 @@ func (s *Service) resolve(ctx context.Context, it Item) error {
 	if err != nil {
 		return usererr.Wrap(usererr.Network, nexus.Worded(err))
 	}
-	statuses, _ := c.ScanStatuses(ctx, t, it.ModID)
+	statuses, err := c.ScanStatuses(ctx, t, it.ModID)
+	if err != nil {
+		slog.Warn("queue: could not read scan statuses, quarantine not checked", "mod", it.ModID, "err", err)
+	}
 	var file nexusmods.File
 	if it.FileID != 0 && statuses[it.FileID] == "QUARANTINED" {
 		return nexus.ErrQuarantined
@@ -697,6 +700,7 @@ func (s *Service) modInfo(ctx context.Context, c *nexusmods.Client, t nexusmods.
 	}
 	m, err := nexus.CachedMod(ctx, c, s.d.ModCache, t, it.ModID)
 	if err != nil {
+		slog.Warn("queue: could not read the mod's page", "mod", it.ModID, "err", err)
 		return nexus.Mod{}
 	}
 	s.mu.Lock()

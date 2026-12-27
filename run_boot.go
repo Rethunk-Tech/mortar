@@ -579,7 +579,11 @@ func (c *boot) pictureWiring() error {
 	// online.
 	c.warmDetails = func(ctx context.Context, game string, src profile.Source, err error) {
 		if err == nil {
-			go func() { _, _ = c.nexusSvc.Details(context.WithoutCancel(ctx), game, src.ModID) }()
+			go func() {
+				if _, err := c.nexusSvc.Details(context.WithoutCancel(ctx), game, src.ModID); err != nil {
+					slog.Warn("could not fill the mod's details", "game", game, "mod", src.ModID, "err", err)
+				}
+			}()
 			go c.pictures.Ensure(context.WithoutCancel(ctx), src.Picture)
 		}
 	}

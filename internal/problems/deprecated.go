@@ -2,6 +2,7 @@ package problems
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 
 	"github.com/Rethunk-Tech/mortar/internal/components"
@@ -33,6 +34,7 @@ func deprecatedPackages(ctx context.Context, src deprecationSource, key, version
 	}
 	dep, err := src.Deprecated(ctx, key, version)
 	if err != nil {
+		slog.Warn("problems: deprecated packages", "community", key, "err", err)
 		return nil, true
 	}
 	for _, p := range pkgs {

@@ -652,6 +652,7 @@ func (s *Service) describe(ctx context.Context, id, gameID string, modID int) {
 	defer cancel()
 	m, err := nexus.CachedMod(ctx, c, s.d.ModCache, t, modID)
 	if err != nil {
+		slog.Warn("queue: could not read the mod's page", "mod", modID, "err", err)
 		return
 	}
 	s.mu.Lock()
