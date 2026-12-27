@@ -1047,6 +1047,10 @@ msgstr "Say what changed."
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
 msgstr "You started this download on {source}. Show Mortar to choose the profile it goes into."
 
+#: src/lan/incoming.ts
+msgid "{peer} is preparing files for you: {done} of {all}"
+msgstr "{peer} is preparing files for you: {done} of {all}"
+
 #: src/share/useImportFlow.ts
 msgid "{count, plural, one {# download queued} other {# downloads queued}}"
 msgstr "{count, plural, one {# download queued} other {# downloads queued}}"
@@ -2513,6 +2517,10 @@ msgstr "Very large download"
 #: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr "Code copied"
+
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {done} of {all}"
+msgstr "Preparing files for {peer}: {done} of {all}"
 
 #: src/develop/ProjectCard.tsx
 msgid "{count, plural, one {# dependency out of step} other {# dependencies out of step}}"
@@ -4251,10 +4259,6 @@ msgstr "Skip all"
 #: src/share/ShareDialog.tsx
 msgid "Included mods"
 msgstr "Included mods"
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {current} of {total}"
-msgstr "Preparing files for {peer}: {current} of {total}"
 
 #: src/queue/LargeDownloadDialog.tsx
 msgid "{name} is a very large download"
@@ -6198,10 +6202,6 @@ msgstr "Quit"
 #: src/share/useModNotes.ts
 msgid "Needs your {source} access token in Settings, Accounts"
 msgstr "Needs your {source} access token in Settings, Accounts"
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {current} of {total}"
-msgstr "{peer} is preparing files for you: {current} of {total}"
 
 #: src/lan/IncomingPrompt.tsx
 msgid "Update an existing profile"

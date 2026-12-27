@@ -14,6 +14,7 @@ import {
   Pending,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import { i18n } from '../i18n/index.ts'
+import { formatNumber } from '../i18n/numberFormat.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 
@@ -65,11 +66,13 @@ function notifyPreparing({ peer, incoming, current, total }: Preparing): void {
     endPreparing(key)
     return
   }
-  let title = i18n._(msg`Preparing files for ${peer}: ${current} of ${total}`)
+  const done = formatNumber(current, i18n.locale || 'en')
+  const all = formatNumber(total, i18n.locale || 'en')
+  let title = i18n._(msg`Preparing files for ${peer}: ${done} of ${all}`)
   if (incoming) {
     title =
       total > 0
-        ? i18n._(msg`${peer} is preparing files for you: ${current} of ${total}`)
+        ? i18n._(msg`${peer} is preparing files for you: ${done} of ${all}`)
         : i18n._(msg`${peer} is preparing a share for you.`)
     clearTimeout(silent.get(key))
     silent.set(

@@ -1041,6 +1041,10 @@ msgstr "请说明改动了什么。"
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
 msgstr "你在 {source} 上开始了此下载。请显示 Mortar 以选择它要放入的配置。"
 
+#: src/lan/incoming.ts
+msgid "{peer} is preparing files for you: {done} of {all}"
+msgstr ""
+
 #: src/share/useImportFlow.ts
 msgid "{count, plural, one {# download queued} other {# downloads queued}}"
 msgstr "{count, plural, one {已排队 # 个下载} other {已排队 # 个下载}}"
@@ -2507,6 +2511,10 @@ msgstr "超大下载"
 #: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr "代码已复制"
+
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {done} of {all}"
+msgstr ""
 
 #: src/develop/ProjectCard.tsx
 msgid "{count, plural, one {# dependency out of step} other {# dependencies out of step}}"
@@ -4244,10 +4252,6 @@ msgstr "全部跳过"
 
 #: src/share/ShareDialog.tsx
 msgid "Included mods"
-msgstr ""
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {current} of {total}"
 msgstr ""
 
 #: src/queue/LargeDownloadDialog.tsx
@@ -6192,10 +6196,6 @@ msgstr "退出"
 #: src/share/useModNotes.ts
 msgid "Needs your {source} access token in Settings, Accounts"
 msgstr "需要在“设置 › 账户”中填写你的 {source} 访问令牌"
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {current} of {total}"
-msgstr ""
 
 #: src/lan/IncomingPrompt.tsx
 msgid "Update an existing profile"

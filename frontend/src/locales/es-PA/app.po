@@ -1047,6 +1047,10 @@ msgstr ""
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
 msgstr ""
 
+#: src/lan/incoming.ts
+msgid "{peer} is preparing files for you: {done} of {all}"
+msgstr ""
+
 #: src/share/useImportFlow.ts
 msgid "{count, plural, one {# download queued} other {# downloads queued}}"
 msgstr ""
@@ -2512,6 +2516,10 @@ msgstr ""
 #: src/develop/CodeView.tsx
 #: src/share/MorePage.tsx
 msgid "Code copied"
+msgstr ""
+
+#: src/lan/incoming.ts
+msgid "Preparing files for {peer}: {done} of {all}"
 msgstr ""
 
 #: src/develop/ProjectCard.tsx
@@ -4250,10 +4258,6 @@ msgstr ""
 
 #: src/share/ShareDialog.tsx
 msgid "Included mods"
-msgstr ""
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {current} of {total}"
 msgstr ""
 
 #: src/queue/LargeDownloadDialog.tsx
@@ -6197,10 +6201,6 @@ msgstr ""
 
 #: src/share/useModNotes.ts
 msgid "Needs your {source} access token in Settings, Accounts"
-msgstr ""
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {current} of {total}"
 msgstr ""
 
 #: src/lan/IncomingPrompt.tsx
