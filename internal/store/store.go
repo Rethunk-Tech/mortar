@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -674,6 +675,24 @@ func syncTree(root string) error {
 	return safefs.Flush(root, files, dirs)
 }
 
+// DirHasher computes HashDir's key from files fed to it in ascending order of their slash-separated paths.
+type DirHasher struct{ h hash.Hash }
+
+// NewDirHasher returns an empty DirHasher.
+func NewDirHasher() DirHasher { return DirHasher{sha256.New()} }
+
+// Add hashes one file, reading r to its end.
+func (d DirHasher) Add(rel string, r io.Reader) error {
+	_, _ = io.WriteString(d.h, rel)
+	d.h.Write([]byte{0})
+	_, err := io.Copy(d.h, r)
+	d.h.Write([]byte{0})
+	return err
+}
+
+// Key is the content key of the files added.
+func (d DirHasher) Key() string { return LocalKey(hex.EncodeToString(d.h.Sum(nil))) }
+
 // HashDir is the content key of a folder: a hash of its file paths and bytes.
 func HashDir(root string) (string, error) {
 	base, err := safefs.EvalSymlinks(root)
@@ -685,24 +704,18 @@ func HashDir(root string) (string, error) {
 		return "", err
 	}
 	slices.SortFunc(files, func(a, b hashed) int { return strings.Compare(a.rel, b.rel) })
-	h := sha256.New()
+	d := NewDirHasher()
 	for _, file := range files {
-		if _, err := io.WriteString(h, file.rel); err != nil {
-			return "", err
-		}
-		h.Write([]byte{0})
 		f, err := safefs.Open(file.open)
 		if err != nil {
 			return "", err
 		}
-		_, copyErr := io.Copy(h, f)
-		closeErr := f.Close()
-		if err := errors.Join(copyErr, closeErr); err != nil {
+		addErr := d.Add(file.rel, f)
+		if err := errors.Join(addErr, f.Close()); err != nil {
 			return "", err
 		}
-		h.Write([]byte{0})
 	}
-	return LocalKey(hex.EncodeToString(h.Sum(nil))), nil
+	return d.Key(), nil
 }
 
 type hashed struct{ rel, open string }

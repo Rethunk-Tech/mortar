@@ -16,7 +16,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/share"
 )
 
-const protocolVersion = "7"
+const protocolVersion = "8"
 
 type nonceRecord struct {
 	peer    string
@@ -41,7 +41,7 @@ type helloResponse struct {
 
 // helloProof binds a /hello answer to the caller's challenge, both ids in a fixed order (caller, then answerer) and
 // the address the caller dialed, so an answer relayed from another computer fails. The caller picks the challenge,
-// so the proof is keyed by a subkey of the pair key: under the pair key itself it would be an entryMAC on demand.
+// so the proof is keyed by a subkey of the pair key: under the pair key itself it would be a MAC of a caller's choosing.
 func helloProof(key []byte, challenge, callerID, answererID, host string) string {
 	sub := hmac.New(sha256.New, key)
 	_, _ = sub.Write([]byte("mortar-lan-hello"))
@@ -62,18 +62,6 @@ func hmacProof(key []byte, nonce, payload string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-// entryDigest is a store entry's content hash and the sender's MAC over it.
-type entryDigest struct {
-	Hash string `json:"hash"`
-	MAC  string `json:"mac"`
-}
-
-// entryMAC binds an entry's content hash to the game and key under the pair key, so the receiver can tell what the
-// sender holds from what an eavesdropper serves on the unauthenticated transfer address.
-func entryMAC(key []byte, game, entry, hash string) string {
-	return hmacProof(key, "store|"+game+"|"+entry, hash)
-}
-
 func randomToken() string {
 	raw := make([]byte, 32)
 	_, _ = rand.Read(raw) // never fails since Go 1.24
@@ -83,9 +71,7 @@ func randomToken() string {
 // transferItem is one store entry a paired receiver copies from the sender, with what the store records about
 // its source.
 type transferItem struct {
-	Key string
-	// Hash is the content hash the sender vouched for with the pair key; empty when it vouched for none.
-	Hash    string
+	Key     string
 	Source  string
 	Package string
 	Version string

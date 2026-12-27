@@ -20,12 +20,10 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -193,8 +191,6 @@ type shareRequest struct {
 	SenderID   string `json:"senderId"`
 	SenderPort int    `json:"senderPort"`
 	ProfileID  string `json:"profileId,omitempty"`
-	// Digests vouches for each store entry the share lists, by entry key; only a paired sender sends them.
-	Digests map[string]entryDigest `json:"digests,omitempty"`
 }
 
 // NewService returns a LAN sharing service that is disabled until SetEnabled is called.
@@ -558,24 +554,7 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		ProfileID:  profileID,
 	}
 	if key != nil {
-		// Hashing a big library takes minutes: tell the receiver first, then shake hands again, since the nonce
-		// expires long before the hashing ends.
-		items := transferItems(shared)
-		items = s.announcePreparing(ctx, peerID, hello.Nonce, session, game, items)
-		var done atomic.Int64
-		reporting, stop := context.WithCancel(ctx)
-		defer stop()
-		var reports sync.WaitGroup
-		if len(items) > 0 {
-			reports.Go(func() { s.reportPreparing(reporting, peerID, len(items), &done) })
-		}
-		request.Digests = s.entryDigests(key, game, items, func(current int) {
-			done.Store(int64(current))
-			s.emitPreparing(Preparing{Peer: name, Current: current, Total: len(items)})
-		})
-		// No report may land after the share itself, which would bring the receiver's notice back.
-		stop()
-		reports.Wait()
+		// Building the payload can outlast the handshake nonce, so shake hands again.
 		var again []byte
 		if hello, again, session, err = s.handshake(ctx, peerID); err != nil {
 			return err
@@ -646,56 +625,6 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 	slog.Info("lan: sent a profile", "peer", name, "profile", shared.Name, "paired", result.Paired)
 	s.rememberAddress(peerID)
 	return nil
-}
-
-// entryDigests hashes the listed entries the store holds and vouches for each with the pair key.
-// progress, which may be nil, hears how many are done, at most every progressEvery and always for the last.
-func (s *Service) entryDigests(key []byte, game string, items []transferItem, progress func(int)) map[string]entryDigest {
-	out := make(map[string]entryDigest, len(items))
-	var (
-		mu   sync.Mutex
-		wg   sync.WaitGroup
-		done int
-		last time.Time
-	)
-	slots := make(chan struct{}, min(runtime.NumCPU(), 8))
-	for _, item := range items {
-		slots <- struct{}{}
-		wg.Go(func() {
-			defer func() { <-slots }()
-			digest, ok := s.entryDigest(key, game, item.Key)
-			mu.Lock()
-			defer mu.Unlock()
-			if ok {
-				out[item.Key] = digest
-			}
-			done++
-			if now := time.Now(); progress != nil && (done == len(items) || now.Sub(last) >= progressEvery) {
-				last = now
-				progress(done)
-			}
-		})
-	}
-	wg.Wait()
-	return out
-}
-
-func (s *Service) entryDigest(key []byte, game, entry string) (entryDigest, bool) {
-	// A backup's item was vouched for only by the backup; the receiver downloads it from its source instead.
-	if s.deps.Store.Unverified(game, entry) {
-		return entryDigest{}, false
-	}
-	dir, err := s.deps.Store.Path(game, entry)
-	if err != nil {
-		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
-		return entryDigest{}, false
-	}
-	hash, err := store.HashDir(dir)
-	if err != nil {
-		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
-		return entryDigest{}, false
-	}
-	return entryDigest{Hash: hash, MAC: entryMAC(key, game, entry, hash)}, true
 }
 
 // provenKey returns the pairing key for the peer that answered, or nil when it is not paired or did not prove it
@@ -823,7 +752,6 @@ func (s *Service) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello", withDeadline(s.handleHello))
 	mux.HandleFunc("POST /share", jsonOnly(s.withIdleDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
-	mux.HandleFunc("POST "+preparingPath, jsonOnly(withDeadline(s.sealed(s.resolveShare, false, s.handlePreparing))))
 	mux.HandleFunc("GET /store/", s.sealed(s.resolveGrant, false, s.handleStore))
 	mux.HandleFunc("POST /outgoing", jsonOnly(withDeadline(s.sealed(s.resolveOutgoing, false, s.handleOutgoing))))
 	mux.HandleFunc("POST "+pairBeginPath, jsonOnly(withDeadline(s.handlePairBegin)))
@@ -1002,12 +930,12 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), status)
 		return
 	}
-	var key, session []byte
+	var session []byte
 	paired := false
 	if sealed, ok := r.Context().Value(sealedCtxKey{}).(*sealedPeer); ok && request.SenderPort > 0 {
 		// The seal proved the sender holds the pair key; its id comes from the handshake, not from the body.
 		request.SenderID, session = sealed.id, sealed.session
-		key, paired = s.book.key(sealed.id), true
+		paired = true
 	}
 	if !paired && !charged && !s.allowReceive(quota) {
 		http.Error(w, "profile shares from this peer are temporarily rate limited", http.StatusTooManyRequests)
@@ -1018,13 +946,6 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	items := transferItems(shared)
-	if paired {
-		for i, item := range items {
-			if d, ok := request.Digests[item.Key]; ok && hmac.Equal([]byte(entryMAC(key, request.Game, item.Key, d.Hash)), []byte(d.MAC)) {
-				items[i].Hash = d.Hash
-			}
-		}
-	}
 	slog.Info("lan: received a profile", "profile", strings.ReplaceAll(strings.ReplaceAll(shared.Name, "\n", ""), "\r", ""), "sender", strings.ReplaceAll(strings.ReplaceAll(request.Sender, "\n", ""), "\r", ""), "paired", paired, "files", len(items))
 	response := shareResponse{Paired: paired}
 	var arrivalTransfer incomingTransfer

@@ -104,7 +104,6 @@ func registerEvents() {
 	application.RegisterEvent[sharesvc.PreviewProgress](sharesvc.PreviewProgressEvent)
 	application.RegisterEvent[lan.Arrival](lan.ArrivedEvent)
 	application.RegisterEvent[lan.Expired](lan.ExpiredEvent)
-	application.RegisterEvent[lan.Preparing](lan.PreparingEvent)
 	application.RegisterEvent[lan.TransferProgress](lan.TransferProgressEvent)
 	application.RegisterEvent[lan.PairedPeer](lan.PairedEvent)
 	application.RegisterEvent[lan.Match](lan.MatchEvent)

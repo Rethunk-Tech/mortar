@@ -5,7 +5,6 @@ import type {
   Arrival,
   Expired,
   OutgoingTransfer,
-  Preparing,
   TransferProgress,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import {
@@ -14,7 +13,6 @@ import {
   Pending,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import { i18n } from '../i18n/index.ts'
-import { formatNumber } from '../i18n/numberFormat.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 
@@ -61,59 +59,12 @@ function notifySkipped({ done, skipped }: TransferProgress): void {
   })
 }
 
-// One toast per computer while a share is hashed, which takes minutes for a big library and shows nothing else.
-const preparing = new Map<string, number>()
-// The sender reports every couple of seconds, so a silent one has quit or given up.
-const PREPARING_SILENT_MS = 30_000
-const silent = new Map<string, ReturnType<typeof setTimeout>>()
-
-function endPreparing(key: string): void {
-  clearTimeout(silent.get(key))
-  const id = preparing.get(key)
-  if (id !== undefined) {
-    preparing.delete(key)
-    useToasts.getState().dismiss(id)
-  }
-}
-
-function notifyPreparing({ peer, incoming, current, total }: Preparing): void {
-  const key = `${incoming}:${peer}`
-  if (!incoming && current >= total) {
-    endPreparing(key)
-    return
-  }
-  const done = formatNumber(current, i18n.locale || 'en')
-  const all = formatNumber(total, i18n.locale || 'en')
-  let title = i18n._(msg`Preparing files for ${peer}: ${done} of ${all}`)
-  if (incoming) {
-    title =
-      total > 0
-        ? i18n._(msg`${peer} is preparing files for you: ${done} of ${all}`)
-        : i18n._(msg`${peer} is preparing a share for you.`)
-    clearTimeout(silent.get(key))
-    silent.set(
-      key,
-      setTimeout(() => endPreparing(key), PREPARING_SILENT_MS),
-    )
-  }
-  const id = preparing.get(key)
-  if (id === undefined) {
-    preparing.set(key, useToasts.getState().push({ kind: 'info', title, sticky: true }))
-  } else {
-    useToasts.getState().update(id, { title })
-  }
-}
-
 async function initIncoming(): Promise<void> {
   if (initialized) {
     return
   }
   initialized = true
-  Events.On('lan:preparing', (event) => {
-    notifyPreparing(event.data)
-  })
   Events.On('lan:arrived', (event) => {
-    endPreparing(`true:${event.data.sender}`)
     useIncomingShares.getState().add(event.data)
   })
   Events.On('lan:expired', (event) => {

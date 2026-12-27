@@ -20,24 +20,20 @@ import (
 )
 
 // entryDir makes a folder holding one file of size bytes and returns it with its transfer hash.
-func entryDir(t *testing.T, size int) (string, string) {
+func entryDir(t *testing.T, size int) string {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "m.dll"), bytes.Repeat([]byte("x"), size), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	hash, err := store.HashDir(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return dir, hash
+	return dir
 }
 
 func TestAReaderThatPausesMidEntryStillGetsTheWholeEntry(t *testing.T) {
 	t.Parallel()
 	senderStore := store.OpenAt(t.TempDir())
 	const size = 2 << 20
-	dir, _ := entryDir(t, size)
+	dir := entryDir(t, size)
 	key := store.NexusKey(7, 1)
 	if err := senderStore.AddDir(t.Context(), "stardew", key, dir); err != nil {
 		t.Fatal(err)
@@ -145,6 +141,10 @@ func (f *flakyStore) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("partial"))
 		return
 	}
+	if f.entries[key] == "" {
+		http.NotFound(w, r)
+		return
+	}
 	_ = writeTar(r.Context(), w, f.entries[key])
 }
 
@@ -153,10 +153,10 @@ func fetchRig(t *testing.T, keys []string, drops map[string]int) (*Service, inco
 	flaky := &flakyStore{entries: map[string]string{}, drops: drops, hits: map[string]*atomic.Int32{}}
 	items := make([]transferItem, len(keys))
 	for i, key := range keys {
-		dir, hash := entryDir(t, 100+i)
+		dir := entryDir(t, 100+i)
 		flaky.entries[key] = dir
 		flaky.hits[key] = new(atomic.Int32)
-		items[i] = transferItem{Key: key, Hash: hash, Package: "Mod" + key}
+		items[i] = transferItem{Key: key, Package: "Mod" + key}
 	}
 	server, key := sealedStoreServer(t, flaky)
 	receiver := NewService(Deps{Store: store.OpenAt(t.TempDir())})
@@ -279,7 +279,7 @@ func TestPeerClientDoesNotFollowRedirects(t *testing.T) {
 func TestABackupsStoreItemIsNeitherVouchedForNorServed(t *testing.T) {
 	t.Parallel()
 	senderStore := store.OpenAt(t.TempDir())
-	dir, _ := entryDir(t, 16)
+	dir := entryDir(t, 16)
 	backed, sourced := store.NexusKey(7, 1), store.NexusKey(7, 2)
 	if err := senderStore.AddBackupDir(t.Context(), "stardew", backed, dir); err != nil {
 		t.Fatal(err)
@@ -288,11 +288,6 @@ func TestABackupsStoreItemIsNeitherVouchedForNorServed(t *testing.T) {
 		t.Fatal(err)
 	}
 	sender := NewService(Deps{Store: senderStore})
-	items := []transferItem{{Key: backed}, {Key: sourced}}
-	digests := sender.entryDigests([]byte("pair key"), "stardew", items, nil)
-	if _, ok := digests[backed]; ok || len(digests) != 1 {
-		t.Fatalf("digests = %v: the backup's item must not be vouched for", digests)
-	}
 	sender.rememberGrant("tok", "stardew", []string{backed, sourced}, nil)
 	for key, want := range map[string]int{backed: http.StatusNotFound, sourced: http.StatusOK} {
 		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://mortar.test/store/stardew/"+key, nil)
@@ -324,12 +319,12 @@ func TestExtractTarStopsAtTheSharesRemainingBudget(t *testing.T) {
 	}
 }
 
-// The sender could not hash b, so it vouched for nothing and the pull must not fail on it.
+// The sender answers 404 for b, having no verified copy, and the pull must not fail on it.
 func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
 	t.Parallel()
 	a, b := store.NexusKey(7, 1), store.NexusKey(7, 2)
-	receiver, incoming, flaky := fetchRig(t, []string{a, b}, nil)
-	incoming.Items[1].Hash = ""
+	receiver, _, flaky := fetchRig(t, []string{a, b}, nil)
+	delete(flaky.entries, b)
 	var last TransferProgress
 	receiver.deps.Emit = func(_ string, data any) {
 		if p, ok := data.(TransferProgress); ok {
@@ -339,7 +334,7 @@ func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
 	if err := receiver.Transfer(t.Context(), 1); err != nil {
 		t.Fatal(err)
 	}
-	if has, _ := receiver.storeHas("stardew", a); !has || flaky.hits[b].Load() != 0 {
+	if has, _ := receiver.storeHas("stardew", a); !has || flaky.hits[b].Load() != 1 {
 		t.Fatalf("a installed = %v, requests for b = %d", has, flaky.hits[b].Load())
 	}
 	if !last.Done || last.Skipped != 1 {
@@ -448,5 +443,36 @@ func TestTheEndingIsSentAgainWhenItDoesNotArrive(t *testing.T) {
 	NewService(Deps{}).reportOutgoing(t.Context(), incoming, outgoingReport{State: OutgoingDone})
 	if got := hits.Load(); got != 2 {
 		t.Fatalf("reports = %d, want 2", got)
+	}
+}
+
+// Paths whose walk order differs from their byte order must still hash as the receiver hashes the folder.
+func TestTheStreamEndsWithTheFoldersHash(t *testing.T) {
+	t.Parallel()
+	src := t.TempDir()
+	if err := os.Mkdir(filepath.Join(src, "a"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a/b", "a.txt"} {
+		if err := os.WriteFile(filepath.Join(src, name), []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var tarred bytes.Buffer
+	if err := writeTar(t.Context(), &tarred, src); err != nil {
+		t.Fatal(err)
+	}
+	out := t.TempDir()
+	var got int64
+	if err := extractTar(t.Context(), &tarred, out, &got, maxShareBytes, func(int64) {}); err != nil {
+		t.Fatal(err)
+	}
+	sent, err := os.ReadFile(filepath.Join(out, store.CompleteMarker))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := store.HashDir(src)
+	if err != nil || string(sent) != want {
+		t.Fatalf("sent %s, want %s (%v)", sent, want, err)
 	}
 }

@@ -1,11 +1,13 @@
 package lan
 
 import (
+	"archive/tar"
 	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -25,24 +27,30 @@ func TestFetchEntryThrottlesFileProgress(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	var forged atomic.Bool
+	forged.Store(true)
 	server, key := sealedStoreServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if forged.Load() {
+			tw := tar.NewWriter(w)
+			_ = tw.WriteHeader(&tar.Header{Name: store.CompleteMarker, Mode: 0o600, Size: 6})
+			_, _ = tw.Write([]byte("forged"))
+			_ = tw.Close()
+			return
+		}
 		_ = writeTar(r.Context(), w, source)
 	}))
 	var emitted int
 	svc := NewService(Deps{Store: receiverStore, Emit: func(string, any) { emitted++ }})
 	incoming := incomingTransfer{Peer: strings.TrimPrefix(server.URL, "http://"), Game: "stardew", Token: "t", Key: key}
-	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 1), Hash: "local-forged"}, 1, 1, 1, 0, time.Now()); err == nil {
-		t.Fatal("an entry that does not match the vouched hash was installed")
+	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 1)}, 1, 1, 1, 0, time.Now()); err == nil {
+		t.Fatal("an entry that does not match the streamed hash was installed")
 	}
-	hash, err := store.HashDir(source)
-	if err != nil {
-		t.Fatal(err)
-	}
+	forged.Store(false)
 	clock := time.Unix(1_700_000_000, 0)
 	svc.now = func() time.Time { return clock }
 	fetch := func() {
 		t.Helper()
-		if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 1), Hash: hash}, 1, 1, 1, 0, time.Now()); err != nil {
+		if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 1)}, 1, 1, 1, 0, time.Now()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -64,19 +72,5 @@ func TestFetchEntryThrottlesFileProgress(t *testing.T) {
 	fetch()
 	if emitted != 2 {
 		t.Fatalf("%d files inside %v emitted %d progress events across two windows, want 2", files, progressEvery, emitted)
-	}
-}
-
-func TestA404ForAVouchedEntryFailsTheTransfer(t *testing.T) {
-	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	receiverStore, err := store.Open()
-	if err != nil {
-		t.Fatal(err)
-	}
-	server, key := sealedStoreServer(t, http.HandlerFunc(http.NotFound))
-	svc := NewService(Deps{Store: receiverStore})
-	incoming := incomingTransfer{Peer: strings.TrimPrefix(server.URL, "http://"), Game: "stardew", Token: "t", Key: key}
-	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 2), Hash: "vouched"}, 1, 1, 1, 0, time.Now()); err == nil {
-		t.Fatalf("vouched entry answering 404 = %v, want a transfer error", err)
 	}
 }

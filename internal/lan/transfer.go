@@ -13,6 +13,8 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -121,14 +123,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	missing := make([]string, 0, len(incoming.Items))
 	skipped := 0
 	for _, item := range incoming.Items {
-		// An item the sender never vouched for could only arrive as damaged, so it is left to its own source.
-		has, err := s.storeHas(incoming.Game, item.Key)
-		switch {
-		case err != nil || has:
-		case item.Hash == "":
-			skipped++
-			slog.Warn("lan: the sender holds no verified copy of a file", "item", modName(item), "key", item.Key, "sender", incoming.Sender)
-		default:
+		if has, err := s.storeHas(incoming.Game, item.Key); err == nil && !has {
 			missing = append(missing, item.Key)
 		}
 	}
@@ -160,9 +155,13 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 			s.emitTransferError(id, current, total, bytes, started, err)
 			return err
 		}
-		if !exists && item.Hash != "" {
+		if !exists {
 			n, err := s.fetchEntry(ctx, incoming, item, id, current, total, bytes, started)
-			if err != nil {
+			// The sender has no verified copy, so the item is left to its own source.
+			if refused, ok := errors.AsType[refusedError](err); ok && refused.status == http.StatusNotFound {
+				skipped++
+				slog.Warn("lan: the sender holds no verified copy of a file", "item", modName(item), "key", item.Key, "sender", incoming.Sender)
+			} else if err != nil {
 				s.emitTransferError(id, current, total, bytes, started, err)
 				return err
 			}
@@ -369,11 +368,20 @@ func (s *Service) fetchOnce(
 		}
 		return 0, receiveError(incoming.Sender, err)
 	}
+	// The sender hashes each file as it streams it and ends the tar with the result, under the reply's seal.
+	mark := filepath.Join(temp, store.CompleteMarker)
+	sent, err := readMark(mark)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return 0, installError("check", item, incoming.Sender, err)
+	}
+	if err := safefs.Remove(mark); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return 0, installError("check", item, incoming.Sender, err)
+	}
 	got, err := store.HashDir(temp)
 	if err != nil {
 		return 0, installError("check", item, incoming.Sender, err)
 	}
-	if got != item.Hash {
+	if got != string(sent) {
 		return 0, usererr.New(usererr.Damaged, fmt.Sprintf("%s from %s arrived damaged: it does not match what they vouched for", modName(item), incoming.Sender))
 	}
 	// The sender's hash proves this folder, not the key: a key names a source's file or, for a local item, the
@@ -389,6 +397,16 @@ func (s *Service) fetchOnce(
 	}
 	slog.Info("lan: received a file", "item", modName(item), "sender", incoming.Sender)
 	return received, nil
+}
+
+// readMark reads the hash the sender ended an item's tar with.
+func readMark(path string) ([]byte, error) {
+	f, err := safefs.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	return io.ReadAll(io.LimitReader(f, 128))
 }
 
 // idleWatch cancels a download whose sender goes silent: the timer restarts on every read and on the request's start.
@@ -460,11 +478,10 @@ func (s *Service) handleStore(w http.ResponseWriter, r *http.Request) {
 	}
 	root, err := s.deps.Store.Path(game, key)
 	if err != nil {
-		if errors.Is(err, store.ErrNotFound) {
-			http.Error(w, "store entry not found", http.StatusNotFound)
-			return
+		if !errors.Is(err, store.ErrNotFound) {
+			slog.Warn("lan: could not serve a file", "key", key, "err", err)
 		}
-		http.Error(w, "could not read store entry", http.StatusInternalServerError)
+		http.Error(w, "store entry not found", http.StatusNotFound)
 		return
 	}
 	w.Header().Set("Content-Type", "application/x-tar")
@@ -605,6 +622,8 @@ func (c *countingReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// writeTar streams a store entry, hashing each file as it goes. The last tar entry, under the completion marker's
+// name, which no content has, carries that hash for the receiver to check what it unpacked against.
 func writeTar(ctx context.Context, output io.Writer, root string) error {
 	writer := tar.NewWriter(output)
 	rootHandle, err := os.OpenRoot(root)
@@ -612,19 +631,25 @@ func writeTar(ctx context.Context, output io.Writer, root string) error {
 		return err
 	}
 	defer func() { _ = rootHandle.Close() }()
-	err = fs.WalkDir(rootHandle.FS(), ".", func(relative string, entry fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
+	var names []string
+	if err := fs.WalkDir(rootHandle.FS(), ".", func(relative string, _ fs.DirEntry, walkErr error) error {
+		if relative != "." && relative != store.CompleteMarker {
+			names = append(names, relative)
 		}
-		if relative == "." || relative == store.CompleteMarker {
-			return nil
-		}
-		if entry.Type()&os.ModeSymlink != 0 {
-			return errors.New("store entry contains a symlink")
-		}
-		info, err := entry.Info()
+		return walkErr
+	}); err != nil {
+		return err
+	}
+	// The order store.DirHasher takes them in, which is not the walk's.
+	slices.Sort(names)
+	hasher := store.NewDirHasher()
+	for _, relative := range names {
+		info, err := rootHandle.Lstat(relative)
 		if err != nil {
 			return err
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return errors.New("store entry contains a symlink")
 		}
 		if !info.IsDir() && !info.Mode().IsRegular() {
 			return errors.New("store entry contains a special file")
@@ -642,16 +667,18 @@ func writeTar(ctx context.Context, output io.Writer, root string) error {
 			if err != nil {
 				return err
 			}
-			_, copyErr := io.Copy(writer, contextReader{done: ctx.Done(), r: file})
-			closeErr := file.Close()
-			if err := errors.Join(copyErr, closeErr); err != nil {
+			copyErr := hasher.Add(relative, io.TeeReader(contextReader{done: ctx.Done(), r: file}, writer))
+			if err := errors.Join(copyErr, file.Close()); err != nil {
 				return err
 			}
 		}
-		return nil
-	})
-	if closeErr := writer.Close(); err == nil {
-		err = closeErr
 	}
-	return err
+	sum := hasher.Key()
+	if err := writer.WriteHeader(&tar.Header{Name: store.CompleteMarker, Mode: 0o600, Size: int64(len(sum))}); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(writer, sum); err != nil {
+		return err
+	}
+	return writer.Close()
 }

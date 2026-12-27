@@ -19,7 +19,6 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -571,22 +570,6 @@ func TestPendingKeepsSharesUntilDismissed(t *testing.T) {
 	}
 }
 
-func TestEntryMACBindsHashGameAndKey(t *testing.T) {
-	t.Parallel()
-	key := []byte("pair key")
-	mac := entryMAC(key, "stardew", "nexus-1-2", "local-aa")
-	for _, other := range []string{
-		entryMAC(key, "stardew", "nexus-1-2", "local-bb"),
-		entryMAC(key, "stardew", "nexus-1-3", "local-aa"),
-		entryMAC(key, "lethal-company", "nexus-1-2", "local-aa"),
-		entryMAC([]byte("other"), "stardew", "nexus-1-2", "local-aa"),
-	} {
-		if other == mac {
-			t.Fatal("the MAC does not bind its inputs")
-		}
-	}
-}
-
 // fixed is a payload builder that sends the same bytes whether or not the peer is paired.
 func fixed(payload []byte) func(bool) ([]byte, error) {
 	return func(bool) ([]byte, error) { return payload, nil }
@@ -950,60 +933,18 @@ func TestAWrongAddressDoesNotSpendThePairingSession(t *testing.T) {
 	}
 }
 
-// Hashing a big library outlasts the handshake nonce, so the share must not depend on the one from before it,
-// and both computers must hear about the wait.
-func TestAShareSlowerThanItsNonceStillArrivesAndIsAnnounced(t *testing.T) {
+// Building a big payload can outlast the handshake nonce, so the share must not depend on the one from before it.
+func TestAShareSlowerThanItsNonceStillArrives(t *testing.T) {
 	t.Parallel()
 	rig := newPairRig(t)
-	var (
-		mu     sync.Mutex
-		events []Preparing
-	)
-	rig.receiver.deps.Emit = func(_ string, data any) {
-		if p, ok := data.(Preparing); ok {
-			mu.Lock()
-			defer mu.Unlock()
-			events = append(events, p)
-		}
-	}
-	rig.sender.deps.Emit = func(_ string, data any) {
-		if p, ok := data.(Preparing); ok {
-			mu.Lock()
-			events = append(events, p)
-			mu.Unlock()
-			rig.receiver.mu.Lock()
-			clear(rig.receiver.nonces)
-			rig.receiver.mu.Unlock()
-		}
-	}
-	if _, err := rig.send(t, rig.receiverAddr); err != nil {
-		t.Fatal(err)
-	}
-	mu.Lock()
-	defer mu.Unlock()
-	sent := slices.DeleteFunc(slices.Clone(events), func(p Preparing) bool { return p.Incoming })
-	if len(events) < 2 || !events[0].Incoming || len(sent) != 1 || sent[0].Current != sent[0].Total {
-		t.Fatalf("events = %+v", events)
-	}
-}
-
-func TestOnlyWhatTheReceiverLacksIsAskedFor(t *testing.T) {
-	t.Parallel()
-	held := store.OpenAt(t.TempDir())
-	dir, _ := entryDir(t, 16)
-	have, lack := store.NexusKey(7, 1), store.NexusKey(7, 2)
-	if err := held.AddDir(t.Context(), "stardew", have, dir); err != nil {
-		t.Fatal(err)
-	}
-	receiver, receiverAddr := pairedService(t, held, nil)
-	sender, _ := pairedService(t, nil, nil)
-	pair(t, receiver, sender, receiverAddr)
-	hello, _, session, err := sender.handshake(t.Context(), receiverAddr)
+	payload := rig.payload(t)
+	err := rig.sender.sendPayload(t.Context(), rig.receiverAddr, "stardew", "", func(bool) ([]byte, error) {
+		rig.receiver.mu.Lock()
+		clear(rig.receiver.nonces)
+		rig.receiver.mu.Unlock()
+		return payload, nil
+	})
 	if err != nil {
 		t.Fatal(err)
-	}
-	got := sender.announcePreparing(t.Context(), receiverAddr, hello.Nonce, session, "stardew", []transferItem{{Key: have}, {Key: lack}})
-	if len(got) != 1 || got[0].Key != lack {
-		t.Fatalf("to hash = %v, want only %s", got, lack)
 	}
 }

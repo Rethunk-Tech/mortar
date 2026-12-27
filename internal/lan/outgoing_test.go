@@ -177,7 +177,7 @@ func TestSenderGoingAwayMidTransferSaysSo(t *testing.T) {
 	receiver := NewService(Deps{Store: store.OpenAt(t.TempDir())})
 	incoming := incomingTransfer{
 		Peer: strings.TrimPrefix(server.URL, "http://"), Sender: "Desk", Game: "stardew", Token: "t", Key: key,
-		Items: []transferItem{{Key: store.NexusKey(7, 1), Hash: "h"}},
+		Items: []transferItem{{Key: store.NexusKey(7, 1)}},
 	}
 	_, err := receiver.fetchEntry(t.Context(), incoming, incoming.Items[0], 1, 0, 1, 0, time.Now())
 	if usererr.KindOf(err) != usererr.Network || !strings.Contains(err.Error(), "Desk went away") {
