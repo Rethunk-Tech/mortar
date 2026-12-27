@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -242,59 +244,108 @@ func (s *Store) restoreChangedFiles(game, id, from string) error {
 	return s.markCopiesChanged(game, id, dir, written)
 }
 
+type progressKey struct{}
+
+// WithProgress has RestoreBackup call fn as it gets through a backup's store items, then its mods.
+func WithProgress(ctx context.Context, fn func(done, total int)) context.Context {
+	return context.WithValue(ctx, progressKey{}, fn)
+}
+
+func reportProgress(ctx context.Context, done, total int) {
+	if fn, ok := ctx.Value(progressKey{}).(func(int, int)); ok {
+		fn(done, total)
+	}
+}
+
+// flushUnder syncs files written below root without their own fsync, and the folders that hold them, so it runs before
+// anything records that they are there.
+func flushUnder(root string, files []string) error {
+	if len(files) == 0 {
+		return nil
+	}
+	seen := map[string]bool{}
+	var dirs []string
+	for _, f := range files {
+		for d := filepath.Dir(f); !seen[d]; d = filepath.Dir(d) {
+			seen[d] = true
+			dirs = append(dirs, d)
+			if d == root || d == filepath.Dir(d) {
+				break
+			}
+		}
+	}
+	slices.SortFunc(dirs, func(a, b string) int { return len(b) - len(a) })
+	return safefs.Flush(root, files, dirs)
+}
+
+// writeNoSync replaces path with data, leaving the flush to flushUnder.
+func writeNoSync(path string, data []byte) error {
+	return safefs.WriteStreamNoSync(path, 0o600, func(w io.Writer) error {
+		_, err := w.Write(data)
+		return err
+	})
+}
+
 // RestoreBackup makes a new profile from a backup, under a name no profile of the game has, and returns it with the entries
 // whose store items are missing here, which the caller downloads again. Every setting and entry of p comes back except
 // the bundled entries, which are this computer's own. A mod's config files wait in restore/ until its folder is placed.
 //
 // dirs are the backup's folders as BackupDirs names them, already unpacked: each store item is added to the store
-// first, so its entry is not missing, and the saves become the new profile's own.
-func (s *Store) RestoreBackup(ctx context.Context, game string, p Profile, files map[string][]byte, dirs map[string]string) (Profile, []Entry, error) {
+// first, so its entry is not missing, and the saves become the new profile's own. A mod whose files cannot be placed
+// stays in the profile and is returned as unplaced. Cancelling ctx leaves no new profile.
+func (s *Store) RestoreBackup(ctx context.Context, game string, p Profile, files map[string][]byte, dirs map[string]string) (made Profile, missing, unplaced []Entry, err error) {
 	// A backup is a file from anywhere and a bad key is never an honest one, so the whole restore is refused rather than
 	// the entry quietly dropped.
 	for _, e := range p.Entries {
 		if !e.namesLocal() {
-			return Profile{}, nil, usererr.Wrap(usererr.Invalid, fmt.Errorf("the backup holds a mod named %q, which leaves the mods folder", e.Key))
+			return Profile{}, nil, nil, usererr.Wrap(usererr.Invalid, fmt.Errorf("the backup holds a mod named %q, which leaves the mods folder", e.Key))
 		}
 	}
 	for rel, data := range files {
 		if !backupPath(game, rel, p, len(data)) {
-			return Profile{}, nil, fmt.Errorf("the backup holds %q, which is not a profile file", rel)
+			return Profile{}, nil, nil, fmt.Errorf("the backup holds %q, which is not a profile file", rel)
 		}
 	}
+	added := 0
 	for prefix, dir := range dirs {
+		if err := ctx.Err(); err != nil {
+			return Profile{}, nil, nil, err
+		}
 		if prefix == savesPrefix || prefix == ChangedPrefix {
 			continue
 		}
 		key, ok := strings.CutPrefix(strings.TrimSuffix(prefix, "/"), "store/")
 		if !ok || !slices.ContainsFunc(p.Entries, func(e Entry) bool { return e.StoreKey() == key && !e.Source.Bundled() }) {
-			return Profile{}, nil, fmt.Errorf("the backup holds %q, which is no entry's store item", prefix)
+			return Profile{}, nil, nil, fmt.Errorf("the backup holds %q, which is no entry's store item", prefix)
 		}
 		if err := s.items.AddBackupDir(ctx, game, key, dir); err != nil {
-			return Profile{}, nil, err
+			return Profile{}, nil, nil, err
 		}
+		added++
+		reportProgress(ctx, added, len(dirs))
 	}
 	all, err := s.listOK(game)
 	if err != nil {
-		return Profile{}, nil, err
+		return Profile{}, nil, nil, err
 	}
 	created, err := s.Create(game, UniqueName(Names(all), p.Name))
 	if err != nil {
-		return Profile{}, nil, err
+		return Profile{}, nil, nil, err
 	}
-	out, missing, err := s.restoreInto(game, created, p, files, dirs[savesPrefix])
+	out, missing, unplaced, err := s.restoreInto(ctx, game, created, p, files, dirs[savesPrefix])
 	if err == nil {
 		err = s.restoreChangedFiles(game, created.ID, dirs[ChangedPrefix])
 	}
 	if err != nil {
-		return Profile{}, nil, errors.Join(err, s.Delete(game, created.ID))
+		return Profile{}, nil, nil, errors.Join(err, s.Delete(game, created.ID))
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	placed, err := s.replaceTrayLocked(game, out.ID)
 	if err != nil {
-		return placed, missing, err
+		return placed, missing, unplaced, err
 	}
-	return placed, missing, nil
+	return placed, missing, unplaced, nil
 }
 
 // restoredFields is the new profile cur with the fields of a backup's profile p that are only data. A field that
@@ -318,12 +369,12 @@ func restoredFields(cur, p Profile) Profile {
 	return out
 }
 
-func (s *Store) restoreInto(game string, created, p Profile, files map[string][]byte, saves string) (Profile, []Entry, error) {
+func (s *Store) restoreInto(ctx context.Context, game string, created, p Profile, files map[string][]byte, saves string) (made Profile, missing, unplaced []Entry, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cur, dir, err := s.readDir(game, created.ID)
 	if err != nil {
-		return Profile{}, nil, err
+		return Profile{}, nil, nil, err
 	}
 	out := restoredFields(cur, p)
 	out.Created, out.Updated = time.Now().UTC().Truncate(time.Second), time.Now().UTC().Truncate(time.Second)
@@ -331,7 +382,6 @@ func (s *Store) restoreInto(game string, created, p Profile, files map[string][]
 		out.Cover = ""
 	}
 	out.Entries = slices.DeleteFunc(slices.Clone(cur.Entries), func(e Entry) bool { return !e.Source.Bundled() })
-	var missing []Entry
 	for _, e := range p.Entries {
 		if e.Source.Bundled() {
 			continue
@@ -341,37 +391,59 @@ func (s *Store) restoreInto(game string, created, p Profile, files map[string][]
 			missing = append(missing, e)
 		}
 	}
+	var written []string
 	for rel, data := range files {
 		if key, rest, ok := strings.Cut(strings.TrimPrefix(rel, "mods/"), "/"); ok && strings.HasPrefix(rel, "mods/") {
 			rel = restoreDir + "/" + key + "/" + rest
 		}
 		to := filepath.Join(dir, filepath.FromSlash(rel))
 		if err := datadir.MkdirParent(to); err != nil {
-			return Profile{}, nil, err
+			return Profile{}, nil, nil, err
 		}
-		if err := safefs.WriteFileAtomic(to, data, 0o600); err != nil {
-			return Profile{}, nil, err
+		if err := writeNoSync(to, data); err != nil {
+			return Profile{}, nil, nil, err
 		}
+		written = append(written, to)
+	}
+	if err := flushUnder(dir, written); err != nil {
+		return Profile{}, nil, nil, err
 	}
 	if err := writeProfile(dir, out); err != nil {
-		return Profile{}, nil, err
+		return Profile{}, nil, nil, err
 	}
 	// Mods whose store items are here already, or came in the backup, are placed now; the rest arrive with their
 	// downloads.
-	for _, e := range out.Entries {
+	if unplaced, err = s.placeRestored(ctx, game, dir, out, missing); err != nil {
+		return Profile{}, nil, nil, err
+	}
+	if saves != "" {
+		if err := datadir.CopyTree(saves, filepath.Join(dir, "saves")); err != nil {
+			return Profile{}, nil, nil, err
+		}
+	}
+	return out, missing, unplaced, nil
+}
+
+// placeRestored places the mods of p whose store items are here, returning those whose files cannot be. The caller
+// holds s.mu.
+func (s *Store) placeRestored(ctx context.Context, game, dir string, out Profile, missing []Entry) (unplaced []Entry, err error) {
+	for i, e := range out.Entries {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		reportProgress(ctx, i, len(out.Entries))
 		if e.Source.Bundled() || e.IsOverlay() || !e.hasFolder() || slices.ContainsFunc(missing, func(m Entry) bool { return m.Key == e.Key }) {
 			continue
 		}
 		if err := s.placeEntry(game, dir, out, e); err != nil {
-			return Profile{}, nil, fmt.Errorf("place %s: %w", e.Key, err)
+			if safefs.IsDiskFull(err) {
+				return nil, fmt.Errorf("place %s: %w", e.Key, err)
+			}
+			slog.Warn("restore: mod not placed", "game", game, "key", e.Key, "err", err)
+			unplaced = append(unplaced, e)
 		}
 	}
-	if saves != "" {
-		if err := datadir.CopyTree(saves, filepath.Join(dir, "saves")); err != nil {
-			return Profile{}, nil, err
-		}
-	}
-	return out, missing, nil
+	return unplaced, nil
 }
 
 // modConfigRel reports whether rel, below a mod's folder in the profile, is a config file a backup carries: a .json
@@ -403,6 +475,7 @@ func applyRestored(dir, modsDir, key string) error {
 		return nil
 	}
 	dst := liveEntryDir(modsDir, key)
+	var written []string
 	err := safefs.WalkRegular(src, func(path string, _ fs.DirEntry) error {
 		rel, err := filepath.Rel(src, path)
 		if err != nil {
@@ -416,8 +489,13 @@ func applyRestored(dir, modsDir, key string) error {
 		if err := datadir.MkdirParent(to); err != nil {
 			return err
 		}
-		return safefs.WriteFileAtomic(to, b, 0o600)
+		written = append(written, to)
+		return writeNoSync(to, b)
 	})
+	if err == nil {
+		// The kept copies go only once the placed ones are on disk.
+		err = flushUnder(dst, written)
+	}
 	if err != nil {
 		return err
 	}

@@ -92,7 +92,7 @@ func (s *Services) packExportR2z(p Params) (any, error) {
 
 // profileBackup writes the profile to the backup file at Path; All carries the mod files, otherwise only the ones no
 // source can download again.
-func (s *Services) profileBackup(p Params) (any, error) {
+func (s *Services) profileBackup(ctx context.Context, p Params) (any, error) {
 	if s.Packs == nil {
 		return nil, errors.New("profile backup is unavailable")
 	}
@@ -103,7 +103,7 @@ func (s *Services) profileBackup(p Params) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]string{"path": p.Path}, s.Packs.Backup(p.Game, prof.ID, p.Path, p.All)
+	return map[string]string{"path": p.Path}, s.Packs.Backup(ctx, p.Game, prof.ID, p.Path, p.All)
 }
 
 // profileRestore makes a new profile from the backup file at Path; Game, when given, must be the backup's game.

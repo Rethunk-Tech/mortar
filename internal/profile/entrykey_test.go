@@ -34,7 +34,7 @@ func TestRestoreRefusesAnEntryKeyThatLeavesTheModsFolder(t *testing.T) {
 	if err := os.MkdirAll(victim, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := newEnv(t).RestoreBackup(t.Context(), "stardew", src, files, nil); err == nil {
+	if _, _, _, err := newEnv(t).RestoreBackup(t.Context(), "stardew", src, files, nil); err == nil {
 		t.Fatal("a backup entry keyed outside the mods folder was restored")
 	}
 }

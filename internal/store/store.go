@@ -42,6 +42,9 @@ import (
 // Unused items are deleted this long after their last use.
 const retention = 30 * 24 * time.Hour
 
+// touchEvery is how stale a last use must be before it is rewritten; retention counts in days.
+const touchEvery = time.Minute
+
 // CompleteMarker is the empty file an item folder gets once its files are all in place.
 const CompleteMarker = ".complete"
 
@@ -93,6 +96,12 @@ var ErrIncomplete = errors.New("store item is incomplete")
 type Store struct {
 	root string
 	mu   sync.Mutex
+	// installMu runs installs and deletions one at a time. Extraction and the antivirus scan hold only it, so
+	// reads are not stalled behind them. It is taken before mu.
+	installMu sync.Mutex
+	// unsaved are verification verdicts not yet written to verify.json, and savedAt its last write; mu guards both.
+	unsaved map[Ref]verifyEntry
+	savedAt time.Time
 	// idx is the last index read or written, valid while index.json is still the file it came from. Every write
 	// replaces the file through a rename, so a new file identity means another writer changed it.
 	idxMu   sync.Mutex
@@ -343,51 +352,90 @@ func (s *Store) dirReady(game, key, dir string) (bool, error) {
 	return false, nil
 }
 
+// Origin is what a caller knows about an item as it adds it, recorded in the same index write. An empty Source
+// leaves what the key says about itself, and Name never replaces one already recorded.
+type Origin struct {
+	Source, Package, Version, Asset, Name string
+}
+
+func (o Origin) applyTo(r *record) {
+	if o.Source != "" {
+		r.Source, r.Package, r.Version, r.Asset = o.Source, o.Package, o.Version, o.Asset
+	}
+	if r.Name == "" {
+		r.Name = o.Name
+	}
+}
+
 // AddArchive extracts the archive into the store under its local key, or
 // returns the existing key when the same bytes are already there.
-func (s *Store) AddArchive(ctx context.Context, game, archivePath string) (string, error) {
+func (s *Store) AddArchive(ctx context.Context, game, archivePath string, origin ...Origin) (string, error) {
 	if err := checkGame(game); err != nil {
 		return "", err
 	}
-	key, err := hashKey(archivePath)
+	f, sum, err := openHashed(archivePath)
 	if err != nil {
 		return "", &Error{Game: game, Err: err}
 	}
-	return key, s.AddArchiveKey(ctx, game, key, archivePath)
+	defer func() { _ = f.Close() }()
+	key := LocalKey(sum)
+	return key, s.addArchive(ctx, game, key, archivePath, f, sum, origin)
 }
 
 // AddArchiveKey extracts the archive into the store under key, for archives a source names itself. An existing
 // key is left as it is, and an archive with the same bytes as another key's shares its blob.
-func (s *Store) AddArchiveKey(ctx context.Context, game, key, archivePath string) error {
+func (s *Store) AddArchiveKey(ctx context.Context, game, key, archivePath string, origin ...Origin) error {
 	if err := checkKey(game, key); err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	return s.addArchive(ctx, game, key, archivePath, nil, "", origin)
+}
+
+func openHashed(path string) (*os.File, string, error) {
+	f, err := safefs.Open(path)
+	if err != nil {
+		return nil, "", err
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, io.NewSectionReader(f, 0, math.MaxInt64)); err != nil {
+		_ = f.Close()
+		return nil, "", err
+	}
+	return f, hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// addArchive is AddArchiveKey with the archive already open and hashed when f is set.
+func (s *Store) addArchive(ctx context.Context, game, key, archivePath string, f *os.File, sum string, origin []Origin) error {
 	// One open file serves the hash that names the folder and the extraction, so a path swapped in between cannot put
 	// other bytes under that name. It opens only once admit needs the bytes: a key already held needs no archive.
-	var f *os.File
+	var opened *os.File
 	defer func() {
-		if f != nil {
-			_ = f.Close()
+		if opened != nil {
+			_ = opened.Close()
 		}
 	}()
-	return s.admit(ctx, game, key, false, func() (string, error) {
-		var err error
-		if f, err = safefs.Open(archivePath); err != nil {
-			return "", err
+	return s.admit(ctx, game, key, false, first(origin), func() (string, error) {
+		if f == nil {
+			var err error
+			if opened, sum, err = openHashed(archivePath); err != nil {
+				return "", err
+			}
+			f = opened
 		}
-		h := sha256.New()
-		if _, err := io.Copy(h, io.NewSectionReader(f, 0, math.MaxInt64)); err != nil {
-			return "", err
-		}
-		return hex.EncodeToString(h.Sum(nil)), nil
+		return sum, nil
 	}, func(tmp string) error {
 		return archive.ExtractOpened(f, archivePath, tmp)
 	}, func() int64 {
 		n, _ := archive.DeclaredSize(archivePath)
 		return n
 	})
+}
+
+func first(origin []Origin) Origin {
+	if len(origin) == 0 {
+		return Origin{}
+	}
+	return origin[0]
 }
 
 // AddHashedDir copies srcDir into the store under a local key of its contents, or returns the existing
@@ -400,7 +448,7 @@ func (s *Store) AddHashedDir(ctx context.Context, game, srcDir string) (string, 
 	if err != nil {
 		return "", &Error{Game: game, Err: err}
 	}
-	return key, s.AddDir(ctx, game, key, srcDir)
+	return key, s.addDir(ctx, game, key, srcDir, false, strings.TrimPrefix(key, "local-"))
 }
 
 // AddDir copies srcDir into the store under key, for entries Mortar builds
@@ -410,7 +458,7 @@ func (s *Store) AddDir(ctx context.Context, game, key, srcDir string) error {
 	if _, _, ok := LoaderOf(key); ok {
 		return fmt.Errorf("store key %q names a loader bundle", key)
 	}
-	return s.addDir(ctx, game, key, srcDir, false)
+	return s.addDir(ctx, game, key, srcDir, false, "")
 }
 
 // AddBackupDir is AddDir for an item a profile backup or a LAN peer carries. Its hash is vouched for by whoever sent
@@ -420,7 +468,7 @@ func (s *Store) AddBackupDir(ctx context.Context, game, key, srcDir string) erro
 	if _, _, ok := LoaderOf(key); ok {
 		return fmt.Errorf("store key %q names a loader bundle", key)
 	}
-	return s.addDir(ctx, game, key, srcDir, true)
+	return s.addDir(ctx, game, key, srcDir, true, "")
 }
 
 // Unverified reports whether key holds bytes only a backup or a peer vouched for.
@@ -440,18 +488,17 @@ func (s *Store) AddLoaderDir(ctx context.Context, game, key, srcDir string) erro
 	if _, _, ok := LoaderOf(key); !ok {
 		return fmt.Errorf("store key %q is not a loader bundle", key)
 	}
-	return s.addDir(ctx, game, key, srcDir, false)
+	return s.addDir(ctx, game, key, srcDir, false, "")
 }
 
-func (s *Store) addDir(ctx context.Context, game, key, srcDir string, fromBackup bool) error {
+// addDir admits srcDir; a non-empty blob is its content hash, already known.
+func (s *Store) addDir(ctx context.Context, game, key, srcDir string, fromBackup bool, blob string) error {
 	if err := checkKey(game, key); err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.admit(ctx, game, key, fromBackup, func() (string, error) {
-		if _, _, ok := LoaderOf(key); ok {
-			return "", nil
+	return s.admit(ctx, game, key, fromBackup, Origin{}, func() (string, error) {
+		if _, _, ok := LoaderOf(key); ok || blob != "" {
+			return blob, nil
 		}
 		h, err := HashDir(srcDir)
 		return strings.TrimPrefix(h, "local-"), err
@@ -464,15 +511,12 @@ func (s *Store) addDir(ctx context.Context, game, key, srcDir string, fromBackup
 // admit makes key name a complete folder. A key already in the index is left as it is; otherwise the content hash
 // (empty for a loader bundle, which is named by loader and version) picks the folder, and fill extracts into it
 // unless another key already put the same content there.
-func (s *Store) admit(ctx context.Context, game, key string, fromBackup bool, hash func() (string, error), fill func(tmp string) error, need func() int64) error {
-	idx, err := s.loadIndex()
-	if err != nil {
+func (s *Store) admit(ctx context.Context, game, key string, fromBackup bool, origin Origin, hash func() (string, error), fill func(tmp string) error, need func() int64) error {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
+	held, err := s.keepHeld(game, key, fromBackup, origin)
+	if err != nil || held {
 		return err
-	}
-	if ok, err := s.ready(game, key, idx); err != nil {
-		return err
-	} else if ok && (fromBackup || !idx[game][key].unverified(key)) {
-		return s.touch(game, key)
 	}
 	blob, err := hash()
 	if err != nil {
@@ -482,14 +526,45 @@ func (s *Store) admit(ctx context.Context, game, key string, fromBackup bool, ha
 	if err != nil {
 		return err
 	}
-	if ok, err := s.dirReady(game, key, dest); err != nil {
+	s.mu.Lock()
+	ok, err := s.dirReady(game, key, dest)
+	s.mu.Unlock()
+	if err != nil {
 		return err
-	} else if !ok {
+	}
+	if !ok {
 		if err := s.install(ctx, game, key, dest, fill, need); err != nil {
 			return err
 		}
 	}
-	return s.bind(game, key, blob, fromBackup)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.bind(game, key, blob, fromBackup, origin)
+}
+
+// keepHeld reports a key whose item stays as it is, after recording its use and what origin adds.
+func (s *Store) keepHeld(game, key string, fromBackup bool, origin Origin) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	idx, err := s.loadIndex()
+	if err != nil {
+		return false, err
+	}
+	ok, err := s.ready(game, key, idx)
+	if err != nil || !ok || (!fromBackup && idx[game][key].unverified(key)) {
+		return false, err
+	}
+	r := idx[game][key]
+	before := r
+	origin.applyTo(&r)
+	if now := time.Now().UTC(); now.Sub(r.Used) >= touchEvery {
+		r.Used = now
+	}
+	if r == before {
+		return true, nil
+	}
+	idx[game][key] = r
+	return true, s.saveIndex(idx)
 }
 
 // install fills a temp folder beside the final one and renames it into place,
@@ -569,8 +644,12 @@ func writeCompleteMarker(dir string) error {
 	return syncPath(dir)
 }
 
+// syncTree flushes everything under root to disk, in one pass where the platform has one.
 func syncTree(root string) error {
-	var dirs []string
+	if !syncWrites {
+		return nil
+	}
+	var files, dirs []string
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -584,7 +663,7 @@ func syncTree(root string) error {
 			return err
 		}
 		if info.Mode().IsRegular() {
-			return syncPath(path)
+			files = append(files, path)
 		}
 		return nil
 	})
@@ -592,12 +671,7 @@ func syncTree(root string) error {
 		return err
 	}
 	slices.SortFunc(dirs, func(a, b string) int { return len(b) - len(a) })
-	for _, dir := range dirs {
-		if err := syncPath(dir); err != nil {
-			return err
-		}
-	}
-	return nil
+	return safefs.Flush(root, files, dirs)
 }
 
 // HashDir is the content key of a folder: a hash of its file paths and bytes.
@@ -665,13 +739,6 @@ func hashedFiles(root, base string) ([]hashed, error) {
 
 // hashedFile resolves one file for hashing; ok is false for the store's own completion marker.
 func hashedFile(root, base, p string, info fs.FileInfo) (h hashed, ok bool, err error) {
-	resolved, err := safefs.EvalSymlinks(p)
-	if err != nil {
-		return h, false, err
-	}
-	if !safefs.UnderRoot(base, resolved) {
-		return h, false, fmt.Errorf("%s escapes %s", p, root)
-	}
 	rel, err := filepath.Rel(root, p)
 	if err != nil {
 		return h, false, err
@@ -680,9 +747,15 @@ func hashedFile(root, base, p string, info fs.FileInfo) (h hashed, ok bool, err 
 	if rel == CompleteMarker {
 		return h, false, nil
 	}
+	// Only a link can leave root: the walk has already checked every parent folder.
 	open := p
 	if info.Mode()&os.ModeSymlink != 0 {
-		open = resolved
+		if open, err = safefs.EvalSymlinks(p); err != nil {
+			return h, false, err
+		}
+		if !safefs.UnderRoot(base, open) {
+			return h, false, fmt.Errorf("%s escapes %s", p, root)
+		}
 	} else if !info.Mode().IsRegular() {
 		return h, false, fmt.Errorf("%s is not a regular file", p)
 	}
@@ -847,7 +920,7 @@ func (idx index) clone() index {
 
 // bind records that key's folder is blob and starts its clock now. What the key says about itself fills the source,
 // package and version unless Describe already set them.
-func (s *Store) bind(game, key, blob string, fromBackup bool) error {
+func (s *Store) bind(game, key, blob string, fromBackup bool, origin Origin) error {
 	idx, err := s.loadIndex()
 	if err != nil {
 		return err
@@ -860,6 +933,7 @@ func (s *Store) bind(game, key, blob string, fromBackup bool) error {
 	if dir, err := s.destOf(game, key, blob); err == nil {
 		r.Size, _ = safefs.Size(dir)
 	}
+	origin.applyTo(&r)
 	if r.Source == "" {
 		r.Source, r.Package, r.Version = describe(key)
 	}
@@ -996,11 +1070,16 @@ func (s *Store) touch(game string, keys ...string) error {
 		return err
 	}
 	now := time.Now().UTC()
+	changed := false
 	for _, k := range keys {
-		if r, ok := idx[game][k]; ok {
+		if r, ok := idx[game][k]; ok && now.Sub(r.Used) >= touchEvery {
 			r.Used = now
 			idx[game][k] = r
+			changed = true
 		}
+	}
+	if !changed {
+		return nil
 	}
 	return s.saveIndex(idx)
 }
@@ -1021,6 +1100,8 @@ func (s *Store) Touch(game string, keys ...string) error {
 // now, then the blobs nothing names any more. A blob the index never named is kept for the same period, by its
 // completion time.
 func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1062,6 +1143,8 @@ func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
 // newer version of the same package is held: Mortar re-adds one it needs, and nothing else ever asks for the old
 // ones. Pass the keep set with history, so a rollback's keys survive.
 func (s *Store) DropSuperseded(referenced map[string][]string) error {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1205,6 +1288,8 @@ func (s *Store) listed(game, key string, r record) (string, bool) {
 // PruneDangling drops the index entries no referenced key names whose folder is gone, which nothing could use or
 // show; a referenced one stays, since its profile lists it as missing and can fetch it again.
 func (s *Store) PruneDangling(referenced map[string][]string) error {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1233,6 +1318,8 @@ func (s *Store) PruneDangling(referenced map[string][]string) error {
 
 // Remove deletes the given items and drops them from the index; a blob goes with its last key.
 func (s *Store) Remove(refs []Ref) error {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1260,6 +1347,8 @@ func (s *Store) Remove(refs []Ref) error {
 
 // Cleanup removes temp folders an interrupted run left behind and returns their paths below the store.
 func (s *Store) Cleanup() ([]string, error) {
+	s.installMu.Lock()
+	defer s.installMu.Unlock()
 	parents := []string{filepath.Join(s.root, blobsDir)}
 	loaders, err := filepath.Glob(filepath.Join(s.root, loadersDir, "*", "*"))
 	if err != nil {

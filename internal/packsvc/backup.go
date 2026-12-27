@@ -69,6 +69,21 @@ func carried(game string, mods bool) func(profile.Entry) bool {
 	}
 }
 
+// BackupProgressEvent carries BackupProgress while a backup or a restore runs.
+const BackupProgressEvent = "packs:backup-progress"
+
+// BackupProgress is how far a backup or a restore has got: Done of Total mods in its current stage.
+type BackupProgress struct {
+	Done  int `json:"done"`
+	Total int `json:"total"`
+}
+
+func (s *Service) progress(done, total int) {
+	if s.Emit != nil {
+		s.Emit(BackupProgressEvent, BackupProgress{Done: done, Total: total})
+	}
+}
+
 // BackupSize is how many bytes a backup of the profile holds before compression, so the player sees it before saving.
 func (s *Service) BackupSize(gameID, profileID string, mods bool) (int64, error) {
 	p, files, err := s.Profiles.Backup(gameID, profileID)
@@ -99,7 +114,7 @@ func (s *Service) BackupSize(gameID, profileID string, mods bool) (int64, error)
 // of the profile, and the hash of each store item it carries), its history, config files and cover under files/, the
 // store item of each mod under store/<key>/ (with mods; otherwise only the mods no source can download again, and a
 // restore downloads the rest), and the profile's own saves under saves/.
-func (s *Service) Backup(gameID, profileID, dest string, mods bool) (err error) {
+func (s *Service) Backup(ctx context.Context, gameID, profileID, dest string, mods bool) (err error) {
 	p, files, err := s.Profiles.Backup(gameID, profileID)
 	if err != nil {
 		return err
@@ -111,10 +126,13 @@ func (s *Service) Backup(gameID, profileID, dest string, mods bool) (err error) 
 	return safefs.WriteStreamAtomic(dest, 0o600, func(out io.Writer) error {
 		zw := zip.NewWriter(out)
 		doc := backupJSON{Version: backupVersion, Game: gameID, Profile: p, Store: map[string]string{}}
+		done := 0
 		for prefix, dir := range dirs {
-			if err := zipDir(zw, prefix, dir, &doc); err != nil {
+			if err := zipDir(ctx, zw, prefix, dir, &doc); err != nil {
 				return err
 			}
+			done++
+			s.progress(done, len(dirs))
 		}
 		for rel, data := range files {
 			if err := zipBytes(zw, backupPrefix+rel, data); err != nil {
@@ -142,9 +160,12 @@ func zipBytes(zw *zip.Writer, name string, data []byte) error {
 }
 
 // zipDir adds every file of dir under prefix and, for a store item, records its tree hash in doc.
-func zipDir(zw *zip.Writer, prefix, dir string, doc *backupJSON) error {
+func zipDir(ctx context.Context, zw *zip.Writer, prefix, dir string, doc *backupJSON) error {
 	h := sha256.New()
 	err := walkFiles(dir, strings.HasPrefix(prefix, "store/"), func(rel, path string, _ int64) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		sum, err := zipFile(zw, prefix+rel, path)
 		if err != nil {
 			return err
@@ -211,14 +232,14 @@ func treeHash(root string) (string, error) {
 }
 
 // BackupDialog asks where to save, then backs up as Backup does; an empty path means the player cancelled.
-func (s *Service) BackupDialog(gameID, profileID string, mods bool) (string, error) {
+func (s *Service) BackupDialog(ctx context.Context, gameID, profileID string, mods bool) (string, error) {
 	dest, err := s.askSave(gameID, profileID, func(p profile.Profile) winhost.Dialog {
 		return winhost.Dialog{Filename: packageName(p.Name) + ".mortar-backup.zip", Filters: []winhost.Filter{{Name: i18n.T("Mortar profile backup (zip)"), Pattern: "*.zip"}}}
 	})
 	if err != nil || dest == "" {
 		return "", err
 	}
-	return dest, s.Backup(gameID, profileID, dest, mods)
+	return dest, s.Backup(ctx, gameID, profileID, dest, mods)
 }
 
 // Restore makes a new profile from the backup at path, with or without mod files: the store items it carries go into
@@ -230,7 +251,7 @@ func (s *Service) Restore(ctx context.Context, path, gameID string) (RestoreResu
 		return RestoreResult{}, err
 	}
 	defer func() { _ = safefs.RemoveAll(tmp) }()
-	doc, files, err := readBackup(path, tmp)
+	doc, files, err := readBackup(ctx, path, tmp)
 	if err != nil {
 		return RestoreResult{}, err
 	}
@@ -244,7 +265,13 @@ func (s *Service) Restore(ctx context.Context, path, gameID string) (RestoreResu
 	if dir := filepath.Join(tmp, "changed"); datadir.Present(dir) {
 		dirs[profile.ChangedPrefix] = dir
 	}
+	checked := 0
 	for key, want := range doc.Store {
+		if err := ctx.Err(); err != nil {
+			return RestoreResult{}, err
+		}
+		checked++
+		s.progress(checked, len(doc.Store))
 		dir := filepath.Join(tmp, "store", key)
 		if !filepath.IsLocal(key) || !datadir.Present(dir) {
 			continue
@@ -257,11 +284,14 @@ func (s *Service) Restore(ctx context.Context, path, gameID string) (RestoreResu
 		}
 		dirs["store/"+key+"/"] = dir
 	}
-	p, missing, err := s.Profiles.RestoreBackup(ctx, doc.Game, doc.Profile, files, dirs)
+	p, missing, unplaced, err := s.Profiles.RestoreBackup(profile.WithProgress(ctx, s.progress), doc.Game, doc.Profile, files, dirs)
 	if err != nil {
 		return RestoreResult{}, err
 	}
 	res := RestoreResult{Game: doc.Game, Profile: p.ID, Name: p.Name, Unavailable: []string{}}
+	for _, e := range unplaced {
+		res.Unavailable = append(res.Unavailable, entryName(e))
+	}
 	var reqs []queue.Request
 	for _, e := range missing {
 		if r, ok := restoreRequest(doc.Game, p.ID, e); ok {
@@ -314,7 +344,7 @@ func restoreRequest(game, profileID string, e profile.Entry) (queue.Request, boo
 }
 
 // readBackup reads backup.json and the files under files/ into memory and unpacks store/ and saves/ below tmp.
-func readBackup(path, tmp string) (backupJSON, map[string][]byte, error) {
+func readBackup(ctx context.Context, path, tmp string) (backupJSON, map[string][]byte, error) {
 	src, err := safefs.Open(path)
 	if err != nil {
 		return backupJSON{}, nil, usererr.Wrap(usererr.Invalid, fmt.Errorf("not a Mortar profile backup: %w", err))
@@ -344,6 +374,9 @@ func readBackup(path, tmp string) (backupJSON, map[string][]byte, error) {
 		CaseSensitive: true,
 	}
 	err = archive.ZipFunc(src, info.Size(), opts, func(name string, isDir bool, r io.Reader) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if isDir {
 			return nil
 		}

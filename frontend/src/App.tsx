@@ -21,6 +21,7 @@ import { PinReasonDialog } from './mods/pinReasonDialog.tsx'
 import { SetNexusPageDialog } from './mods/SetNexusPageDialog.tsx'
 import { isGameId, useNav } from './nav/store.ts'
 import { ArrivalDialog } from './nxm/ArrivalDialog.tsx'
+import { BackupRunDialog } from './profiles/BackupRunDialog.tsx'
 import { GameModsDialogHost } from './profiles/GameModsDialogHost.tsx'
 import { ProfilesPage } from './profiles/ProfilesPage.tsx'
 import { QuitPrompt } from './QuitPrompt.tsx'
@@ -125,6 +126,7 @@ export function App() {
       <ShareDialog />
       <SetNexusPageDialog />
       <ProfileDialogHost />
+      <BackupRunDialog />
       <ImportDialog />
       <GameModsDialogHost />
       <DownloadsDialog />

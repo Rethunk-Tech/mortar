@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -423,5 +424,19 @@ func TestPreviewGameModsExplainsUnreadableFolders(t *testing.T) {
 		if got[k] != v {
 			t.Errorf("%s: %q, want %q", k, got[k], v)
 		}
+	}
+}
+
+func TestImportGameModsStopsWhenCancelled(t *testing.T) {
+	e := newEnv(t)
+	mods := t.TempDir()
+	writeFile(t, mods, "Loud/manifest.json", `{"Name":"Loud","Version":"3.0.0","UniqueID":"Me.Loud"}`)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := e.ImportGameMods(ctx, "stardew", mods, false); !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want canceled", err)
+	}
+	if left, err := e.listOK("stardew"); err != nil || len(left) != 0 {
+		t.Fatalf("profiles = %v, %v", left, err)
 	}
 }

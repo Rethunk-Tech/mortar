@@ -60,11 +60,8 @@ func (s *Store) InstallSaved(ctx context.Context, game, id, path string, source 
 	if err := s.unlocked(game, id); err != nil {
 		return InstallResult{}, err
 	}
-	key, err := s.items.AddArchive(ctx, game, path)
+	key, err := s.items.AddArchive(ctx, game, path, store.Origin{Name: cmp.Or(source.ModName, ga.StripExtension(filepath.Base(path)))})
 	if err != nil {
-		return InstallResult{}, installError(err)
-	}
-	if err := s.items.SetName(game, key, cmp.Or(source.ModName, ga.StripExtension(filepath.Base(path)))); err != nil {
 		return InstallResult{}, installError(err)
 	}
 	if err := s.namePackage(game, key, filepath.Base(path), ""); err != nil {
@@ -164,16 +161,12 @@ func (s *Store) InstallSource(ctx context.Context, game, id, path string, source
 	if !ok {
 		return InstallResult{}, installError(fmt.Errorf("cannot install a %q archive", source.Kind))
 	}
-	if err := s.items.AddArchiveKey(ctx, game, key, path); err != nil {
-		return InstallResult{}, installError(err)
-	}
-	if err := s.items.SetName(game, key, cmp.Or(source.ModName, ga.StripExtension(source.Name))); err != nil {
-		return InstallResult{}, installError(err)
-	}
+	origin := store.Origin{Name: cmp.Or(source.ModName, ga.StripExtension(source.Name))}
 	if source.Kind != KindNexus {
-		if err := s.items.Describe(game, key, source.Kind, source.Name, source.Version, ""); err != nil {
-			return InstallResult{}, installError(err)
-		}
+		origin.Source, origin.Package, origin.Version = source.Kind, source.Name, source.Version
+	}
+	if err := s.items.AddArchiveKey(ctx, game, key, path, origin); err != nil {
+		return InstallResult{}, installError(err)
 	}
 	return s.installKey(game, id, key, source)
 }
@@ -183,13 +176,8 @@ func (s *Store) InstallSource(ctx context.Context, game, id, path string, source
 func (s *Store) StageGitHub(ctx context.Context, game string, source Source, path string) (key string, uniqueIDs []mod.ID, err error) {
 	owner, repo, _ := strings.Cut(source.Repo, "/")
 	key = gh.Key(owner, repo, source.Tag, source.Asset)
-	if err := s.items.AddArchiveKey(ctx, game, key, path); err != nil {
-		return "", nil, installError(err)
-	}
-	if err := s.items.Describe(game, key, KindGitHub, source.Repo, source.Tag, source.Asset); err != nil {
-		return "", nil, installError(err)
-	}
-	if err := s.items.SetName(game, key, cmp.Or(source.ModName, repo)); err != nil {
+	origin := store.Origin{Source: KindGitHub, Package: source.Repo, Version: source.Tag, Asset: source.Asset, Name: cmp.Or(source.ModName, repo)}
+	if err := s.items.AddArchiveKey(ctx, game, key, path, origin); err != nil {
 		return "", nil, installError(err)
 	}
 	if err := s.namePackage(game, key, source.Asset, owner); err != nil {
@@ -264,7 +252,7 @@ func (s *Store) installKey(game, id, key string, source Source) (InstallResult, 
 		return InstallResult{}, installError(err)
 	}
 	res := InstallResult{Profile: p, Added: addedNames(p, key), Updated: updated, VersionChanged: versionChanged}
-	if err := s.RecordModsSnapshot(game, id); err != nil {
+	if err := s.recordChangedMods(game, id, key); err != nil {
 		return InstallResult{}, err
 	}
 	if err := s.recordOverride(game, id, key); err != nil {

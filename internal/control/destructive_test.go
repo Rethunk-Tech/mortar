@@ -155,10 +155,10 @@ func TestPackAndBackupVerbsRefuseAMissingPathOrProfile(t *testing.T) {
 	}{
 		{"modpack without a path", func() (any, error) { return s.packExportModpack(Params{}) }, "name the modpack zip to write"},
 		{"r2z without a path", func() (any, error) { return s.packExportR2z(Params{}) }, "name the .r2z file to write"},
-		{"backup without a path", func() (any, error) { return s.profileBackup(Params{}) }, "name the backup file to write"},
+		{"backup without a path", func() (any, error) { return s.profileBackup(t.Context(), Params{}) }, "name the backup file to write"},
 		{"modpack without a profile", func() (any, error) { return s.packExportModpack(Params{Path: "x.zip"}) }, "name a profile"},
 		{"r2z without a profile", func() (any, error) { return s.packExportR2z(Params{Path: "x.r2z"}) }, "name a profile"},
-		{"backup without a profile", func() (any, error) { return s.profileBackup(Params{Path: "x.backup"}) }, "name a profile"},
+		{"backup without a profile", func() (any, error) { return s.profileBackup(t.Context(), Params{Path: "x.backup"}) }, "name a profile"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -215,7 +215,7 @@ func TestProfileBackupThenRestoreMakesANewProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "farm.backup")
-	out, err := s.profileBackup(Params{Game: "stardew", Profile: p.ID, Path: path})
+	out, err := s.profileBackup(t.Context(), Params{Game: "stardew", Profile: p.ID, Path: path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -256,7 +256,7 @@ func (p packProfiles) BackupDirs(game string, prof profile.Profile, keep func(pr
 	return p.store.BackupDirs(game, prof, keep)
 }
 
-func (p packProfiles) RestoreBackup(ctx context.Context, game string, prof profile.Profile, files map[string][]byte, dirs map[string]string) (profile.Profile, []profile.Entry, error) {
+func (p packProfiles) RestoreBackup(ctx context.Context, game string, prof profile.Profile, files map[string][]byte, dirs map[string]string) (profile.Profile, []profile.Entry, []profile.Entry, error) {
 	return p.store.RestoreBackup(ctx, game, prof, files, dirs)
 }
 

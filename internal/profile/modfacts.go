@@ -64,8 +64,8 @@ type packageScan struct {
 }
 
 // scanCacheMax bounds the cached scans: a store item never changes under its key, so an entry is never stale, only
-// unused, and a start that scans a few hundred packages again costs a second at most.
-const scanCacheMax = 512
+// unused, and the bound is above any one profile's packages, so a big one stays cached.
+const scanCacheMax = 4096
 
 type scanCache struct {
 	mu sync.Mutex

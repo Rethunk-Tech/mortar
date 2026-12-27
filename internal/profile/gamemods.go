@@ -86,6 +86,9 @@ func (s *Store) SyncGameMods(ctx context.Context, game, id, modsDir string, fold
 	res := GameModsResult{Outcomes: []GameModOutcome{}}
 	done := 0
 	for _, slot := range slots {
+		if ctx.Err() != nil {
+			break
+		}
 		out := slot.outcome
 		if slot.ready {
 			s.reportGameModsProgress(game, id, done, total, slot.folder.label)
@@ -117,7 +120,7 @@ func (s *Store) SyncGameMods(ctx context.Context, game, id, modsDir string, fold
 	}
 	res.Profile, err = s.read(game, id)
 	res.Profile.LastChange = change
-	return res, err
+	return res, errors.Join(err, ctx.Err())
 }
 
 // syncFolder brings one folder into the profile (see SyncGameMods) and reports what happened to it.

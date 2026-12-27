@@ -1,6 +1,7 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Button, Checkbox, Chip, FormControlLabel, Typography } from '@mui/material'
+import type { CancellablePromise } from '@wailsio/runtime'
 import { useEffect, useRef, useState } from 'react'
 import type { GameModPreview } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import {
@@ -89,6 +90,20 @@ function PreviewRows({ mods }: { mods: GameModPreview[] }) {
   ))
 }
 
+// Remembers the running call so Cancel can stop it.
+function useStoppable() {
+  const running = useRef<() => void>(() => undefined)
+  return {
+    track: <T,>(call: CancellablePromise<T>) => {
+      running.current = () => {
+        call.cancel()
+      }
+      return call
+    },
+    cancel: () => running.current(),
+  }
+}
+
 export function GameModsDialog({
   open,
   game,
@@ -127,6 +142,7 @@ export function GameModsDialog({
   }
   const progress = useGameModsProgress(game, busy)
   const gen = useRef(0)
+  const stop = useStoppable()
   const live = useRef(false)
   useEffect(() => {
     if (!open) {
@@ -147,7 +163,7 @@ export function GameModsDialog({
     const token = gen.current
     setBusy(true)
     try {
-      const res = await ImportGameMods(game, canMove && move)
+      const res = await stop.track(ImportGameMods(game, canMove && move))
       if (token !== gen.current || !live.current) {
         return
       }
@@ -179,6 +195,14 @@ export function GameModsDialog({
       }
     }
   }
+  // Cancelling a running import keeps what already came in, so the profiles are read again.
+  const cancel = () => {
+    if (busy) {
+      stop.cancel()
+      load(game).catch(reportUnexpected)
+    }
+    onClose()
+  }
   return (
     <AppDialog
       open={open}
@@ -186,9 +210,7 @@ export function GameModsDialog({
       title={t`Import from the game's Mods folder`}
       footer={
         <DialogFooter>
-          <Button onClick={onClose} disabled={busy}>
-            {t`Cancel`}
-          </Button>
+          <Button onClick={cancel}>{t`Cancel`}</Button>
           <DisabledReason
             title={t`Nothing to import`}
             disabled={previewing || rechecking || importable === 0}

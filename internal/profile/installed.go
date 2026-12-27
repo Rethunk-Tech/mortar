@@ -3,6 +3,7 @@ package profile
 import (
 	"errors"
 	"path/filepath"
+	"slices"
 
 	tstore "github.com/Rethunk-Tech/go-thunderstore"
 
@@ -112,14 +113,7 @@ func (s *Store) packageInstalled(game string, e Entry) []Installed {
 	if s.items != nil {
 		dir, _ = s.items.Path(game, e.StoreKey())
 	}
-	var needs []mod.Dependency
-	if dir != "" {
-		if b, err := safefs.ReadFile(filepath.Join(dir, "manifest.json")); err == nil {
-			if m, err := tstore.ParseManifest(b); err == nil {
-				needs = bepinex5.Needs(m)
-			}
-		}
-	}
+	needs := s.packageNeeds(dir)
 	out := make([]Installed, 0, len(e.Mods))
 	for _, raw := range e.Mods {
 		c := e.Shown(raw)
@@ -133,4 +127,27 @@ func (s *Store) packageInstalled(game string, e Entry) []Installed {
 		})
 	}
 	return out
+}
+
+// packageNeeds is what the manifest of the package stored in dir depends on, read once: an item never changes, and its
+// folder is named by its content.
+func (s *Store) packageNeeds(dir string) []mod.Dependency {
+	if dir == "" {
+		return nil
+	}
+	if v, ok := s.needs.Load(dir); ok {
+		needs, _ := v.([]mod.Dependency)
+		return slices.Clone(needs)
+	}
+	b, err := safefs.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		return nil
+	}
+	m, err := tstore.ParseManifest(b)
+	if err != nil {
+		return nil
+	}
+	needs := bepinex5.Needs(m)
+	s.needs.Store(dir, needs)
+	return slices.Clone(needs)
 }

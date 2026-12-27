@@ -12,7 +12,6 @@ import {
   CreateIn,
   Delete,
   Duplicate,
-  ListDamaged,
   ListTrash,
   MakeServer,
   OpenFolder,
@@ -258,13 +257,8 @@ async function restoreProfile(
 }
 
 async function read(gameId: string, current: string) {
-  const [{ games }, list, damagedList] = await Promise.all([
-    loadGameStatus(),
-    listProfiles(gameId),
-    ListDamaged(gameId),
-  ])
-  const { profiles } = splitListed(list)
-  const damaged = damagedList ?? splitListed(list).damaged
+  const [{ games }, list] = await Promise.all([loadGameStatus(), listProfiles(gameId)])
+  const { profiles, damaged } = splitListed(list)
   const last = useSettings.getState().lastProfile?.[gameId]
   const openId = listedId(profiles, current) || settledLastProfile(profiles, last)
   // A remembered profile deleted elsewhere is replaced, so nothing else keeps asking for it.

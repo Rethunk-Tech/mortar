@@ -9,6 +9,7 @@ import {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/packsvc/service.ts'
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { formatBytes } from '../i18n/bytes.ts'
+import { runBackup } from '../profiles/backupRun.ts'
 import { restoreBackup } from '../profiles/restoreBackup.ts'
 import { useProfiles } from '../profiles/store.ts'
 import { ConfirmationDialog } from '../shell/dialog/ConfirmationDialog.tsx'
@@ -77,7 +78,7 @@ export function BackupProfileDialog({
   }
   const backup = async () => {
     onClose()
-    const path = await BackupDialog(game.id, profile.id, mods)
+    const path = await runBackup('backup', BackupDialog(game.id, profile.id, mods))
     if (path) {
       useToasts.getState().push({ kind: 'success', title: t`Profile backed up`, body: path })
     }

@@ -293,7 +293,7 @@ func TestABackupAndRestoreRoundTripsChangedCopiesThroughRepeatedSyncs(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, _, err := r.e.RestoreBackup(t.Context(), folderGame, prof, files, dirs)
+	restored, _, _, err := r.e.RestoreBackup(t.Context(), folderGame, prof, files, dirs)
 	if err != nil {
 		t.Fatal(err)
 	}
