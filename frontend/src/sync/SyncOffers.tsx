@@ -97,7 +97,7 @@ function OfferRow({ offer }: { offer: Offer }) {
             <Box key={`remove-${name}`}>{t`Removes ${name}`}</Box>
           ))}
           {(diff.unavailable ?? []).map((name) => (
-            <Box key={`unavailable-${name}`}>{t`Cannot add ${name}: it is unavailable`}</Box>
+            <Box key={`unavailable-${name}`}>{t`Could not add ${name}: it is unavailable`}</Box>
           ))}
           {(diff.add?.length ?? 0) +
             (diff.remove?.length ?? 0) +

@@ -582,6 +582,7 @@ msgstr ""
 msgid "Cover image"
 msgstr ""
 
+#: src/profiles/BackupRunDialog.tsx
 #: src/profiles/GameModsDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
 #: src/profiles/RemoteDeploy.tsx
@@ -945,6 +946,10 @@ msgstr ""
 msgid "Undo these changes: {summary}"
 msgstr ""
 
+#: src/profiles/BackupRunDialog.tsx
+msgid "Restoring…"
+msgstr ""
+
 #: src/profiles/LaunchOptionsBlock.tsx
 msgid "Reached the title screen"
 msgstr ""
@@ -1296,6 +1301,10 @@ msgstr ""
 msgid "Enable"
 msgstr ""
 
+#: src/profiles/BackupRunDialog.tsx
+msgid "Backing up…"
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Added {added} from {profile} to {name}"
 msgstr ""
@@ -1335,6 +1344,10 @@ msgstr ""
 
 #: src/profiles/ProfilesPage.tsx
 msgid "Create a profile to manage a set of mods."
+msgstr ""
+
+#: src/profiles/BackupRunDialog.tsx
+msgid "{done} of {total}"
 msgstr ""
 
 #: src/profiles/CompareDialog.tsx

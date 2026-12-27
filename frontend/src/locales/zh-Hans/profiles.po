@@ -576,6 +576,7 @@ msgstr "显示更早的更改"
 msgid "Cover image"
 msgstr "封面图片"
 
+#: src/profiles/BackupRunDialog.tsx
 #: src/profiles/GameModsDialog.tsx
 #: src/profiles/OlderVersionDialog.tsx
 #: src/profiles/RemoteDeploy.tsx
@@ -939,6 +940,10 @@ msgstr "崩溃日志中提到的"
 msgid "Undo these changes: {summary}"
 msgstr "撤销这些更改：{summary}"
 
+#: src/profiles/BackupRunDialog.tsx
+msgid "Restoring…"
+msgstr ""
+
 #: src/profiles/LaunchOptionsBlock.tsx
 msgid "Reached the title screen"
 msgstr "已到达标题画面"
@@ -1290,6 +1295,10 @@ msgstr "远程主机"
 msgid "Enable"
 msgstr "启用"
 
+#: src/profiles/BackupRunDialog.tsx
+msgid "Backing up…"
+msgstr ""
+
 #: src/profiles/MergeDialog.tsx
 msgid "Added {added} from {profile} to {name}"
 msgstr "已将 {profile} 中的 {added} 添加到 {name}"
@@ -1330,6 +1339,10 @@ msgstr "窗口模式"
 #: src/profiles/ProfilesPage.tsx
 msgid "Create a profile to manage a set of mods."
 msgstr "创建配置以管理一组模组。"
+
+#: src/profiles/BackupRunDialog.tsx
+msgid "{done} of {total}"
+msgstr ""
 
 #: src/profiles/CompareDialog.tsx
 msgid "{identical} identical"

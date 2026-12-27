@@ -1548,10 +1548,6 @@ msgstr ""
 msgid "Could not clone the project"
 msgstr ""
 
-#: src/sync/SyncOffers.tsx
-msgid "Cannot add {name}: it is unavailable"
-msgstr ""
-
 #: src/share/MorePage.tsx
 msgid "The link with a short summary"
 msgstr ""
@@ -5210,6 +5206,10 @@ msgstr ""
 
 #: src/game/NewProfileDialog.tsx
 msgid "A copy or a template always goes in Mortar's data folder."
+msgstr ""
+
+#: src/sync/SyncOffers.tsx
+msgid "Could not add {name}: it is unavailable"
 msgstr ""
 
 #: src/games/GameRowMenu.tsx

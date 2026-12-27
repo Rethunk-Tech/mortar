@@ -156,7 +156,7 @@ func (s *Service) repoStandings(ctx context.Context, cl *meta.Client, checker so
 	out := map[string]source.Standing{}
 	left, failed := repoBudget, false
 	for _, id := range ids {
-		got, err := diskcache.Cached(cl.Cache(), repoStandingName(id), standingTTL, func() (map[string]source.Standing, error) {
+		got, err := diskcache.Cached(cl.Cache(), meta.StandingPrefix+"repo-"+repoHash(id), standingTTL, func() (map[string]source.Standing, error) {
 			if left == 0 {
 				return nil, errRepoLater
 			}
@@ -181,9 +181,9 @@ func (s *Service) repoStandings(ctx context.Context, cl *meta.Client, checker so
 	return out, failed
 }
 
-func repoStandingName(repo string) string {
+func repoHash(repo string) string {
 	sum := sha256.Sum256([]byte(repo))
-	return meta.StandingPrefix + "repo-" + hex.EncodeToString(sum[:8]) + ".json"
+	return hex.EncodeToString(sum[:8]) + ".json"
 }
 
 func flagRow(im framework.Mod, site string, st source.Standing) Broken {

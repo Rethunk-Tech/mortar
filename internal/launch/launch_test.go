@@ -39,7 +39,7 @@ func TestRunStartsWhenLogRewritten(t *testing.T) {
 		defer mu.Unlock()
 		return slices.Clone(lines)
 	}
-	err := Run(t.Context(), run, Command{Dir: "/g", Name: "steam", Args: []string{"-applaunch", "1"}, LogFile: log}, fast, func(l []string) {
+	err := Run(t.Context(), run, Command{Dir: "/g", Name: "steam", Args: []string{"-applaunch", "1"}, LogFile: log}, Timing{Timeout: 10 * time.Second, Poll: fast.Poll}, func(l []string) {
 		mu.Lock()
 		lines = append(lines, l...)
 		mu.Unlock()

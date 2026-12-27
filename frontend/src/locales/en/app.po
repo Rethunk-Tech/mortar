@@ -1554,10 +1554,6 @@ msgstr "The last launch failed: {message}."
 msgid "Could not clone the project"
 msgstr "Could not clone the project"
 
-#: src/sync/SyncOffers.tsx
-msgid "Cannot add {name}: it is unavailable"
-msgstr "Cannot add {name}: it is unavailable"
-
 #: src/share/MorePage.tsx
 msgid "The link with a short summary"
 msgstr "The link with a short summary"
@@ -5217,6 +5213,10 @@ msgstr "Hide which files they changed"
 #: src/game/NewProfileDialog.tsx
 msgid "A copy or a template always goes in Mortar's data folder."
 msgstr "A copy or a template always goes in Mortar's data folder."
+
+#: src/sync/SyncOffers.tsx
+msgid "Could not add {name}: it is unavailable"
+msgstr "Could not add {name}: it is unavailable"
 
 #: src/games/GameRowMenu.tsx
 msgid "Hide this game"
