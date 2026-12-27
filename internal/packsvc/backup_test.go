@@ -58,7 +58,7 @@ func TestRestoreOnAnotherComputerQueuesTheModsFromTheirSources(t *testing.T) {
 	if err != nil || size < int64(len("save")) {
 		t.Fatalf("size %d, %v", size, err)
 	}
-	if err := (&Service{Profiles: profiles}).Backup("stardew", p.ID, dest, false); err != nil {
+	if err := (&Service{Profiles: profiles}).Backup(t.Context(), "stardew", p.ID, dest, false); err != nil {
 		t.Fatal(err)
 	}
 
@@ -131,10 +131,10 @@ func TestBackupWithModsRestoresOffline(t *testing.T) {
 	}
 	svc := &Service{Profiles: profiles}
 	with, without := filepath.Join(t.TempDir(), "with.zip"), filepath.Join(t.TempDir(), "without.zip")
-	if err := svc.Backup("stardew", p.ID, with, true); err != nil {
+	if err := svc.Backup(t.Context(), "stardew", p.ID, with, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := svc.Backup("stardew", p.ID, without, false); err != nil {
+	if err := svc.Backup(t.Context(), "stardew", p.ID, without, false); err != nil {
 		t.Fatal(err)
 	}
 	sizeWith, _ := svc.BackupSize("stardew", p.ID, true)
@@ -169,7 +169,7 @@ func TestBackupOfAFolderGameProfileCarriesTheSplitArchiveOnceAndReplacesTray(t *
 		t.Fatal(err)
 	}
 	dest := filepath.Join(t.TempDir(), "s.zip")
-	if err := (&Service{Profiles: profiles}).Backup("sims4", p.ID, dest, true); err != nil {
+	if err := (&Service{Profiles: profiles}).Backup(t.Context(), "sims4", p.ID, dest, true); err != nil {
 		t.Fatal(err)
 	}
 
@@ -210,7 +210,7 @@ func TestReadBackupFoldsAnOldDescriptionIntoNotes(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = f.Close()
-	doc, _, err := readBackup(path, t.TempDir())
+	doc, _, err := readBackup(t.Context(), path, t.TempDir())
 	if err != nil || doc.Profile.Notes != "co-op Fridays\n\nmine" {
 		t.Fatalf("notes %q, %v", doc.Profile.Notes, err)
 	}
@@ -231,7 +231,7 @@ func TestReadBackupRefusesAnEntryHeldTwice(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = f.Close()
-	if _, _, err := readBackup(path, t.TempDir()); err == nil || !strings.Contains(err.Error(), "twice") {
+	if _, _, err := readBackup(t.Context(), path, t.TempDir()); err == nil || !strings.Contains(err.Error(), "twice") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -253,7 +253,7 @@ func TestReadBackupRefusesCaseOnlyTwinsOnACaseInsensitiveHost(t *testing.T) {
 	_ = f.Close()
 	for _, fold := range []bool{true, false} {
 		caseInsensitive = fold
-		_, _, err := readBackup(path, t.TempDir())
+		_, _, err := readBackup(t.Context(), path, t.TempDir())
 		if fold != (err != nil && strings.Contains(err.Error(), "cannot keep apart")) {
 			t.Errorf("caseInsensitive=%v: err = %v", fold, err)
 		}
@@ -276,7 +276,7 @@ func TestABackupsItemServesItsProfileButNoOtherInstallTrustsIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	backup := filepath.Join(t.TempDir(), "with.zip")
-	if err := (&Service{Profiles: profiles}).Backup("stardew", p.ID, backup, true); err != nil {
+	if err := (&Service{Profiles: profiles}).Backup(t.Context(), "stardew", p.ID, backup, true); err != nil {
 		t.Fatal(err)
 	}
 

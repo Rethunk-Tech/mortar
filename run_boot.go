@@ -937,7 +937,7 @@ func (c *boot) browseConfig() error {
 		browse.Forget("thunderstore")
 		c.emit(browse.RefreshedEvent, key)
 	})
-	c.packs = &packsvc.Service{Profiles: c.profiles, Queue: c.queueSvc, Folder: func() string { return c.store.Get().PackFolder }, Categories: c.tsClient.Categories}
+	c.packs = &packsvc.Service{Profiles: c.profiles, Queue: c.queueSvc, Folder: func() string { return c.store.Get().PackFolder }, Categories: c.tsClient.Categories, Emit: c.emit}
 	c.packs.PackageCategories = func(gameID string, names []string) (map[string][]string, error) {
 		return c.tsDriver().CachedCategories(share.SourceKeys(gameID)["thunderstore"], names)
 	}

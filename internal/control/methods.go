@@ -833,7 +833,7 @@ var coreGlobal = map[string]globalMethod{
 	"pack.farmFix": func(s *Services, ctx context.Context, p Params) (any, error) {
 		return s.farmCall(ctx, "pack.farmFix", p)
 	},
-	"profile.backup":  func(s *Services, _ context.Context, p Params) (any, error) { return s.profileBackup(p) },
+	"profile.backup":  func(s *Services, ctx context.Context, p Params) (any, error) { return s.profileBackup(ctx, p) },
 	"profile.restore": func(s *Services, ctx context.Context, p Params) (any, error) { return s.profileRestore(ctx, p) },
 	"mods.favourites": func(s *Services, _ context.Context, p Params) (any, error) {
 		return s.Settings.Get().GamePrefs(p.Game).FavouriteMods, nil

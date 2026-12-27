@@ -31,7 +31,7 @@ type profiles interface {
 	SetModpackDraft(game, id string, d profile.ModpackDraft) (profile.Profile, error)
 	Backup(game, id string) (profile.Profile, map[string][]byte, error)
 	BackupDirs(game string, p profile.Profile, keep func(profile.Entry) bool) (map[string]string, error)
-	RestoreBackup(ctx context.Context, game string, p profile.Profile, files map[string][]byte, dirs map[string]string) (profile.Profile, []profile.Entry, error)
+	RestoreBackup(ctx context.Context, game string, p profile.Profile, files map[string][]byte, dirs map[string]string) (made profile.Profile, missing, unplaced []profile.Entry, err error)
 }
 
 // downloads is the part of queue.Service the service uses.
@@ -62,6 +62,8 @@ type Service struct {
 
 	catMu   sync.Mutex
 	catList map[string]catEntry
+	// Emit sends BackupProgressEvent to the window; nil sends nothing.
+	Emit func(name string, data any)
 }
 
 func (s *Service) folder() string {

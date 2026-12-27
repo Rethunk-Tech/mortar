@@ -1,6 +1,8 @@
 package profile
 
 import (
+	"context"
+	"errors"
 	"maps"
 	"os"
 	"path/filepath"
@@ -55,7 +57,7 @@ func TestBackupRestoresAnEqualProfileWithoutTheStore(t *testing.T) {
 		}
 	}
 
-	got, missing, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
+	got, missing, _, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
 	if err != nil || len(missing) != 0 {
 		t.Fatalf("restore: missing %v, %v", missing, err)
 	}
@@ -84,11 +86,11 @@ func TestBackupRestoresAnEqualProfileWithoutTheStore(t *testing.T) {
 	}
 
 	fresh := newEnv(t)
-	_, missing, err = fresh.RestoreBackup(t.Context(), "stardew", src, files, nil)
+	_, missing, _, err = fresh.RestoreBackup(t.Context(), "stardew", src, files, nil)
 	if err != nil || len(missing) != 2 {
 		t.Fatalf("a computer without the store items must download both: %v, %v", missing, err)
 	}
-	if _, _, err := e.RestoreBackup(t.Context(), "stardew", src, map[string][]byte{"../escape.json": nil}, nil); err == nil {
+	if _, _, _, err := e.RestoreBackup(t.Context(), "stardew", src, map[string][]byte{"../escape.json": nil}, nil); err == nil {
 		t.Fatal("a path outside the profile must be refused")
 	}
 }
@@ -127,7 +129,7 @@ func TestRestoreKeepsEveryProgramAndPlaceFieldOfTheBackupLocal(t *testing.T) {
 	src.Overrides = map[string]string{"defaultLaunchMethod": "direct"}
 	src.LaunchPresets = []LaunchPreset{{ID: "a", Name: "Fast", LaunchOptions: "--fast", LaunchPrefix: "evil", LaunchEnv: "A=1"}}
 
-	got, _, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
+	got, _, _, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +216,7 @@ func TestRestoreBackupRefusesABadEntryKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	bad := Profile{Name: "Bad", Entries: []Entry{{Key: "../x", Disabled: []mod.ID{}}}}
-	if _, _, err := e.RestoreBackup(t.Context(), "stardew", bad, nil, nil); err == nil {
+	if _, _, _, err := e.RestoreBackup(t.Context(), "stardew", bad, nil, nil); err == nil {
 		t.Fatal("a backup with a key outside the mods folder was restored")
 	}
 	after, err := e.List("stardew")
@@ -246,11 +248,47 @@ func TestRestoreKeepsTheModOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, _, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
+	got, _, _, err := e.RestoreBackup(t.Context(), "stardew", src, files, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(got.ModOrder, []string{"local-b", "local-a"}) {
 		t.Fatalf("mod order after a restore = %v", got.ModOrder)
+	}
+}
+
+// A mod the profile lists but its store item cannot place must not lose the whole backup, and a cancelled restore
+// leaves no profile.
+func TestRestoreBackupKeepsAnUnplaceableModAndCancels(t *testing.T) {
+	e := newEnv(t)
+	p, err := e.Create("stardew", "Farm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.item(t, "local-a", modJSON("A.Mod", "1.0.0"))
+	p, err = e.AddEntry("stardew", p.ID, "local-a", Source{Kind: KindLocal})
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := &p.Entries[len(p.Entries)-1]
+	last.Mods[0].Folder, last.Disabled = "gone", []mod.ID{last.Mods[0].ID}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	before, err := e.listOK("stardew")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := e.RestoreBackup(ctx, "stardew", p, nil, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled restore: %v", err)
+	}
+	if after, _ := e.listOK("stardew"); len(after) != len(before) {
+		t.Fatalf("a cancelled restore left %d profiles, want %d", len(after), len(before))
+	}
+	got, _, unplaced, err := e.RestoreBackup(t.Context(), "stardew", p, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(unplaced) != 1 || len(got.Entries) != len(p.Entries) {
+		t.Fatalf("unplaced %d, entries %d of %d", len(unplaced), len(got.Entries), len(p.Entries))
 	}
 }

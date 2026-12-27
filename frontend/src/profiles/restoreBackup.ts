@@ -4,6 +4,7 @@ import { i18n } from '../i18n/index.ts'
 import { listNames } from '../i18n/list.ts'
 import { reportError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
+import { runBackup } from './backupRun.ts'
 import { useProfiles } from './store.ts'
 
 // Makes a new profile from a backup file; mods the file lacks download again.
@@ -13,8 +14,8 @@ export async function restoreBackup(): Promise<void> {
     return
   }
   try {
-    const r = await RestoreDialog(game.id)
-    if (!r.profile) {
+    const r = await runBackup('restore', RestoreDialog(game.id))
+    if (!r?.profile) {
       return
     }
     await useProfiles.getState().refresh()

@@ -252,7 +252,7 @@ func TestFolderGameBackupRoundTripKeepsPerFileEntriesWithTheirItem(t *testing.T)
 		t.Fatalf("one store item once: %v, %v", dirs, err)
 	}
 	other := newEnv(t)
-	back, missing, err := other.RestoreBackup(t.Context(), folderGame, res.Profile, nil, dirs)
+	back, missing, _, err := other.RestoreBackup(t.Context(), folderGame, res.Profile, nil, dirs)
 	if err != nil || len(missing) != 0 || len(back.Entries) != 2 {
 		t.Fatalf("restore: entries %v, missing %v, %v", keysOf(back), missing, err)
 	}
