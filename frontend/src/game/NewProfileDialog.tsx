@@ -1,8 +1,8 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Box, Button, ListSubheader, MenuItem, Typography } from '@mui/material'
+import { Box, Button, ListSubheader, MenuItem, TextField } from '@mui/material'
 import { useLoaded } from '@rethunk/react-load-hooks'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import type { StarterTemplate } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/components/models.ts'
 import { PickFolder } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/picker/service.ts'
 import {
@@ -25,7 +25,7 @@ import { listNames } from '../i18n/list.ts'
 import { useCurrentGame } from '../nav/currentGame.ts'
 import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { download } from '../queue/actions.ts'
-import { FormDialog, SelectField, TextInput } from '../shell/dialog/FormDialog.tsx'
+import { Field, FormDialog, SelectField, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { starterWants } from '../templates/starterWants.ts'
 import { ManageTemplatesDialog } from '../templates/TemplateDialogs.tsx'
 import { useTemplates } from '../templates/useTemplates.ts'
@@ -40,6 +40,7 @@ const EMPTY = ''
 const COPY = '\u0001copy'
 // Starter ids are catalog ids, so this prefix keeps them apart from the user's template names.
 const STARTER = '\u0001starter:'
+const MANAGE = '\u0001manage'
 const MAX_NAME = 60
 
 function StartFromSelect({
@@ -65,47 +66,41 @@ function StartFromSelect({
   const { t } = useLingui()
   const chosen = starters.find((starter) => STARTER + starter.id === value)
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, alignItems: 'flex-start' }}>
-      <Box sx={{ width: '100%' }}>
-        <SelectField
-          label={t`Start from`}
-          value={value}
-          onChange={onChange}
-          disabled={disabled}
-          displayEmpty={true}
-          hint={
-            chosen
-              ? t`${{ description: chosen.description }} Adds ${{ names: listNames((chosen.packages ?? []).map((p) => p.name)) }}.`
-              : undefined
-          }
-        >
-          <MenuItem value={EMPTY}>{t`Empty profile`}</MenuItem>
-          {copyOf === '' ? null : (
-            <MenuItem value={COPY}>{t`Copy of ${{ name: copyOf }}`}</MenuItem>
-          )}
-          {names.map((name) => (
-            <MenuItem key={name} value={name}>
-              {name}
-            </MenuItem>
-          ))}
-          {groups.length === 0 ? null : <ListSubheader>{t`Saved groups`}</ListSubheader>}
-          {groups.map((group) => (
-            <MenuItem key={group.id} value={groupStart(group.id)}>
-              {group.name}
-            </MenuItem>
-          ))}
-          {starters.length === 0 ? null : <ListSubheader>{t`Starter templates`}</ListSubheader>}
-          {starters.map((starter) => (
-            <MenuItem key={starter.id} value={STARTER + starter.id}>
-              {starter.name}
-            </MenuItem>
-          ))}
-        </SelectField>
-      </Box>
-      <Button size="small" onClick={onManage} disabled={disabled}>
+    <SelectField
+      label={t`Start from`}
+      value={value}
+      onChange={(next) => (next === MANAGE ? onManage() : onChange(next))}
+      disabled={disabled}
+      displayEmpty={true}
+      hint={
+        chosen
+          ? t`${{ description: chosen.description }} Adds ${{ names: listNames((chosen.packages ?? []).map((p) => p.name)) }}.`
+          : undefined
+      }
+    >
+      <MenuItem value={EMPTY}>{t`Empty profile`}</MenuItem>
+      {copyOf === '' ? null : <MenuItem value={COPY}>{t`Copy of ${{ name: copyOf }}`}</MenuItem>}
+      {names.map((name) => (
+        <MenuItem key={name} value={name}>
+          {name}
+        </MenuItem>
+      ))}
+      {groups.length === 0 ? null : <ListSubheader>{t`Saved groups`}</ListSubheader>}
+      {groups.map((group) => (
+        <MenuItem key={group.id} value={groupStart(group.id)}>
+          {group.name}
+        </MenuItem>
+      ))}
+      {starters.length === 0 ? null : <ListSubheader>{t`Starter templates`}</ListSubheader>}
+      {starters.map((starter) => (
+        <MenuItem key={starter.id} value={STARTER + starter.id}>
+          {starter.name}
+        </MenuItem>
+      ))}
+      <MenuItem value={MANAGE} sx={{ borderTop: 1, borderColor: 'divider', mt: 0.5 }}>
         {t`Manage templates…`}
-      </Button>
-    </Box>
+      </MenuItem>
+    </SelectField>
   )
 }
 
@@ -317,6 +312,44 @@ function StartFromField({
   )
 }
 
+/** Where the new profile's files live: Mortar's data folder until another is chosen. */
+function FolderField({
+  folder,
+  busy,
+  fixed,
+  onPick,
+}: {
+  folder: string
+  busy: boolean
+  /** True for a copy or a template, which cannot be kept elsewhere. */
+  fixed: boolean
+  onPick: () => void
+}) {
+  const { t } = useLingui()
+  const id = useId()
+  return (
+    <Field
+      label={t`Folder`}
+      htmlFor={id}
+      hint={fixed ? t`A copy or a template always goes in Mortar's data folder.` : undefined}
+    >
+      <Box sx={{ display: 'flex', gap: space.gap }}>
+        <TextField
+          id={id}
+          size="small"
+          fullWidth={true}
+          value={folder === '' ? t`In Mortar's data folder` : folder}
+          title={folder}
+          slotProps={{ input: { readOnly: true } }}
+        />
+        <Button variant="outlined" disabled={busy || fixed} onClick={onPick}>
+          {t`Choose…`}
+        </Button>
+      </Box>
+    </Field>
+  )
+}
+
 export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLingui()
   const game = useCurrentGame()
@@ -384,16 +417,12 @@ export function NewProfileDialog({ open, onClose }: { open: boolean; onClose: ()
           onChange={setFrom}
           onManage={() => setManaging(true)}
         />
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap }}>
-          <Button size="small" disabled={busy || copying || Boolean(template)} onClick={pickFolder}>
-            {t`Keep in a folder…`}
-          </Button>
-          <Typography
-            sx={{ fontSize: 'base.fontSize', color: 'text.secondary', overflowWrap: 'anywhere' }}
-          >
-            {keptIn === '' ? t`In Mortar's data folder` : t`In ${{ path: keptIn }}`}
-          </Typography>
-        </Box>
+        <FolderField
+          folder={keptIn}
+          busy={busy}
+          fixed={copying || Boolean(template)}
+          onPick={pickFolder}
+        />
       </FormDialog>
       <ManageTemplatesDialog
         open={managing}

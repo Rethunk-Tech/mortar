@@ -43,6 +43,7 @@ msgstr "These changes will be reverted too:"
 
 #: src/develop/CloneDialog.tsx
 #: src/develop/NewModDialog.tsx
+#: src/game/NewProfileDialog.tsx
 msgid "Choose…"
 msgstr "Choose…"
 
@@ -4291,6 +4292,7 @@ msgid "Team"
 msgstr "Team"
 
 #: src/develop/AdoptDialog.tsx
+#: src/game/NewProfileDialog.tsx
 msgid "Folder"
 msgstr "Folder"
 
@@ -5169,6 +5171,10 @@ msgstr "missing dependencies: {list}"
 msgid "Hide which files they changed"
 msgstr "Hide which files they changed"
 
+#: src/game/NewProfileDialog.tsx
+msgid "A copy or a template always goes in Mortar's data folder."
+msgstr "A copy or a template always goes in Mortar's data folder."
+
 #: src/games/GameRowMenu.tsx
 msgid "Hide this game"
 msgstr "Hide this game"
@@ -5184,10 +5190,6 @@ msgstr "Manage tools"
 #: src/share/ImportPreview.tsx
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
-
-#: src/game/NewProfileDialog.tsx
-msgid "Keep in a folder…"
-msgstr "Keep in a folder…"
 
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
@@ -6118,6 +6120,10 @@ msgstr "Could not open Mortar's log"
 msgid "Install {name}?"
 msgstr "Install {name}?"
 
+#: src/develop/UploadDialog.tsx
+msgid "Or upload to every site that is ready and see how each one went."
+msgstr "Or upload to every site that is ready and see how each one went."
+
 #: src/launch/PrePlayDialog.tsx
 msgid "Paths too long for {os} ({count})"
 msgstr "Paths too long for {os} ({count})"
@@ -6177,10 +6183,6 @@ msgstr "Remove your copyright notice"
 #: src/saves/SaveBackupsButton.tsx
 msgid "Delete this backup?"
 msgstr "Delete this backup?"
-
-#: src/game/NewProfileDialog.tsx
-msgid "In {path}"
-msgstr "In {path}"
 
 #: src/share/MorePage.tsx
 #: src/shell/saveDiagnostics.ts

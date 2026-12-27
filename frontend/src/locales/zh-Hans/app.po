@@ -37,6 +37,7 @@ msgstr "这些更改也将被还原："
 
 #: src/develop/CloneDialog.tsx
 #: src/develop/NewModDialog.tsx
+#: src/game/NewProfileDialog.tsx
 msgid "Choose…"
 msgstr "选择…"
 
@@ -4285,6 +4286,7 @@ msgid "Team"
 msgstr "团队"
 
 #: src/develop/AdoptDialog.tsx
+#: src/game/NewProfileDialog.tsx
 msgid "Folder"
 msgstr "文件夹"
 
@@ -5163,6 +5165,10 @@ msgstr "缺少依赖项：{list}"
 msgid "Hide which files they changed"
 msgstr "隐藏他们更改的文件"
 
+#: src/game/NewProfileDialog.tsx
+msgid "A copy or a template always goes in Mortar's data folder."
+msgstr ""
+
 #: src/games/GameRowMenu.tsx
 msgid "Hide this game"
 msgstr "隐藏此游戏"
@@ -5178,10 +5184,6 @@ msgstr "管理工具"
 #: src/share/ImportPreview.tsx
 msgid "These files come with the code rather than from a mod site. Untick the box unless you trust who sent it:"
 msgstr "这些文件随代码提供，而不是来自模组网站。除非您信任发送者，否则请取消选中该选框："
-
-#: src/game/NewProfileDialog.tsx
-msgid "Keep in a folder…"
-msgstr "保存在文件夹中…"
 
 #: src/firstrunTour/TourPopover.tsx
 #: src/game/Sidebar.tsx
@@ -6112,6 +6114,10 @@ msgstr "无法打开 Mortar 的日志"
 msgid "Install {name}?"
 msgstr "安装 {name}？"
 
+#: src/develop/UploadDialog.tsx
+msgid "Or upload to every site that is ready and see how each one went."
+msgstr ""
+
 #: src/launch/PrePlayDialog.tsx
 msgid "Paths too long for {os} ({count})"
 msgstr "路径对 {os} 来说过长（{count}）"
@@ -6171,10 +6177,6 @@ msgstr "移除你的版权声明"
 #: src/saves/SaveBackupsButton.tsx
 msgid "Delete this backup?"
 msgstr "删除此备份？"
-
-#: src/game/NewProfileDialog.tsx
-msgid "In {path}"
-msgstr "位于 {path}"
 
 #: src/share/MorePage.tsx
 #: src/shell/saveDiagnostics.ts

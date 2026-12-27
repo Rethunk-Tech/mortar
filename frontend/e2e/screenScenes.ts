@@ -295,8 +295,8 @@ const profileFolderScene = (h: Helpers) => ({
     await h.click(page, 'menuitem', /^New profile…/u)
     const dialog = page.getByRole('dialog').last()
     await dialog.getByRole('textbox').first().fill('Co-op run')
-    await dialog.getByRole('button', { name: /^Keep in a folder/u }).click({ timeout: h.stepMs })
-    await dialog.getByText('/mnt/games/mortar-profiles').waitFor({ timeout: h.stepMs })
+    await dialog.getByRole('button', { name: 'Choose…' }).click({ timeout: h.stepMs })
+    await dialog.locator('input[value="/mnt/games/mortar-profiles"]').waitFor({ timeout: h.stepMs })
   },
 })
 

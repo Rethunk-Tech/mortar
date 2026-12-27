@@ -291,9 +291,22 @@ export function UploadDialog({
             }}
           />
         ))}
-        <Box>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: space.gap,
+            borderTop: 1,
+            borderColor: 'divider',
+            pt: space.gap,
+          }}
+        >
+          <Typography sx={{ flex: 1, fontSize: 'base.fontSize', color: 'text.secondary' }}>
+            {t`Or upload to every site that is ready and see how each one went.`}
+          </Typography>
           <Button
-            size="small"
+            variant="outlined"
+            sx={{ flexShrink: 0 }}
             disabled={uploading || !offered.some((s) => s.ready)}
             onClick={() => setReleasing(true)}
           >
