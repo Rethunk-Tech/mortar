@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Typography } from '@mui/material'
+import { useLoaded } from '@rethunk/react-load-hooks'
 import { Inbox, Monitor } from 'lucide-react'
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   Pair,
   PairCode,
@@ -99,22 +100,17 @@ function PairForm({
 /** This computer's own code to type on the other one, or the other way round. */
 function CodePage({ busy, onPair, onFail }: PageProps & { onFail: () => void }) {
   const { t } = useLingui()
-  const [own, setOwn] = useState('')
   const [code, setCode] = useState('')
-  const fail = useEffectEvent((error: unknown) => {
-    toastError(t`Could not start pairing`, error)
-    onFail()
-  })
   // Once per visit: each request replaces the code someone may be typing on the other computer.
-  useEffect(() => {
-    let live = true
-    PairCode()
-      .then((next) => live && setOwn(next))
-      .catch((error: unknown) => live && fail(error))
-    return () => {
-      live = false
-    }
-  }, [])
+  const { data: own } = useLoaded(
+    () => PairCode(),
+    [],
+    '',
+    (error: unknown) => {
+      toastError(t`Could not start pairing`, error)
+      onFail()
+    },
+  )
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box sx={{ textAlign: 'center' }}>

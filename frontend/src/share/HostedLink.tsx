@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Typography } from '@mui/material'
+import { useLoaded } from '@rethunk/react-load-hooks'
 import { Link2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Hosted } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/models.ts'
@@ -39,20 +40,10 @@ export function HostedLink({
   const { t } = useLingui()
   const [hosted, setHosted] = useState<Hosted | null>(() => hostedOf(info))
   const [busy, run] = usePending()
-  const [ready, setReady] = useState(false)
+  const { data: ready } = useLoaded(() => HostedSharesReady(), [], false)
   useEffect(() => {
     setHosted(hostedOf(info))
   }, [info])
-  useEffect(() => {
-    let live = true
-    HostedSharesReady().then(
-      (ok) => live && setReady(ok),
-      () => undefined,
-    )
-    return () => {
-      live = false
-    }
-  }, [])
   // Short links need the share service; while it does not answer, Share offers only the long link.
   if (info.tooLarge || !ready) {
     return null

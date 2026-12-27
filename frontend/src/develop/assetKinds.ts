@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { readStored } from '@rethunk/react-load-hooks'
-import { useEffect, useMemo, useState } from 'react'
+import { readStored, useLoaded } from '@rethunk/react-load-hooks'
+import { useMemo } from 'react'
 import type { Form } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/models.ts'
 import { AssetForm } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/service.ts'
 import { reportError } from '../toasts/report.ts'
@@ -79,47 +79,32 @@ export function useWizardForm(
   setDraft: (fn: (d: Draft) => Draft) => void,
 ) {
   const { t } = useLingui()
-  const [missing, setMissing] = useState<ReadonlySet<string>>(NONE_MISSING)
-  const [form, setForm] = useState<Form | null>(null)
-  useEffect(() => {
-    const needed = (templateForm?.recommends ?? [])
-      .filter((r) => r.param === CONTENT_PARAM && !r.optional)
-      .map((r) => r.package)
-    let stale = false
-    missingPackages(game, needed)
-      .then((gone) => {
-        if (!stale) {
-          setMissing(gone)
-        }
-      })
-      .catch(() => undefined)
-    return () => {
-      stale = true
-    }
-  }, [game, templateForm])
-  useEffect(() => {
-    setForm(null)
-    if (!kind) {
-      return
-    }
-    let stale = false
-    AssetForm(game, kind)
-      .then((read) => {
-        if (stale) {
-          return
-        }
-        setForm(read)
+  const { data: missing } = useLoaded(
+    () =>
+      missingPackages(
+        game,
+        (templateForm?.recommends ?? [])
+          .filter((r) => r.param === CONTENT_PARAM && !r.optional)
+          .map((r) => r.package),
+      ),
+    [game, templateForm],
+    NONE_MISSING,
+    { keepAcrossKeys: true },
+  )
+  const { data: form } = useLoaded<Form | null>(
+    kind ? () => AssetForm(game, kind) : null,
+    [game, kind],
+    null,
+    {
+      onValue: (read) =>
         setDraft((d) => {
           const fresh = firstDraft(read, readStored(REMEMBERED, {}, isRemembered))
           const typed = Object.fromEntries(Object.entries(d.values).filter(([, v]) => v !== ''))
           return { ...d, values: { ...fresh.values, ...typed } }
-        })
-      })
-      .catch(reportError(t`Could not read that kind of mod`))
-    return () => {
-      stale = true
-    }
-  }, [game, kind, setDraft, t])
+        }),
+      onError: reportError(t`Could not read that kind of mod`),
+    },
+  )
   const shown = useMemo(
     () => withOfferedContent(kind ? withCategories(form, templateForm) : templateForm, missing),
     [kind, form, templateForm, missing],
