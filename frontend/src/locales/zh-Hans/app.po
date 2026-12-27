@@ -1503,6 +1503,10 @@ msgstr "需要 {count, plural, one {# 个此配置缺少的模组} other {# 个�
 msgid "Not set up for this project"
 msgstr "未为此项目设置"
 
+#: src/lan/incoming.ts
+msgid "{skipped, plural, one {# file could not be copied: the other computer has no verified copy of it.} other {# files could not be copied: the other computer has no verified copy of them.}}"
+msgstr ""
+
 #: src/launch/events.ts
 msgid "Could not restore profile game settings"
 msgstr "无法恢复配置的游戏设置"
@@ -1543,6 +1547,10 @@ msgstr "上次启动失败：{message}。"
 #: src/develop/CloneDialog.tsx
 msgid "Could not clone the project"
 msgstr "无法克隆项目"
+
+#: src/sync/SyncOffers.tsx
+msgid "Cannot add {name}: it is unavailable"
+msgstr ""
 
 #: src/share/MorePage.tsx
 msgid "The link with a short summary"
@@ -3267,6 +3275,10 @@ msgstr "此游戏需要安装并登录 {launcher}。请安装 {launcher}，登�
 msgid "Share a changed or built-on mod without its source"
 msgstr "分享已更改或基于其构建的模组而不带源代码"
 
+#: src/lan/SendPanel.tsx
+msgid "Settings files left out (too large or an unusual name): {names}"
+msgstr ""
+
 #: src/develop/builds.ts
 msgid "Could not read the mod project"
 msgstr "无法读取模组项目"
@@ -3283,6 +3295,10 @@ msgstr "{name} 不在可放置的位置上。"
 #: src/browse/CardAction.tsx
 msgid "Get"
 msgstr "获取"
+
+#: src/sync/SyncOffers.tsx
+msgid "Some mods could not be added"
+msgstr ""
 
 #: src/develop/RepositoryChoice.tsx
 msgid "Also create a repository on {source}"
@@ -4844,6 +4860,10 @@ msgstr "禁用建议项"
 #: src/shell/FlatpakGrant.tsx
 msgid "Command copied"
 msgstr "命令已复制"
+
+#: src/share/MorePage.tsx
+msgid "Saved without a checksum or size, because {source} could not be asked: {names}"
+msgstr ""
 
 #: src/firstrun/FirstRun.tsx
 msgid "No launchers found. Continue and choose each game's folder when you open it."

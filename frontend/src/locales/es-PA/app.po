@@ -1509,6 +1509,10 @@ msgstr ""
 msgid "Not set up for this project"
 msgstr ""
 
+#: src/lan/incoming.ts
+msgid "{skipped, plural, one {# file could not be copied: the other computer has no verified copy of it.} other {# files could not be copied: the other computer has no verified copy of them.}}"
+msgstr ""
+
 #: src/launch/events.ts
 msgid "Could not restore profile game settings"
 msgstr ""
@@ -1548,6 +1552,10 @@ msgstr ""
 
 #: src/develop/CloneDialog.tsx
 msgid "Could not clone the project"
+msgstr ""
+
+#: src/sync/SyncOffers.tsx
+msgid "Cannot add {name}: it is unavailable"
 msgstr ""
 
 #: src/share/MorePage.tsx
@@ -3273,6 +3281,10 @@ msgstr ""
 msgid "Share a changed or built-on mod without its source"
 msgstr ""
 
+#: src/lan/SendPanel.tsx
+msgid "Settings files left out (too large or an unusual name): {names}"
+msgstr ""
+
 #: src/develop/builds.ts
 msgid "Could not read the mod project"
 msgstr ""
@@ -3288,6 +3300,10 @@ msgstr ""
 
 #: src/browse/CardAction.tsx
 msgid "Get"
+msgstr ""
+
+#: src/sync/SyncOffers.tsx
+msgid "Some mods could not be added"
 msgstr ""
 
 #: src/develop/RepositoryChoice.tsx
@@ -4849,6 +4865,10 @@ msgstr ""
 
 #: src/shell/FlatpakGrant.tsx
 msgid "Command copied"
+msgstr ""
+
+#: src/share/MorePage.tsx
+msgid "Saved without a checksum or size, because {source} could not be asked: {names}"
 msgstr ""
 
 #: src/firstrun/FirstRun.tsx

@@ -1509,6 +1509,10 @@ msgstr "Needs {count, plural, one {# mod this profile lacks} other {# mods this 
 msgid "Not set up for this project"
 msgstr "Not set up for this project"
 
+#: src/lan/incoming.ts
+msgid "{skipped, plural, one {# file could not be copied: the other computer has no verified copy of it.} other {# files could not be copied: the other computer has no verified copy of them.}}"
+msgstr "{skipped, plural, one {# file could not be copied: the other computer has no verified copy of it.} other {# files could not be copied: the other computer has no verified copy of them.}}"
+
 #: src/launch/events.ts
 msgid "Could not restore profile game settings"
 msgstr "Could not restore profile game settings"
@@ -1549,6 +1553,10 @@ msgstr "The last launch failed: {message}."
 #: src/develop/CloneDialog.tsx
 msgid "Could not clone the project"
 msgstr "Could not clone the project"
+
+#: src/sync/SyncOffers.tsx
+msgid "Cannot add {name}: it is unavailable"
+msgstr "Cannot add {name}: it is unavailable"
 
 #: src/share/MorePage.tsx
 msgid "The link with a short summary"
@@ -3273,6 +3281,10 @@ msgstr "{launcher} must be installed and signed in for this game. Install {launc
 msgid "Share a changed or built-on mod without its source"
 msgstr "Share a changed or built-on mod without its source"
 
+#: src/lan/SendPanel.tsx
+msgid "Settings files left out (too large or an unusual name): {names}"
+msgstr "Settings files left out (too large or an unusual name): {names}"
+
 #: src/develop/builds.ts
 msgid "Could not read the mod project"
 msgstr "Could not read the mod project"
@@ -3289,6 +3301,10 @@ msgstr "{name} is not over a place to drop it."
 #: src/browse/CardAction.tsx
 msgid "Get"
 msgstr "Get"
+
+#: src/sync/SyncOffers.tsx
+msgid "Some mods could not be added"
+msgstr "Some mods could not be added"
 
 #: src/develop/RepositoryChoice.tsx
 msgid "Also create a repository on {source}"
@@ -4850,6 +4866,10 @@ msgstr "Disable suggested"
 #: src/shell/FlatpakGrant.tsx
 msgid "Command copied"
 msgstr "Command copied"
+
+#: src/share/MorePage.tsx
+msgid "Saved without a checksum or size, because {source} could not be asked: {names}"
+msgstr "Saved without a checksum or size, because {source} could not be asked: {names}"
 
 #: src/firstrun/FirstRun.tsx
 msgid "No launchers found. Continue and choose each game's folder when you open it."
