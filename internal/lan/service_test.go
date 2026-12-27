@@ -1002,11 +1002,7 @@ func TestOnlyWhatTheReceiverLacksIsAskedFor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	selfID, err := sender.book.self()
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := sender.announcePreparing(t.Context(), receiverAddr, selfID, hello.Nonce, session, "stardew", []transferItem{{Key: have}, {Key: lack}})
+	got := sender.announcePreparing(t.Context(), receiverAddr, hello.Nonce, session, "stardew", []transferItem{{Key: have}, {Key: lack}})
 	if len(got) != 1 || got[0].Key != lack {
 		t.Fatalf("to hash = %v, want only %s", got, lack)
 	}

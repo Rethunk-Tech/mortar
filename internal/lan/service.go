@@ -554,7 +554,7 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		// Hashing a big library takes minutes: tell the receiver first, then shake hands again, since the nonce
 		// expires long before the hashing ends.
 		items := transferItems(shared)
-		items = s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, game, items)
+		items = s.announcePreparing(ctx, peerID, hello.Nonce, session, game, items)
 		var done atomic.Int64
 		reporting, stop := context.WithCancel(ctx)
 		defer stop()
