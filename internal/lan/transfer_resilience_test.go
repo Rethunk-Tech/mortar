@@ -2,6 +2,7 @@ package lan
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -395,6 +396,42 @@ func TestASlowShareUploadOutlastsTheIdleDeadline(t *testing.T) {
 	// 400 means the whole body was read and found not to be a share.
 	if response.StatusCode != http.StatusBadRequest {
 		t.Fatalf("status = %d", response.StatusCode)
+	}
+}
+
+func TestATricklingShareUploadIsCutOff(t *testing.T) {
+	t.Parallel()
+	s := NewService(Deps{})
+	s.shareIdle, s.shareMax = 300*time.Millisecond, 500*time.Millisecond
+	server := httptest.NewServer(s.handler())
+	defer server.Close()
+	body, write := io.Pipe()
+	defer func() { _ = body.Close() }()
+	go func() {
+		// Never silent for the idle deadline, and never finished; closing body ends it.
+		for {
+			time.Sleep(50 * time.Millisecond)
+			if _, err := write.Write([]byte("x")); err != nil {
+				return
+			}
+		}
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, server.URL+"/share", body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err == nil {
+		defer func() { _ = response.Body.Close() }()
+		if response.StatusCode == http.StatusBadRequest {
+			t.Fatal("the trickled body was read to its end")
+		}
+	}
+	if ctx.Err() != nil {
+		t.Fatal("the upload was not cut off")
 	}
 }
 

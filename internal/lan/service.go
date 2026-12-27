@@ -62,6 +62,8 @@ const (
 	// maxNoncesPerPeer keeps one host from using up the handshakes every sender needs.
 	maxNoncesPerPeer = 16
 	transferTTL      = 5 * time.Minute
+	// shareUploadMax bounds a whole /share upload, so one that trickles inside the idle deadline gives its slot back.
+	shareUploadMax = 2 * time.Minute
 	// maxShareRequests bounds /share bodies held in memory at once; maxUnpairedInbox bounds arrivals nobody paired.
 	maxShareRequests = 4
 	// senderHeader names the sending device on a /share request so the receiver can rate limit strangers before reading.
@@ -167,6 +169,8 @@ type Service struct {
 	receiveIdle time.Duration
 	// shareIdle overrides httpTimeout for a share's upload; tests shorten it.
 	shareIdle time.Duration
+	// shareMax overrides shareUploadMax; tests shorten it.
+	shareMax time.Duration
 	// now is the clock the progress throttle reads; nil means time.Now. A test pins it so a loaded runner's slow
 	// unpacking cannot pass a window the test did not open.
 	now func() time.Time
@@ -866,12 +870,18 @@ func withDeadline(next http.HandlerFunc) http.HandlerFunc {
 // uploadIdle is how long a share's upload may go silent, on either end.
 func (s *Service) uploadIdle() time.Duration { return cmp.Or(s.shareIdle, httpTimeout) }
 
-// withIdleDeadline is withDeadline for a large body: every read moves the deadlines on.
+// withIdleDeadline is withDeadline for a large body: every read moves the deadlines on, the read one no further than
+// shareUploadMax after the request began.
 func (s *Service) withIdleDeadline(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rc := http.NewResponseController(w)
+		end := time.Now().Add(cmp.Or(s.shareMax, shareUploadMax))
 		extend := func() {
-			_ = rc.SetReadDeadline(time.Now().Add(s.uploadIdle()))
+			read := time.Now().Add(s.uploadIdle())
+			if read.After(end) {
+				read = end
+			}
+			_ = rc.SetReadDeadline(read)
 			_ = rc.SetWriteDeadline(time.Now().Add(s.uploadIdle()))
 		}
 		extend()
