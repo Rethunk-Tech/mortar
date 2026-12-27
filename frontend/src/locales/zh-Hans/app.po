@@ -515,6 +515,10 @@ msgstr "复制此配置文件的列表"
 msgid "{name} has not started yet"
 msgstr "{name} 尚未启动"
 
+#: src/share/ImportDialog.tsx
+msgid "Checking the mods in this profile…"
+msgstr ""
+
 #: src/game/ProfileContextMenu.tsx
 #: src/game/ProfileMenu.tsx
 msgid "This profile"

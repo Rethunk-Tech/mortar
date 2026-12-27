@@ -117,7 +117,9 @@ function ImportPane({
   game,
   close,
   manager,
+  received,
 }: {
+  received: boolean
   flow: ReturnType<typeof useImportFlow>
   game: string
   close: () => void
@@ -143,6 +145,12 @@ function ImportPane({
     },
     [close, game, setTab],
   )
+  const { t } = useLingui()
+  if (received && flow.busy) {
+    return (
+      <Typography sx={{ px: 3, py: space.pad }}>{t`Checking the mods in this profile…`}</Typography>
+    )
+  }
   if (flow.tab === 'choose') {
     return <ImportSources modsFolder={modsFolder} onChoose={choose} />
   }
@@ -256,7 +264,9 @@ function Body({ request }: { request: ImportRequest }) {
     manager: t`Another mod manager`,
   }
   const heading = manager ? t`Import from ${manager}` : t`Import a profile`
-  const step = flow.external ? '' : steps[flow.tab]
+  // A share that arrived with its contents has nothing to choose, so no step is named.
+  const received = request.tab === 'data'
+  const step = flow.external || received ? '' : steps[flow.tab]
   const back = () => {
     const previewing = preview !== null
     const typed = flow.text
@@ -294,7 +304,13 @@ function Body({ request }: { request: ImportRequest }) {
       {preview ? (
         <PreviewBody flow={flow} preview={preview} targetName={targetName ?? ''} />
       ) : (
-        <ImportPane flow={flow} game={game} close={close} manager={managers.body} />
+        <ImportPane
+          flow={flow}
+          game={game}
+          close={close}
+          manager={managers.body}
+          received={received}
+        />
       )}
     </AppDialog>
   )

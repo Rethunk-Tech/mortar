@@ -521,6 +521,10 @@ msgstr ""
 msgid "{name} has not started yet"
 msgstr ""
 
+#: src/share/ImportDialog.tsx
+msgid "Checking the mods in this profile…"
+msgstr ""
+
 #: src/game/ProfileContextMenu.tsx
 #: src/game/ProfileMenu.tsx
 msgid "This profile"
