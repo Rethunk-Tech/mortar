@@ -106,10 +106,10 @@ export const useLocalMark = (profile: Profile, mod: Mod): boolean => {
 }
 
 // The Nexus mod ID a mod was installed from, or 0 for any other source.
-export const nexusIdOf = (profile: Profile, mod: Mod) => {
-  const source = entryOf(profile, mod.key)?.source
-  return source?.kind === 'nexus' ? (source.modId ?? 0) : 0
-}
+export const nexusIdOfEntry = (entry: Entry | undefined) =>
+  entry?.source?.kind === 'nexus' ? (entry.source.modId ?? 0) : 0
+
+export const nexusIdOf = (profile: Profile, mod: Mod) => nexusIdOfEntry(entryOf(profile, mod.key))
 
 export const kindLabel = (
   kind: string,

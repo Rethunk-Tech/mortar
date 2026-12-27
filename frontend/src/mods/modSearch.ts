@@ -4,6 +4,7 @@ import type {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import type { customCategoryById } from './group.ts'
 import { resolvedCategoryLabel } from './group.ts'
+import { nexusIdOfEntry } from './lookup.ts'
 
 /** Every text a query can match for one mod: identity, tags, note, source and category names. */
 export function searchFields(
@@ -15,7 +16,7 @@ export function searchFields(
     siteCategories?: readonly string[] | null | undefined
   },
 ): string[] {
-  const nexusId = entry?.source.kind === 'nexus' ? (entry.source.modId ?? 0) : 0
+  const nexusId = nexusIdOfEntry(entry)
   return [
     m.name,
     m.author,

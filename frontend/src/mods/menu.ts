@@ -13,7 +13,7 @@ import { openProfileOf, useProfiles } from '../profiles/store.ts'
 import { openWeb } from '../shell/openWeb.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { partKey, supportParts } from './installReason.ts'
-import { entryOf, modId, updateFor } from './lookup.ts'
+import { entryOf, modId, nexusIdOfEntry, updateFor } from './lookup.ts'
 import { hostOf, type MenuState } from './modActions.ts'
 import { parseNexusKey } from './nexusKey.ts'
 import { useMods } from './store.ts'
@@ -132,7 +132,7 @@ export function entryFileLabel(entry: Entry): string {
 }
 
 export function samePageSiblings(profile: Profile | undefined, entry: Entry | undefined): Entry[] {
-  const pageId = entry?.source?.kind === 'nexus' ? (entry.source.modId ?? 0) : 0
+  const pageId = nexusIdOfEntry(entry)
   if (!(profile && entry && pageId > 0)) {
     return []
   }

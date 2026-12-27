@@ -22,7 +22,7 @@ import { type customCategoryById, resolvedCategoryLabel } from './group.ts'
 import { partKey, supportParts } from './installReason.ts'
 import type { ListRow } from './listColumns.ts'
 import { figureFields } from './listFigures.ts'
-import { kindLabel } from './lookup.ts'
+import { kindLabel, nexusIdOfEntry } from './lookup.ts'
 import { siteCategories, siteCategory } from './modSearch.ts'
 
 // Fetched again each time the mods list mounts, but kept between mounts and replaced only when an answer differs, so
@@ -188,7 +188,7 @@ function toListRow(
   const developed = isDevelopEntry(entry)
   const fileless = entry?.source.kind === 'nexus' && !pageless && (entry.source.fileId ?? 0) <= 0
   const source = sourceText(entry, { pageless, fileless, developed })
-  const nexusId = entry?.source.kind === 'nexus' ? (entry.source.modId ?? 0) : 0
+  const nexusId = nexusIdOfEntry(entry)
   const details = byId[nexusId]?.details
   const picked = siteCategory(entry, details?.category) ?? (facts[m.id]?.category || undefined)
   const categoryLabel = resolvedCategoryLabel(entry?.categoryOverride, picked, customById)

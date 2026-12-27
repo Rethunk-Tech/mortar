@@ -12,7 +12,7 @@ import { OverlayFiles } from '../../bindings/github.com/Rethunk-Tech/mortar/inte
 import { useProfiles } from '../profiles/store.ts'
 import { space } from '../theme/density.ts'
 import { reportUnexpected } from '../toasts/report.ts'
-import { entryOf } from './lookup.ts'
+import { entryOf, nexusIdOfEntry } from './lookup.ts'
 import { useNexusEntry } from './nexusDetails.ts'
 import { InstalledOptional, NexusOptional } from './OptionalFileRows.tsx'
 import { alternativeGroups, installedFileIds, nexusOptionalFiles } from './optionalFiles.ts'
@@ -69,7 +69,7 @@ function useOverlaySets(profile: Profile, baseKey: string, count: number) {
 export function OptionalFiles({ mod, profile }: { mod: Mod; profile: Profile }) {
   const { t } = useLingui()
   const entry = entryOf(profile, mod.key)
-  const nexusId = entry?.source.kind === 'nexus' ? (entry.source.modId ?? 0) : 0
+  const nexusId = nexusIdOfEntry(entry)
   const game = useProfiles((s) => s.game?.id ?? '')
   const files = useNexusEntry(game, nexusId)?.details?.files ?? []
   const rows = overlaysByBase(profile).get(mod.key) ?? []
