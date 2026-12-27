@@ -1278,7 +1278,11 @@ func (c *boot) storeMaintenance() error {
 				slog.Warn("store collect", "err", err)
 			}
 			// Rollback snapshots count here whatever the retention setting, unlike for the age-based pass.
-			if withHistory, err := datasvc.KeepSet(c.profiles, true, c.keepSources); err != nil {
+			withHistory, err := keys, error(nil)
+			if retention == 0 {
+				withHistory, err = datasvc.KeepSet(c.profiles, true, c.keepSources)
+			}
+			if err != nil {
 				slog.Warn("store drop superseded skipped", "err", err)
 			} else if err := c.items.DropSuperseded(withHistory); err != nil {
 				slog.Warn("store drop superseded", "err", err)
