@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro'
+import { msg, plural } from '@lingui/core/macro'
 import { Events } from '@wailsio/runtime'
 import { create } from 'zustand'
 import type {
@@ -41,6 +41,22 @@ function notifyExpired(expired: Expired): void {
     kind: 'warning',
     title: i18n._(
       msg`A share from ${{ sender: expired.sender }} expired. Ask them to send it again.`,
+    ),
+  })
+}
+
+// The copy succeeded, but these files still come from each mod's source.
+function notifySkipped({ done, skipped }: TransferProgress): void {
+  if (!(done && skipped)) {
+    return
+  }
+  useToasts.getState().push({
+    kind: 'warning',
+    title: i18n._(
+      msg`${plural(skipped, {
+        one: '# file could not be copied: the other computer has no verified copy of it.',
+        other: '# files could not be copied: the other computer has no verified copy of them.',
+      })}`,
     ),
   })
 }
@@ -105,6 +121,7 @@ async function initIncoming(): Promise<void> {
   })
   Events.On('lan:transfer', (event) => {
     useIncomingShares.getState().setProgress(event.data)
+    notifySkipped(event.data)
   })
   Events.On('lan:outgoing', (event) => {
     useIncomingShares.getState().setOutgoing(event.data)

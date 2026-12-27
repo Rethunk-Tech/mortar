@@ -1,7 +1,6 @@
 package lan
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -77,10 +76,7 @@ func TestA404ForAVouchedEntryFailsTheTransfer(t *testing.T) {
 	server, key := sealedStoreServer(t, http.HandlerFunc(http.NotFound))
 	svc := NewService(Deps{Store: receiverStore})
 	incoming := incomingTransfer{Peer: strings.TrimPrefix(server.URL, "http://"), Game: "stardew", Token: "t", Key: key}
-	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 1)}, 1, 1, 1, 0, time.Now()); !errors.Is(err, errRemoteStoreEntryMissing) {
-		t.Fatalf("unvouched entry answering 404 = %v, want errRemoteStoreEntryMissing", err)
-	}
-	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 2), Hash: "vouched"}, 1, 1, 1, 0, time.Now()); err == nil || errors.Is(err, errRemoteStoreEntryMissing) {
+	if _, err := svc.fetchEntry(t.Context(), incoming, transferItem{Key: store.NexusKey(1, 2), Hash: "vouched"}, 1, 1, 1, 0, time.Now()); err == nil {
 		t.Fatalf("vouched entry answering 404 = %v, want a transfer error", err)
 	}
 }

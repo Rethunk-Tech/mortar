@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -53,29 +54,14 @@ func (s *Service) emitPreparing(p Preparing) {
 
 // announcePreparing tells the receiver a share is coming and returns the items it lacks. An older receiver has no
 // such route, so any failure means all of them.
-func (s *Service) announcePreparing(ctx context.Context, peerID, selfID, nonce string, session []byte, game string, items []transferItem) []transferItem {
-	endpoint, err := shareEndpoint(peerID, preparingPath)
-	if err != nil {
-		return items
-	}
+func (s *Service) announcePreparing(ctx context.Context, peerID, nonce string, session []byte, game string, items []transferItem) []transferItem {
 	request := preparingRequest{Sender: s.deviceName(), Game: game}
 	for _, item := range items {
 		request.Keys = append(request.Keys, item.Key)
 	}
-	body, err := json.Marshal(request)
-	if err != nil {
-		return items
-	}
-	ctx, cancel := context.WithTimeout(ctx, httpTimeout)
-	defer cancel()
-	resp, err := sealedDo(ctx, http.MethodPost, endpoint, session, "", bytes.NewReader(body), "application/json", senderHeader, selfID, nonceHeader, nonce)
-	if err != nil {
-		slog.Debug("lan: could not announce a share", "err", err)
-		return items
-	}
-	defer func() { _ = resp.Body.Close() }()
 	var reply preparingReply
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(safefs.CapReader(resp.Body, 1<<20)).Decode(&reply) != nil {
+	if err := s.postPreparing(ctx, peerID, nonce, session, request, &reply); err != nil {
+		slog.Debug("lan: could not announce a share", "err", err)
 		return items
 	}
 	missing := make(map[string]bool, len(reply.Missing))
@@ -93,7 +79,7 @@ func (s *Service) reportPreparing(ctx context.Context, peerID string, total int,
 	for {
 		hello, _, session, err := s.handshake(ctx, peerID)
 		if err == nil && session != nil {
-			err = s.postPreparing(ctx, peerID, hello.Nonce, session, preparingRequest{Sender: s.deviceName(), Current: int(done.Load()), Total: total})
+			err = s.postPreparing(ctx, peerID, hello.Nonce, session, preparingRequest{Sender: s.deviceName(), Current: int(done.Load()), Total: total}, nil)
 		}
 		if err != nil {
 			slog.Debug("lan: could not report a share's progress", "err", err)
@@ -106,7 +92,7 @@ func (s *Service) reportPreparing(ctx context.Context, peerID string, total int,
 	}
 }
 
-func (s *Service) postPreparing(ctx context.Context, peerID, nonce string, session []byte, request preparingRequest) error {
+func (s *Service) postPreparing(ctx context.Context, peerID, nonce string, session []byte, request preparingRequest, reply *preparingReply) error {
 	endpoint, err := shareEndpoint(peerID, preparingPath)
 	if err != nil {
 		return err
@@ -125,7 +111,14 @@ func (s *Service) postPreparing(ctx context.Context, peerID, nonce string, sessi
 	if err != nil {
 		return err
 	}
-	return resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
+	if reply == nil {
+		return nil
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	return json.NewDecoder(safefs.CapReader(resp.Body, 1<<20)).Decode(reply)
 }
 
 func (s *Service) handlePreparing(w http.ResponseWriter, r *http.Request) {

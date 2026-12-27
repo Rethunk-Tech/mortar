@@ -48,6 +48,8 @@ type outgoingState struct {
 	started time.Time
 	emitted time.Time
 	stall   *time.Timer
+	// pulling is set once the other computer has reported in or been served.
+	pulling bool
 }
 
 // outgoingReport is what the pulling computer tells the sender: the files it still needs, then how it ended.
@@ -73,12 +75,26 @@ func (s *Service) OutgoingTransfers() []OutgoingTransfer {
 	return out
 }
 
+// copyingOut reports whether another computer is pulling files from this one right now.
+func (s *Service) copyingOut() bool {
+	s.outMu.Lock()
+	defer s.outMu.Unlock()
+	for _, o := range s.outgoing {
+		if o.pulling && !terminal(o.State) {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Service) startOutgoing(token, game, peer, profile string, total int, key []byte) {
 	s.outMu.Lock()
 	s.nextOutgoing++
 	o := &outgoingState{game: game, key: key}
 	o.ID, o.Peer, o.Profile, o.Total, o.State = s.nextOutgoing, peer, profile, total, OutgoingSending
-	o.stall = time.AfterFunc(outgoingStall, func() {
+	// Until the first report the other computer is only waiting for its player to accept, which may take as long
+	// as the share lasts.
+	o.stall = time.AfterFunc(transferTTL, func() {
 		s.updateOutgoing(token, func(o *OutgoingTransfer) {
 			o.State, o.Reason = OutgoingFailed, "no answer from the other computer"
 		})
@@ -104,6 +120,7 @@ func (s *Service) updateOutgoing(token string, change func(*OutgoingTransfer)) {
 		s.outMu.Unlock()
 		return
 	}
+	o.pulling = true
 	change(&o.OutgoingTransfer)
 	if o.TotalBytes > 0 {
 		o.Bytes = min(o.Bytes, o.TotalBytes)

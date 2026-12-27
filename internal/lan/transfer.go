@@ -64,6 +64,8 @@ type TransferProgress struct {
 	Rate    int64  `json:"rate"`
 	Done    bool   `json:"done"`
 	Error   string `json:"error,omitempty"`
+	// Skipped, on the last event, counts the files this computer lacks that the sender could not serve.
+	Skipped int `json:"skipped,omitempty"`
 }
 
 type transferGrant struct {
@@ -84,8 +86,6 @@ type incomingTransfer struct {
 	Expires time.Time
 }
 
-var errRemoteStoreEntryMissing = errors.New("peer does not have this store entry")
-
 // Transfer copies missing store entries for an accepted paired share.
 func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	s.mu.Lock()
@@ -104,6 +104,12 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	defer func() {
 		s.mu.Lock()
 		delete(s.active, id)
+		// The window runs from the last try, so a copy that failed can be retried.
+		if in, ok := s.incoming[id]; ok {
+			in.Expires = time.Now().Add(transferTTL)
+			s.incoming[id] = in
+			time.AfterFunc(transferTTL, func() { s.expireShare(id) })
+		}
 		s.mu.Unlock()
 	}()
 
@@ -113,8 +119,16 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	// A cancelled transfer must still tell the sender it was cancelled.
 	detached := context.WithoutCancel(ctx)
 	missing := make([]string, 0, len(incoming.Items))
+	skipped := 0
 	for _, item := range incoming.Items {
-		if has, err := s.storeHas(incoming.Game, item.Key); err == nil && !has {
+		// An item the sender never vouched for could only arrive as damaged, so it is left to its own source.
+		has, err := s.storeHas(incoming.Game, item.Key)
+		switch {
+		case err != nil || has:
+		case item.Hash == "":
+			skipped++
+			slog.Warn("lan: the sender holds no verified copy of a file", "item", modName(item), "key", item.Key, "sender", incoming.Sender)
+		default:
 			missing = append(missing, item.Key)
 		}
 	}
@@ -125,7 +139,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	defer func() {
 		switch {
 		case err == nil:
-			slog.Info("lan: copied files", "files", len(missing), "bytes", bytes, "sender", incoming.Sender, "took", time.Since(started).Round(time.Millisecond))
+			slog.Info("lan: copied files", "files", len(missing), "not_served", skipped, "bytes", bytes, "sender", incoming.Sender, "took", time.Since(started).Round(time.Millisecond))
 			s.reportOutgoing(detached, incoming, outgoingReport{State: OutgoingDone})
 		case errors.Is(err, context.Canceled):
 			slog.Info("lan: copying files cancelled", "sender", incoming.Sender)
@@ -146,11 +160,9 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 			s.emitTransferError(id, current, total, bytes, started, err)
 			return err
 		}
-		if !exists {
+		if !exists && item.Hash != "" {
 			n, err := s.fetchEntry(ctx, incoming, item, id, current, total, bytes, started)
-			if errors.Is(err, errRemoteStoreEntryMissing) {
-				n = 0
-			} else if err != nil {
+			if err != nil {
 				s.emitTransferError(id, current, total, bytes, started, err)
 				return err
 			}
@@ -161,13 +173,13 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 		})
 	}
 	s.emitTransfer(TransferProgress{
-		ID: id, Current: total, Total: total, Bytes: bytes, Rate: transferRate(bytes, started), Done: true,
+		ID: id, Current: total, Total: total, Bytes: bytes, Rate: transferRate(bytes, started), Done: true, Skipped: skipped,
 	})
 	return nil
 }
 
 // reportOutgoing tells the sender how the pull stands, so its window can show it; the pull itself never depends on
-// the answer.
+// the answer. The ending is tried again if it does not arrive, as nothing else tells the sender.
 func (s *Service) reportOutgoing(ctx context.Context, incoming incomingTransfer, report outgoingReport) {
 	body, err := json.Marshal(report)
 	if err != nil {
@@ -177,11 +189,34 @@ func (s *Service) reportOutgoing(ctx context.Context, incoming incomingTransfer,
 	if err != nil {
 		return
 	}
+	attempts := 1
+	if report.State != outgoingPlan {
+		attempts = reportAttempts
+	}
+	for attempt := 1; ; attempt++ {
+		err := postReport(ctx, endpoint, incoming, body)
+		if err == nil {
+			return
+		}
+		if attempt >= attempts {
+			slog.Warn("lan: could not tell the sender how the copy stands", "sender", incoming.Sender, "state", report.State, "err", err)
+			return
+		}
+		time.Sleep(time.Duration(attempt) * retryDelay)
+	}
+}
+
+// reportAttempts is how many times a pull's ending is sent.
+const reportAttempts = 3
+
+func postReport(ctx context.Context, endpoint string, incoming incomingTransfer, body []byte) error {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	if response, err := sealedDo(ctx, http.MethodPost, endpoint, incoming.Key, tokenHandle(incoming.Token), bytes.NewReader(body), "application/json"); err == nil {
-		_ = response.Body.Close()
+	response, err := sealedDo(ctx, http.MethodPost, endpoint, incoming.Key, tokenHandle(incoming.Token), bytes.NewReader(body), "application/json")
+	if err != nil {
+		return err
 	}
+	return response.Body.Close()
 }
 
 // CancelTransfer stops an accepted share's active file transfer.
@@ -303,11 +338,6 @@ func (s *Service) fetchOnce(
 		return 0, usererr.Wrap(usererr.Network, fmt.Errorf("%s went away before sending a file: %w", incoming.Sender, err))
 	}
 	defer func() { _ = response.Body.Close() }()
-	// A reply status is not authenticated, so a 404 counts as "missing" only for an item the sender never vouched
-	// for; a vouched item that 404s fails the transfer rather than leaving it Done without that file.
-	if response.StatusCode == http.StatusNotFound && item.Hash == "" {
-		return 0, errRemoteStoreEntryMissing
-	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return 0, usererr.Wrap(usererr.Network, refusedError{sender: incoming.Sender, status: response.StatusCode})
 	}
@@ -343,7 +373,7 @@ func (s *Service) fetchOnce(
 	if err != nil {
 		return 0, installError("check", item, incoming.Sender, err)
 	}
-	if item.Hash == "" || got != item.Hash {
+	if got != item.Hash {
 		return 0, usererr.New(usererr.Damaged, fmt.Sprintf("%s from %s arrived damaged: it does not match what they vouched for", modName(item), incoming.Sender))
 	}
 	// The sender's hash proves this folder, not the key: a key names a source's file or, for a local item, the

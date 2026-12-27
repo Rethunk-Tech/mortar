@@ -3,6 +3,7 @@ package lan
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
@@ -164,6 +165,8 @@ type Service struct {
 	sharesInFlight int
 	// receiveIdle overrides storeIdle for a receiving copy; tests shorten it.
 	receiveIdle time.Duration
+	// shareIdle overrides httpTimeout for a share's upload; tests shorten it.
+	shareIdle time.Duration
 	// now is the clock the progress throttle reads; nil means time.Now. A test pins it so a loaded runner's slow
 	// unpacking cannot pass a window the test did not open.
 	now func() time.Time
@@ -220,13 +223,13 @@ func NewService(deps Deps) *Service {
 	return service
 }
 
-// Busy reports whether an incoming LAN transfer is active.
+// Busy reports whether a LAN copy is running, in either direction.
 //
 //wails:ignore
 func (s *Service) Busy() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return len(s.active) > 0
+	return len(s.active) > 0 || s.copyingOut()
 }
 
 // SetEnabled starts or stops the LAN listener and mDNS discovery.
@@ -551,7 +554,7 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 		// Hashing a big library takes minutes: tell the receiver first, then shake hands again, since the nonce
 		// expires long before the hashing ends.
 		items := transferItems(shared)
-		items = s.announcePreparing(ctx, peerID, selfID, hello.Nonce, session, game, items)
+		items = s.announcePreparing(ctx, peerID, hello.Nonce, session, game, items)
 		var done atomic.Int64
 		reporting, stop := context.WithCancel(ctx)
 		defer stop()
@@ -582,17 +585,22 @@ func (s *Service) sendPayload(ctx context.Context, peerID, game, profileID strin
 	if err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, httpTimeout)
+	// The profile can be large, so the bound is on silence, not on the whole upload.
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	idle := newIdleWatch(s.uploadIdle(), cancel)
+	defer idle.stop()
+	upload := idle.reader(bytes.NewReader(body))
 	var resp *http.Response
 	if session != nil {
-		resp, err = sealedDo(ctx, http.MethodPost, endpoint, session, "", bytes.NewReader(body), "application/json", senderHeader, selfID, nonceHeader, hello.Nonce)
+		resp, err = sealedDo(ctx, http.MethodPost, endpoint, session, "", upload, "application/json", senderHeader, selfID, nonceHeader, hello.Nonce)
 	} else {
 		var req *http.Request
-		req, err = http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
+		req, err = http.NewRequestWithContext(ctx, http.MethodPost, endpoint, upload)
 		if err != nil {
 			return fmt.Errorf("prepare profile share: %w", err)
 		}
+		req.ContentLength = int64(len(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set(senderHeader, selfID)
 		resp, err = peerClient.Do(req)
@@ -672,10 +680,12 @@ func (s *Service) entryDigest(key []byte, game, entry string) (entryDigest, bool
 	}
 	dir, err := s.deps.Store.Path(game, entry)
 	if err != nil {
+		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
 		return entryDigest{}, false
 	}
 	hash, err := store.HashDir(dir)
 	if err != nil {
+		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
 		return entryDigest{}, false
 	}
 	return entryDigest{Hash: hash, MAC: entryMAC(key, game, entry, hash)}, true
@@ -805,7 +815,7 @@ func newHTTPServer(handler http.Handler) *http.Server {
 func (s *Service) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello", withDeadline(s.handleHello))
-	mux.HandleFunc("POST /share", jsonOnly(withDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
+	mux.HandleFunc("POST /share", jsonOnly(s.withIdleDeadline(s.sealed(s.resolveShare, true, s.handleShare))))
 	mux.HandleFunc("POST "+preparingPath, jsonOnly(withDeadline(s.sealed(s.resolveShare, false, s.handlePreparing))))
 	mux.HandleFunc("GET /store/", s.sealed(s.resolveGrant, false, s.handleStore))
 	mux.HandleFunc("POST /outgoing", jsonOnly(withDeadline(s.sealed(s.resolveOutgoing, false, s.handleOutgoing))))
@@ -848,6 +858,40 @@ func withDeadline(next http.HandlerFunc) http.HandlerFunc {
 		}()
 		next(w, r)
 	}
+}
+
+// uploadIdle is how long a share's upload may go silent, on either end.
+func (s *Service) uploadIdle() time.Duration { return cmp.Or(s.shareIdle, httpTimeout) }
+
+// withIdleDeadline is withDeadline for a large body: every read moves the deadlines on.
+func (s *Service) withIdleDeadline(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rc := http.NewResponseController(w)
+		extend := func() {
+			_ = rc.SetReadDeadline(time.Now().Add(s.uploadIdle()))
+			_ = rc.SetWriteDeadline(time.Now().Add(s.uploadIdle()))
+		}
+		extend()
+		defer func() {
+			_ = rc.SetReadDeadline(time.Time{})
+			_ = rc.SetWriteDeadline(time.Time{})
+		}()
+		r.Body = deadlineBody{r.Body, extend}
+		next(w, r)
+	}
+}
+
+type deadlineBody struct {
+	io.ReadCloser
+	extend func()
+}
+
+func (b deadlineBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if n > 0 {
+		b.extend()
+	}
+	return n, err
 }
 
 func (s *Service) handleHello(w http.ResponseWriter, r *http.Request) {
@@ -1021,7 +1065,12 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 // running or the share was already dismissed.
 func (s *Service) expireShare(id int) {
 	s.mu.Lock()
-	_, waiting := s.incoming[id]
+	incoming, waiting := s.incoming[id]
+	if waiting && time.Now().Before(incoming.Expires) {
+		// A copy attempt moved the window on and set its own timer.
+		s.mu.Unlock()
+		return
+	}
 	idx := slices.IndexFunc(s.inbox, func(a Arrival) bool { return a.ID == id })
 	_, running := s.active[id]
 	// A paired share lives while its transfer window does; an unpaired one has no window and ages out of the inbox.

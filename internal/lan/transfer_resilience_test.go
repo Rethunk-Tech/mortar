@@ -322,3 +322,94 @@ func TestExtractTarStopsAtTheSharesRemainingBudget(t *testing.T) {
 		t.Fatalf("an item inside the budget was refused: %v", err)
 	}
 }
+
+// The sender could not hash b, so it vouched for nothing and the pull must not fail on it.
+func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
+	t.Parallel()
+	a, b := store.NexusKey(7, 1), store.NexusKey(7, 2)
+	receiver, incoming, flaky := fetchRig(t, []string{a, b}, nil)
+	incoming.Items[1].Hash = ""
+	var last TransferProgress
+	receiver.deps.Emit = func(_ string, data any) {
+		if p, ok := data.(TransferProgress); ok {
+			last = p
+		}
+	}
+	if err := receiver.Transfer(t.Context(), 1); err != nil {
+		t.Fatal(err)
+	}
+	if has, _ := receiver.storeHas("stardew", a); !has || flaky.hits[b].Load() != 0 {
+		t.Fatalf("a installed = %v, requests for b = %d", has, flaky.hits[b].Load())
+	}
+	if !last.Done || last.Skipped != 1 {
+		t.Fatalf("last progress = %+v, want one file skipped", last)
+	}
+}
+
+func TestAFailedCopyCanBeRetriedAfterTheFirstWindow(t *testing.T) {
+	t.Parallel()
+	key := store.NexusKey(7, 1)
+	receiver, incoming, flaky := fetchRig(t, []string{key}, nil)
+	flaky.refuse.Store(key)
+	// The window closes while the copy is still running.
+	receiver.fetchTried = func() {
+		receiver.mu.Lock()
+		incoming.Expires = time.Now().Add(-time.Second)
+		receiver.incoming[1] = incoming
+		receiver.mu.Unlock()
+	}
+	if err := receiver.Transfer(t.Context(), 1); err == nil {
+		t.Fatal("a refused file copied")
+	}
+	receiver.fetchTried = nil
+	flaky.refuse.Store("")
+	if err := receiver.Transfer(t.Context(), 1); err != nil {
+		t.Fatalf("retry = %v", err)
+	}
+}
+
+func TestASlowShareUploadOutlastsTheIdleDeadline(t *testing.T) {
+	t.Parallel()
+	s := NewService(Deps{})
+	s.shareIdle = 300 * time.Millisecond
+	server := httptest.NewServer(s.handler())
+	defer server.Close()
+	body, write := io.Pipe()
+	go func() {
+		for range 10 {
+			time.Sleep(50 * time.Millisecond)
+			_, _ = write.Write([]byte("x"))
+		}
+		_ = write.Close()
+	}()
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, server.URL+"/share", body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	// 400 means the whole body was read and found not to be a share.
+	if response.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status = %d", response.StatusCode)
+	}
+}
+
+func TestTheEndingIsSentAgainWhenItDoesNotArrive(t *testing.T) {
+	t.Parallel()
+	var hits atomic.Int32
+	server, key := sealedStoreServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if hits.Add(1) == 1 {
+			panic(http.ErrAbortHandler)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	incoming := incomingTransfer{Peer: strings.TrimPrefix(server.URL, "http://"), Token: "t", Key: key}
+	NewService(Deps{}).reportOutgoing(t.Context(), incoming, outgoingReport{State: OutgoingDone})
+	if got := hits.Load(); got != 2 {
+		t.Fatalf("reports = %d, want 2", got)
+	}
+}
