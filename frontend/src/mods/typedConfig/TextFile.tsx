@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Box, Button, TextField, Typography } from '@mui/material'
 import { useOnWindowFocus } from '@rethunk/react-load-hooks'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useProfiles } from '../../profiles/store.ts'
+import { profileById, useProfiles } from '../../profiles/store.ts'
 import { ConfirmationDialog } from '../../shell/dialog/ConfirmationDialog.tsx'
 import { space } from '../../theme/density.ts'
 import { MONO } from '../../theme/theme.ts'
@@ -198,7 +198,7 @@ function useOutsideChange(
       .then(settle)
       .catch(() => undefined)
   }, [game, profile, key, id, name])
-  const updated = useProfiles((s) => s.profiles.find((p) => p.id === profile)?.updated)
+  const updated = useProfiles((s) => profileById(profile)(s)?.updated)
   useEffect(() => {
     live.current = true
     setOutside(null)

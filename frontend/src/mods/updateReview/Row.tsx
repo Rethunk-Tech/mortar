@@ -6,7 +6,7 @@ import type { Update } from '../../../bindings/github.com/Rethunk-Tech/mortar/in
 import { sourceLabel } from '../../brand/sources/sourceLabel.ts'
 import { formatKb } from '../../i18n/bytes.ts'
 import { listNames } from '../../i18n/list.ts'
-import { useProfiles } from '../../profiles/store.ts'
+import { profileById, useProfiles } from '../../profiles/store.ts'
 import { useQueue } from '../../queue/store.ts'
 import { Tooltip } from '../../shell/Tooltip.tsx'
 import { space } from '../../theme/density.ts'
@@ -30,7 +30,7 @@ function useRowNotes(update: Update, profileId: string) {
   const { t } = useLingui()
   const mods = useMods((s) => s.mods)
   const mod = mods.find((m) => m.key === update.key && sameId(m.id, update.id))
-  const profile = useProfiles((s) => s.profiles.find((p) => p.id === profileId))
+  const profile = useProfiles(profileById(profileId))
   const entry = entryOf(profile, update.key)
   const optional = (profile?.entries ?? []).filter((e) => e.overlayOf === update.key).length
   const notes = [

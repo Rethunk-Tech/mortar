@@ -18,7 +18,7 @@ import { MONO } from '../theme/theme.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { useCrashHint } from './crashHint.ts'
-import { useProfiles } from './store.ts'
+import { profileById, useProfiles } from './store.ts'
 
 const DISMISSED_KEY = 'mortar.crashHintDismissed'
 
@@ -45,7 +45,7 @@ function FrameLine({ title, text }: { title: string; text: string }) {
 // It reads the last run itself, not Home: that arrives after the page draws, and only this card shows it.
 export function CrashHintCard({ game, profileId }: { game: string; profileId: string }) {
   const { t } = useLingui()
-  const updated = useProfiles((s) => s.profiles.find((p) => p.id === profileId)?.updated ?? '')
+  const updated = useProfiles((s) => profileById(profileId)(s)?.updated ?? '')
   const crashedAt = useLastRun(game, profileId, String(updated))
   const mod = useMods((s) => s.mods)
   const [hidden, setHidden] = useState(() => readStored(DISMISSED_KEY, '', isText))

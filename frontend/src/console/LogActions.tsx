@@ -17,7 +17,7 @@ import { RunLog } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/l
 import { SaveFile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/picker/service.ts'
 import { Log } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/support/service.ts'
 import { PageActions } from '../game/PageActions.tsx'
-import { useProfileLoader, useProfiles } from '../profiles/store.ts'
+import { profileById, useProfileLoader, useProfiles } from '../profiles/store.ts'
 import { copyText } from '../share/copyText.ts'
 import { IconAction } from '../shell/IconAction.tsx'
 import { reportUnexpected } from '../toasts/report.ts'
@@ -127,9 +127,7 @@ export function LogActions({ game }: { game: string }) {
   const viewingRun = useConsole((s) => s.viewingRun)
   const jumpedTo = useConsole((s) => s.jump?.index ?? -1)
   const cleared = useConsole((s) => s.cleared)
-  const profileName = useProfiles(
-    (s) => s.profiles.find((p) => p.id === shown.profile)?.name ?? shown.profile,
-  )
+  const profileName = useProfiles((s) => profileById(shown.profile)(s)?.name ?? shown.profile)
   const loaderName = useProfileLoader()?.name ?? ''
   const { data: viewedStart } = useLoaded<Date | null>(
     viewingRun

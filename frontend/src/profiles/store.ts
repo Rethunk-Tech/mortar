@@ -491,7 +491,6 @@ export const getProfile = (id: string | undefined) => profileById(id)(useProfile
 export function useProfileLoader(profileId?: string) {
   const game = useProfiles((s) => s.game)
   const loaderId =
-    useProfiles((s) => s.profiles.find((p) => p.id === (profileId ?? s.openId))?.loader) ||
-    game?.loaderId
+    useProfiles((s) => profileById(profileId ?? s.openId)(s)?.loader) || game?.loaderId
   return game?.loaders?.find((l) => l.id === loaderId)
 }

@@ -18,7 +18,7 @@ import { space } from '../theme/density.ts'
 import { changesSinceCache } from './changesSinceCache.ts'
 import { HistoryDialog } from './HistoryPanel.tsx'
 import { diffLines } from './historyDiff.ts'
-import { useProfiles } from './store.ts'
+import { profileById, useProfiles } from './store.ts'
 
 // Keyed by the profile's updated time, which changes after each run, when a new startup report may exist.
 function useStartupRegressions(
@@ -43,7 +43,7 @@ function useStartupRegressions(
 
 function useSinceLastRun(game: string, profileId: string): string[] {
   const { t, i18n } = useLingui()
-  const updated = useProfiles((s) => s.profiles.find((p) => p.id === profileId)?.updated ?? '')
+  const updated = useProfiles((s) => profileById(profileId)(s)?.updated ?? '')
   const [diff, setDiff] = useState<HistoryDiff | null>(null)
   useEffect(() => {
     const key = `${game}\0${profileId}\0${updated}`

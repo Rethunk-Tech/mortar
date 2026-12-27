@@ -7,7 +7,7 @@ import { MOD_ORGANIZER_2, STARDROP, VORTEX } from '../brand/productNames.ts'
 import { localId } from '../mods/dependents.ts'
 import { useCurrentGame } from '../nav/currentGame.ts'
 import { useGameModsDialog } from '../profiles/gameModsDialog.ts'
-import { useProfiles } from '../profiles/store.ts'
+import { profileById, useProfiles } from '../profiles/store.ts'
 import { useNexus } from '../settings/nexus.ts'
 import { AppDialog } from '../shell/dialog/AppDialog.tsx'
 import { calloutFill, calloutLine } from '../theme/callout.ts'
@@ -234,7 +234,7 @@ function Body({ request }: { request: ImportRequest }) {
   const { t } = useLingui()
   const close = useImportDialog((s) => s.close)
   const game = useCurrentGame()
-  const targetName = useProfiles((s) => s.profiles.find((p) => p.id === request.profileId)?.name)
+  const targetName = useProfiles((s) => profileById(request.profileId)(s)?.name)
   const signedIn = useNexus((s) => s.signedIn)
   const flow = useImportFlow(game, request.profileId, close, request.external)
   const { setTab } = flow
