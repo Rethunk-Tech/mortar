@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log/slog"
 	"math"
 	"os"
 	"path/filepath"
@@ -249,9 +250,12 @@ func (s *Service) Restore(ctx context.Context, path, gameID string) (RestoreResu
 			continue
 		}
 		// A store item that does not hash as it did when backed up is left out, so its mod shows as unavailable.
-		if got, err := treeHash(dir); err == nil && got == want {
-			dirs["store/"+key+"/"] = dir
+		got, err := treeHash(dir)
+		if err != nil || got != want {
+			slog.Warn("pack backup: left a store item out", "key", key, "changed", err == nil, "err", err)
+			continue
 		}
+		dirs["store/"+key+"/"] = dir
 	}
 	p, missing, err := s.Profiles.RestoreBackup(ctx, doc.Game, doc.Profile, files, dirs)
 	if err != nil {

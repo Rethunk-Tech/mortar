@@ -680,10 +680,12 @@ func (s *Service) entryDigest(key []byte, game, entry string) (entryDigest, bool
 	}
 	dir, err := s.deps.Store.Path(game, entry)
 	if err != nil {
+		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
 		return entryDigest{}, false
 	}
 	hash, err := store.HashDir(dir)
 	if err != nil {
+		slog.Warn("lan: could not vouch for a file", "key", entry, "err", err)
 		return entryDigest{}, false
 	}
 	return entryDigest{Hash: hash, MAC: entryMAC(key, game, entry, hash)}, true
