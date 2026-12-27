@@ -43,6 +43,7 @@ require (
 	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5
 	github.com/hashicorp/mdns v1.0.7
 	github.com/jlaffaye/ftp v0.2.4
+	github.com/miekg/dns v1.1.74
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/pkg/sftp v1.13.13
 	github.com/spf13/afero v1.16.1
@@ -83,7 +84,6 @@ require (
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kr/fs v0.1.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
-	github.com/miekg/dns v1.1.74 // indirect
 	github.com/minio/crc64nvme v1.1.1 // indirect
 	github.com/minio/md5-simd v1.1.2 // indirect
 	github.com/ncruces/go-strftime v1.2.2 // indirect

@@ -1,7 +1,6 @@
 package lan
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/Rethunk-Tech/go-desktopenv/firewall"
@@ -52,9 +51,6 @@ func TestApplyDoesNotListenAtLaunchWithoutRules(t *testing.T) {
 			svc.checkFirewall = func() (bool, error) { return tc.blocked, nil }
 			t.Cleanup(svc.Shutdown)
 			if err := svc.Apply(); err != nil {
-				if tc.wantListen && strings.Contains(err.Error(), "no multicast listeners") {
-					t.Skip(err)
-				}
 				t.Fatal(err)
 			}
 			if got := svc.listening(); got != tc.wantListen {

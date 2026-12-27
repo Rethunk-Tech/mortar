@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"path/filepath"
 	"slices"
@@ -445,9 +444,10 @@ func (s *Service) Pair(ctx context.Context, peerID, code string) error {
 	}
 	// The other computer may have started listening only when it showed the code, so an earlier scan can miss it.
 	s.query(ctx)
-	s.mu.RLock()
-	nearby := slices.Collect(maps.Keys(s.peers))
-	s.mu.RUnlock()
+	var nearby []string
+	for _, record := range s.livePeers() {
+		nearby = append(nearby, record.peer.ID)
+	}
 	return s.pairAny(ctx, nearby, code)
 }
 

@@ -33,7 +33,6 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/sharesvc"
 	"github.com/Rethunk-Tech/mortar/internal/store"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
-	"github.com/hashicorp/mdns"
 )
 
 const (
@@ -153,7 +152,6 @@ type Service struct {
 
 	server   *http.Server
 	listener net.Listener
-	mdns     *mdns.Server
 	cancel   context.CancelFunc
 	wg       sync.WaitGroup
 
@@ -352,27 +350,6 @@ func (s *Service) start(ctx context.Context) error {
 		return errors.New("LAN sharing listener has an unexpected address")
 	}
 	port := tcpAddress.Port
-	zone, err := mdns.NewMDNSService(
-		s.deviceName(),
-		serviceType,
-		"local.",
-		"",
-		port,
-		advertisedIPs(ctx),
-		[]string{
-			fmt.Sprintf("version=%s", s.deps.Version),
-			"instance=" + s.instanceID,
-		},
-	)
-	if err != nil {
-		_ = listener.Close()
-		return fmt.Errorf("prepare LAN advertisement: %w", err)
-	}
-	advertiser, err := mdns.NewServer(&mdns.Config{Zone: zone})
-	if err != nil {
-		_ = listener.Close()
-		return fmt.Errorf("advertise LAN sharing: %w", err)
-	}
 	browseCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	server := newHTTPServer(s.handler())
 
@@ -381,17 +358,16 @@ func (s *Service) start(ctx context.Context) error {
 		s.mu.Unlock()
 		cancel()
 		_ = listener.Close()
-		_ = advertiser.Shutdown()
 		return errors.New("LAN sharing service is shut down")
 	}
 	s.enabled = true
 	s.configuredPort = s.lanPort()
 	s.server = server
 	s.listener = listener
-	s.mdns = advertiser
 	s.cancel = cancel
 	s.mu.Unlock()
 
+	s.wg.Go(func() { s.advertise(browseCtx, port) })
 	s.wg.Add(2)
 	go func() {
 		defer s.wg.Done()
@@ -426,18 +402,18 @@ func (s *Service) stop() error {
 	return nil
 }
 
-// stopLocked turns sharing off and detaches its server, listener and advertiser; the caller unlocks s.mu and then
+// stopLocked turns sharing off and detaches its server and listener; the caller unlocks s.mu and then
 // runs stop, so shutting them down waits on no lock.
 func (s *Service) stopLocked() (stop func()) {
 	s.enabled = false
-	server, listener, advertiser, cancel := s.server, s.listener, s.mdns, s.cancel
-	s.server, s.listener, s.mdns, s.cancel = nil, nil, nil, nil
+	server, listener, cancel := s.server, s.listener, s.cancel
+	s.server, s.listener, s.cancel = nil, nil, nil
 	s.peers = map[string]peerRecord{}
 	s.configuredPort = 0
-	return func() { stopResources(server, listener, advertiser, cancel) }
+	return func() { stopResources(server, listener, cancel) }
 }
 
-func stopResources(server *http.Server, listener net.Listener, advertiser *mdns.Server, cancel context.CancelFunc) {
+func stopResources(server *http.Server, listener net.Listener, cancel context.CancelFunc) {
 	if cancel != nil {
 		cancel()
 	}
@@ -448,9 +424,6 @@ func stopResources(server *http.Server, listener net.Listener, advertiser *mdns.
 	}
 	if listener != nil {
 		_ = listener.Close()
-	}
-	if advertiser != nil {
-		_ = advertiser.Shutdown()
 	}
 }
 
@@ -476,16 +449,16 @@ func (s *Service) Peers(ctx context.Context) ([]Peer, error) {
 		default:
 		}
 	}
-	now := time.Now()
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for id, record := range s.peers {
-		if now.Sub(record.lastSeen) > peerTTL {
-			delete(s.peers, id)
+	records := s.livePeers()
+	out := make([]Peer, 0, len(records))
+	seen := map[[2]string]bool{}
+	for _, record := range records {
+		// A computer that shares two networks with this one answers on both; it is one computer to pick.
+		computer := [2]string{record.instance, record.peer.Name}
+		if record.instance != "" && seen[computer] {
+			continue
 		}
-	}
-	out := make([]Peer, 0, len(s.peers))
-	for _, record := range s.peers {
+		seen[computer] = true
 		peer := record.peer
 		peer.Paired = s.book.key(record.instance) != nil
 		out = append(out, peer)
@@ -1227,69 +1200,6 @@ func (s *Service) browse(ctx context.Context) {
 	}
 }
 
-// query runs one mDNS discovery round, adding the peers that answer. The mdns client keeps filling in an entry after
-// handing it over, so entries are read only once the round has ended.
-func (s *Service) query(ctx context.Context) {
-	entries := make(chan *mdns.ServiceEntry, 64)
-	queryCtx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	done := make(chan error, 1)
-	go func() {
-		done <- mdns.QueryContext(queryCtx, &mdns.QueryParam{
-			Service: serviceType,
-			Domain:  "local",
-			Timeout: queryTimeout,
-			Entries: entries,
-		})
-	}()
-	var found []*mdns.ServiceEntry
-	for {
-		select {
-		case entry := <-entries:
-			if entry != nil {
-				found = append(found, entry)
-			}
-		case err := <-done:
-			if err != nil {
-				slog.Debug("mdns query", "err", err)
-			}
-			for len(entries) > 0 {
-				if entry := <-entries; entry != nil {
-					found = append(found, entry)
-				}
-			}
-			for _, entry := range found {
-				s.addPeer(entry)
-			}
-			return
-		case <-ctx.Done():
-			cancel()
-			if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
-				slog.Debug("mdns query", "err", err)
-			}
-			return
-		}
-	}
-}
-
-func (s *Service) addPeer(entry *mdns.ServiceEntry) {
-	name := peerName(entry.Name)
-	if name == "" || entryInstanceID(entry) == s.instanceID {
-		return
-	}
-	address := entryAddress(entry)
-	if address == "" || entry.Port < 1 || entry.Port > 65535 {
-		return
-	}
-	id := net.JoinHostPort(address, strconv.Itoa(entry.Port))
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if !s.enabled {
-		return
-	}
-	s.peers[id] = peerRecord{peer: Peer{ID: id, Name: name}, instance: entryInstanceID(entry), lastSeen: time.Now()}
-}
-
 func (s *Service) port() int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1318,19 +1228,6 @@ func (s *Service) lanPort() int {
 	return port
 }
 
-func entryAddress(entry *mdns.ServiceEntry) string {
-	if entry.AddrV4 != nil {
-		return entry.AddrV4.String()
-	}
-	if entry.Addr != nil {
-		return entry.Addr.String()
-	}
-	if entry.AddrV6IPAddr != nil {
-		return entry.AddrV6IPAddr.IP.String()
-	}
-	return ""
-}
-
 func peerName(name string) string {
 	suffix := "." + serviceType + ".local."
 	if !strings.HasSuffix(name, suffix) {
@@ -1338,15 +1235,6 @@ func peerName(name string) string {
 	}
 	name = strings.TrimSuffix(name, suffix)
 	return unescapeDNSName(strings.TrimSuffix(name, "."))
-}
-
-func entryInstanceID(entry *mdns.ServiceEntry) string {
-	for _, field := range entry.InfoFields {
-		if instanceID, ok := strings.CutPrefix(field, "instance="); ok {
-			return instanceID
-		}
-	}
-	return ""
 }
 
 func unescapeDNSName(name string) string {

@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -30,7 +31,6 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/store"
 	"github.com/Rethunk-Tech/mortar/internal/testenv/testmain"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
-	"github.com/hashicorp/mdns"
 )
 
 func TestMain(m *testing.M) {
@@ -544,12 +544,7 @@ func TestAddPeerDropsOurInstance(t *testing.T) {
 	t.Parallel()
 	service := NewService(Deps{})
 	service.enabled = true
-	service.addPeer(&mdns.ServiceEntry{
-		Name:       `Pat\ Farmer._mortar._tcp.local.`,
-		Port:       1234,
-		AddrV4:     net.ParseIP("192.0.2.1"),
-		InfoFields: []string{"instance=" + service.instanceID},
-	})
+	service.addPeer(foundPeer{name: "Pat Farmer", instance: service.instanceID, addr: netip.MustParseAddrPort("192.168.1.2:1234")})
 	peers, err := service.Peers(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -652,12 +647,8 @@ func TestPeersReportPairing(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i, instance := range []string{"paired-id", "stranger-id"} {
-		service.addPeer(&mdns.ServiceEntry{
-			Name:       fmt.Sprintf(`Peer%d._mortar._tcp.local.`, i),
-			Port:       1234 + i,
-			AddrV4:     net.ParseIP("192.0.2.1"),
-			InfoFields: []string{"instance=" + instance},
-		})
+		addr := netip.AddrFrom4([4]byte{192, 168, 1, byte(2 + i)})
+		service.addPeer(foundPeer{name: fmt.Sprintf("Peer%d", i), instance: instance, addr: netip.AddrPortFrom(addr, 1234)})
 	}
 	got := map[string]bool{}
 	peers, err := service.Peers(t.Context())
