@@ -397,3 +397,19 @@ func TestASlowShareUploadOutlastsTheIdleDeadline(t *testing.T) {
 		t.Fatalf("status = %d", response.StatusCode)
 	}
 }
+
+func TestTheEndingIsSentAgainWhenItDoesNotArrive(t *testing.T) {
+	t.Parallel()
+	var hits atomic.Int32
+	server, key := sealedStoreServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if hits.Add(1) == 1 {
+			panic(http.ErrAbortHandler)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	incoming := incomingTransfer{Peer: strings.TrimPrefix(server.URL, "http://"), Token: "t", Key: key}
+	NewService(Deps{}).reportOutgoing(t.Context(), incoming, outgoingReport{State: OutgoingDone})
+	if got := hits.Load(); got != 2 {
+		t.Fatalf("reports = %d, want 2", got)
+	}
+}

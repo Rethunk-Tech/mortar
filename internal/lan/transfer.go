@@ -179,7 +179,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 }
 
 // reportOutgoing tells the sender how the pull stands, so its window can show it; the pull itself never depends on
-// the answer.
+// the answer. The ending is tried again if it does not arrive, as nothing else tells the sender.
 func (s *Service) reportOutgoing(ctx context.Context, incoming incomingTransfer, report outgoingReport) {
 	body, err := json.Marshal(report)
 	if err != nil {
@@ -189,11 +189,34 @@ func (s *Service) reportOutgoing(ctx context.Context, incoming incomingTransfer,
 	if err != nil {
 		return
 	}
+	attempts := 1
+	if report.State != outgoingPlan {
+		attempts = reportAttempts
+	}
+	for attempt := 1; ; attempt++ {
+		err := postReport(ctx, endpoint, incoming, body)
+		if err == nil {
+			return
+		}
+		if attempt >= attempts {
+			slog.Warn("lan: could not tell the sender how the copy stands", "sender", incoming.Sender, "state", report.State, "err", err)
+			return
+		}
+		time.Sleep(time.Duration(attempt) * retryDelay)
+	}
+}
+
+// reportAttempts is how many times a pull's ending is sent.
+const reportAttempts = 3
+
+func postReport(ctx context.Context, endpoint string, incoming incomingTransfer, body []byte) error {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	if response, err := sealedDo(ctx, http.MethodPost, endpoint, incoming.Key, tokenHandle(incoming.Token), bytes.NewReader(body), "application/json"); err == nil {
-		_ = response.Body.Close()
+	response, err := sealedDo(ctx, http.MethodPost, endpoint, incoming.Key, tokenHandle(incoming.Token), bytes.NewReader(body), "application/json")
+	if err != nil {
+		return err
 	}
+	return response.Body.Close()
 }
 
 // CancelTransfer stops an accepted share's active file transfer.
