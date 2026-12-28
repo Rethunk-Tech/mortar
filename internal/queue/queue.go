@@ -185,6 +185,14 @@ type Item struct {
 	Partial int64 `json:"partial,omitempty"`
 	// Needs lists the lowercase package ids this package requires; moving it to the top moves the pending ones too.
 	Needs []string `json:"needs,omitempty"`
+	// Resolving marks a queued package whose download is being looked up.
+	Resolving bool `json:"resolving,omitempty"`
+	// Resolved marks a package whose dependencies were already queued, so asking again for its address adds none.
+	Resolved bool `json:"resolved,omitempty"`
+	// RootOnly and AsIs carry Request's; Chain is the lowercase ids of the projects that brought this one in.
+	RootOnly bool     `json:"rootOnly,omitempty"`
+	AsIs     bool     `json:"asIs,omitempty"`
+	Chain    []string `json:"chain,omitempty"`
 	// LargeOK is the player's go-ahead for a download over LargeDownloadBytes.
 	LargeOK bool `json:"largeOk,omitempty"`
 	// ScanOverride is the detection the player chose to install despite, kept for the download history.
@@ -247,6 +255,9 @@ type Item struct {
 	// skipMD5 is the player's InstallAnyway for a named file whose Nexus file list could not be fetched; that one
 	// item installs without looking the md5 up again.
 	skipMD5 bool
+	// relinked stops a refused address being looked up again more than once; noBatch is a mod the batch lookup left
+	// out; noOpen keeps a mod added with others from opening its page.
+	relinked, noBatch, noOpen bool
 	// busy counts the source's busy answers in a row; Retry starts it over.
 	busy int
 }
@@ -286,7 +297,7 @@ type Request struct {
 	Asset      string `json:"asset"`
 	// Package is a Thunderstore "Namespace-Name"; Add queues it with everything it depends on, at Version or the newest.
 	Package string `json:"package,omitempty"`
-	// Source names the site of a Package other than Thunderstore ("modrinth", "curseforge", "itch", "vsmoddb" or "paradox"); Add resolves its file and
+	// Source names the site of a Package other than Thunderstore ("modrinth", "curseforge", "itch", "vsmoddb" or "paradox"); the queue resolves its file and
 	// required dependencies.
 	Source string `json:"source,omitempty"`
 	// PackageFile is the exact site file id of a Package; it wins over Version, which a site's authors may reuse across files.
@@ -329,6 +340,7 @@ type Request struct {
 	key     string
 	expires int64
 	needs   []string
+	chain   []string
 	// fromLink is a download the player started from a Nexus link.
 	fromLink bool
 	// url and sizeKB are a resolved package's download, and picture and category its icon and site category, set by
@@ -403,9 +415,11 @@ type Deps struct {
 	// the choice is not offered.
 	AllowUnknownLayout func(game, profileID, key string)
 	// Direct resolves a Modrinth project or itch.io game to its file and required dependencies; nil refuses them.
-	Direct  func(ctx context.Context, source, id, version string, gs components.GameSource) (DirectFile, error)
-	GitHub  *github.Client
-	OpenURL func(url string) error
+	Direct func(ctx context.Context, source, id, version string, gs components.GameSource) (DirectFile, error)
+	// DirectBatch resolves several projects of one site in one request (see ResolveDirectBatch); nil resolves each.
+	DirectBatch func(ctx context.Context, source string, refs []DirectRef, gs components.GameSource) (map[string]DirectFile, error)
+	GitHub      *github.Client
+	OpenURL     func(url string) error
 	// Running reports whether the game runs the profile; its items wait until it stops. Nil means never.
 	Running func(game, profileID string) bool
 	// Emit is nil in tests that do not watch events.
@@ -564,6 +578,7 @@ func New(d Deps) (*Service, error) {
 	}
 	s.paused = file.Paused
 	for _, it := range file.Items {
+		it.Resolving = false
 		if it.staged = file.Staged[it.ID]; it.State == StateNeedsConfirm && it.staged == "" {
 			it.State = StateQueued
 		}
@@ -639,7 +654,7 @@ func (s *Service) reject(r Request, err error) {
 	slog.Warn("queue: mod file could not be queued", "mod", r.ModID, "file", r.FileID, "err", err)
 	it := &Item{
 		ID: ids.New(), Kind: r.Kind, Game: r.Game, Profile: r.Profile, ModID: r.ModID, FileID: r.FileID,
-		Package: r.Package, Source: r.Source, Version: r.Version, State: StateFailed, Error: err.Error(), key: r.key, expires: r.expires,
+		Package: r.Package, Source: r.Source, PackageFile: r.PackageFile, Version: r.Version, State: StateFailed, Error: err.Error(), key: r.key, expires: r.expires,
 	}
 	s.mu.Lock()
 	s.items = append(s.items, it)
@@ -773,7 +788,9 @@ func sameDownload(it *Item, r Request) bool {
 		return false
 	}
 	if it.Package != "" || r.Package != "" {
-		return it.Source == r.Source && strings.EqualFold(it.Package, r.Package) && it.Version == r.Version
+		// A direct request that names no file takes whichever one the waiting item resolved to.
+		anyFile := r.Source != "" && r.Version == "" && r.PackageFile == 0
+		return it.Source == r.Source && strings.EqualFold(it.Package, r.Package) && (anyFile || it.Version == r.Version)
 	}
 	if it.Repo != "" || r.Repo != "" {
 		return it.Repo == r.Repo && it.Tag == r.Tag && it.Asset == r.Asset
@@ -936,6 +953,7 @@ func (s *Service) add(ctx context.Context, reqs []Request) ([]Item, error) {
 			continue
 		}
 		it := newItem(r, known[i])
+		it.noOpen = len(reqs) > 1
 		s.items = append(s.items, it)
 		slog.Info("queue: mod file queued for a profile", "mod", r.ModID, "file", r.FileID, "queued", r.Repo, "id", it.ID, "profile", r.Profile)
 		out = append(out, *it)
@@ -975,6 +993,7 @@ func (s *Service) knownSources(reqs []Request) []profile.Source {
 func joinExisting(it *Item, r Request) {
 	if it.State == StateFailed {
 		it.State, it.Error, it.ErrorKind, it.UnknownLayout = StateQueued, "", "", nil
+		relink(it)
 	}
 	if r.key != "" {
 		it.key, it.expires = r.key, r.expires
@@ -1004,7 +1023,7 @@ func newItem(r Request, src profile.Source) *Item {
 		ID: ids.New(), Kind: r.Kind, BatchID: r.BatchID, Game: r.Game, Profile: r.Profile, ModID: r.ModID, FileID: r.FileID,
 		Name: r.Name, FileName: r.FileName, Version: r.Version, State: StateQueued, key: r.key, expires: r.expires,
 		Package: r.Package, Source: r.Source, PackageFile: r.PackageFile, Digest: r.digest, URL: r.url, SizeKB: r.sizeKB, Picture: cmp.Or(r.picture, r.Picture), Category: r.category, Needs: r.needs, Repo: r.Repo, Tag: r.Tag, Asset: r.Asset, FallbackRepo: r.FallbackRepo, FallbackID: r.FallbackID, Latest: r.Latest, Exact: r.Exact, Disabled: slices.Clone(r.Disabled), Fomod: r.Fomod, fomod: r.Fomod, Overlay: r.Overlay,
-		Implicit: r.implicit(), FromLink: r.fromLink,
+		Implicit: r.implicit(), FromLink: r.fromLink, RootOnly: r.RootOnly, AsIs: r.AsIs, Chain: r.chain,
 	}
 	if r.Replaces != "" {
 		it.Replaces = r.Replaces
@@ -1153,6 +1172,7 @@ func (s *Service) retry(match func(*Item) bool) int {
 	s.mu.Lock()
 	for _, it := range s.items {
 		if (it.State == StateFailed || it.State == StateSkipped) && match(it) {
+			relink(it)
 			it.State, it.Error, it.ErrorKind, it.UnknownLayout, it.busy = StateQueued, "", "", nil, 0
 			n++
 		}

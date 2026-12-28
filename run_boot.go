@@ -673,6 +673,7 @@ func (c *boot) openQueue() error {
 		},
 		InstallPackage: c.profiles.InstallSource,
 		Direct:         queue.ResolveDirect,
+		DirectBatch:    queue.ResolveDirectBatch,
 		GitHub:         &github.Client{},
 		OpenURL:        c.openSvc.OpenWeb,
 		Running:        c.launches.Running,

@@ -5,12 +5,39 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"sync/atomic"
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source/curseforge"
 )
+
+func TestARefusedDownloadAddressIsLookedUpAgain(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	c, _ := f.s.d.Client()
+	expired := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }))
+	t.Cleanup(expired.Close)
+	good := cfDirect(t, c.BaseURL)
+	var asked atomic.Int32
+	f.s.d.Direct = func(ctx context.Context, src, id, version string, gs components.GameSource) (DirectFile, error) {
+		file, err := good(ctx, src, id, version, gs)
+		if asked.Add(1) == 1 {
+			file.URL = expired.URL
+		}
+		return file, err
+	}
+	f.s.d.InstallPackage = f.s.d.Install
+	f.start()
+	if _, err := f.s.Add(t.Context(), []Request{{Kind: KindInstall, Game: "stardew", Profile: "p1", Package: "998265", Source: "curseforge", Version: "777"}}); err != nil {
+		t.Fatal(err)
+	}
+	f.wait("done", f.item(StateDone))
+	if asked.Load() != 2 {
+		t.Fatalf("asked %d times", asked.Load())
+	}
+}
 
 // cfDirect is queue.ResolveDirect's CurseForge branch against a fake API whose files are served from cdn.
 func cfDirect(t *testing.T, cdn string) func(context.Context, string, string, string, components.GameSource) (DirectFile, error) {
@@ -82,13 +109,13 @@ func TestACurseForgeUpdateOfAForbiddenProjectOpensItsPageInsteadOfDownloading(t 
 		return nil
 	}
 	f.start()
-	_, err := f.s.Add(t.Context(), []Request{{
+	if _, err := f.s.Add(t.Context(), []Request{{
 		Kind: KindUpdate, Game: "stardew", Profile: "p1", Name: "Shut", CurrentKey: "nexus-1-2",
 		Package: "998266", Source: "curseforge", Version: "881",
-	}})
-	if err == nil {
-		t.Fatal("a forbidden file was queued for download")
+	}}); err != nil {
+		t.Fatal(err)
 	}
+	f.wait("failed", f.item(StateFailed))
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if len(f.opened) != 1 || f.opened[0] != "https://www.curseforge.com/stardewvalley/mods/shut" || len(f.installs) != 0 {

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"regexp"
 	"slices"
@@ -306,6 +307,40 @@ func (d Driver) Resolve(ctx context.Context, key, id, version string) (Resolved,
 		ModID: id, Name: m.Name, Version: f.VersionName(), FileName: f.Filename, FileID: f.ID, Size: f.Filesize,
 		URL: f.Download.BinaryURL, MD5: f.MD5(),
 	}, nil
+}
+
+// ResolveCurrent resolves, in one request per hundred mods, each mod whose wanted file (a file id or version number,
+// empty for the current one) is its current file. The rest are left out for Resolve.
+func (d Driver) ResolveCurrent(ctx context.Context, key string, wanted map[string]string) (map[string]Resolved, error) {
+	c, gid, err := d.game(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Resolved{}
+	for chunk := range slices.Chunk(slices.Sorted(maps.Keys(wanted)), gomodio.MaxPageSize) {
+		ids := make([]int, 0, len(chunk))
+		for _, id := range chunk {
+			if n, err := modID(id); err == nil {
+				ids = append(ids, n)
+			}
+		}
+		list, err := wrap(c.Search(ctx, gomodio.SearchQuery{GameID: gid, IDs: ids}))
+		if err != nil {
+			return nil, err
+		}
+		for _, m := range list.Data {
+			id, f := strconv.Itoa(m.ID), m.Modfile
+			version, ok := wanted[id]
+			if !ok || !f.Downloadable() || (version != "" && version != strconv.Itoa(f.ID) && version != f.VersionName()) {
+				continue
+			}
+			out[id] = Resolved{
+				ModID: id, Name: m.Name, Version: f.VersionName(), FileName: f.Filename, FileID: f.ID, Size: f.Filesize,
+				URL: f.Download.BinaryURL, MD5: f.MD5(),
+			}
+		}
+	}
+	return out, nil
 }
 
 // Latest reads the current file of every installed mod, a hundred mods a request. mod.io has no release channels, so

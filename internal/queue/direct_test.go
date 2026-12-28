@@ -33,83 +33,105 @@ func TestVerifyDigestSHA512(t *testing.T) {
 	}
 }
 
-func TestExpandDirectQueuesDependenciesFirstOnce(t *testing.T) {
-	t.Parallel()
-	files := map[string]DirectFile{
-		"root": {Version: "2", URL: "u/root", Digest: "sha512:aa", Dependencies: []DirectRef{{ID: "a", Version: "1"}, {ID: "b"}}},
-		"a":    {Version: "1", URL: "u/a", Dependencies: []DirectRef{{ID: "b"}}},
-		"b":    {Version: "5", URL: "u/b"},
+// resolveAll adds reqs and looks every queued package up, as the workers do.
+func resolveAll(t *testing.T, s *Service, reqs ...Request) {
+	t.Helper()
+	if _, err := s.add(t.Context(), reqs); err != nil {
+		t.Fatal(err)
 	}
-	s := &Service{d: Deps{Direct: func(_ context.Context, src, id, _ string, _ components.GameSource) (DirectFile, error) {
-		if src != "modrinth" {
-			t.Errorf("source %q", src)
+	for {
+		i := slices.IndexFunc(s.items, func(it *Item) bool { return it.State == StateQueued && unresolved(it) })
+		if i < 0 {
+			return
 		}
-		return files[id], nil
-	}}}
-	got, err := s.expandPackages(t.Context(), []Request{{Kind: KindInstall, Game: "g", Profile: "p", Source: "modrinth", Package: "root", Name: "Root"}})
+		it := *s.items[i]
+		s.settle(it.ID, s.resolvePackage(t.Context(), it))
+	}
+}
+
+func direct(t *testing.T, d Deps) *Service {
+	t.Helper()
+	d.Dir = t.TempDir()
+	s, err := New(d)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var order []string
-	for _, r := range got {
-		order = append(order, r.Package)
+	t.Cleanup(func() { s.FlushHistory(); s.flushQueue() })
+	return s
+}
+
+func TestABadDirectModFailsAloneAndDependenciesQueueOnce(t *testing.T) {
+	t.Parallel()
+	files := map[string]DirectFile{
+		"root": {Version: "2", URL: "u/root", Digest: "sha512:aa", Dependencies: []DirectRef{{ID: "a", Version: "1"}, {ID: "b"}}},
+		"a":    {Version: "1", URL: "u/a", Dependencies: []DirectRef{{ID: "b"}, {ID: "root"}}},
+		"b":    {Version: "5", URL: "u/b"},
 	}
-	if !slices.Equal(order, []string{"b", "a", "root"}) {
-		t.Fatalf("order %v", order)
+	s := direct(t, Deps{Direct: func(_ context.Context, _, id, _ string, _ components.GameSource) (DirectFile, error) {
+		f, ok := files[id]
+		if !ok {
+			return DirectFile{}, usererr.New(usererr.NotFound, "gone")
+		}
+		return f, nil
+	}})
+	req := Request{Kind: KindInstall, Game: "g", Profile: "p", Source: "modrinth"}
+	root, gone := req, req
+	root.Package, root.Name, gone.Package = "root", "Root", "gone"
+	resolveAll(t, s, root, gone)
+	var got []string
+	for _, it := range s.State().Items {
+		got = append(got, it.Package+" "+it.State+" "+it.URL)
 	}
-	if got[0].Kind != KindDependency || got[2].Kind != KindInstall || got[2].Name != "Root" || got[2].digest != "sha512:aa" || got[2].url != "u/root" {
-		t.Fatalf("%+v", got)
+	want := []string{"a queued u/a", "b queued u/b", "root queued u/root", "gone failed "}
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %q", got)
 	}
 }
 
-func TestExpandDirectOpensThePageOfAForbiddenFile(t *testing.T) {
+func TestRetryLooksTheAddressUpAgain(t *testing.T) {
 	t.Parallel()
+	var asked []string
+	s := direct(t, Deps{Direct: func(_ context.Context, _, _, version string, _ components.GameSource) (DirectFile, error) {
+		asked = append(asked, version)
+		return DirectFile{Version: "Content Patcher 2.9.1", FileID: 777, URL: "u", Dependencies: []DirectRef{{ID: "dep"}}}, nil
+	}})
+	resolveAll(t, s, Request{Kind: KindInstall, Game: "g", Profile: "p", Source: "curseforge", Package: "309243", PackageFile: 555, RootOnly: true})
+	id := s.items[0].ID
+	s.endWith(id, StateFailed, "", StateQueued)
+	s.Retry(id)
+	if it := s.items[0]; it.URL != "" || !unresolved(it) {
+		t.Fatalf("retry kept %q", it.URL)
+	}
+	if err := s.resolvePackage(t.Context(), *s.items[0]); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(asked, []string{"555", "777"}) || len(s.items) != 1 {
+		t.Fatalf("asked %v, %d items", asked, len(s.items))
+	}
+}
+
+func TestOneBatchAnswersEveryWaitingModItCan(t *testing.T) {
+	t.Parallel()
+	var batches, singles int
 	var opened string
-	s := &Service{d: Deps{
+	s := direct(t, Deps{
 		OpenURL: func(u string) error { opened = u; return nil },
+		DirectBatch: func(_ context.Context, _ string, refs []DirectRef, _ components.GameSource) (map[string]DirectFile, error) {
+			batches++
+			return map[string]DirectFile{refs[0].ID: {URL: "u"}, refs[1].ID: {URL: "u"}}, nil
+		},
 		Direct: func(context.Context, string, string, string, components.GameSource) (DirectFile, error) {
+			singles++
 			return DirectFile{}, &curseforge.NotDistributableError{Mod: "Shut", PageURL: "https://www.curseforge.com/projects/20"}
 		},
-	}}
-	_, err := s.expandPackages(t.Context(), []Request{{Kind: KindInstall, Game: "g", Profile: "p", Source: "curseforge", Package: "20"}})
-	if err == nil || opened != "https://www.curseforge.com/projects/20" || !strings.Contains(err.Error(), "Shut") || usererr.KindOf(err) != usererr.External {
-		t.Fatalf("opened %q, err %v", opened, err)
-	}
-}
-
-func TestExpandDirectPinsCurseForgeFileID(t *testing.T) {
-	t.Parallel()
-	var asked string
-	s := &Service{d: Deps{Direct: func(_ context.Context, _, _, version string, _ components.GameSource) (DirectFile, error) {
-		asked = version
-		return DirectFile{Version: "Content Patcher 2.9.1", FileID: 777, URL: "u"}, nil
-	}}}
-	got, err := s.expandDirect(t.Context(), Request{Kind: KindInstall, Source: "curseforge", Package: "309243", Version: "Content Patcher 2.9.1", PackageFile: 555})
-	if err != nil || len(got) != 1 {
-		t.Fatalf("got %v, err %v", got, err)
-	}
-	if asked != "555" {
-		t.Errorf("resolved %q, want the exact file id 555", asked)
-	}
-	if got[0].PackageFile != 777 || got[0].Version != "Content Patcher 2.9.1" {
-		t.Errorf("request carries file %d version %q", got[0].PackageFile, got[0].Version)
-	}
-	if src := packageSource(Item{Source: "curseforge", Package: "309243", Version: got[0].Version, PackageFile: got[0].PackageFile}); src.FileID != 777 {
-		t.Errorf("source file id %d", src.FileID)
-	}
-}
-
-func TestExpandDirectKeepsThePicturePerEntryOnlyForTheRoot(t *testing.T) {
-	t.Parallel()
-	s := &Service{d: Deps{Direct: func(_ context.Context, _, id, _ string, _ components.GameSource) (DirectFile, error) {
-		if id == "root" {
-			return DirectFile{Version: "1", URL: "u", Dependencies: []DirectRef{{ID: "dep"}}}, nil
-		}
-		return DirectFile{Version: "1", URL: "u"}, nil
-	}}}
-	got, err := s.expandDirect(t.Context(), Request{Kind: KindInstall, Source: "curseforge", Package: "root", Picture: "https://img/p.png"})
-	if err != nil || len(got) != 2 || got[0].Picture != "" || got[1].Picture != "https://img/p.png" {
-		t.Fatalf("got %+v, err %v", got, err)
+	})
+	req := Request{Kind: KindInstall, Game: "g", Profile: "p", Source: "curseforge"}
+	a, b, c := req, req, req
+	a.Package, b.Package, c.Package = "1", "2", "20"
+	resolveAll(t, s, a, b, c)
+	last := s.State().Items[2]
+	if batches != 1 || singles != 1 || opened != "" || last.State != StateFailed || !strings.Contains(last.Error, "Shut") {
+		t.Fatalf("batches %d, singles %d, opened %q, %+v", batches, singles, opened, last)
 	}
 }
 

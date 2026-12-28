@@ -1,12 +1,9 @@
 package queue
 
 import (
-	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/source/curseforge"
@@ -33,77 +30,11 @@ type DirectFile struct {
 // DirectRef names a required project; an empty Version means its newest.
 type DirectRef struct{ ID, Version string }
 
-// expandDirect resolves a Modrinth, CurseForge or itch.io request and its required dependencies, dependencies first. Each
-// project appears once.
-func (s *Service) expandDirect(ctx context.Context, r Request) ([]Request, error) {
-	if s.d.Direct == nil {
-		return nil, errors.New("cannot install " + r.Source + " mods here")
-	}
-	gs := gameSource(r.Game, r.Source)
-	var out []Request
-	seen := map[string]bool{}
-	var visit func(ref DirectRef, root bool, depth int) error
-	visit = func(ref DirectRef, root bool, depth int) error {
-		key := strings.ToLower(ref.ID)
-		if seen[key] {
-			return nil
-		}
-		seen[key] = true
-		if depth > 16 {
-			return fmt.Errorf("%s dependencies nest too deep at %s", r.Source, ref.ID)
-		}
-		cctx, cancel := context.WithTimeout(ctx, closureTimeout)
-		f, err := s.d.Direct(cctx, r.Source, ref.ID, ref.Version, gs)
-		cancel()
-		if manual, ok := errors.AsType[*curseforge.NotDistributableError](err); ok {
-			return s.handOff(manual)
-		}
-		if err != nil {
-			return err
-		}
-		deps := f.Dependencies
-		if r.RootOnly {
-			deps = nil
-		}
-		for _, d := range deps {
-			if err := visit(d, false, depth+1); err != nil {
-				return err
-			}
-		}
-		q := r
-		if !root {
-			q.Kind, q.Disabled, q.Picture = KindDependency, nil, ""
-		}
-		// A dependency named by another id the site answers to (a Vintage Story mod id) is kept under the site's own.
-		q.Package, q.Version, q.url, q.sizeKB, q.digest = cmp.Or(f.ID, ref.ID), f.Version, f.URL, f.SizeKB, f.Digest
-		// A request that named the mod only by its id (the CLI's queue add) takes the site's name for it.
-		if !root || q.Name == "" || q.Name == ref.ID {
-			q.Name = cmp.Or(f.Name, ref.ID)
-		}
-		q.FileName = f.FileName
-		q.PackageFile = f.FileID
-		q.needs = nil
-		for _, d := range f.Dependencies {
-			q.needs = append(q.needs, strings.ToLower(d.ID))
-		}
-		out = append(out, q)
-		return nil
-	}
-	rootVersion := r.Version
-	if r.PackageFile != 0 {
-		rootVersion = strconv.Itoa(r.PackageFile)
-	}
-	if err := visit(DirectRef{ID: r.Package, Version: rootVersion}, true, 0); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// handOff opens the page of a mod whose author forbids downloads outside CurseForge, the way a Nexus file Mortar may
-// not fetch is left to the site, and fails the request with what the user does next.
-func (s *Service) handOff(e *curseforge.NotDistributableError) error {
+// handOff reports a mod whose author forbids downloads outside CurseForge, opening its page when open is set, the way
+// a Nexus file Mortar may not fetch is left to the site.
+func (s *Service) handOff(e *curseforge.NotDistributableError, open bool) error {
 	msg := e.Error() + ": download the file from its CurseForge page and add it from your computer"
-	if s.d.OpenURL == nil {
+	if !open || s.d.OpenURL == nil {
 		return usererr.New(usererr.External, msg)
 	}
 	if err := s.d.OpenURL(e.PageURL); err != nil {
@@ -141,12 +72,7 @@ func ResolveDirect(ctx context.Context, src, id, version string, gs components.G
 		if err != nil {
 			return DirectFile{}, err
 		}
-		fileID, _ := strconv.Atoi(r.VersionID)
-		f := DirectFile{ID: id, Name: r.Name, Version: r.Version, FileID: fileID, FileName: r.FileName, URL: r.URL, SizeKB: r.Size >> 10, Digest: r.Digest}
-		for _, d := range r.Dependencies {
-			f.Dependencies = append(f.Dependencies, DirectRef{ID: d})
-		}
-		return f, nil
+		return curseforgeFile(id, r), nil
 	case "itch":
 		r, err := itch.Driver{}.Resolve(ctx, id, version)
 		if err != nil {
@@ -154,16 +80,11 @@ func ResolveDirect(ctx context.Context, src, id, version string, gs components.G
 		}
 		return DirectFile{ID: id, Version: r.UploadID, FileName: r.FileName, URL: r.URL, SizeKB: r.Size >> 10}, nil
 	case "modio":
-		// Dependencies are left to the player: mod.io's include credit links that are not needed to run the mod.
 		r, err := modio.Driver{}.Resolve(ctx, gs.Key, id, version)
 		if err != nil {
 			return DirectFile{}, err
 		}
-		f := DirectFile{ID: id, Name: r.Name, Version: r.Version, FileID: r.FileID, FileName: r.FileName, URL: r.URL, SizeKB: r.Size >> 10}
-		if r.MD5 != "" {
-			f.Digest = "md5:" + r.MD5
-		}
-		return f, nil
+		return modioFile(id, r), nil
 	case "vsmoddb":
 		r, err := vsmoddb.Driver{}.Resolve(ctx, id, version)
 		if err != nil {
@@ -182,4 +103,51 @@ func ResolveDirect(ctx context.Context, src, id, version string, gs components.G
 		return f, nil
 	}
 	return DirectFile{}, fmt.Errorf("unknown source %q", src)
+}
+
+// ResolveDirectBatch is Deps.DirectBatch for the real sites: the refs one request answers, keyed by ref ID. A ref it
+// leaves out is resolved on its own.
+func ResolveDirectBatch(ctx context.Context, src string, refs []DirectRef, gs components.GameSource) (map[string]DirectFile, error) {
+	wanted := map[string]string{}
+	for _, r := range refs {
+		wanted[r.ID] = r.Version
+	}
+	out := map[string]DirectFile{}
+	switch src {
+	case "curseforge":
+		got, err := curseforge.Driver{}.ResolveListed(ctx, wanted)
+		if err != nil {
+			return nil, err
+		}
+		for id, r := range got {
+			out[id] = curseforgeFile(id, r)
+		}
+	case "modio":
+		got, err := modio.Driver{}.ResolveCurrent(ctx, gs.Key, wanted)
+		if err != nil {
+			return nil, err
+		}
+		for id, r := range got {
+			out[id] = modioFile(id, r)
+		}
+	}
+	return out, nil
+}
+
+func curseforgeFile(id string, r curseforge.Resolved) DirectFile {
+	fileID, _ := strconv.Atoi(r.VersionID)
+	f := DirectFile{ID: id, Name: r.Name, Version: r.Version, FileID: fileID, FileName: r.FileName, URL: r.URL, SizeKB: r.Size >> 10, Digest: r.Digest}
+	for _, d := range r.Dependencies {
+		f.Dependencies = append(f.Dependencies, DirectRef{ID: d})
+	}
+	return f
+}
+
+// modioFile leaves dependencies to the player: mod.io's include credit links that are not needed to run the mod.
+func modioFile(id string, r modio.Resolved) DirectFile {
+	f := DirectFile{ID: id, Name: r.Name, Version: r.Version, FileID: r.FileID, FileName: r.FileName, URL: r.URL, SizeKB: r.Size >> 10}
+	if r.MD5 != "" {
+		f.Digest = "md5:" + r.MD5
+	}
+	return f
 }

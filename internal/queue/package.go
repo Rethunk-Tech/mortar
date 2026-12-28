@@ -37,12 +37,12 @@ func (s *Service) expandPackages(ctx context.Context, reqs []Request) ([]Request
 			out = append(out, r)
 			continue
 		}
+		// A direct source's request is looked up by the queue, one mod at a time, so a bad one fails alone.
 		if r.Source != "" {
-			direct, err := s.expandDirect(ctx, r)
-			if err != nil {
-				return nil, err
+			if s.d.Direct == nil {
+				return nil, errors.New("cannot install " + r.Source + " mods here")
 			}
-			out = append(out, direct...)
+			out = append(out, r)
 			continue
 		}
 		if done[i] {
@@ -50,7 +50,17 @@ func (s *Service) expandPackages(ctx context.Context, reqs []Request) ([]Request
 		}
 		group, err := s.expandGroup(ctx, reqs, i, done)
 		if err != nil {
-			return nil, err
+			if s.d.Closure == nil || ctx.Err() != nil {
+				return nil, err
+			}
+			// Queued unresolved: the queue looks each up on its own, so only the bad one fails.
+			slog.Warn("queue: resolving packages one at a time", "err", err)
+			for j := i; j < len(reqs); j++ {
+				if done[j] {
+					out = append(out, reqs[j])
+				}
+			}
+			continue
 		}
 		out = append(out, group...)
 	}
@@ -314,6 +324,9 @@ func (s *Service) downloadPackage(ctx context.Context, it Item) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		if errors.Is(err, download.ErrLinkExpired) && s.refreshLink(it.ID) {
+			return nil
+		}
 		return fmt.Errorf("%s: %w", it.Package, err)
 	}
 	if err := s.checkPackage(it, path); err != nil {
@@ -336,6 +349,19 @@ func (s *Service) downloadPackage(ctx context.Context, it Item) error {
 	return s.afterInstall(it.ID, res, err, false)
 }
 
+// refreshLink puts a direct source's item back to be looked up again after its address was refused, once.
+func (s *Service) refreshLink(id string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	it := s.find(id)
+	if it == nil || it.Source == "" || it.relinked || it.State != StateDownloading {
+		return false
+	}
+	relink(it)
+	it.relinked, it.State, it.Speed = true, StateQueued, 0
+	return true
+}
+
 // gameModules are the mod ids a Vintage Story install provides itself.
 var gameModules = []string{"game", "survival", "creative"}
 
@@ -354,25 +380,10 @@ func (s *Service) queueRequired(ctx context.Context, it Item, p profile.Profile)
 	if len(reqs) == 0 {
 		return
 	}
-	// Add takes the queue's lock, which the worker calling this may be inside of; the item's own context ends with it.
-	// Each is added on its own, so one id the site does not know leaves the others queued.
-	go func() {
-		for _, r := range reqs {
-			_, err := s.Add(context.WithoutCancel(ctx), []Request{r})
-			if err == nil {
-				continue
-			}
-			slog.Warn("queue: required mods", "package", it.Package, "required", r.Package, "err", err)
-			if usererr.KindOf(err) == usererr.NotFound {
-				s.mu.Lock()
-				if s.unknownRequired == nil {
-					s.unknownRequired = map[string]bool{}
-				}
-				s.unknownRequired[r.Source+":"+r.Package] = true
-				s.mu.Unlock()
-			}
-		}
-	}()
+	// The item's own context ends with it.
+	if _, err := s.Add(context.WithoutCancel(ctx), reqs); err != nil {
+		slog.Warn("queue: required mods", "package", it.Package, "err", err)
+	}
 }
 
 // missingRequired is each mod id the profile's mods require that none of them is, once, in the order first required.

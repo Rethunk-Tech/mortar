@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -665,6 +666,10 @@ func (d Driver) Resolve(ctx context.Context, id, version string) (Resolved, erro
 	if !source.SecureDownload(link) {
 		return Resolved{}, fmt.Errorf("CurseForge mod %s has no https download address", id)
 	}
+	return resolved(id, m, f, link), nil
+}
+
+func resolved(id string, m cf.Mod, f cf.File, link string) Resolved {
 	res := Resolved{
 		ModID: id, Name: m.Name, Version: fileVersion(f), VersionID: strconv.Itoa(f.ID), FileName: f.FileName,
 		URL: link, Size: f.FileLength, Dependencies: required(f),
@@ -672,7 +677,37 @@ func (d Driver) Resolve(ctx context.Context, id, version string) (Resolved, erro
 	if h := f.SHA1(); h != "" {
 		res.Digest = "sha1:" + h
 	}
-	return res, nil
+	return res
+}
+
+// ResolveListed resolves, in one request per hundred projects, each project whose wanted file (a file id or display
+// name, empty for the newest) is among its latest files with a download address. The rest are left out for Resolve.
+func (d Driver) ResolveListed(ctx context.Context, wanted map[string]string) (map[string]Resolved, error) {
+	mods, err := d.batch(ctx, slices.Collect(maps.Keys(wanted)))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Resolved{}
+	for _, m := range mods {
+		id := strconv.Itoa(m.ID)
+		version, ok := wanted[id]
+		if !ok || m.Restricted() {
+			continue
+		}
+		f, ok := cf.Newest(m.LatestFiles, nil, source.StabilityRelease)
+		if version != "" {
+			i := slices.IndexFunc(m.LatestFiles, func(f cf.File) bool {
+				return version == strconv.Itoa(f.ID) || version == fileVersion(f) || version == f.DisplayName
+			})
+			if ok = i >= 0; ok {
+				f = m.LatestFiles[i]
+			}
+		}
+		if ok && f.DownloadURL != "" && source.SecureDownload(f.DownloadURL) {
+			out[id] = resolved(id, m, f, f.DownloadURL)
+		}
+	}
+	return out, nil
 }
 
 // Newest is each project's newest release file, or its refusal of outside downloads, one request per hundred

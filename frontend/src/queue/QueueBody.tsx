@@ -485,7 +485,9 @@ export function Body({ onBrowse }: { onBrowse: () => void }) {
               item={i}
               sx={{ bgcolor: 'var(--mortar-raised-60)' }}
               sub={
-                <Typography sx={{ ...detail, color: 'text.secondary' }}>{i.fileName}</Typography>
+                <Typography sx={{ ...detail, color: 'text.secondary' }}>
+                  {i.resolving ? t`Looking up the download` : i.fileName}
+                </Typography>
               }
               actions={
                 <>

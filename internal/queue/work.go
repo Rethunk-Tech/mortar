@@ -67,6 +67,10 @@ func (s *Service) next(running map[string]bool) (it *Item, act action, held bool
 		case it.Package != "" && it.staged != "":
 			// A package paused for a question installs from its staged copy, not a second download.
 			return it, install, held
+		case unresolved(it):
+			if s.canLookUp(it) {
+				return it, resolve, held
+			}
 		case it.Package != "":
 			if pauseFetch {
 				held = true
@@ -99,6 +103,9 @@ func (s *Service) next(running map[string]bool) (it *Item, act action, held bool
 	}
 	return head, s.forFile(head, click), held
 }
+
+// canLookUp skips an item another worker is looking up, so the rest of the queue does not wait behind it.
+func (s *Service) canLookUp(it *Item) bool { return s.cancels[it.ID] == nil && !s.waits(it) }
 
 // offer reports whether it may start act now, and whether it stays queued only because fetching is paused.
 func (s *Service) offer(it *Item, act action, pauseFetch bool) (ok, held bool) {
@@ -332,6 +339,9 @@ func (s *Service) step(ctx context.Context) bool {
 		it.State = StateQueued
 	}
 	it.AutoResume = false
+	if act == resolve && it.Package != "" {
+		it.Resolving = true
+	}
 	snap := *it
 	if act == click {
 		it.State = StateWaitingClick
@@ -355,6 +365,12 @@ func (s *Service) step(ctx context.Context) bool {
 		cancel()
 		s.mu.Lock()
 		delete(s.cancels, snap.ID)
+		if cur := s.find(snap.ID); cur != nil && cur.Resolving {
+			cur.Resolving = false
+			s.mu.Unlock()
+			s.publish(true)
+			return
+		}
 		s.mu.Unlock()
 	}()
 	s.publish(true)
@@ -472,6 +488,9 @@ func (s *Service) settle(id string, err error) {
 func (s *Service) resolve(ctx context.Context, it Item) error {
 	if it.Repo != "" {
 		return s.resolveGitHub(ctx, it)
+	}
+	if it.Package != "" {
+		return s.resolvePackage(ctx, it)
 	}
 	c, err := s.d.Client()
 	if err != nil {

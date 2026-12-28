@@ -5,7 +5,6 @@ import (
 	"slices"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -35,25 +34,17 @@ func TestAnUnknownRequiredModLeavesTheOthersQueued(t *testing.T) {
 		return DirectFile{ID: id, Version: "1.0.0", URL: "https://cdn/x.zip", FileName: "x.zip"}, nil
 	}
 	p := profile.Profile{Entries: []profile.Entry{{Mods: []profile.Component{{ModID: "a", Requires: []string{"gone", "lib"}}}}}}
+	f.s.d.InstallPackage = f.s.d.Install
+	f.start()
 	it := Item{Game: "vintage-story", Profile: "p1", Source: "vsmoddb"}
 	f.s.queueRequired(t.Context(), it, p)
-	deadline := time.Now().Add(5 * time.Second)
-	for {
-		f.s.mu.Lock()
-		n := len(f.s.items)
-		f.s.mu.Unlock()
-		if n == 1 {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("the known required mod was not queued")
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
+	// The known one goes on to its download; the unknown one fails alone.
+	f.wait("both looked up", func(st State) bool {
+		return len(st.Items) == 2 && st.Items[0].State == StateFailed && st.Items[1].URL != ""
+	})
 	p.Entries[0].Mods[0].Requires = []string{"gone"}
 	f.s.queueRequired(t.Context(), it, p)
-	time.Sleep(20 * time.Millisecond)
-	if got := unknownAsked.Load(); got != 1 {
-		t.Fatalf("unknown mod asked %d times", got)
+	if got := unknownAsked.Load(); got != 1 || len(f.s.State().Items) != 2 {
+		t.Fatalf("unknown mod asked %d times, %d items", got, len(f.s.State().Items))
 	}
 }
