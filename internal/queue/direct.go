@@ -61,7 +61,11 @@ func (s *Service) expandDirect(ctx context.Context, r Request) ([]Request, error
 		if err != nil {
 			return err
 		}
-		for _, d := range f.Dependencies {
+		deps := f.Dependencies
+		if r.RootOnly {
+			deps = nil
+		}
+		for _, d := range deps {
 			if err := visit(d, false, depth+1); err != nil {
 				return err
 			}

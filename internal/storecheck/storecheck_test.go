@@ -251,3 +251,21 @@ func TestBusyAnswerIsReusedUntilALaunchForgetsIt(t *testing.T) {
 		t.Fatalf("Busy asked %d times after ForgetBusy, want 2", calls)
 	}
 }
+
+func TestRepairQueuesAPackageAgain(t *testing.T) {
+	s, downloads, added := newService(t)
+	key := store.PackageKey("Me-Mod", "1.2.0")
+	if err := s.d.Items.AddArchiveKey(t.Context(), "stardew", key, zipFile(t, downloads, "p.zip", map[string]string{"Mod/a.txt": "a"})); err != nil {
+		t.Fatal(err)
+	}
+	s.d.Source = func(string, string) profile.Source {
+		return profile.Source{Kind: profile.KindThunderstore, Name: "Me-Mod", Version: "1.2.0"}
+	}
+	got, err := s.Repair(t.Context(), "stardew", "p1", key)
+	if err != nil || got.Status != "queued" {
+		t.Fatalf("repair = %+v, %v", got, err)
+	}
+	if r := (*added)[0]; r.Package != "Me-Mod" || r.Source != "" || r.Version != "1.2.0" || !r.AsIs {
+		t.Fatalf("queued = %+v", r)
+	}
+}

@@ -328,7 +328,7 @@ type RepairResult struct {
 	Status string `json:"status"`
 }
 
-// Repair replaces a damaged item with a fresh copy from its recorded source. A Nexus or GitHub item goes through
+// Repair replaces a damaged item with a fresh copy from its recorded source. A Nexus, GitHub or package item goes through
 // the download queue for profileID; a local item is extracted again from its archive if that is still in the
 // downloads folder. The damaged copy is set aside meanwhile and put back if the repair cannot start.
 func (s *Service) Repair(ctx context.Context, gameID, profileID, key string) (RepairResult, error) {
@@ -344,6 +344,19 @@ func (s *Service) Repair(ctx context.Context, gameID, profileID, key string) (Re
 			Kind: queue.KindInstall, Game: gameID, Profile: profileID, Repo: src.Repo, Tag: src.Tag, Asset: src.Asset,
 			Name: src.Repo, FileName: src.Asset, Version: src.Version,
 		})
+	case strings.HasPrefix(key, "pkg-"):
+		src := s.d.Source(gameID, key)
+		if src.Name == "" {
+			return RepairResult{}, usererr.New(usererr.NotFound, "Mortar no longer knows which package this came from, so it cannot download it again.")
+		}
+		req := queue.Request{
+			Kind: queue.KindInstall, Game: gameID, Profile: profileID, Package: src.Name, Source: src.Kind, PackageFile: src.FileID,
+			Name: cmp.Or(src.ModName, src.Name), Version: src.Version, AsIs: true, RootOnly: true,
+		}
+		if src.Kind == profile.KindThunderstore {
+			req.Source = ""
+		}
+		return s.refetch(ctx, gameID, key, req)
 	case strings.HasPrefix(key, "local-"):
 		return s.reextract(ctx, gameID, key)
 	}

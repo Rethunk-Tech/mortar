@@ -312,6 +312,8 @@ type Request struct {
 	// AsIs installs a Thunderstore package at exactly its Version and without its dependencies, as an imported list
 	// shared it; a dependency the list left out stays out.
 	AsIs bool `json:"asIs,omitempty"`
+	// RootOnly queues a Source package without its dependencies, as a repair of an installed mod does.
+	RootOnly bool `json:"-"`
 	// Replaces is the key of the profile entry removed once this install lands, in the install's own history event so
 	// one Undo restores both.
 	Replaces string `json:"replaces,omitempty"`
