@@ -469,16 +469,18 @@ type Service struct {
 	// playHold holds every fetch while a game that asks for it runs (HoldForPlay).
 	playHold bool
 	// until is when each limiting source (sourceKey) may be asked again.
-	until        map[string]time.Time
-	cancels      map[string]context.CancelFunc
-	installMu    sync.Mutex
-	hashMu       sync.Mutex
-	hashes       map[string]string // package-hashes.json, read on first use; guarded by hashMu
-	choiceMu     sync.Mutex
-	limits       map[string]*sourceLimit
-	premiumFetch chan struct{}
-	freeFetch    chan struct{}
-	premiumInUse int
+	until     map[string]time.Time
+	cancels   map[string]context.CancelFunc
+	installMu sync.Mutex
+	hashMu    sync.Mutex
+	hashes    map[string]string // package-hashes.json, read on first use; guarded by hashMu
+	choiceMu  sync.Mutex
+	limits    map[string]*sourceLimit
+	// unknownRequired holds the "source:id" of each required mod its site does not list, not asked for again.
+	unknownRequired map[string]bool
+	premiumFetch    chan struct{}
+	freeFetch       chan struct{}
+	premiumInUse    int
 	// cdnGood is the Thunderstore CDN that last served a download, kept for the session.
 	cdnGood string
 	// stallTimer starts the clock that abandons a download receiving nothing for d; nil means time.AfterFunc.

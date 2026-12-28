@@ -343,16 +343,34 @@ var gameModules = []string{"game", "survival", "creative"}
 // that publishes no dependencies leaves them to the files' own lists.
 func (s *Service) queueRequired(ctx context.Context, it Item, p profile.Profile) {
 	var reqs []Request
+	s.mu.Lock()
 	for _, id := range missingRequired(p) {
+		if s.unknownRequired[it.Source+":"+id] {
+			continue
+		}
 		reqs = append(reqs, Request{Kind: KindDependency, Game: it.Game, Profile: it.Profile, Source: it.Source, Package: id})
 	}
+	s.mu.Unlock()
 	if len(reqs) == 0 {
 		return
 	}
 	// Add takes the queue's lock, which the worker calling this may be inside of; the item's own context ends with it.
+	// Each is added on its own, so one id the site does not know leaves the others queued.
 	go func() {
-		if _, err := s.Add(context.WithoutCancel(ctx), reqs); err != nil {
-			slog.Warn("queue: required mods", "package", it.Package, "err", err)
+		for _, r := range reqs {
+			_, err := s.Add(context.WithoutCancel(ctx), []Request{r})
+			if err == nil {
+				continue
+			}
+			slog.Warn("queue: required mods", "package", it.Package, "required", r.Package, "err", err)
+			if usererr.KindOf(err) == usererr.NotFound {
+				s.mu.Lock()
+				if s.unknownRequired == nil {
+					s.unknownRequired = map[string]bool{}
+				}
+				s.unknownRequired[r.Source+":"+r.Package] = true
+				s.mu.Unlock()
+			}
 		}
 	}()
 }
