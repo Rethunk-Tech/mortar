@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"slices"
@@ -74,6 +75,8 @@ type EntryMarks struct {
 	SetNote   bool
 	Note      string
 	Tags      []string
+	// Picture fills an entry that has none.
+	Picture string
 }
 
 // SetEntryMarks pins and notes entries, by key, in one profile write.
@@ -94,6 +97,7 @@ func (s *Store) SetEntryMarks(game, id string, marks map[string]EntryMarks) (Pro
 			}
 			e.Note, e.Tags = note, tags
 		}
+		e.Source.Picture = cmp.Or(e.Source.Picture, m.Picture)
 		return nil
 	})
 }

@@ -1103,7 +1103,7 @@ func pinnedAtTheirVersions(refs []share.Ref) []share.Ref {
 	return out
 }
 
-// applySharedEntryNotes gives the profile's entries the notes, tags and pins the share recorded for them.
+// applySharedEntryNotes gives the profile's entries the notes, tags, pins and pictures the share recorded for them.
 func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref) error {
 	if err := s.combineExtras(game, profileID, refs); err != nil {
 		return err
@@ -1122,7 +1122,10 @@ func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref
 		if n, ok := notes[e.Key]; ok && (n.Note != e.Note || !slices.Equal(n.Tags, e.Tags)) {
 			m.SetNote, m.Note, m.Tags = true, n.Note, n.Tags
 		}
-		if m.Pin || m.SetNote {
+		if i := slices.IndexFunc(refs, func(r share.Ref) bool { return r.Picture != "" && r.MatchesEntry(e) }); i >= 0 && e.Source.Picture == "" {
+			m.Picture = refs[i].Picture
+		}
+		if m.Pin || m.SetNote || m.Picture != "" {
 			marks[e.Key] = m
 		}
 	}

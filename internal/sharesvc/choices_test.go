@@ -91,6 +91,25 @@ func TestProblemChoicesTravelInAFileAndApplyOnImport(t *testing.T) {
 	}
 }
 
+func TestTheSendersPictureIsKeptOnTheImportedEntry(t *testing.T) {
+	s, _ := newService(t, true)
+	items, _ := testenv.Stores(t)
+	p := testenv.Profile(t, s.d.Profiles, "stardew", "P")
+	key := storeMod(t, items, "Me.Pic")
+	p, err := s.d.Profiles.AddEntry("stardew", p.ID, key, profile.Source{Kind: profile.KindNexus, ModID: 7, FileID: 8})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pic = "https://staticdelivery.nexusmods.com/a.png"
+	if err := s.applySharedEntryNotes("stardew", p.ID, []share.Ref{{ModID: 7, FileID: 8, Picture: pic}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.find("stardew", p.ID)
+	if err != nil || got.Entries[len(got.Entries)-1].Source.Picture != pic {
+		t.Fatalf("entries = %+v, %v", got.Entries, err)
+	}
+}
+
 func TestSharedChoicesKeepTheReceiversOwnDecision(t *testing.T) {
 	a, b := mod.SMAPI("Me.A"), mod.SMAPI("Me.B")
 	p := profile.Profile{Entries: []profile.Entry{
