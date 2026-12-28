@@ -955,6 +955,29 @@ type storedEntry struct {
 	source profile.Source
 }
 
+// onePerFile folds the rows of one download holding several mods into its first, so it is added or fetched once.
+func onePerFile(game string, mods []Mod) []Mod {
+	at := map[string]int{}
+	out := make([]Mod, 0, len(mods))
+	for _, m := range mods {
+		r := requestFor(game, "", m)
+		if m.Site == SiteLocal || m.State == StateUnavailable || r.ModID == 0 && r.Package == "" && r.Repo == "" {
+			out = append(out, m)
+			continue
+		}
+		key := fmt.Sprint(m.Site, "/", r.ModID, "/", r.FileID, "/", r.Package, "/", r.PackageFile, "/", r.Repo, "/", r.Tag, "/", r.Asset)
+		i, ok := at[key]
+		if !ok {
+			at[key] = len(out)
+			out = append(out, m)
+			continue
+		}
+		out[i].Disabled = append(slices.Clone(out[i].Disabled), m.Disabled...)
+		out[i].Implicit = out[i].Implicit && m.Implicit
+	}
+	return out
+}
+
 // storedEntry is the entry that places m's store item, for a source whose store key m names exactly.
 func (m Mod) storedEntry() (storedEntry, bool) {
 	switch m.Site {
@@ -1391,7 +1414,7 @@ func planImport(game string, cur *session, mods []Mod, stored map[string]bool, e
 		carriedByKey[carriedKey(i)] = lm
 	}
 	inferReason := !share.RecordsReasons(cur.refs)
-	for _, m := range mods {
+	for _, m := range onePerFile(game, mods) {
 		if slices.Contains(exclude, m.Key) || m.State == StateUnavailable ||
 			(m.State == StateInstalled && !stored[m.Key]) {
 			continue
