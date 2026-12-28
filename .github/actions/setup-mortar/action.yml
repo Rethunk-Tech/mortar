@@ -118,6 +118,10 @@ runs:
         restore-keys: |
           mortar-golangci-${{ runner.os }}-
 
+    - name: Install gate
+      if: inputs.lint-tools == 'true'
+      uses: Rethunk-Tech/gh-actions/setup-gate@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
+
     # go.mod replaces wailsapp/wails/v3 with the Rethunk-AI fork, and `go install module@version` ignores
     # replace directives, so the CLI is built inside the fork's own module at the exact version go.mod pins.
     - name: Go tools
@@ -137,7 +141,6 @@ runs:
         if [ "$LINT_TOOLS" = true ]; then
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
           go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
-          go install github.com/Rethunk-Tech/rethunk-gate-cli/cmd/gate@v0.13.0
           # The runner's apt shellcheck lags (0.9.0 on Ubuntu 24.04) and disagrees with current releases, so the gate
           # pins the release developers run.
           curl -fsSL --retry 18 --retry-delay 10 -o "$RUNNER_TEMP/shellcheck.tar.xz" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
