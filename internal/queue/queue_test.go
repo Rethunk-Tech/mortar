@@ -2,6 +2,7 @@ package queue
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -765,6 +766,21 @@ func TestRestartPausesAQueueHoldingNexusFiles(t *testing.T) {
 	}
 }
 
+func TestAddPartialQueuesWhatItCan(t *testing.T) {
+	f := newFixture(t)
+	var failed []Request
+	items, err := f.s.AddPartial(t.Context(), []Request{req(10), {Game: "stardew"}}, func(r Request, _ error) { failed = append(failed, r) })
+	if err != nil || len(items) != 1 || len(failed) != 1 || failed[0].ModID != 0 {
+		t.Fatalf("items = %+v, failed = %+v, err = %v", items, failed, err)
+	}
+	f.s.d.Client = func() (*nexusmods.Client, error) { return nil, errors.New("signed out") }
+	failed = nil
+	items, err = f.s.AddPartial(t.Context(), []Request{req(11), {Kind: KindInstall, Game: "stardew", Profile: "p1", Repo: "o/r"}}, func(r Request, _ error) { failed = append(failed, r) })
+	if err != nil || len(items) != 1 || items[0].Repo != "o/r" || len(failed) != 1 {
+		t.Fatalf("signed out: items = %+v, failed = %+v, err = %v", items, failed, err)
+	}
+}
+
 func TestSignedOutRefusesToQueue(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
@@ -1095,7 +1111,7 @@ func TestJoiningRequestsOnlyPromoteTheInstallReason(t *testing.T) {
 		r    Request
 		want bool
 	}{{dep, true}, {link, true}, {req(10), false}, {dep, false}} {
-		got, err := f.s.add(t.Context(), []Request{step.r})
+		got, err := f.s.add(t.Context(), []Request{step.r}, nil)
 		if err != nil || len(got) != 1 || got[0].Implicit != step.want {
 			t.Fatalf("after %+v: %+v, %v; want implicit %v", step.r, got, err, step.want)
 		}

@@ -86,6 +86,7 @@ type Arrival struct {
 // Queue is the download queue's part in an import.
 type Queue interface {
 	Add(ctx context.Context, reqs []queue.Request) ([]queue.Item, error)
+	AddPartial(ctx context.Context, reqs []queue.Request, failed func(queue.Request, error)) ([]queue.Item, error)
 }
 
 // PreviewProgressEvent counts the mod pages a preview has looked up, which takes minutes for a big profile.
@@ -945,6 +946,8 @@ type Result struct {
 	BatchID string          `json:"batchId,omitempty"`
 	// Items are the ids of the queue items the import waits on, dependencies included.
 	Items []string `json:"items"`
+	// Skipped is what could not be added; the import keeps the rest.
+	Skipped []Skipped `json:"skipped,omitempty"`
 	// Collection is set when a collection import used the curator's archive.
 	Collection *CollectionApplied `json:"collection,omitempty"`
 }
@@ -1150,9 +1153,7 @@ func (s *Service) importWithBatch(ctx context.Context, game, session, profileID 
 	if err := run.install(ctx); err != nil {
 		return Result{}, err
 	}
-	if err := run.finish(); err != nil {
-		return Result{}, err
-	}
+	run.finish()
 	return run.res, nil
 }
 
@@ -1282,7 +1283,7 @@ func (r *importRun) install(ctx context.Context) error {
 		}
 		r.batchOpen = true
 	}
-	change, err := s.addLocalMods(ctx, r.game, r.profileID, plan)
+	change, err := s.addLocalMods(ctx, r.game, r.profileID, plan, r.skip)
 	if err != nil {
 		return err
 	}
@@ -1293,23 +1294,26 @@ func (r *importRun) install(ctx context.Context) error {
 		}
 		// Copied folders and store items are on the profile now, so their configs land at once; the rest wait for
 		// their downloads.
-		if r.configs, err = s.applyLandedConfigs(r.game, r.profileID, r.configs); err != nil {
-			return err
-		}
+		left, err := s.applyLandedConfigs(r.game, r.profileID, r.configs)
+		r.skipPart(PartConfigs, err)
+		r.configs = left
 	}
 	for i := range plan.reqs {
 		plan.reqs[i].Profile, plan.reqs[i].BatchID = r.profileID, r.batchID
 	}
 	r.res.Items = []string{}
 	if len(plan.reqs) > 0 {
-		items, err := s.d.Queue.Add(ctx, plan.reqs)
+		items, err := s.d.Queue.AddPartial(ctx, slices.Clone(plan.reqs), r.skipRequest)
 		if err != nil {
 			return err
 		}
 		for _, it := range items {
 			r.res.Items = append(r.res.Items, it.ID)
 		}
-	} else if r.batchID != "" {
+	}
+	// What was not queued is not waited on.
+	plan = r.plan
+	if len(plan.reqs) == 0 && r.batchID != "" {
 		_ = s.d.Profiles.CloseHistoryBatch(r.game, r.profileID)
 	}
 	r.res.Queued = len(plan.reqs)
@@ -1318,27 +1322,20 @@ func (r *importRun) install(ctx context.Context) error {
 }
 
 // finish applies the share's notes, groups, choices and order, and leaves what waits on downloads pending.
-func (r *importRun) finish() error {
+func (r *importRun) finish() {
 	s, cur, game, profileID := r.s, r.cur, r.game, r.profileID
 	refs := cur.refs
 	if r.asIs {
 		refs = pinnedAtTheirVersions(refs)
 	}
-	if err := s.applySharedEntryNotes(game, profileID, refs); err != nil {
-		return err
-	}
-	if err := s.applySharedGroups(game, profileID, cur.groups); err != nil {
-		return err
-	}
-	if err := s.applySharedChoices(game, profileID, cur.choices); err != nil {
-		return err
-	}
+	r.skipPart(PartNotes, s.applySharedEntryNotes(game, profileID, refs))
+	r.skipPart(PartGroups, s.applySharedGroups(game, profileID, cur.groups))
+	r.skipPart(PartChoices, s.applySharedChoices(game, profileID, cur.choices))
 	var placed []string
 	if r.replace {
 		var err error
-		if placed, err = s.followShareOrder(game, profileID, cur.refs); err != nil {
-			return err
-		}
+		placed, err = s.followShareOrder(game, profileID, cur.refs)
+		r.skipPart(PartOrder, err)
 	}
 	if len(r.plan.reqs) > 0 {
 		// savePending marshals every pending import, which queueChanged edits under applyMu.
@@ -1352,7 +1349,51 @@ func (r *importRun) finish() error {
 		s.savePending()
 		s.applyMu.Unlock()
 	}
-	return nil
+}
+
+// The parts of a share other than its mods that an import can leave out.
+const (
+	PartConfigs = "configs"
+	PartNotes   = "notes"
+	PartGroups  = "groups"
+	PartChoices = "choices"
+	PartOrder   = "order"
+)
+
+// Skipped is one thing an import could not add: a mod by Name, or a Part of the share.
+type Skipped struct {
+	Name   string `json:"name,omitempty"`
+	Part   string `json:"part,omitempty"`
+	Reason string `json:"reason"`
+}
+
+func (r *importRun) skip(name string, err error) {
+	reason := err.Error()
+	if ie, ok := errors.AsType[*profile.InstallError](err); ok {
+		reason = ie.Msg
+	}
+	slog.Warn("share: import left a mod out", "game", r.game, "profile", r.profileID, "mod", name, "err", err)
+	r.res.Skipped = append(r.res.Skipped, Skipped{Name: name, Reason: reason})
+}
+
+func (r *importRun) skipPart(part string, err error) {
+	if err == nil {
+		return
+	}
+	slog.Warn("share: import left part of the share out", "game", r.game, "profile", r.profileID, "part", part, "err", err)
+	r.res.Skipped = append(r.res.Skipped, Skipped{Part: part, Reason: err.Error()})
+}
+
+// skipRequest reports a download that could not be queued and stops waiting for it.
+func (r *importRun) skipRequest(req queue.Request, err error) {
+	i := slices.IndexFunc(r.plan.reqs, func(q queue.Request) bool {
+		return q.ModID == req.ModID && q.FileID == req.FileID && q.Package == req.Package && q.Repo == req.Repo && q.Source == req.Source
+	})
+	if i >= 0 {
+		r.plan.reqs = slices.Delete(r.plan.reqs, i, i+1)
+		r.plan.wanted = slices.Delete(r.plan.wanted, i, i+1)
+	}
+	r.skip(cmp.Or(req.Name, req.Package, req.Repo, fmt.Sprintf("Nexus mod %d", req.ModID)), err)
 }
 
 // takePreview claims the current preview; taking it makes a second submit of it fail instead of creating a second profile.
@@ -1500,22 +1541,35 @@ func (s *Service) createImportProfile(game string, cur *session, mods []Mod) (p 
 }
 
 // addLocalMods puts the plan's store, external and carried mods on the profile and returns the last change's id.
-func (s *Service) addLocalMods(ctx context.Context, game, profileID string, plan importPlan) (change string, err error) {
+// One that cannot be added is given to skip; one the profile already holds is left as it is.
+func (s *Service) addLocalMods(ctx context.Context, game, profileID string, plan importPlan, skip func(string, error)) (change string, err error) {
 	if len(plan.fromStore) > 0 {
 		items := make([]profile.NewEntry, len(plan.fromStore))
 		for i, e := range plan.fromStore {
 			items[i] = profile.NewEntry{Key: e.key, Source: e.source}
 		}
-		added, err := s.d.Profiles.AddEntries(game, profileID, items)
-		if err != nil {
-			return "", err
+		if added, err := s.d.Profiles.AddEntries(game, profileID, items); err == nil {
+			change = added.LastChange
+		} else {
+			// One bad item fails its whole write, so they go in one at a time.
+			for _, it := range items {
+				added, err := s.d.Profiles.AddEntries(game, profileID, []profile.NewEntry{it})
+				switch {
+				case err == nil:
+					change = added.LastChange
+				case !errors.As(err, new(*profile.DuplicateError)):
+					skip(cmp.Or(it.Source.ModName, it.Source.Name, it.Key), err)
+				}
+			}
 		}
-		change = added.LastChange
 	}
 	if len(plan.local) > 0 {
-		imported, err := s.d.Profiles.ImportExternalMods(ctx, game, profileID, plan.local)
+		imported, err := s.d.Profiles.ImportExternalMods(ctx, game, profileID, plan.local, skip)
 		if err != nil {
-			return "", err
+			if ctx.Err() != nil {
+				return "", err
+			}
+			skip("external mods", err)
 		}
 		if len(imported) > 0 {
 			change = imported[len(imported)-1]
@@ -1524,11 +1578,15 @@ func (s *Service) addLocalMods(ctx context.Context, game, profileID string, plan
 	for _, lm := range plan.carried {
 		added, err := s.installCarried(ctx, game, profileID, lm)
 		if err != nil {
-			return "", err
+			if ctx.Err() != nil {
+				return "", err
+			}
+			skip(lm.Name, err)
+			continue
 		}
 		change = cmp.Or(added, change)
 	}
-	return change, nil
+	return change, ctx.Err()
 }
 
 // applyLandedConfigs writes the configs whose mods are on the profile and returns the rest.

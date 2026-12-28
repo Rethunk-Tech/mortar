@@ -82,6 +82,10 @@ func (f *fakeQueue) Add(_ context.Context, reqs []queue.Request) ([]queue.Item, 
 	return make([]queue.Item, len(reqs)), nil
 }
 
+func (f *fakeQueue) AddPartial(ctx context.Context, reqs []queue.Request, _ func(queue.Request, error)) ([]queue.Item, error) {
+	return f.Add(ctx, reqs)
+}
+
 func TestExportNeedsTheConfirmation(t *testing.T) {
 	if _, err := (&Service{}).ExportCode(t.Context(), "stardew", "p1", false); err == nil {
 		t.Error("an unconfirmed export ran")

@@ -54,6 +54,10 @@ func (q *queueSpy) Add(_ context.Context, reqs []queue.Request) ([]queue.Item, e
 	return nil, nil
 }
 
+func (q *queueSpy) AddPartial(ctx context.Context, reqs []queue.Request, _ func(queue.Request, error)) ([]queue.Item, error) {
+	return q.Add(ctx, reqs)
+}
+
 func smapiFolder(t *testing.T, id string) string {
 	t.Helper()
 	dir := t.TempDir()

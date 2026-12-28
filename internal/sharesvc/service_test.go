@@ -12,6 +12,9 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/Rethunk-Tech/mortar/internal/migrate"
+	"github.com/Rethunk-Tech/mortar/internal/pack"
+
 	"github.com/Rethunk-Tech/go-nexusmods"
 
 	"github.com/Rethunk-Tech/mortar/internal/mod"
@@ -34,6 +37,16 @@ type recorder struct {
 func (r *recorder) Add(_ context.Context, reqs []queue.Request) ([]queue.Item, error) {
 	r.reqs = append(r.reqs, reqs...)
 	return nil, r.err
+}
+
+func (r *recorder) AddPartial(ctx context.Context, reqs []queue.Request, failed func(queue.Request, error)) ([]queue.Item, error) {
+	items, err := r.Add(ctx, reqs)
+	if err != nil {
+		for _, req := range reqs {
+			failed(req, err)
+		}
+	}
+	return items, nil
 }
 
 func newService(t *testing.T, signedIn bool) (*Service, *recorder) {
@@ -186,18 +199,64 @@ func TestImportFromMortarFileRecordsOrigin(t *testing.T) {
 	}
 }
 
-func TestImportRollsBackANewProfileWhenQueueingFails(t *testing.T) {
+func TestImportKeepsTheProfileWhenADownloadCannotBeQueued(t *testing.T) {
 	s, rec := newService(t, true)
 	rec.err = errors.New("nope")
 	text := link(t, "Cozy", share.Ref{ModID: 100, FileID: 1})
 	if _, err := s.PreviewLink(t.Context(), "stardew", text, ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Import(t.Context(), "stardew", sessionOf(s), "", nil, false, false); err == nil {
-		t.Fatal("import succeeded")
+	res, err := s.Import(t.Context(), "stardew", sessionOf(s), "", nil, false, false)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if all, _ := s.d.Profiles.List("stardew"); len(all) != 0 {
-		t.Errorf("%d profiles left", len(all))
+	if res.Queued != 0 || len(res.Skipped) == 0 || res.Skipped[0].Name == "" || res.Skipped[0].Reason != "nope" {
+		t.Errorf("result = %+v", res)
+	}
+	if all, _ := s.d.Profiles.List("stardew"); len(all) != 1 {
+		t.Errorf("%d profiles, want 1", len(all))
+	}
+}
+
+func TestImportAddsWhatItCanAndNamesTheRest(t *testing.T) {
+	s, _ := newService(t, true)
+	items, _ := testenv.Stores(t)
+	p := mineProfile(t, s)
+	held, good := storeMod(t, items, "Me.Held"), storeMod(t, items, "Me.Good")
+	if _, err := s.d.Profiles.AddEntry("stardew", p.ID, held, profile.Source{Kind: profile.KindLocal, Name: "Held"}); err != nil {
+		t.Fatal(err)
+	}
+	broken := t.TempDir()
+	testfs.WriteFile(t, broken, "manifest.json", "{")
+	run := &importRun{s: s, game: "stardew", profileID: p.ID}
+	_, err := s.addLocalMods(t.Context(), "stardew", p.ID, importPlan{
+		fromStore: []storedEntry{
+			{key: held, source: profile.Source{Kind: profile.KindLocal, Name: "Held"}},
+			{key: "nexus-1-1", source: profile.Source{Kind: profile.KindLocal, Name: "Gone"}},
+			{key: good, source: profile.Source{Kind: profile.KindLocal, Name: "Good"}},
+		},
+		local:   []migrate.ModPreview{{SourcePath: broken}},
+		carried: []pack.LocalMod{{Name: "Carried", Dir: filepath.Join(broken, "missing")}},
+	}, run.skip)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, sk := range run.res.Skipped {
+		names = append(names, sk.Name)
+	}
+	if want := []string{"Gone", filepath.Base(broken), "Carried"}; !slices.Equal(names, want) {
+		t.Errorf("skipped %+v, want %v", run.res.Skipped, want)
+	}
+	if got, err := s.d.Profiles.Get("stardew", p.ID); err != nil || len(got.Entries) != 2 {
+		t.Errorf("entries = %+v, %v", got.Entries, err)
+	}
+
+	// The share's notes, groups and choices are reported too, never an error.
+	gone := &importRun{s: s, cur: &session{}, game: "stardew", profileID: "gone"}
+	gone.finish()
+	if len(gone.res.Skipped) == 0 || gone.res.Skipped[0].Part != PartNotes {
+		t.Errorf("finish skipped %+v", gone.res.Skipped)
 	}
 }
 

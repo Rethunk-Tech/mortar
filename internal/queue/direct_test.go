@@ -36,7 +36,7 @@ func TestVerifyDigestSHA512(t *testing.T) {
 // resolveAll adds reqs and looks every queued package up, as the workers do.
 func resolveAll(t *testing.T, s *Service, reqs ...Request) {
 	t.Helper()
-	if _, err := s.add(t.Context(), reqs); err != nil {
+	if _, err := s.add(t.Context(), reqs, nil); err != nil {
 		t.Fatal(err)
 	}
 	for {

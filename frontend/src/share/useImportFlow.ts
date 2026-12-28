@@ -148,6 +148,25 @@ function announceCollection(applied: Result['collection']) {
   })
 }
 
+// Names what an import could not add, and why.
+function announceSkipped(skipped: Result['skipped']) {
+  if (!skipped?.length) {
+    return
+  }
+  const parts: Record<string, string> = {
+    configs: i18n._(msg`Config files`),
+    notes: i18n._(msg`Mod notes`),
+    groups: i18n._(msg`Groups`),
+    choices: i18n._(msg`Problem choices`),
+    order: i18n._(msg`Mod order`),
+  }
+  useToasts.getState().push({
+    kind: 'warning',
+    title: i18n._(msg`Some of the import could not be added`),
+    body: skipped.map((s) => `${s.name || parts[s.part ?? ''] || s.part}: ${s.reason}`).join('\n'),
+  })
+}
+
 // Tells what an import did: the downloads it queued, and the name a new profile took when the shared one was taken.
 function announce(
   result: Result,
@@ -202,6 +221,7 @@ async function afterImport(
   try {
     await showImported(game, intoOpen, result.profile.id)
     announce(result, intoOpen, { game, ...notice })
+    announceSkipped(result.skipped)
   } catch (e) {
     toastError(i18n._(msg`Imported, but could not show the profile`), e)
   }

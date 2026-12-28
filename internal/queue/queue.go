@@ -627,7 +627,7 @@ func Run(ctx context.Context, s *Service, assigned <-chan nxmsvc.Assignment) (wa
 					key: a.Link.Key, expires: a.Link.Expires, Package: a.Package, Version: a.Version,
 					Source: a.Source, PackageFile: a.File, fromLink: true,
 				}
-				items, err := s.add(ctx, []Request{r})
+				items, err := s.add(ctx, []Request{r}, nil)
 				if err != nil {
 					s.reject(r, err)
 				}
@@ -923,23 +923,43 @@ func (s *Service) Add(ctx context.Context, reqs []Request) ([]Item, error) {
 	for i := range reqs {
 		reqs[i].key, reqs[i].expires = "", 0
 	}
-	return s.add(ctx, reqs)
+	return s.add(ctx, reqs, nil)
 }
 
-func (s *Service) add(ctx context.Context, reqs []Request) ([]Item, error) {
-	for _, r := range reqs {
-		if !r.valid() {
-			return nil, errors.New("choose a mod and a profile for the download")
+// AddPartial is Add that queues what it can: each request that cannot be queued is given to failed, and only a
+// cancelled ctx fails the call.
+func (s *Service) AddPartial(ctx context.Context, reqs []Request, failed func(Request, error)) ([]Item, error) {
+	for i := range reqs {
+		reqs[i].key, reqs[i].expires = "", 0
+	}
+	return s.add(ctx, reqs, failed)
+}
+
+var errInvalidRequest = errors.New("choose a mod and a profile for the download")
+
+func (s *Service) add(ctx context.Context, reqs []Request, failed func(Request, error)) ([]Item, error) {
+	// Counted before any is dropped: one of many never opens its download page by itself.
+	many := len(reqs) > 1
+	var err error
+	if failed != nil {
+		reqs = s.queueable(ctx, reqs, failed)
+	} else {
+		for _, r := range reqs {
+			if !r.valid() {
+				return nil, errInvalidRequest
+			}
 		}
-	}
-	reqs, err := s.expandPackages(ctx, reqs)
-	if err != nil {
-		return nil, err
-	}
-	if slices.ContainsFunc(reqs, func(r Request) bool { return r.Repo == "" && r.Package == "" }) {
-		if _, err := s.d.Client(); err != nil {
+		if reqs, err = s.expandPackages(ctx, reqs); err != nil {
 			return nil, err
 		}
+		if slices.ContainsFunc(reqs, needsNexus) {
+			if _, err := s.d.Client(); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	known := s.knownSources(reqs)
 	out := make([]Item, 0, len(reqs))
@@ -953,7 +973,7 @@ func (s *Service) add(ctx context.Context, reqs []Request) ([]Item, error) {
 			continue
 		}
 		it := newItem(r, known[i])
-		it.noOpen = len(reqs) > 1
+		it.noOpen = many || len(reqs) > 1
 		s.items = append(s.items, it)
 		slog.Info("queue: mod file queued for a profile", "mod", r.ModID, "file", r.FileID, "queued", r.Repo, "id", it.ID, "profile", r.Profile)
 		out = append(out, *it)
@@ -962,6 +982,41 @@ func (s *Service) add(ctx context.Context, reqs []Request) ([]Item, error) {
 	s.publish(true)
 	s.poke()
 	return out, nil
+}
+
+func needsNexus(r Request) bool { return r.Repo == "" && r.Package == "" }
+
+// queueable is add's checks one request at a time, for the requests that pass them.
+func (s *Service) queueable(ctx context.Context, reqs []Request, failed func(Request, error)) []Request {
+	var clientErr error
+	if slices.ContainsFunc(reqs, needsNexus) {
+		_, clientErr = s.d.Client()
+	}
+	reqs = slices.DeleteFunc(slices.Clone(reqs), func(r Request) bool {
+		switch {
+		case !r.valid():
+			failed(r, errInvalidRequest)
+		case needsNexus(r) && clientErr != nil:
+			failed(r, clientErr)
+		default:
+			return false
+		}
+		return true
+	})
+	// Resolved together, so shared dependencies are queued once; one at a time only to find which one fails.
+	if out, err := s.expandPackages(ctx, reqs); err == nil {
+		return out
+	}
+	var out []Request
+	for _, r := range reqs {
+		one, err := s.expandPackages(ctx, []Request{r})
+		if err != nil {
+			failed(r, err)
+			continue
+		}
+		out = append(out, one...)
+	}
+	return out
 }
 
 // knownSources gives, per request, the profile source of a file already in the store. Such a file takes its name,

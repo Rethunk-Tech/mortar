@@ -546,9 +546,40 @@ func (s *Store) ImportGameMods(ctx context.Context, game, modsDir string, move b
 	return res, ctx.Err()
 }
 
+// importEnabled imports one folder and switches its mods to their wanted states, returning the changes it made.
+// With skipped, a failure is named to it and is not returned.
+func (s *Store) importEnabled(ctx context.Context, game, id string, folder gameModFolder, enabled map[string]bool, skipped []func(string, error)) (changes []string, err error) {
+	fail := func(err error) error {
+		if len(skipped) == 0 || ctx.Err() != nil {
+			return err
+		}
+		if !errors.As(err, new(*DuplicateError)) {
+			skipped[0](folder.label, err)
+		}
+		return nil
+	}
+	key, change, err := s.importFolder(ctx, game, id, folder)
+	if err != nil {
+		return nil, fail(err)
+	}
+	changes = append(changes, change)
+	for _, im := range folder.mods {
+		if want, ok := enabled[im.ModID().Fold()]; ok {
+			toggled, err := s.SetModEnabled(game, id, key, im.ModID(), want)
+			if err != nil {
+				return changes, fail(err)
+			}
+			changes = append(changes, toggled.LastChange)
+		}
+	}
+	return changes, nil
+}
+
 // ImportExternalMods copies the selected external-manager folders into an existing profile and returns the history
 // events the import recorded, oldest first; under a history batch that is the batch's one event.
-func (s *Store) ImportExternalMods(ctx context.Context, game, id string, mods []migrate.ModPreview) ([]string, error) {
+// With skipped, a folder that cannot be added is named to it and the rest still come in; a mod the profile already
+// holds is neither.
+func (s *Store) ImportExternalMods(ctx context.Context, game, id string, mods []migrate.ModPreview, skipped ...func(name string, err error)) ([]string, error) {
 	enabled := make(map[string]bool, len(mods))
 	seen := make(map[string]bool, len(mods))
 	var paths []string
@@ -578,21 +609,17 @@ func (s *Store) ImportExternalMods(ctx context.Context, game, id string, mods []
 			return changes, errors.Join(err, s.RecordModsSnapshot(game, id))
 		}
 		if !slot.ready {
+			if slot.outcome.Status == outcomeFailed {
+				for _, skip := range skipped {
+					skip(slot.outcome.Name, errors.New(slot.outcome.Reason))
+				}
+			}
 			continue
 		}
-		key, change, err := s.importFolder(ctx, game, id, slot.folder)
+		added, err := s.importEnabled(ctx, game, id, slot.folder, enabled, skipped)
+		changes = append(changes, added...)
 		if err != nil {
 			return changes, err
-		}
-		changes = append(changes, change)
-		for _, im := range slot.folder.mods {
-			if want, ok := enabled[im.ModID().Fold()]; ok {
-				toggled, err := s.SetModEnabled(game, id, key, im.ModID(), want)
-				if err != nil {
-					return changes, err
-				}
-				changes = append(changes, toggled.LastChange)
-			}
 		}
 	}
 	changes = slices.Compact(slices.DeleteFunc(changes, func(c string) bool { return c == "" }))
