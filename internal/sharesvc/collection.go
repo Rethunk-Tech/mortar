@@ -132,6 +132,7 @@ func (s *Service) applyArchive(ctx context.Context, cur *session) *CollectionApp
 		d, err = readCollectionArchive(raw)
 	}
 	if err != nil {
+		slog.Warn("share: curator archive not applied", "err", err)
 		return &CollectionApplied{Error: err.Error()}
 	}
 	res := &CollectionApplied{}

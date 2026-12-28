@@ -12,6 +12,7 @@ import (
 	"image/draw"
 	"image/png"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -449,8 +450,11 @@ func (s *Service) UploadModpack(ctx context.Context, gameID, profileID string, o
 		return "", err
 	}
 	// Remembered only once published: the next version number and changelog start from it.
-	_, err = s.Profiles.SetModpackDraft(gameID, profileID, draft)
-	return page, err
+	// The upload is done, so a draft that cannot be saved must not take the page link away.
+	if _, err := s.Profiles.SetModpackDraft(gameID, profileID, draft); err != nil {
+		slog.Warn("modpack: draft not saved", "game", gameID, "profile", profileID, "err", err)
+	}
+	return page, nil
 }
 
 // Category is one of a Thunderstore community's package categories; Slug is what an upload files a package under.

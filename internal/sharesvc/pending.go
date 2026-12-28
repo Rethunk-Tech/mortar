@@ -1,6 +1,9 @@
 package sharesvc
 
 import (
+	"errors"
+	"io/fs"
+	"log/slog"
 	"path/filepath"
 	"slices"
 
@@ -18,6 +21,7 @@ func loadPending(dir string) []*pending {
 	}
 	var saved []*pending
 	if _, err := datadir.ReadJSON(filepath.Join(dir, pendingFile), &saved); err != nil {
+		slog.Warn("share: waiting settings files not read", "err", err)
 		return nil
 	}
 	return saved
@@ -33,9 +37,13 @@ func (s *Service) savePending() {
 	s.mu.Unlock()
 	path := filepath.Join(s.d.Dir, pendingFile)
 	if len(list) == 0 {
-		_ = safefs.Remove(path)
+		if err := safefs.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			slog.Warn("share: finished settings list not removed", "err", err)
+		}
 		return
 	}
 	// A pending list that cannot be saved still works this session; it only starts over after a restart.
-	_ = datadir.WriteJSON(path, list)
+	if err := datadir.WriteJSON(path, list); err != nil {
+		slog.Warn("share: waiting settings files not saved", "err", err)
+	}
 }

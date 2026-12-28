@@ -3,6 +3,7 @@ package packsvc
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -214,6 +215,10 @@ func TestUploadModpackExportsThenSendsAndSubmits(t *testing.T) {
 	}
 	if want := []string{"/api/experimental/usermedia/initiate-upload/", "/part/1", "/api/experimental/usermedia/0f8fad5b-d9cb-469f-a165-70867728950e/finish-upload/", "/api/experimental/submission/submit/"}; !slices.Equal(calls, want) {
 		t.Errorf("calls = %v", calls)
+	}
+	ps.draftErr = errors.New("disk full")
+	if page, err := s.UploadModpack(t.Context(), "lethal-company", "p1", o, "Ab", nil); err != nil || page == "" {
+		t.Errorf("an unsaved draft lost the page: %q, %v", page, err)
 	}
 }
 

@@ -1608,10 +1608,11 @@ func (w wantedFile) item(it queue.Item) bool {
 
 // pending is a .mortar file's config files waiting for the mods they belong to.
 type pending struct {
-	Game    string            `json:"game"`
-	Profile string            `json:"profile"`
-	BatchID string            `json:"batchId"`
-	Wanted  []wantedFile      `json:"wanted"`
+	Game    string       `json:"game"`
+	Profile string       `json:"profile"`
+	BatchID string       `json:"batchId"`
+	Wanted  []wantedFile `json:"wanted"`
+	failed  string
 	Configs []share.Config    `json:"configs"`
 	Refs    []share.Ref       `json:"refs,omitempty"`
 	Groups  []share.FileGroup `json:"groups,omitempty"`
@@ -1863,6 +1864,11 @@ func (s *Service) apply(p *pending) {
 	})
 	if err != nil || applyErr != nil {
 		p.seen = ""
+	}
+	// The write is retried every few seconds, so each cause is logged once.
+	if failed := errors.Join(err, applyErr); failed != nil && !errors.Is(failed, errRunning) && failed.Error() != p.failed {
+		p.failed = failed.Error()
+		slog.Warn("share: settings files not written", "game", p.Game, "profile", p.Profile, "err", failed)
 	}
 	if err != nil {
 		return

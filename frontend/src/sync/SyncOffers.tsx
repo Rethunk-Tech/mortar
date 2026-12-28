@@ -9,7 +9,7 @@ import {
 import { listNames } from '../i18n/list.ts'
 import { AppDialog, DialogFooter } from '../shell/dialog/AppDialog.tsx'
 import { space } from '../theme/density.ts'
-import { reportUnexpected } from '../toasts/report.ts'
+import { toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { diffIsStale, revisionToAnswer, type ShownDiff } from './revision.ts'
@@ -26,8 +26,8 @@ function OfferRow({ offer }: { offer: Offer }) {
     () =>
       ReadDiff(game, remote)
         .then((d) => setShown({ diff: d, revision }))
-        .catch(reportUnexpected),
-    [game, remote, revision],
+        .catch((e: unknown) => toastError(t`Could not show the changes`, e)),
+    [game, remote, revision, t],
   )
   // The other machine wrote again while the diff was open: show the new one rather than answer an old one.
   useEffect(() => {
@@ -53,7 +53,7 @@ function OfferRow({ offer }: { offer: Offer }) {
           })
         }
       },
-      { quietExpected: true },
+      { errorTitle: t`Could not apply your choice` },
     )
   return (
     <Box sx={{ py: space.gap, borderBottom: '1px solid var(--mortar-hairline)' }}>

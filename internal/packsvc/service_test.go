@@ -24,9 +24,10 @@ import (
 )
 
 type fakeProfiles struct {
-	list   []profile.Profile
-	dir    string
-	drafts []profile.ModpackDraft
+	draftErr error
+	list     []profile.Profile
+	dir      string
+	drafts   []profile.ModpackDraft
 }
 
 func (f *fakeProfiles) List(string) ([]profile.Profile, error) { return f.list, nil }
@@ -38,6 +39,9 @@ func (f *fakeProfiles) SetImportedFrom(_, id, path string) (profile.Profile, err
 }
 
 func (f *fakeProfiles) SetModpackDraft(_, id string, d profile.ModpackDraft) (profile.Profile, error) {
+	if f.draftErr != nil {
+		return profile.Profile{}, f.draftErr
+	}
 	f.drafts = append(f.drafts, d)
 	for i := range f.list {
 		if f.list[i].ID == id {
