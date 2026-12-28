@@ -95,8 +95,7 @@ export function ChangelogDialog({
     body = <ErrorRetry error={state.error} onRetry={retry} />
   } else if (nexusId > 0 && nexusEntry?.error && !nexusEntry.details) {
     const error = {
-      message: nexusEntry.error,
-      details: nexusEntry.error,
+      ...nexusEntry.error,
       ...(nexusEntry.signedOut ? { signedOut: true as const } : {}),
     }
     body = (

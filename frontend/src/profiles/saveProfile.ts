@@ -1,9 +1,9 @@
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
 import { applyStagedCover, type StagedCover } from '../game/cover.ts'
-import { errorMessage, reportError, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportError, reportUnexpected } from '../toasts/report.ts'
 import { useProfiles } from './store.ts'
 
-type LaunchError = { field: 'options' | 'settings'; message: string } | null
+type LaunchError = ({ field: 'options' | 'settings' } & InlineError) | null
 
 async function coverSaved(
   gameId: string,
@@ -24,14 +24,18 @@ async function coverSaved(
 }
 
 // A name the store rejects (a duplicate, say) stays in the form with its message.
-async function nameSaved(profile: Profile, name: string, setNameError: (m: string) => void) {
+async function nameSaved(
+  profile: Profile,
+  name: string,
+  setNameError: (e: InlineError | null) => void,
+) {
   if (name.trim() === profile.name) {
     return true
   }
   try {
     return await useProfiles.getState().rename(profile.id, name)
   } catch (error) {
-    setNameError(errorMessage(error))
+    setNameError(inlineError(error))
     return false
   }
 }
@@ -57,7 +61,7 @@ export async function saveProfile({
 }: {
   profile: Profile
   name: string
-  setNameError: (message: string) => void
+  setNameError: (error: InlineError | null) => void
   gameId: string
   launchOptions: string
   launchPrefix: string
@@ -75,7 +79,7 @@ export async function saveProfile({
 }) {
   setBusy(true)
   setLaunchError(null)
-  setNameError('')
+  setNameError(null)
   try {
     if (!(await nameSaved(profile, name, setNameError))) {
       return
@@ -83,13 +87,13 @@ export async function saveProfile({
     try {
       await setLaunchOptions(profile.id, launchOptions)
     } catch (error) {
-      setLaunchError({ field: 'options', message: errorMessage(error) })
+      setLaunchError({ field: 'options', ...inlineError(error) })
       return
     }
     try {
       await setLaunchSettings(profile.id, launchPrefix, launchEnv)
     } catch (error) {
-      setLaunchError({ field: 'settings', message: errorMessage(error) })
+      setLaunchError({ field: 'settings', ...inlineError(error) })
       return
     }
     try {

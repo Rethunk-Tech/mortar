@@ -201,6 +201,7 @@ export function Field({
   label,
   hint,
   error,
+  errorDetails,
   counter,
   children,
   htmlFor,
@@ -208,6 +209,8 @@ export function Field({
   label: string
   hint?: ReactNode | undefined
   error?: string | undefined
+  /** The cause, shown as the error's tooltip. */
+  errorDetails?: string | undefined
   counter?: string
   children: ReactNode
   htmlFor?: string
@@ -224,7 +227,12 @@ export function Field({
       </label>
       {children}
       {error || hint ? (
-        <p className={error ? 'field-note field-error' : 'field-note'}>{error || hint}</p>
+        <p
+          className={error ? 'field-note field-error' : 'field-note'}
+          title={error ? errorDetails : undefined}
+        >
+          {error || hint}
+        </p>
       ) : null}
     </FieldRoot>
   )
@@ -237,6 +245,7 @@ export function TextInput({
   onChange,
   hint,
   error,
+  errorDetails,
   maxLength,
   multiline = false,
   placeholder,
@@ -253,6 +262,7 @@ export function TextInput({
   onChange: (v: string) => void
   hint?: ReactNode
   error?: string | undefined
+  errorDetails?: string | undefined
   maxLength?: number
   multiline?: boolean
   placeholder?: string | undefined
@@ -270,6 +280,7 @@ export function TextInput({
       label={label}
       hint={hint}
       error={error}
+      errorDetails={errorDetails}
       htmlFor={id}
       counter={maxLength ? `${value.length}/${maxLength}` : ''}
     >

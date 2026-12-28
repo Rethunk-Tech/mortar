@@ -14,13 +14,13 @@ import {
 import { useNexus } from '../settings/nexus.ts'
 import { readStates } from '../shell/offline.ts'
 import { errorKind } from '../toasts/errorKind.ts'
-import { errorMessage, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportUnexpected } from '../toasts/report.ts'
 import { currentFiles, isNewer } from './nexusFormat.ts'
 import { offersNexusDownload } from './nexusMark.ts'
 
 type Entry = {
   details?: Details
-  error?: string
+  error?: InlineError
   signedOut?: true
 }
 
@@ -137,7 +137,7 @@ useNexus.subscribe((s, prev) => {
 })
 
 const signedOutEntry = (): Entry => ({
-  error: errorMessage(new Error('[signed_out] signed out')),
+  error: inlineError(new Error('[signed_out] signed out')),
   signedOut: true,
 })
 
@@ -190,7 +190,7 @@ const loadDetails = (game: string, id: number) => {
           reads.delete(key)
           put(key, {
             ...useNexusDetails.getState().byKey[key],
-            error: errorMessage(e),
+            error: inlineError(e),
             ...(errorKind(e) === 'signed_out' ? { signedOut: true } : {}),
           })
         },

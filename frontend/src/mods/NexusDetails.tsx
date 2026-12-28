@@ -335,9 +335,9 @@ export function NexusDetails({
     return <LoadingRow>{t`Reading the ${{ source: sourceLabel('nexus') }} page…`}</LoadingRow>
   }
   return (
-    <Typography sx={muted}>
+    <Typography sx={muted} title={entry.error?.details}>
       {signedIn
-        ? t`Could not read the ${{ source: sourceLabel('nexus') }} page: ${{ error: entry.error ?? '' }}`
+        ? t`Could not read the ${{ source: sourceLabel('nexus') }} page: ${{ error: entry.error?.message ?? '' }}`
         : t`Sign in to ${{ source: sourceLabel('nexus') }} in Settings to see more from this mod's page.`}
     </Typography>
   )

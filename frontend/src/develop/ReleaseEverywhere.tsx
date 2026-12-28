@@ -3,12 +3,10 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material'
 import { CircleAlert, CircleCheck, Clock, Rocket } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import type { UploadSite } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/models.ts'
-import { sentence } from '../i18n/sentence.ts'
 import { AppDialog, DialogFooter, ToneIcon } from '../shell/dialog/AppDialog.tsx'
 import { PageLinkButton } from '../shell/PageLinkButton.tsx'
 import { space } from '../theme/density.ts'
-import { errorDetails } from '../toasts/errorKind.ts'
-import { reportError } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportError } from '../toasts/report.ts'
 import { packProject } from './builds.ts'
 import { siteLabel, uploadResult } from './uploadSites.ts'
 
@@ -17,7 +15,7 @@ type State =
   | { kind: 'waiting' }
   | { kind: 'uploading' }
   | { kind: 'done'; url: string }
-  | { kind: 'failed'; error: string }
+  | { kind: 'failed'; error: InlineError }
 
 const ICONS: Record<State['kind'], ReactNode> = {
   skipped: <Clock size={18} />,
@@ -56,7 +54,7 @@ function SiteResult({
       case 'done':
         return t`Done`
       default:
-        return sentence(state.error)
+        return <span title={state.error.details}>{state.error.message}</span>
     }
   }
   return (
@@ -143,7 +141,7 @@ export function ReleaseEverywhere({
       try {
         set({ kind: 'done', url: await uploadResult(id, { game, dir, version }) })
       } catch (e) {
-        set({ kind: 'failed', error: errorDetails(e) })
+        set({ kind: 'failed', error: inlineError(e) })
       }
     },
     [game, dir, version],

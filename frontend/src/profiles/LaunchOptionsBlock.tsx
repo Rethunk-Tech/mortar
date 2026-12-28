@@ -8,11 +8,11 @@ import { useGameBusy } from '../launch/store.ts'
 import { DisabledReason } from '../shell/DisabledReason.tsx'
 import { TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
-import { errorMessage } from '../toasts/report.ts'
+import { type InlineError, inlineError } from '../toasts/report.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { LaunchPreview } from './LaunchPreview.tsx'
 
-type LaunchError = { field: 'options' | 'settings'; message: string } | null
+type LaunchError = ({ field: 'options' | 'settings' } & InlineError) | null
 
 function TestLaunchRow({
   gameId,
@@ -31,6 +31,7 @@ function TestLaunchRow({
   const playing = useGameBusy()
   const [busy, run] = usePending()
   const [result, setResult] = useState('')
+  const [cause, setCause] = useState('')
   return (
     <Box
       sx={{
@@ -48,6 +49,7 @@ function TestLaunchRow({
           disabled={!(gameId && !playing && !busy)}
           onClick={() => {
             setResult('')
+            setCause('')
             run(async () => {
               try {
                 const outcome = await TestLaunchWith(
@@ -63,7 +65,9 @@ function TestLaunchRow({
                 }
                 setResult(t`Crashed: ${{ cause: outcome.cause }}`)
               } catch (error) {
-                setResult(errorMessage(error))
+                const failed = inlineError(error)
+                setResult(failed.message)
+                setCause(failed.details)
               }
             })
           }}
@@ -73,7 +77,10 @@ function TestLaunchRow({
         sx={{ fontSize: 'base.fontSize', color: 'text.secondary' }}
       >{t`Uses the options shown`}</Typography>
       {result ? (
-        <Typography sx={{ fontSize: 'base.fontSize', color: 'text.secondary', mt: space.gap }}>
+        <Typography
+          sx={{ fontSize: 'base.fontSize', color: 'text.secondary', mt: space.gap }}
+          title={cause}
+        >
           {result}
         </Typography>
       ) : null}
@@ -115,7 +122,9 @@ function LaunchOptionsBlock({
         label={t`Arguments`}
         value={launchOptions}
         onChange={edit(onLaunchOptions)}
-        {...(launchError?.field === 'options' ? { error: launchError.message } : {})}
+        {...(launchError?.field === 'options'
+          ? { error: launchError.message, errorDetails: launchError.details }
+          : {})}
         hint={t`Extra launch arguments for this profile. Mortar already adds the ones the mod loader needs.`}
       />
       {/* Windows launches ignore a prefix, so there is nothing to set there. */}
@@ -132,7 +141,9 @@ function LaunchOptionsBlock({
         value={launchEnv}
         multiline={true}
         onChange={edit(onLaunchEnv)}
-        {...(launchError?.field === 'settings' ? { error: launchError.message } : {})}
+        {...(launchError?.field === 'settings'
+          ? { error: launchError.message, errorDetails: launchError.details }
+          : {})}
         hint={t`One VAR=value per line, for direct launches only; ${{ launcher: STEAM }} launches ignore them.`}
       />
       <LaunchPreview

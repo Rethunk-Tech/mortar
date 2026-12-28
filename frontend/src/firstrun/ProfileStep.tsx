@@ -21,7 +21,7 @@ import { useExternalImportSources } from '../profiles/externalImportSources.ts'
 import { GameModsDialog } from '../profiles/GameModsDialog.tsx'
 import { openImport } from '../share/store.ts'
 import { space } from '../theme/density.ts'
-import { errorMessage, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportUnexpected } from '../toasts/report.ts'
 
 const cardSx = (borderColor: string) => ({
   display: 'flex',
@@ -72,7 +72,7 @@ export function ProfileStep({ game, site }: { game: GameId; site: string }) {
   const gameName = useGameName(game)
   const loader = useGameLoader(game)
   const [name, setName] = useState(t`Main`)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<InlineError | null>(null)
   const [busy, setBusy] = useState(false)
   const [link, setLink] = useState('')
   const { data: gameMods } = useLoaded(
@@ -84,7 +84,7 @@ export function ProfileStep({ game, site }: { game: GameId; site: string }) {
   const submit = async () => {
     const trimmed = name.trim()
     if (!trimmed) {
-      setError(t`Enter a name for the profile.`)
+      setError({ message: t`Enter a name for the profile.`, details: '' })
       return
     }
     setBusy(true)
@@ -94,7 +94,7 @@ export function ProfileStep({ game, site }: { game: GameId; site: string }) {
       RegisterLinks().catch(reportUnexpected)
       useNav.getState().openGame(game)
     } catch (e) {
-      setError(errorMessage(e))
+      setError(inlineError(e))
       setBusy(false)
     }
   }
@@ -164,10 +164,11 @@ export function ProfileStep({ game, site }: { game: GameId; site: string }) {
             value={name}
             onChange={(e) => {
               setName(e.target.value)
-              setError('')
+              setError(null)
             }}
-            error={error !== ''}
-            helperText={error || ' '}
+            error={error !== null}
+            helperText={error?.message ?? ' '}
+            title={error?.details}
             slotProps={{ htmlInput: { maxLength: 60 }, root: { sx: { userSelect: 'text' } } }}
           />
           <Button

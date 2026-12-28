@@ -96,7 +96,9 @@ test('sign-in primes the page data skipped while signed out in one batch', async
 test('primeDetails applies cache over an error-only entry', async () => {
   const details = page(2400)
   cached = { '2400': details }
-  useNexusDetails.setState({ byKey: { 'stardew:2400': { error: 'offline' } } })
+  useNexusDetails.setState({
+    byKey: { 'stardew:2400': { error: { message: 'offline', details: 'offline' } } },
+  })
   await primeDetails('stardew', [2400])
   expect(nexusEntryOf(useNexusDetails.getState().byKey, 'stardew', 2400)).toEqual({ details })
   expect(loads).toEqual([])
@@ -196,4 +198,13 @@ test('a mod from another source is new only once a later version than the one lo
   expect(isNewSource('1.0', '1.1')).toBe(true)
   expect(newestOffered('1.0', '1.1')).toBe('1.1')
   expect(newestOffered('1.2', '1.1')).toBe('1.2')
+})
+
+test('a failed page read keeps the cause beside the plain sentence', async () => {
+  useNexus.setState({ signedIn: true, name: 'pat', premium: false })
+  stubBinding(nexussvc, 'Details', () => Promise.reject(new Error('[network] host is down')))
+  await loadDetails('stardew', 2400)
+  const error = nexusEntryOf(useNexusDetails.getState().byKey, 'stardew', 2400)?.error
+  expect(error?.details).toContain('host is down')
+  expect(error?.message).not.toContain('host is down')
 })

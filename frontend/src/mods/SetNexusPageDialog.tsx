@@ -106,7 +106,7 @@ export const SetNexusPageDialog = memo(function SetNexusPageDialogView() {
         value={link}
         onChange={setLink}
         autoFocus={true}
-        {...(error ? { error: error.message } : {})}
+        {...(error ? { error: error.message, errorDetails: error.details } : {})}
       />
     </FormDialog>
   )

@@ -10,6 +10,7 @@ import { DisabledReason } from '../shell/DisabledReason.tsx'
 import { DialogPanel, DialogTabs } from '../shell/dialog/DialogTabs.tsx'
 import { Field, FormDialog, TextInput } from '../shell/dialog/FormDialog.tsx'
 import { space } from '../theme/density.ts'
+import type { InlineError } from '../toasts/report.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { AppearancePickers } from './AppearancePickers.tsx'
 import { MAX_NAME } from './appearance.ts'
@@ -22,7 +23,7 @@ import { useNameField } from './useNameField.ts'
 type FieldsTab = 'appearance' | 'launch'
 
 // LaunchError is a rejected launch field: the extra SMAPI arguments, or the prefix and environment saved together.
-type LaunchError = { field: 'options' | 'settings'; message: string } | null
+type LaunchError = ({ field: 'options' | 'settings' } & InlineError) | null
 
 // The cover choice is staged here and applied by the dialog's Save.
 function CoverField({
@@ -106,7 +107,7 @@ type ProfileFieldsProps = {
   onStageCover: (value: StagedCover) => void
   name: string
   onName: (value: string) => void
-  nameError: string
+  nameError: InlineError | null
   focusName: boolean
   launchOptions: string
   onLaunchOptions: (value: string) => void
@@ -163,7 +164,8 @@ function ProfileFields({
             onChange={onName}
             autoFocus={focusName}
             selectOnFocus={true}
-            error={nameError || undefined}
+            error={nameError?.message}
+            errorDetails={nameError?.details}
             maxLength={MAX_NAME}
           />
           <AppearancePickers

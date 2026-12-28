@@ -186,8 +186,7 @@ function NexusPage({ game, modId, summary }: { game: string; modId: number; summ
     return (
       <ErrorRetry
         error={{
-          message: entry.error,
-          details: entry.error,
+          ...entry.error,
           ...(entry.signedOut ? { signedOut: true } : {}),
         }}
         onRetry={() => setAttempt((n) => n + 1)}
