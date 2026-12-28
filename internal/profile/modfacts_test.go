@@ -198,7 +198,7 @@ func TestPackageScansAreCachedAndBounded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.RemoveAll(dir); err != nil {
+	if err := os.Remove(filepath.Join(dir, "mod.dll")); err != nil {
 		t.Fatal(err)
 	}
 	if again, ok := e.scanPackage("lethal-company", entry); !ok || !slices.Equal(again.ids, first.ids) || again.kind != first.kind {
