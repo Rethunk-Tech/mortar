@@ -310,10 +310,38 @@ func (s *Service) skipHeld() {
 	s.mu.Unlock()
 	for _, it := range cands {
 		if have := s.d.Newest(it.Game, it.Profile, it.ModID, it.Current); have >= it.FileID {
+			if have == it.FileID && s.retireOldCopy(it) {
+				s.endWith(it.ID, StateDone, "", StateQueued, StateWaitingClick)
+				continue
+			}
 			slog.Warn("queue: mod file skipped, the profile already has the file", "mod", it.ModID, "file", it.FileID, "id", it.ID, "profile", it.Profile, "have", have)
 			s.endWith(it.ID, StateSkipped, AlreadyNewest, StateQueued, StateWaitingClick)
 		}
 	}
+}
+
+// replaceHeld marks the old entry of an update for removal when the install added nothing, its file already in the
+// profile.
+func replaceHeld(it *Item, dup *profile.DuplicateError) {
+	if dup != nil && it.Kind == KindUpdate && it.CurrentKey != "" && it.CurrentKey != dup.Key {
+		it.Replaces = it.CurrentKey
+	}
+}
+
+// retireOldCopy finishes an update whose file the profile already holds under another entry by removing the entry it
+// replaces; left there, that entry is offered the same update for good. False when there is no such entry.
+func (s *Service) retireOldCopy(it Item) bool {
+	if it.Kind != KindUpdate || it.CurrentKey == "" || s.d.Remove == nil {
+		return false
+	}
+	if id, file, ok := store.NexusFile(it.CurrentKey); ok && id == it.ModID && file == it.FileID {
+		return false
+	}
+	if err := s.d.Remove(it.Game, it.Profile, it.CurrentKey); err != nil {
+		slog.Warn("queue: remove the replaced item", "replaced", it.CurrentKey, "name", it.Name, "err", err)
+		return false
+	}
+	return true
 }
 
 func (s *Service) step(ctx context.Context) bool {
@@ -867,6 +895,7 @@ func (s *Service) finish(id string, err error, unverified bool, change string) e
 			change = bulk
 		}
 	}
+	replaceHeld(rec, dup)
 	// After the batch is recorded, so the removal joins the install's event.
 	if rec.Replaces != "" && s.d.Remove != nil {
 		if rmErr := s.d.Remove(rec.Game, rec.Profile, rec.Replaces); rmErr != nil {

@@ -141,18 +141,20 @@ const (
 // waits in StateNeedsChoice. Unverified marks an installed asset whose source SMAPI's API could not check.
 // Progress is a percentage and Speed bytes per second.
 type Item struct {
-	ID       string `json:"id"`
-	Kind     string `json:"kind"`
-	BatchID  string `json:"batchId,omitempty"`
-	Game     string `json:"game"`
-	Profile  string `json:"profileId"`
-	ModID    int    `json:"modId"`
-	FileID   int    `json:"fileId"`
-	Current  int    `json:"currentFileId"`
-	Name     string `json:"name"`
-	FileName string `json:"fileName"`
-	Version  string `json:"version"`
-	SizeKB   int64  `json:"sizeKb"`
+	ID      string `json:"id"`
+	Kind    string `json:"kind"`
+	BatchID string `json:"batchId,omitempty"`
+	Game    string `json:"game"`
+	Profile string `json:"profileId"`
+	ModID   int    `json:"modId"`
+	FileID  int    `json:"fileId"`
+	Current int    `json:"currentFileId"`
+	// CurrentKey is the profile entry an update replaces.
+	CurrentKey string `json:"currentKey,omitempty"`
+	Name       string `json:"name"`
+	FileName   string `json:"fileName"`
+	Version    string `json:"version"`
+	SizeKB     int64  `json:"sizeKb"`
 	// Picture is the mod page's picture URL, known once the download starts, or a Thunderstore package's icon; empty for GitHub items.
 	Picture  string  `json:"picture,omitempty"`
 	State    string  `json:"state"`
@@ -1087,6 +1089,9 @@ func newItem(r Request, src profile.Source) *Item {
 	if r.Replaces != "" {
 		it.Replaces = r.Replaces
 		it.BatchID = cmp.Or(it.BatchID, ids.New())
+	}
+	if r.Kind == KindUpdate {
+		it.CurrentKey = r.CurrentKey
 	}
 	if r.Everywhere && r.Kind == KindUpdate {
 		it.Everywhere = r.CurrentKey

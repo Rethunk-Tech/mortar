@@ -591,6 +591,25 @@ func TestWaitingLatestItemIsSkippedOnceTheProfileHasANewerFile(t *testing.T) {
 	}
 }
 
+func TestAnUpdateToAFileAlreadyHeldRemovesTheOldCopy(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	f.premium.Store(false)
+	var removed []string
+	f.s.d.Remove = func(_, _, key string) error {
+		removed = append(removed, key)
+		return nil
+	}
+	r := req(10)
+	r.Kind, r.CurrentKey = KindUpdate, "local-old"
+	f.add(r)
+	f.newest.Store(10)
+	f.s.skipHeld()
+	if !f.item(StateDone)(f.s.State()) || !slices.Equal(removed, []string{"local-old"}) {
+		t.Errorf("items %+v, removed %q", f.s.State().Items, removed)
+	}
+}
+
 func TestExactUpdateIsNotSkippedForANewerHeldFile(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
