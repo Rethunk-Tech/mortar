@@ -21,6 +21,7 @@ import {
   Pending,
   Transfer,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
+import type { Result } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/models.ts'
 import { useGameInfo } from '../games/info.ts'
 import { formatBytes } from '../i18n/bytes.ts'
 import { isGameId, useNav } from '../nav/store.ts'
@@ -34,6 +35,7 @@ import { space } from '../theme/density.ts'
 import { type InlineError, inlineError, reportUnexpected, toastError } from '../toasts/report.ts'
 import { usePending } from '../toasts/usePending.ts'
 import { useIncomingShares } from './incoming.ts'
+import { reconcile, reopen } from './reconcile.ts'
 import { choose, lanOriginOf, mappedProfile } from './resume.ts'
 
 // A share imports into its own game and compares against that game's profiles, whatever game is open when it arrives.
@@ -51,6 +53,16 @@ async function openGameOf(game: string) {
 function lanOf(arrival: Arrival) {
   const lan = lanOriginOf(arrival)
   return lan ? { lan } : {}
+}
+
+// Drops the imported share; a paired one, which carried files and has a sender to answer, is then checked.
+function imported(arrival: Arrival, remove: (id: number) => void) {
+  return (result: Result) => {
+    remove(arrival.id)
+    if (arrival.paired) {
+      reconcile(arrival, result, () => reopen(arrival, result.profile.id, lanOf(arrival)))
+    }
+  }
 }
 
 function CopyingDialog({
@@ -241,7 +253,7 @@ function useAutoAccept({
           ...(resumed ? { profileId: resumed.id } : {}),
           data: item.payload,
           ...lanOf(item),
-          onImported: () => removeById(item.id),
+          onImported: imported(item, removeById),
         })
       })
       .catch((error: unknown) => {
@@ -355,7 +367,7 @@ export function IncomingPrompt() {
       ...(profileId ? { profileId } : {}),
       data: incoming.payload,
       ...lanOf(incoming),
-      onImported: () => removeById(incoming.id),
+      onImported: imported(incoming, removeById),
     })
   }
 

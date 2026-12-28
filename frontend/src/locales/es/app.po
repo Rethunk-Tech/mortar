@@ -990,6 +990,7 @@ msgstr ""
 #: src/develop/ReleaseEverywhere.tsx
 #: src/firstrun/LoaderStep.tsx
 #: src/game/detailStates.tsx
+#: src/lan/reconcile.ts
 #: src/lan/SendPanel.tsx
 #: src/launch/LaunchLayer.tsx
 #: src/launch/LaunchScreen.tsx
@@ -1859,6 +1860,10 @@ msgstr ""
 msgid "Profile sections"
 msgstr ""
 
+#: src/lan/OutgoingProgress.tsx
+msgid "{peer} has every mod from {profile}"
+msgstr ""
+
 #: src/game/ProfileMenuItems.tsx
 msgid "Updated in {launcher}"
 msgstr ""
@@ -2285,6 +2290,10 @@ msgstr ""
 #: src/launch/playStart.ts
 #: src/launch/vanillaStart.ts
 msgid "Could not launch the game"
+msgstr ""
+
+#: src/lan/reconcile.ts
+msgid "{sender} could not send: {names}"
 msgstr ""
 
 #: src/share/ManagerPane.tsx
@@ -3481,6 +3490,10 @@ msgstr ""
 msgid "The project and its development profile disagree. Nothing changes until you click."
 msgstr ""
 
+#: src/lan/reconcile.ts
+msgid "Not imported: {names}"
+msgstr ""
+
 #: src/launchers/LauncherList.tsx
 #: src/tools/ToolsManageDialog.tsx
 msgid "Remove {name}"
@@ -3957,6 +3970,10 @@ msgstr ""
 
 #: src/i18n/reasonText.ts
 msgid "Antivirus scanning is off"
+msgstr ""
+
+#: src/lan/OutgoingProgress.tsx
+msgid "{count, plural, one {{peer} is missing # mod from {profile}: {list}} other {{peer} is missing # mods from {profile}: {list}}}"
 msgstr ""
 
 #: src/develop/ProjectCard.tsx
@@ -6410,6 +6427,10 @@ msgstr ""
 msgid "Keep waiting"
 msgstr ""
 
+#: src/lan/reconcile.ts
+msgid "{count, plural, one {# mod from {sender} is missing} other {# mods from {sender} are missing}}"
+msgstr ""
+
 #: src/develop/ReleaseEverywhere.tsx
 msgid "Skipped: {reason}"
 msgstr ""
@@ -7978,6 +7999,10 @@ msgstr ""
 #: src/queue/QueueBody.tsx
 #: src/toasts/AvOverrideDialog.tsx
 msgid "Install anyway"
+msgstr ""
+
+#: src/lan/reconcile.ts
+msgid "Every mod {sender} sent is here"
 msgstr ""
 
 #: src/develop/ProjectCard.tsx

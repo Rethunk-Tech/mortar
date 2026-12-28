@@ -72,6 +72,8 @@ type Preview struct {
 	ChangedFiles  []ChangedFile
 	Groups        []FileGroup
 	Choices       ProblemChoices
+	// LeftOut names the sender's mods that could not travel.
+	LeftOut []string
 }
 
 type fileDoc struct {
@@ -87,6 +89,7 @@ type fileDoc struct {
 	IDs         []mod.ID        `json:"ids"`
 	Groups      []FileGroup     `json:"groups,omitempty"`
 	Problems    *ProblemChoices `json:"problems,omitempty"`
+	LeftOut     []string        `json:"leftOut,omitempty"`
 }
 
 func validSegment(s string) bool {
@@ -141,7 +144,7 @@ func Write(w io.Writer, gameID string, p profile.Profile, modsDir string, includ
 		inc = include[0]
 	}
 	p = p.WithoutDev()
-	s, _, _ := Collect(p, inc)
+	s, left, _ := Collect(p, inc)
 	s.Game, s.SourceKeys = gameID, SourceKeys(gameID)
 	zw := zip.NewWriter(w)
 	entries, err := json.Marshal(s.Entries)
@@ -155,6 +158,11 @@ func Write(w io.Writer, gameID string, p profile.Profile, modsDir string, includ
 	doc := fileDoc{
 		Version: FormatVersion, Name: s.Name, Game: s.Game, SourceKeys: s.SourceKeys, Notes: notes, Favourite: p.Favourite,
 		Entries: entries, IDs: []mod.ID{}, Groups: collectFileGroups(p),
+	}
+	for _, l := range left {
+		if i := slices.IndexFunc(p.Entries, func(e profile.Entry) bool { return e.StoreKey() == l.Key }); i >= 0 {
+			doc.LeftOut = append(doc.LeftOut, p.Entries[i].Label())
+		}
 	}
 	if inc.ProblemChoices {
 		doc.Problems = collectProblemChoices(p, inc.Dismissed, func(e profile.Entry) bool { return Enabled(e) || inc.DisabledMods })
@@ -558,7 +566,7 @@ func parseFileDoc(raw []byte) (Preview, error) {
 	if err != nil {
 		return Preview{}, err
 	}
-	pv := Preview{Name: d.Name, Game: d.Game, SourceKeys: d.SourceKeys, Entries: entries, Notes: d.Notes, Favourite: d.Favourite, IDs: d.IDs, Groups: d.Groups}
+	pv := Preview{Name: d.Name, Game: d.Game, SourceKeys: d.SourceKeys, Entries: entries, Notes: d.Notes, Favourite: d.Favourite, IDs: d.IDs, Groups: d.Groups, LeftOut: d.LeftOut}
 	if err := checkShared(pv.Shared); err != nil {
 		return Preview{}, err
 	}

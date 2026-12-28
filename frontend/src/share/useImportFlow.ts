@@ -407,7 +407,7 @@ export function useImportFlow(
       if (request?.lan) {
         rememberLanProfile(request.lan, result.profile.id)
       }
-      request?.onImported?.()
+      request?.onImported?.(result)
       await afterImport(game, replace || intoOpen, result, {
         name: preview?.name,
         settings: preview?.settings ?? 0,

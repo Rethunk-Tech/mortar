@@ -305,6 +305,13 @@ async function test() {
     await importButton.click()
     await importButton.waitFor({ state: 'hidden', timeout: 180_000 })
     phase('import')
+    // Both computers must report the comparison: a missing toast here is a failed run.
+    const checked = sPage.getByText(/has every mod from|is missing \d+ mods? from/).first()
+    await checked.waitFor({ timeout: 180_000 })
+    console.log(`  [sender check] ${await checked.innerText()}`)
+    const heard = rPage.getByText(/Every mod .* sent is here|mods? from .* (is|are) missing/).first()
+    await heard.waitFor({ timeout: 30_000 })
+    console.log(`  [receiver check] ${await heard.locator('..').innerText()}`)
     await rPage.waitForTimeout(8000)
     await shots('imported')
     console.log(

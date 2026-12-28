@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { ProfilePreview } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/migrate/models.ts'
+import type { Result } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/models.ts'
 import { Discard } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/sharesvc/service.ts'
 import type { LanOrigin } from '../lan/resume.ts'
 import { openSettings, useNav } from '../nav/store.ts'
@@ -58,7 +59,7 @@ export type ImportOptions = {
   // The sending computer's profile, when a paired share carried one: where the import lands is remembered.
   lan?: LanOrigin
   // Called once the import has made or filled a profile; closing the dialog without importing does not call it.
-  onImported?: () => void
+  onImported?: (result: Result) => void
   // Opens straight on the list of other mod managers' profiles.
   managers?: boolean
 }
@@ -73,7 +74,7 @@ export type ImportRequest = {
   external?: ProfilePreview
   collectionUpdate?: boolean
   lan?: LanOrigin
-  onImported?: () => void
+  onImported?: (result: Result) => void
 }
 
 export const useImportDialog = create<{

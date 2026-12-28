@@ -69,7 +69,7 @@ test('closing the import without importing keeps the share', async () => {
   await waitFor(() => {
     expect(useImportDialog.getState().request?.seed).toBe('x')
   })
-  useImportDialog.getState().request?.onImported?.()
+  useImportDialog.getState().request?.onImported?.({} as never)
   expect(useIncomingShares.getState().items).toHaveLength(0)
   useImportDialog.getState().close()
 })

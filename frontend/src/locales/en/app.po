@@ -996,6 +996,7 @@ msgstr "Step {step} of {count}"
 #: src/develop/ReleaseEverywhere.tsx
 #: src/firstrun/LoaderStep.tsx
 #: src/game/detailStates.tsx
+#: src/lan/reconcile.ts
 #: src/lan/SendPanel.tsx
 #: src/launch/LaunchLayer.tsx
 #: src/launch/LaunchScreen.tsx
@@ -1865,6 +1866,10 @@ msgstr "What the mod does, in one line."
 msgid "Profile sections"
 msgstr "Profile sections"
 
+#: src/lan/OutgoingProgress.tsx
+msgid "{peer} has every mod from {profile}"
+msgstr "{peer} has every mod from {profile}"
+
 #: src/game/ProfileMenuItems.tsx
 msgid "Updated in {launcher}"
 msgstr "Updated in {launcher}"
@@ -2292,6 +2297,10 @@ msgstr "This needs your confirmation first."
 #: src/launch/vanillaStart.ts
 msgid "Could not launch the game"
 msgstr "Could not launch the game"
+
+#: src/lan/reconcile.ts
+msgid "{sender} could not send: {names}"
+msgstr "{sender} could not send: {names}"
 
 #: src/share/ManagerPane.tsx
 msgid "That folder has no {manager} data. Choose the one holding ModOrganizer.ini or ModOrganizer.exe."
@@ -3487,6 +3496,10 @@ msgstr "{name} is still taking your last share"
 msgid "The project and its development profile disagree. Nothing changes until you click."
 msgstr "The project and its development profile disagree. Nothing changes until you click."
 
+#: src/lan/reconcile.ts
+msgid "Not imported: {names}"
+msgstr "Not imported: {names}"
+
 #: src/launchers/LauncherList.tsx
 #: src/tools/ToolsManageDialog.tsx
 msgid "Remove {name}"
@@ -3964,6 +3977,10 @@ msgstr "{count, plural, one {{current} of # mod} other {{current} of # mods}}"
 #: src/i18n/reasonText.ts
 msgid "Antivirus scanning is off"
 msgstr "Antivirus scanning is off"
+
+#: src/lan/OutgoingProgress.tsx
+msgid "{count, plural, one {{peer} is missing # mod from {profile}: {list}} other {{peer} is missing # mods from {profile}: {list}}}"
+msgstr "{count, plural, one {{peer} is missing # mod from {profile}: {list}} other {{peer} is missing # mods from {profile}: {list}}}"
 
 #: src/develop/ProjectCard.tsx
 msgid "Built {when}"
@@ -6416,6 +6433,10 @@ msgstr "Save"
 msgid "Keep waiting"
 msgstr "Keep waiting"
 
+#: src/lan/reconcile.ts
+msgid "{count, plural, one {# mod from {sender} is missing} other {# mods from {sender} are missing}}"
+msgstr "{count, plural, one {# mod from {sender} is missing} other {# mods from {sender} are missing}}"
+
 #: src/develop/ReleaseEverywhere.tsx
 msgid "Skipped: {reason}"
 msgstr "Skipped: {reason}"
@@ -7985,6 +8006,10 @@ msgstr "Default folder"
 #: src/toasts/AvOverrideDialog.tsx
 msgid "Install anyway"
 msgstr "Install anyway"
+
+#: src/lan/reconcile.ts
+msgid "Every mod {sender} sent is here"
+msgstr "Every mod {sender} sent is here"
 
 #: src/develop/ProjectCard.tsx
 msgid "{name} is no longer in {path}."

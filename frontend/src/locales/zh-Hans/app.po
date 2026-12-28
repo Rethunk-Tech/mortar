@@ -990,6 +990,7 @@ msgstr "第 {step} 步，共 {count} 步"
 #: src/develop/ReleaseEverywhere.tsx
 #: src/firstrun/LoaderStep.tsx
 #: src/game/detailStates.tsx
+#: src/lan/reconcile.ts
 #: src/lan/SendPanel.tsx
 #: src/launch/LaunchLayer.tsx
 #: src/launch/LaunchScreen.tsx
@@ -1859,6 +1860,10 @@ msgstr "用一句话说明该模组的作用。"
 msgid "Profile sections"
 msgstr "配置分区"
 
+#: src/lan/OutgoingProgress.tsx
+msgid "{peer} has every mod from {profile}"
+msgstr ""
+
 #: src/game/ProfileMenuItems.tsx
 msgid "Updated in {launcher}"
 msgstr "已在 {launcher} 中更新"
@@ -2286,6 +2291,10 @@ msgstr "这需要你先确认。"
 #: src/launch/vanillaStart.ts
 msgid "Could not launch the game"
 msgstr "无法启动游戏"
+
+#: src/lan/reconcile.ts
+msgid "{sender} could not send: {names}"
+msgstr ""
 
 #: src/share/ManagerPane.tsx
 msgid "That folder has no {manager} data. Choose the one holding ModOrganizer.ini or ModOrganizer.exe."
@@ -3481,6 +3490,10 @@ msgstr "{name} 仍在接收你上次的分享"
 msgid "The project and its development profile disagree. Nothing changes until you click."
 msgstr "项目与其开发配置不一致。在你点击之前不会发生任何更改。"
 
+#: src/lan/reconcile.ts
+msgid "Not imported: {names}"
+msgstr ""
+
 #: src/launchers/LauncherList.tsx
 #: src/tools/ToolsManageDialog.tsx
 msgid "Remove {name}"
@@ -3958,6 +3971,10 @@ msgstr "{count, plural, one {第 {current} 个，共 # 个模组} other {第 {cu
 #: src/i18n/reasonText.ts
 msgid "Antivirus scanning is off"
 msgstr "杀毒软件扫描已关闭"
+
+#: src/lan/OutgoingProgress.tsx
+msgid "{count, plural, one {{peer} is missing # mod from {profile}: {list}} other {{peer} is missing # mods from {profile}: {list}}}"
+msgstr ""
 
 #: src/develop/ProjectCard.tsx
 msgid "Built {when}"
@@ -6410,6 +6427,10 @@ msgstr "保存"
 msgid "Keep waiting"
 msgstr "继续等待"
 
+#: src/lan/reconcile.ts
+msgid "{count, plural, one {# mod from {sender} is missing} other {# mods from {sender} are missing}}"
+msgstr ""
+
 #: src/develop/ReleaseEverywhere.tsx
 msgid "Skipped: {reason}"
 msgstr "已跳过：{reason}"
@@ -7979,6 +8000,10 @@ msgstr "默认文件夹"
 #: src/toasts/AvOverrideDialog.tsx
 msgid "Install anyway"
 msgstr "仍然安装"
+
+#: src/lan/reconcile.ts
+msgid "Every mod {sender} sent is here"
+msgstr ""
 
 #: src/develop/ProjectCard.tsx
 msgid "{name} is no longer in {path}."

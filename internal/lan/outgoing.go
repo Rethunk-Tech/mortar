@@ -1,6 +1,7 @@
 package lan
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -41,6 +42,9 @@ type OutgoingTransfer struct {
 	Reason     string `json:"reason,omitempty"`
 	// Skipped, once done, counts the files the other computer lacks that this one could not serve.
 	Skipped int `json:"skipped,omitempty"`
+	// Checked is set once the other computer has compared its profile with the one sent; Missing names what it lacks.
+	Checked bool     `json:"checked,omitempty"`
+	Missing []string `json:"missing,omitempty"`
 }
 
 type outgoingState struct {
@@ -61,9 +65,14 @@ type outgoingReport struct {
 	Reason string   `json:"reason,omitempty"`
 	// Skipped, on done, counts the files asked for that were not served.
 	Skipped int `json:"skipped,omitempty"`
+	// Missing, on arrived, names the sent mods the imported profile lacks.
+	Missing []string `json:"missing,omitempty"`
 }
 
 const outgoingPlan = "plan"
+
+// outgoingArrived reports the finished import, after the pull's own ending.
+const outgoingArrived = "arrived"
 
 func terminal(state string) bool { return state != OutgoingSending }
 
@@ -192,6 +201,33 @@ func (s *Service) resolveOutgoing(r *http.Request) ([]byte, string, *sealedPeer,
 }
 
 // handleOutgoing takes the pulling computer's plan and ending; the transfer token is the credential.
+// arrived records the other computer's comparison, which comes after the transfer has ended.
+func (s *Service) arrived(token string, missing []string) {
+	s.outMu.Lock()
+	o, ok := s.outgoing[token]
+	if !ok {
+		s.outMu.Unlock()
+		return
+	}
+	o.stall.Stop()
+	o.State, o.Checked, o.Missing = OutgoingDone, true, missing
+	snapshot := o.OutgoingTransfer
+	s.outMu.Unlock()
+	slog.Info("lan: peer checked its import", "peer", snapshot.Peer, "missing", len(missing))
+	s.emitOutgoing(snapshot)
+}
+
+// Arrived tells the sender what the profile imported from share id still lacks. A share that pulls no files, from a
+// computer that is not paired, has no one to tell.
+func (s *Service) Arrived(ctx context.Context, id int, missing []string) {
+	s.mu.RLock()
+	incoming, ok := s.reports[id]
+	s.mu.RUnlock()
+	if ok {
+		s.reportOutgoing(ctx, incoming, outgoingReport{State: outgoingArrived, Missing: missing})
+	}
+}
+
 func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	s.outMu.Lock()
@@ -212,6 +248,8 @@ func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 	}
 	reason := report.Reason[:min(len(report.Reason), maxReasonLen)]
 	switch report.State {
+	case outgoingArrived:
+		s.arrived(token, report.Missing)
 	case outgoingPlan:
 		wanted := 0
 		var bytes int64

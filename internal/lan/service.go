@@ -154,7 +154,9 @@ type Service struct {
 	outgoing     map[string]*outgoingState
 	nextOutgoing int
 	incoming     map[int]incomingTransfer
-	active       map[int]context.CancelFunc
+	// reports outlives incoming, which a dismissed share leaves before its import has settled.
+	reports map[int]incomingTransfer
+	active  map[int]context.CancelFunc
 
 	configuredPort int
 
@@ -215,6 +217,7 @@ func NewService(deps Deps) *Service {
 		grants:        map[string]transferGrant{},
 		outgoing:      map[string]*outgoingState{},
 		incoming:      map[int]incomingTransfer{},
+		reports:       map[int]incomingTransfer{},
 		active:        map[int]context.CancelFunc{},
 	}
 	if deps.Dir != "" {
@@ -997,6 +1000,7 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 	s.inbox = append(s.inbox, arrival)
 	if arrivalTransfer.Token != "" {
 		s.incoming[arrival.ID] = arrivalTransfer
+		s.reports[arrival.ID] = arrivalTransfer
 	} else {
 		s.dropOldestUnpaired()
 	}

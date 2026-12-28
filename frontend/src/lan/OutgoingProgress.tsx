@@ -3,16 +3,37 @@ import { useEffect, useRef } from 'react'
 import type { OutgoingTransfer } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import { formatBytes } from '../i18n/bytes.ts'
 import { i18n } from '../i18n/index.ts'
+import { listNames } from '../i18n/list.ts'
 import { useToasts } from '../toasts/store.ts'
 import { useIncomingShares } from './incoming.ts'
 
 const KINDS: Record<string, 'info' | 'success' | 'error'> = { sending: 'info', done: 'success' }
 
 // Done, but the other computer still has to get some files from each mod's source.
-const short = ({ state, skipped }: OutgoingTransfer) => state === 'done' && Boolean(skipped)
+const short = ({ state, skipped, checked, missing }: OutgoingTransfer) =>
+  checked ? Boolean(missing?.length) : state === 'done' && Boolean(skipped)
+
+// The other computer's comparison of its new profile with the one sent.
+function checkedLine({ peer, profile, missing }: OutgoingTransfer): string {
+  const names = missing ?? []
+  if (names.length === 0) {
+    return i18n._(msg`${peer} has every mod from ${profile}`)
+  }
+  const count = names.length
+  const list = listNames(names)
+  return i18n._(
+    msg`${plural(count, {
+      one: `${peer} is missing # mod from ${profile}: ${list}`,
+      other: `${peer} is missing # mods from ${profile}: ${list}`,
+    })}`,
+  )
+}
 
 function lineOf(transfer: OutgoingTransfer): string {
   const { peer, profile, current, total, bytes, totalBytes, state, reason, skipped } = transfer
+  if (transfer.checked) {
+    return checkedLine(transfer)
+  }
   if (short(transfer)) {
     const count = skipped ?? 0
     return i18n._(

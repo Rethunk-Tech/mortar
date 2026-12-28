@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"syscall"
@@ -96,12 +97,19 @@ func TestSenderSeesThePullFinish(t *testing.T) {
 	got := r.sender.OutgoingTransfers()
 	// The receiver held the first file, so only the second was pulled.
 	want := OutgoingTransfer{ID: got[0].ID, Peer: got[0].Peer, Profile: "Farm friends", Current: 1, Total: 1, Bytes: 30, TotalBytes: 30, State: OutgoingDone}
-	if len(got) != 1 || got[0] != want {
+	if len(got) != 1 || !reflect.DeepEqual(got[0], want) {
 		t.Fatalf("after the pull = %+v, want %+v", got, want)
 	}
 	events := r.events()
-	if last := events[len(events)-1]; last != want {
+	if last := events[len(events)-1]; !reflect.DeepEqual(last, want) {
 		t.Fatalf("last event = %+v", last)
+	}
+
+	// The import's comparison arrives after the pull has ended, and still reaches the sender.
+	r.receiver.Arrived(t.Context(), r.arrival.ID, []string{"Gone"})
+	want.Checked, want.Missing = true, []string{"Gone"}
+	if got = r.sender.OutgoingTransfers(); !reflect.DeepEqual(got[0], want) {
+		t.Fatalf("after the check = %+v, want %+v", got, want)
 	}
 }
 

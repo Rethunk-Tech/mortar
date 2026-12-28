@@ -79,6 +79,27 @@ export function watchBatch(ids: readonly string[]): BatchWatch {
   }
 }
 
+const waiting = new Set<(items: readonly Row[]) => boolean>()
+
+/** Calls done once every queue item the import waits on has settled, at once when it waits on none. */
+export function whenSettled(result: Result, current: readonly Row[], done: () => void) {
+  if (!result.items?.length) {
+    done()
+    return
+  }
+  const watch = watchBatch(result.items)
+  const check = (items: readonly Row[]) => {
+    if (!watch(items)) {
+      return false
+    }
+    done()
+    return true
+  }
+  if (!check(current)) {
+    waiting.add(check)
+  }
+}
+
 export function trackImport(
   result: Result,
   showFailed: (batchId: string) => void,
@@ -165,4 +186,9 @@ export function observeImportState(items: readonly Row[]) {
     }
   }
   dropSummarized(items)
+  for (const check of waiting) {
+    if (check(items)) {
+      waiting.delete(check)
+    }
+  }
 }
