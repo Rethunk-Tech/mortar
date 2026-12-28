@@ -1563,17 +1563,30 @@ type wantedFile struct {
 	Repo   string `json:"repo"`
 	Tag    string `json:"tag"`
 	Asset  string `json:"asset"`
-	// Package is a Thunderstore "Namespace-Name".
+	// Package names the mod on a site: Thunderstore's "Namespace-Name", or the other sites' project.
 	Package string `json:"package,omitempty"`
+	// Site is Package's site; empty in a list saved before it was recorded.
+	Site string `json:"site,omitempty"`
 }
 
 func wantedOf(m Mod) wantedFile {
-	return wantedFile{ModID: m.ModID, FileID: m.FileID, Repo: m.Repo, Tag: m.Tag, Asset: m.Asset, Package: m.Package}
+	w := wantedFile{ModID: m.ModID, FileID: m.FileID, Repo: m.Repo, Tag: m.Tag, Asset: m.Asset, Package: m.Package}
+	if m.Package != "" {
+		w.Site = m.Site
+	}
+	return w
 }
 
 func (w wantedFile) entry(e profile.Entry) bool {
 	if w.Package != "" {
-		return e.Source.Kind == profile.KindThunderstore && strings.EqualFold(e.Source.Name, w.Package)
+		switch e.Source.Kind {
+		case profile.KindThunderstore, SiteCurseForge, SiteModio, SiteVSModDB, SiteParadox:
+		default:
+			return false
+		}
+		// Thunderstore pins no file id.
+		return (w.Site == "" || e.Source.Kind == w.Site) && strings.EqualFold(e.Source.Name, w.Package) &&
+			(e.Source.Kind == profile.KindThunderstore || w.FileID == 0 || e.Source.FileID == w.FileID)
 	}
 	if w.Repo != "" {
 		return e.Source.Kind == profile.KindGitHub && strings.EqualFold(e.Source.Repo, w.Repo) && (w.Tag == "" || e.Source.Tag == w.Tag) &&

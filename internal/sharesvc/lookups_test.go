@@ -129,4 +129,13 @@ func TestPendingMatchingThroughTheIndex(t *testing.T) {
 	if !idx.wantsItem(queue.Item{Repo: "O/r", Tag: "v1"}) || idx.wantsItem(queue.Item{Repo: "o/r", Tag: "v2"}) {
 		t.Fatal("wantsItem")
 	}
+	site := wantedOf(Mod{Site: SiteCurseForge, Package: "309243", FileID: 5})
+	got := profile.Entry{Source: profile.Source{Kind: SiteCurseForge, Name: "309243", FileID: 5}}
+	old := wantedFile{Package: "309243", FileID: 5}
+	if !site.entry(got) || !old.entry(got) {
+		t.Fatal("a site mod's installed entry is not recognised")
+	}
+	if got.Source.FileID = 6; site.entry(got) {
+		t.Fatal("another file of the mod counts")
+	}
 }
