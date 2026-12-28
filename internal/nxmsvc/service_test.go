@@ -524,6 +524,33 @@ func TestAnIgnoredThunderstoreLinkIsTakenAgain(t *testing.T) {
 	}
 }
 
+func TestAnIgnoredCurseForgeLinkIsTakenAgain(t *testing.T) {
+	source.SetHandleLinks(map[string]bool{"curseforge": true})
+	t.Cleanup(func() { source.SetHandleLinks(nil) })
+	s := newService(t, &fakeHandler{})
+	s.CurseForgeProject = func(context.Context, int) (curseforge.Project, error) {
+		return curseforge.Project{}, errors.New("offline")
+	}
+	link := "curseforge://install?addonId=309243&fileId=555"
+	for range 2 {
+		s.Receive([]string{link})
+		var in Inbox
+		for deadline := time.Now().Add(5 * time.Second); len(in.Arrivals) == 0; in = s.Inbox() {
+			if time.Now().After(deadline) {
+				t.Fatal("the link did not arrive")
+			}
+			time.Sleep(time.Millisecond)
+		}
+		s.Ignore(in.Arrivals[0].ID)
+		// The in-flight guard drops just after the arrival is queued.
+		for s.mu.Lock(); len(s.recent) != 0; s.mu.Lock() {
+			s.mu.Unlock()
+			time.Sleep(time.Millisecond)
+		}
+		s.mu.Unlock()
+	}
+}
+
 func TestTakenAndYieldCoverCurseForge(t *testing.T) {
 	h := &fakeHandler{owner: nxm.Owner{ID: "other.desktop", Name: "Other"}}
 	s := newService(t, h)

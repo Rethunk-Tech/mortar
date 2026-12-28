@@ -186,23 +186,47 @@ func (s *Service) receiveOne(arg string) {
 		s.emit(ArrivedEvent, a)
 		return
 	}
-	if s.duplicate(arg) {
-		slog.Warn("nxm: duplicate link ignored")
-		s.reemitWaiting(arg)
-		return
-	}
 	if ref, err := gocurseforge.ParseLink(arg); err == nil {
-		go s.receiveCurseForge(arg, ref)
+		s.lookUp(arg, func() { s.receiveCurseForge(arg, ref) })
 		return
 	}
 	if ref, err := moddb.ParseLink(arg); err == nil {
-		go s.receiveVSModDB(arg, ref)
+		s.lookUp(arg, func() { s.receiveVSModDB(arg, ref) })
+		return
+	}
+	if s.duplicate(arg) {
+		slog.Warn("nxm: duplicate link ignored")
+		s.reemitWaiting(arg)
 		return
 	}
 	if s.forwardOtherGame(arg) {
 		return
 	}
 	s.receiveNexus(arg)
+}
+
+// lookUp runs a keyless link's site lookup. Like a package link, clicking it again installs again: only one still
+// waiting is repeated, and one still being looked up is ignored.
+func (s *Service) lookUp(arg string, receive func()) {
+	s.mu.Lock()
+	n := slices.IndexFunc(s.arrivals, func(a Arrival) bool { return a.raw == arg })
+	var waiting Arrival
+	if n >= 0 {
+		waiting = s.arrivals[n]
+	}
+	s.mu.Unlock()
+	if n >= 0 {
+		s.emit(ArrivedEvent, waiting)
+		return
+	}
+	if s.duplicate(arg) {
+		slog.Warn("nxm: duplicate link ignored")
+		return
+	}
+	go func() {
+		defer s.forget(arg)
+		receive()
+	}()
 }
 
 // reemitWaiting tells the window again about the arrival a duplicate link repeats, so it is not lost behind the dedupe.
