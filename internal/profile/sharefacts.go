@@ -4,7 +4,6 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
 	"github.com/Rethunk-Tech/mortar/internal/loader/smapi/smapimanifest"
 
@@ -47,14 +46,10 @@ func (s *Store) ShareFacts(game string, p Profile) ShareFacts {
 			if err != nil {
 				continue
 			}
-			b, err := safefs.ReadFile(filepath.Join(plain, smapimanifest.FileName))
+			mf, err := smapimanifest.ReadCached(filepath.Join(plain, smapimanifest.FileName))
 			if err != nil {
-				b, err = safefs.ReadFile(filepath.Join(dotted, smapimanifest.FileName))
+				mf, err = smapimanifest.ReadCached(filepath.Join(dotted, smapimanifest.FileName))
 			}
-			if err != nil {
-				continue
-			}
-			mf, err := smapimanifest.Parse(b)
 			v := leadingVersion.FindString(mf.MinimumGameVersion)
 			if err != nil || v == "" {
 				continue

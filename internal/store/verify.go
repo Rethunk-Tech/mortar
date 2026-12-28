@@ -363,7 +363,7 @@ func (s *Store) Damaged(game string) map[string]Damage {
 func (s *Store) Refs(due bool, now time.Time) ([]Ref, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	if err != nil {
 		return nil, err
 	}
@@ -401,7 +401,7 @@ func (s *Store) Quarantine(game, key string) (restore func() error, err error) {
 	defer s.installMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	if err != nil {
 		return nil, err
 	}

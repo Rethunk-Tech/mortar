@@ -1020,7 +1020,7 @@ type Entry struct {
 func (s *Store) Entries() ([]Entry, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	if err != nil {
 		return nil, err
 	}
@@ -1064,7 +1064,7 @@ func (s *Store) RecordSizes(sizes map[string]map[string]int64) error {
 func (s *Store) Find(game, source, pkg, version string) (string, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	if err != nil {
 		return "", false
 	}
@@ -1275,7 +1275,7 @@ type Ref struct {
 func (s *Store) Unreferenced(referenced map[string][]string) ([]Ref, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	if err != nil {
 		return nil, err
 	}

@@ -39,7 +39,7 @@ type tagged struct {
 // Report lists items no profile names, and groups whose mod id (read as the game's loader names it) and Version match.
 func (s *Store) Report(referenced map[string][]string) (Report, error) {
 	s.mu.Lock()
-	idx, err := s.loadIndex()
+	idx, err := s.viewIndex()
 	s.mu.Unlock()
 	if err != nil {
 		return nil, err
