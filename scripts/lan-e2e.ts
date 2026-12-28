@@ -35,7 +35,7 @@ const vouchCount = 50
 function run(cmd: string, args: string[], env: NodeJS.ProcessEnv = process.env): string {
   const out = `/var/tmp/mortar-lan-e2e.${process.pid}`
   const [o, e] = [openSync(`${out}.out`, 'w'), openSync(`${out}.err`, 'w')]
-  const r = spawnSync(cmd, args, { cwd: repo, env, stdio: ['ignore', o, e], timeout: 600_000 })
+  const r = spawnSync(cmd, args, { cwd: repo, env, stdio: ['ignore', o, e], timeout: 180_000 })
   closeSync(o)
   closeSync(e)
   const stdout = readFileSync(`${out}.out`, 'utf8')
@@ -241,9 +241,16 @@ async function test() {
     await new Promise((resolve) => shown.on('exit', resolve))
     phase('pair')
 
-    await sPage.getByRole('button', { name: `Share ${source.name}`, exact: true }).click()
+    await sPage.getByRole('tab', { name: 'Home', exact: true }).click()
+    await sPage.getByRole('button', { name: 'Share…', exact: true }).click()
     await sPage.getByRole('button', { name: /^Send to a computer/ }).click()
-    const row = sPage.getByRole('listitem').filter({ hasText: 'lan-e2e-recv' })
+    // Only the sandbox receiver's own row: other people's computers on this network are listed beside it.
+    const row = sPage
+      .locator('div')
+      .filter({ has: sPage.getByText('lan-e2e-recv', { exact: true }) })
+      .filter({ has: sPage.getByRole('button', { name: 'Send', exact: true }) })
+      .filter({ hasNotText: 'Recent address' })
+      .last()
     await row.getByRole('button', { name: 'Send', exact: true }).click({ timeout: 60_000 })
     await rPage.getByRole('button', { name: 'Import as new profile' }).waitFor({ timeout: 120_000 })
     phase('send to offer')
@@ -253,7 +260,7 @@ async function test() {
     const importButton = rPage.getByRole('button', { name: /^Import \d+ mods?$/ })
     const failed = rPage.getByRole('button', { name: /retry/i })
     let progressSeen = ''
-    for (const deadline = Date.now() + 1_200_000; ; ) {
+    for (const deadline = Date.now() + 180_000; ; ) {
       if (await importButton.isVisible()) {
         break
       }
@@ -281,7 +288,7 @@ async function test() {
     )
     console.log(`  [import button] ${await importButton.innerText()}`)
     await importButton.click()
-    await importButton.waitFor({ state: 'hidden', timeout: 1_200_000 })
+    await importButton.waitFor({ state: 'hidden', timeout: 180_000 })
     phase('import')
     await rPage.waitForTimeout(8000)
     await shots('imported')
