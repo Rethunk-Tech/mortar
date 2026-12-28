@@ -669,7 +669,7 @@ func (s *Store) recordHistoryBatchData(dir string, data *historyFileData, batch 
 	ev.Change, ev.Name = ChangeMods, ""
 	batch.after = cloneEntries(after)
 	if batch.EventID == "" {
-		created, err := appendHistory(dir, ev, after, 0)
+		created, err := appendHistory(dir, ev, after, s.historyKeep())
 		if err != nil {
 			return err
 		}
@@ -685,7 +685,7 @@ func (s *Store) recordHistoryBatchData(dir string, data *historyFileData, batch 
 		}
 	}
 	if index < 0 {
-		created, err := appendHistory(dir, ev, after, 0)
+		created, err := appendHistory(dir, ev, after, s.historyKeep())
 		if err != nil {
 			return err
 		}
@@ -714,7 +714,7 @@ func (s *Store) recordHistoryBatchData(dir string, data *historyFileData, batch 
 			countEvent(data, index+1, next)
 		}
 	}
-	return writeHistory(dir, *data, 0)
+	return writeHistory(dir, *data, s.historyKeep())
 }
 
 // Baseline returns the history event whose snapshot is the profile as it stands, recording one when the newest

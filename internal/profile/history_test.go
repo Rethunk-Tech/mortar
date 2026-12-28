@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"github.com/Rethunk-Tech/mortar/internal/settings"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -998,5 +999,45 @@ func TestNamesForStoreKeysUsesItemAndReplaced(t *testing.T) {
 	}
 	if got := namesForStoreKeys([]Entry{e}, []string{"old-item"}); !reflect.DeepEqual(got, []string{"Current Mod"}) {
 		t.Fatalf("replaced names = %v, want [Current Mod]", got)
+	}
+}
+
+// A batched change keeps as many events as the player asked for, not the default cap.
+func TestHistoryBatchHonoursKeptEvents(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	set, err := settings.OpenIn(e.dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := set.Update(func(s *settings.Settings) { s.HistoryEventsKept = 500 }); err != nil {
+		t.Fatal(err)
+	}
+	e.settings = set
+	e.item(t, "a", map[string]string{"manifest.json": manifestJSON("a")})
+	p := mustCreate(t, e, "Farm")
+	data, err := e.loadHistory("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data.Events = slices.Repeat([]HistoryEvent{{ID: "seed", SnapshotID: "seed"}}, 300)
+	if err := writeHistory(data.dir, data, 500); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.OpenHistoryBatch("stardew", p.ID, "batch-1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.AddEntry("stardew", p.ID, "a", Source{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.RecordHistoryBatch("stardew", p.ID, "batch-1"); err != nil {
+		t.Fatal(err)
+	}
+	data, err = e.loadHistory("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Events) <= 300 {
+		t.Fatalf("kept %d events, want the 300 seeded plus the batch", len(data.Events))
 	}
 }
