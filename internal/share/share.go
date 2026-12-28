@@ -162,6 +162,9 @@ type Include struct {
 	// LocalFiles carries archives installed from disk, for a paired computer that copies their store items; the
 	// window never asks for it.
 	LocalFiles bool `json:"-"`
+	// Shipped gives the test for a store item's files still being as installed; those are left out of the settings
+	// files, as the receiver gets them with the mod.
+	Shipped func(key string) func(rel string, data []byte) bool `json:"-"`
 }
 
 // IncludeOf is what the player's share settings say a share or export carries: switched-off mods only when asked

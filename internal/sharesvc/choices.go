@@ -73,5 +73,8 @@ func (s *Service) WithDismissed(game, profileID string, inc share.Include) share
 	if inc.ProblemChoices && s.d.Dismissals != nil {
 		inc.Dismissed = s.d.Dismissals.DismissedTokens(game, profileID)
 	}
+	if s.d.Shipped != nil {
+		inc.Shipped = func(key string) func(string, []byte) bool { return s.d.Shipped(game, key) }
+	}
 	return inc
 }

@@ -97,7 +97,7 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
           kind: left.length > 0 ? 'warning' : 'success',
           ...(left.length > 0
             ? {
-                body: t`Settings files left out (too large or an unusual name): ${{ names: listNames(left, left.length) }}`,
+                body: t`Settings files left out (too large or an unusual name): ${{ names: listNames(left) }}`,
               }
             : {}),
           title: paired

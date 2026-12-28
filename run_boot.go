@@ -822,6 +822,7 @@ func (c *boot) shareSync() error {
 			_, err := c.items.Path(gameID, key)
 			return err == nil
 		},
+		Shipped:    c.items.Shipped,
 		Dismissals: c.problemsSvc,
 		Dir:        c.dataDir,
 		Emit:       c.emit,

@@ -181,7 +181,7 @@ func buildCollection(p profile.Profile, domain, modsDir string, facts fileFacts)
 			if !e.Enabled(m.ID) {
 				continue
 			}
-			found, skip, err := share.ReadConfigs(modsDir, e.Key, m)
+			found, skip, err := share.ReadConfigs(modsDir, e.Key, m, nil)
 			if err != nil {
 				return collectionDoc{}, nil, nil, err
 			}

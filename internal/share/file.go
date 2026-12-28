@@ -243,7 +243,11 @@ func collectModConfigs(p profile.Profile, inc Include, modsDir string, doc *file
 				continue
 			}
 			doc.IDs = append(doc.IDs, m.ID)
-			found, skip, err := ReadConfigs(modsDir, e.Key, m)
+			var shipped func(string, []byte) bool
+			if inc.Shipped != nil {
+				shipped = inc.Shipped(e.Key)
+			}
+			found, skip, err := ReadConfigs(modsDir, e.Key, m, shipped)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -289,7 +293,7 @@ func putFile(zw *zip.Writer, name string, data []byte) error {
 
 // ReadConfigs collects the .json files of one mod's folder, except its manifest; skipped are the ones left out for
 // their size or name.
-func ReadConfigs(modsDir, key string, m profile.Component) (found []Config, skipped []string, err error) {
+func ReadConfigs(modsDir, key string, m profile.Component, shipped func(rel string, data []byte) bool) (found []Config, skipped []string, err error) {
 	folder := filepath.Join(modsDir, key)
 	if m.Folder != "." {
 		if !filepath.IsLocal(filepath.FromSlash(m.Folder)) {
@@ -318,6 +322,9 @@ func ReadConfigs(modsDir, key string, m profile.Component) (found []Config, skip
 			return nil
 		}
 		data, err := safefs.ReadFileCapped(p, MaxConfigBytes)
+		if err == nil && shipped != nil && shipped(path.Join(m.Folder, rel), data) {
+			return nil
+		}
 		if errors.Is(err, safefs.ErrTooLarge) || !ValidConfigPath(rel) {
 			skipped = append(skipped, m.ID.Local()+"/"+rel)
 			return nil

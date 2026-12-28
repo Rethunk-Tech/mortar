@@ -129,7 +129,9 @@ type Deps struct {
 	// PackFolder is the player's own r2modman or Gale data folder, for managers kept outside their default places.
 	PackFolder func() string
 	// Stored reports whether a source key is already available in Mortar's store.
-	Stored func(game, key string) bool
+	// Shipped tells which of a store item's files are still as installed.
+	Shipped func(game, key string) func(rel string, data []byte) bool
+	Stored  func(game, key string) bool
 	// Dismissals keeps the dismissed problems of each profile; nil means a share neither carries nor adopts them.
 	Dismissals Dismissals
 	// Dir is the data folder holding pending-configs.json; empty keeps pending imports in memory only.
