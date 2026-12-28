@@ -23,7 +23,9 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { chromium, type Page } from '../frontend/node_modules/@playwright/test/index.js'
+// The root has no Playwright of its own, and naming the package's folder is what knip accepts.
+// biome-ignore lint/correctness/useImportExtensions: an added extension reads as an unlisted dependency
+import { chromium, type Page } from '../frontend/node_modules/@playwright/test'
 
 const repo = join(import.meta.dir, '..')
 const side = (name: string, port: number, lanPort: number) => {
