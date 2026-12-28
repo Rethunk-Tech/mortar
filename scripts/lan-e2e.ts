@@ -6,6 +6,11 @@
 //   bun scripts/lan-e2e.ts [setup|run|destroy|all]   (default all: setup, run, destroy when it passes)
 // Neither sandbox holds a Nexus sign-in, so what LAN does not deliver waits in the queue instead of downloading.
 
+// One linear scenario watched from outside the app: it reads top to bottom, and polls a real window.
+// biome-ignore-all lint/suspicious/noPlaywrightWaitForTimeout: nothing on screen signals that toasts have settled
+// biome-ignore-all lint/complexity/noExcessiveCognitiveComplexity: one linear scenario
+// biome-ignore-all lint/complexity/noExcessiveLinesPerFunction: one linear scenario
+
 import { spawn, spawnSync } from 'node:child_process'
 import {
   closeSync,
@@ -14,10 +19,11 @@ import {
   openSync,
   readFileSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { chromium, type Page } from '../frontend/node_modules/@playwright/test'
+import { chromium, type Page } from '../frontend/node_modules/@playwright/test.ts'
 
 const repo = join(import.meta.dir, '..')
 const side = (name: string, port: number, lanPort: number) => {
@@ -26,8 +32,8 @@ const side = (name: string, port: number, lanPort: number) => {
   return { name, root, home, data: join(home, '.local/share/mortar'), port, lanPort }
 }
 type Side = ReturnType<typeof side>
-const sender = side('send', 9461, 47711)
-const receiver = side('recv', 9462, 47712)
+const sender = side('send', 9461, 47_711)
+const receiver = side('recv', 9462, 47_712)
 const pruneCount = 320
 const vouchCount = 50
 
@@ -39,9 +45,12 @@ function run(cmd: string, args: string[], env: NodeJS.ProcessEnv = process.env):
   closeSync(o)
   closeSync(e)
   const stdout = readFileSync(`${out}.out`, 'utf8')
+  const err = readFileSync(`${out}.err`, 'utf8')
+  rmSync(`${out}.out`)
+  rmSync(`${out}.err`)
   if (r.status !== 0) {
     const why = r.signal ? `timed out, ${r.signal}` : r.status
-    throw new Error(`${cmd} ${args.join(' ')} failed (${why}):\n${stdout}\n${readFileSync(`${out}.err`, 'utf8')}`)
+    throw new Error(`${cmd} ${args.join(' ')} failed (${why}):\n${stdout}\n${err}`)
   }
   return stdout
 }
@@ -53,16 +62,16 @@ const selftest = (s: Side, ...args: string[]) =>
   })
 const cliEnv = (s: Side): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = { ...process.env, HOME: s.home }
-  delete env.XDG_DATA_HOME
-  delete env.XDG_CONFIG_HOME
-  delete env.XDG_CACHE_HOME
+  env.XDG_DATA_HOME = undefined
+  env.XDG_CONFIG_HOME = undefined
+  env.XDG_CACHE_HOME = undefined
   return env
 }
 const cli = (s: Side, ...args: string[]) => run(join(s.root, 'mortar-server'), args, cliEnv(s))
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 
-interface Entry {
+type Entry = {
   key: string
   source: { kind: string }
   mods: { id: string; version: string }[]
@@ -117,7 +126,7 @@ function setup() {
     const rec = sIndex.stardew[e.key]
     if (vouched < vouchCount && rec && e.source.kind === 'nexus' && !rec.fromBackup) {
       rec.fromBackup = true
-      vouched++
+      vouched += 1
     }
   }
   writeFileSync(sIndexPath, JSON.stringify(sIndex))
@@ -174,7 +183,7 @@ async function watch(page: Page, name: string) {
       for (const el of document.querySelectorAll('[role=alert], .notistack-SnackbarContainer')) {
         const text = (el as HTMLElement).innerText.trim().replace(/\s+/g, ' ')
         if (text) {
-          ;(window as unknown as { e2eToast: (t: string) => void }).e2eToast(text)
+          ;(globalThis as unknown as { e2eToast: (t: string) => void }).e2eToast(text)
         }
       }
     }).observe(document, { subtree: true, childList: true, characterData: true })
@@ -265,9 +274,13 @@ async function test() {
         break
       }
       if ((await failed.isVisible()) || Date.now() > deadline) {
-        throw new Error(`copy did not finish: ${await rPage.locator('[role=dialog]').allInnerTexts()}`)
+        throw new Error(
+          `copy did not finish: ${await rPage.locator('[role=dialog]').allInnerTexts()}`,
+        )
       }
-      const text = (await rPage.locator('[role=dialog]').allInnerTexts()).join(' ').replace(/\s+/g, ' ')
+      const text = (await rPage.locator('[role=dialog]').allInnerTexts())
+        .join(' ')
+        .replace(/\s+/g, ' ')
       if (/ of \d+ mods/.test(text) && text !== progressSeen) {
         if (!progressSeen) {
           await shots('copying')

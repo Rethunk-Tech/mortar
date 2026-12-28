@@ -14,7 +14,7 @@
   "ignore": ["web/public/vendor/**"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/site-demo.ts", "scripts/nexus-test-session.ts"],
+      "entry": ["scripts/site-demo.ts", "scripts/nexus-test-session.ts", "scripts/lan-e2e.ts"],
       "project": ["scripts/**/*.ts"]
     },
     "frontend": {
