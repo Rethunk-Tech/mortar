@@ -116,6 +116,9 @@ func TestAModsSettingsFileAcrossLaunches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if dirs[profile.ChangedPrefix], err = w.profiles.StageChanged(sims4, w.profileID); err != nil {
+		t.Fatal(err)
+	}
 	restored, _, _, err := w.profiles.RestoreBackup(t.Context(), sims4, prof, files, dirs)
 	if err != nil {
 		t.Fatal(err)
