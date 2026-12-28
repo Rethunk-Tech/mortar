@@ -1034,7 +1034,7 @@ func (s *Service) updatesFor(ctx context.Context, gameID, id string, fresh bool)
 		}
 		s.fixStaleManifests(gameID, id, r.Held)
 	}
-	r.Updates = s.curseforgeSwitches(ctx, mods, r.Updates)
+	r.Updates = s.curseforgeSwitches(ctx, gameID, mods, r.Updates)
 	found, failed := s.sourceUpdates(source.WithCutoff(ctx, cutoff), gameID, mods, r.Updates)
 	r.Updates = oncePerItem(append(r.Updates, found...))
 	r.Unknown = r.Unknown || failed

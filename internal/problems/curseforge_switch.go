@@ -3,10 +3,14 @@ package problems
 import (
 	"context"
 	"log/slog"
+	"path"
 	"regexp"
+	"slices"
+	"strings"
 
 	"github.com/Rethunk-Tech/go-smapi"
 
+	"github.com/Rethunk-Tech/mortar/internal/components"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/meta"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
@@ -45,13 +49,44 @@ func cfFileIsNewer(name, installed, suggested string) bool {
 // updates of the newest stable CurseForge file. An update whose file is not newer than the installed one is dropped, and
 // one the project forbids outside CurseForge is kept for the review as NotDistributable. A mod installed from another
 // site is marked Switch. When CurseForge cannot be asked the updates stay as they were.
-func (s *Service) curseforgeSwitches(ctx context.Context, mods []framework.Mod, updates []Update) []Update {
+func (s *Service) curseforgeSwitches(ctx context.Context, gameID string, mods []framework.Mod, updates []Update) []Update {
 	entry, ok := source.Get(profile.KindCurseForge)
 	driver, canResolve := entry.Source.(cfResolver)
 	if !ok || !canResolve || driver.Unavailable() != "" {
 		return updates
 	}
+	if searcher, ok := entry.Source.(source.Searcher); ok {
+		g, _ := components.Game(gameID)
+		if i := slices.IndexFunc(g.Sources, func(src components.GameSource) bool { return src.ID == profile.KindCurseForge }); i >= 0 {
+			mods = s.withCurseForgeProjects(ctx, searcher, gameID, g.Sources[i], mods, updates)
+		}
+	}
 	return s.switchUpdates(ctx, driver, mods, updates)
+}
+
+// withCurseForgeProjects adds a CurseForge update key to each mod SMAPI sends to a CurseForge page its manifest does
+// not name, found by the page's slug. Without the project the update names no file and could never be applied.
+func (s *Service) withCurseForgeProjects(ctx context.Context, searcher source.Searcher, gameID string, src components.GameSource, mods []framework.Mod, updates []Update) []framework.Mod {
+	out := slices.Clone(mods)
+	for _, u := range updates {
+		if u.Source != "CurseForge" || u.NexusID != 0 || u.GitHubRepo != "" || !strings.Contains(u.URL, "curseforge.com/") {
+			continue
+		}
+		i := slices.IndexFunc(out, func(x framework.Mod) bool { return x.Key == u.Key && x.ModID() == u.ID })
+		if i < 0 || cfProject(out[i].UpdateKeys) != "" {
+			continue
+		}
+		slug := path.Base(u.URL)
+		page, err := s.throttledSearch(ctx, searcher, gameID, src, strings.ReplaceAll(slug, "-", " "))
+		if err != nil {
+			slog.Warn("updates: CurseForge project", "page", u.URL, "err", err)
+			continue
+		}
+		if j := slices.IndexFunc(page.Items, func(it source.Item) bool { return path.Base(it.URL) == slug }); j >= 0 {
+			out[i].UpdateKeys = append(slices.Clone(out[i].UpdateKeys), "CurseForge:"+page.Items[j].ID)
+		}
+	}
+	return out
 }
 
 func (s *Service) switchUpdates(ctx context.Context, driver cfResolver, mods []framework.Mod, updates []Update) []Update {

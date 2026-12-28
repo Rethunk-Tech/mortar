@@ -4,6 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/Rethunk-Tech/mortar/internal/components"
+	"github.com/Rethunk-Tech/mortar/internal/source"
+
 	"github.com/Rethunk-Tech/mortar/internal/framework"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source/curseforge"
@@ -53,5 +56,26 @@ func TestCurseForgeKeyUpdateOfAForbiddenProjectIsFlagged(t *testing.T) {
 	got := (&Service{}).switchUpdates(t.Context(), fakeCF{res: curseforge.Resolved{Restricted: true}}, []framework.Mod{x}, ups)
 	if len(got) != 1 || !got[0].NotDistributable || got[0].Package != "" {
 		t.Fatalf("updates = %+v", got)
+	}
+}
+
+type slugSearch struct{ items []source.Item }
+
+func (f slugSearch) Search(context.Context, source.Query) (source.Page, error) {
+	return source.Page{Items: f.items}, nil
+}
+
+func TestACurseForgePageNoKeyNamesIsFoundBySlug(t *testing.T) {
+	x := framework.Mod{
+		Key: "nexus-1-2", SourceKind: profile.KindNexus,
+		UpdateKeys: []string{"Nexus:1"},
+	}
+	up := Update{Key: x.Key, ID: x.ModID(), Source: "CurseForge", URL: "https://www.curseforge.com/stardewvalley/mods/love-festival"}
+	got := (&Service{}).withCurseForgeProjects(t.Context(), slugSearch{[]source.Item{
+		{ID: "1", URL: "https://www.curseforge.com/stardewvalley/mods/love-festival-extra"},
+		{ID: "2", URL: "https://www.curseforge.com/stardewvalley/mods/love-festival"},
+	}}, "stardew", components.GameSource{ID: "curseforge"}, []framework.Mod{x}, []Update{up})
+	if cfProject(got[0].UpdateKeys) != "2" || cfProject(x.UpdateKeys) != "" {
+		t.Fatalf("keys = %v", got[0].UpdateKeys)
 	}
 }
