@@ -789,3 +789,41 @@ func TestAddBackupDirRefusesTraversalKeys(t *testing.T) {
 		}
 	}
 }
+
+// A delete that stops part way must not leave the item under its own name, where a re-add would take it as whole.
+func TestRemoveInterruptedLeavesNoPartialItem(t *testing.T) {
+	s := newStore(t)
+	const key = "local-abc"
+	src := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(src, "stuck"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.dll", "stuck/b.dll"} {
+		if err := os.WriteFile(filepath.Join(src, filepath.FromSlash(name)), []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.AddBackupDir(t.Context(), "stardew", key, src); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := s.Path("stardew", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stuck := filepath.Join(dir, "stuck")
+	if err := os.Chmod(stuck, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		left, _ := filepath.Glob(filepath.Join(filepath.Dir(dir), "*", "stuck"))
+		for _, d := range left {
+			_ = os.Chmod(d, 0o700)
+		}
+	})
+	if err := s.Remove([]Ref{{Game: "stardew", Key: key}}); err == nil {
+		t.Skip("the folder was deleted despite its permissions")
+	}
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Fatalf("partial item left under its own name: %v", err)
+	}
+}

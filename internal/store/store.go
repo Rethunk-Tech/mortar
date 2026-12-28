@@ -7,6 +7,7 @@ package store
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -1112,9 +1113,11 @@ func (s *Store) Touch(game string, keys ...string) error {
 // Collect refreshes the referenced items and deletes every other item whose last use is more than 30 days before
 // now, then the blobs nothing names any more. A blob the index never named is kept for the same period, by its
 // completion time.
-func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
+func (s *Store) Collect(referenced map[string][]string, now time.Time) (err error) {
 	s.installMu.Lock()
 	defer s.installMu.Unlock()
+	var aside []string
+	defer removeAside(&aside, &err)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1123,6 +1126,7 @@ func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
 	}
 	next := index{}
 	dropped := map[string]bool{}
+	gone := map[string][]string{}
 	var errs []error
 	for _, game := range slices.Sorted(maps.Keys(idx)) {
 		keep := keepSet(referenced[game])
@@ -1134,11 +1138,12 @@ func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
 				r.Used = now
 			}
 			if !keep[key] && unusedPast(now, r.Used, s.unusedFor()) {
-				if err := s.drop(game, key, r); err != nil {
+				if err := s.drop(game, key, r, &aside); err != nil {
 					errs = append(errs, err)
 					next[game][key] = r
 				} else {
 					dropped[r.Blob] = true
+					gone[game] = append(gone[game], key)
 				}
 				continue
 			}
@@ -1146,8 +1151,9 @@ func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
 		}
 	}
 	if !s.idxReset.Swap(false) {
-		errs = append(errs, s.collectBlobs(next, dropped, now))
+		errs = append(errs, s.collectBlobs(next, dropped, now, &aside))
 	}
+	s.forgetAll(gone)
 	errs = append(errs, s.saveIndex(next))
 	return errors.Join(errs...)
 }
@@ -1155,9 +1161,11 @@ func (s *Store) Collect(referenced map[string][]string, now time.Time) error {
 // DropSuperseded deletes Mortar's own bundles and the loader copies it fetched that no referenced key names while a
 // newer version of the same package is held: Mortar re-adds one it needs, and nothing else ever asks for the old
 // ones. Pass the keep set with history, so a rollback's keys survive.
-func (s *Store) DropSuperseded(referenced map[string][]string) error {
+func (s *Store) DropSuperseded(referenced map[string][]string) (err error) {
 	s.installMu.Lock()
 	defer s.installMu.Unlock()
+	var aside []string
+	defer removeAside(&aside, &err)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1165,6 +1173,7 @@ func (s *Store) DropSuperseded(referenced map[string][]string) error {
 		return err
 	}
 	dropped := map[string]bool{}
+	gone := map[string][]string{}
 	var errs []error
 	for game, keys := range idx {
 		keep := keepSet(referenced[game])
@@ -1172,18 +1181,20 @@ func (s *Store) DropSuperseded(referenced map[string][]string) error {
 			if keep[key] || (r.Source != "mortar" && r.Source != "loader") || !hasNewer(keys, r) {
 				continue
 			}
-			if err := s.drop(game, key, r); err != nil {
+			if err := s.drop(game, key, r, &aside); err != nil {
 				errs = append(errs, err)
 				continue
 			}
 			dropped[r.Blob] = true
+			gone[game] = append(gone[game], key)
 			delete(keys, key)
 		}
 	}
 	if len(dropped) == 0 && len(errs) == 0 {
 		return nil
 	}
-	errs = append(errs, s.collectBlobs(idx, dropped, time.Now()))
+	s.forgetAll(gone)
+	errs = append(errs, s.collectBlobs(idx, dropped, time.Now(), &aside))
 	errs = append(errs, s.saveIndex(idx))
 	return errors.Join(errs...)
 }
@@ -1195,9 +1206,8 @@ func hasNewer(keys map[string]record, r record) bool {
 	})
 }
 
-// drop deletes the folder a loader key names; a blob is left for collectBlobs, which knows who else names it.
-func (s *Store) drop(game, key string, r record) error {
-	s.forget(game, key)
+// drop sets aside the folder a loader key names; a blob is left for collectBlobs, which knows who else names it.
+func (s *Store) drop(game, key string, r record, aside *[]string) error {
 	if _, _, ok := LoaderOf(key); !ok {
 		return nil
 	}
@@ -1205,12 +1215,39 @@ func (s *Store) drop(game, key string, r record) error {
 	if err != nil {
 		return err
 	}
-	return safefs.RemoveAll(dir)
+	return setAside(dir, aside)
+}
+
+// setAside renames dir to a temp name before anything in it is deleted, so an interrupted delete never leaves a
+// partial item that still carries its completion marker. Cleanup sweeps what an interrupted run leaves.
+func setAside(dir string, aside *[]string) error {
+	to := filepath.Join(filepath.Dir(dir), tempPrefix+rand.Text())
+	if err := safefs.Rename(dir, to); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	*aside = append(*aside, to)
+	return nil
+}
+
+// removeAside deletes the folders setAside renamed; deferred so it runs once s.mu is released.
+func removeAside(aside *[]string, err *error) {
+	for _, dir := range *aside {
+		*err = errors.Join(*err, safefs.RemoveAll(dir))
+	}
+}
+
+func (s *Store) forgetAll(gone map[string][]string) {
+	for game, keys := range gone {
+		s.forget(game, keys...)
+	}
 }
 
 // collectBlobs deletes the blobs no record of idx names when their last name was just dropped, or when they are older
 // than the retention period.
-func (s *Store) collectBlobs(idx index, dropped map[string]bool, now time.Time) error {
+func (s *Store) collectBlobs(idx index, dropped map[string]bool, now time.Time, aside *[]string) error {
 	named := map[string]bool{}
 	for _, keys := range idx {
 		for _, r := range keys {
@@ -1235,7 +1272,7 @@ func (s *Store) collectBlobs(idx index, dropped map[string]bool, now time.Time) 
 				continue
 			}
 		}
-		errs = append(errs, safefs.RemoveAll(filepath.Join(s.root, blobsDir, e.Name())))
+		errs = append(errs, setAside(filepath.Join(s.root, blobsDir, e.Name()), aside))
 	}
 	return errors.Join(errs...)
 }
@@ -1330,9 +1367,11 @@ func (s *Store) PruneDangling(referenced map[string][]string) error {
 }
 
 // Remove deletes the given items and drops them from the index; a blob goes with its last key.
-func (s *Store) Remove(refs []Ref) error {
+func (s *Store) Remove(refs []Ref) (err error) {
 	s.installMu.Lock()
 	defer s.installMu.Unlock()
+	var aside []string
+	defer removeAside(&aside, &err)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	idx, err := s.loadIndex()
@@ -1340,20 +1379,23 @@ func (s *Store) Remove(refs []Ref) error {
 		return err
 	}
 	dropped := map[string]bool{}
+	gone := map[string][]string{}
 	var errs []error
 	for _, it := range refs {
 		r, ok := idx[it.Game][it.Key]
 		if !ok || checkKey(it.Game, it.Key) != nil {
 			continue
 		}
-		if err := s.drop(it.Game, it.Key, r); err != nil {
+		if err := s.drop(it.Game, it.Key, r, &aside); err != nil {
 			errs = append(errs, err)
 			continue
 		}
 		dropped[r.Blob] = true
+		gone[it.Game] = append(gone[it.Game], it.Key)
 		delete(idx[it.Game], it.Key)
 	}
-	errs = append(errs, s.collectBlobs(idx, dropped, time.Now()))
+	s.forgetAll(gone)
+	errs = append(errs, s.collectBlobs(idx, dropped, time.Now(), &aside))
 	errs = append(errs, s.saveIndex(idx))
 	return errors.Join(errs...)
 }
