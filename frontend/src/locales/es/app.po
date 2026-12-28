@@ -925,10 +925,6 @@ msgstr "Lee errores de carga, dependencias faltantes, y otros problemas antes de
 msgid "Not installed"
 msgstr ""
 
-#: src/lan/incoming.ts
-msgid "{peer} is preparing a share for you."
-msgstr ""
-
 #: src/games/ListFooter.tsx
 msgid "No supported game was found in your launchers."
 msgstr ""
@@ -1043,10 +1039,6 @@ msgstr ""
 
 #: src/nxm/store.ts
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
-msgstr ""
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {done} of {all}"
 msgstr ""
 
 #: src/share/useImportFlow.ts
@@ -2518,10 +2510,6 @@ msgstr ""
 #: src/develop/CodeView.tsx
 #: src/share/MorePage.tsx
 msgid "Code copied"
-msgstr ""
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {done} of {all}"
 msgstr ""
 
 #: src/develop/ProjectCard.tsx
@@ -7365,6 +7353,10 @@ msgstr ""
 
 #: src/games/useOpenGame.ts
 msgid "Could not save the last game"
+msgstr ""
+
+#: src/tidy/report.ts
+msgid "Could not rebuild a mod folder from the store"
 msgstr ""
 
 #: src/share/ImportProblems.tsx

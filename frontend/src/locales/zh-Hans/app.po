@@ -925,10 +925,6 @@ msgstr "在开始游戏前查看加载错误、缺失的依赖项和其他问题
 msgid "Not installed"
 msgstr "未安装"
 
-#: src/lan/incoming.ts
-msgid "{peer} is preparing a share for you."
-msgstr ""
-
 #: src/games/ListFooter.tsx
 msgid "No supported game was found in your launchers."
 msgstr "在你的启动器中未找到受支持的游戏。"
@@ -1044,10 +1040,6 @@ msgstr "请说明改动了什么。"
 #: src/nxm/store.ts
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
 msgstr "你在 {source} 上开始了此下载。请显示 Mortar 以选择它要放入的配置。"
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {done} of {all}"
-msgstr ""
 
 #: src/share/useImportFlow.ts
 msgid "{count, plural, one {# download queued} other {# downloads queued}}"
@@ -2519,10 +2511,6 @@ msgstr "超大下载"
 #: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr "代码已复制"
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {done} of {all}"
-msgstr ""
 
 #: src/develop/ProjectCard.tsx
 msgid "{count, plural, one {# dependency out of step} other {# dependencies out of step}}"
@@ -7366,6 +7354,10 @@ msgstr "依赖项"
 #: src/games/useOpenGame.ts
 msgid "Could not save the last game"
 msgstr "无法保存上次游戏"
+
+#: src/tidy/report.ts
+msgid "Could not rebuild a mod folder from the store"
+msgstr ""
 
 #: src/share/ImportProblems.tsx
 msgid "Needs {detail}, which Mortar cannot install"

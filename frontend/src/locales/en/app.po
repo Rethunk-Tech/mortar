@@ -931,10 +931,6 @@ msgstr "See load errors, missing dependencies, and other issues before you play.
 msgid "Not installed"
 msgstr "Not installed"
 
-#: src/lan/incoming.ts
-msgid "{peer} is preparing a share for you."
-msgstr "{peer} is preparing a share for you."
-
 #: src/games/ListFooter.tsx
 msgid "No supported game was found in your launchers."
 msgstr "No supported game was found in your launchers."
@@ -1050,10 +1046,6 @@ msgstr "Say what changed."
 #: src/nxm/store.ts
 msgid "You started this download on {source}. Show Mortar to choose the profile it goes into."
 msgstr "You started this download on {source}. Show Mortar to choose the profile it goes into."
-
-#: src/lan/incoming.ts
-msgid "{peer} is preparing files for you: {done} of {all}"
-msgstr "{peer} is preparing files for you: {done} of {all}"
 
 #: src/share/useImportFlow.ts
 msgid "{count, plural, one {# download queued} other {# downloads queued}}"
@@ -2525,10 +2517,6 @@ msgstr "Very large download"
 #: src/share/MorePage.tsx
 msgid "Code copied"
 msgstr "Code copied"
-
-#: src/lan/incoming.ts
-msgid "Preparing files for {peer}: {done} of {all}"
-msgstr "Preparing files for {peer}: {done} of {all}"
 
 #: src/develop/ProjectCard.tsx
 msgid "{count, plural, one {# dependency out of step} other {# dependencies out of step}}"
@@ -7372,6 +7360,10 @@ msgstr "Dependencies"
 #: src/games/useOpenGame.ts
 msgid "Could not save the last game"
 msgstr "Could not save the last game"
+
+#: src/tidy/report.ts
+msgid "Could not rebuild a mod folder from the store"
+msgstr "Could not rebuild a mod folder from the store"
 
 #: src/share/ImportProblems.tsx
 msgid "Needs {detail}, which Mortar cannot install"
