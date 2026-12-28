@@ -58,7 +58,12 @@ const rejectionText = ({ reason, name = '' }: Rejection): string => {
 // raises the window (main.go OnNotificationResponse).
 const names = new Map<string, Promise<string>>()
 
-async function notify(arrival: Arrival, title: string, body: string, evenUnfocused = false) {
+async function notify(
+  arrival: Pick<Arrival, 'id'>,
+  title: string,
+  body: string,
+  evenUnfocused = false,
+) {
   const unseen = (await Window.IsMinimised()) || (evenUnfocused && !(await Window.IsFocused()))
   if (!unseen) {
     return
@@ -154,12 +159,10 @@ async function initNxm(): Promise<void> {
   const reject = (r: Rejection) => {
     if (!seen.has(r.id)) {
       seen.add(r.id)
-      useToasts.getState().push({
-        kind: 'error',
-        title: i18n._(msg`Mod link not used`),
-        body: rejectionText(r),
-        action: logAction(),
-      })
+      const title = i18n._(msg`Mod link not used`)
+      const body = rejectionText(r)
+      useToasts.getState().push({ kind: 'error', title, body, action: logAction() })
+      notify(r, `Mortar · ${title}`, body, true).catch(reportUnexpected)
     }
   }
   const arrive = (a: Arrival) => {
