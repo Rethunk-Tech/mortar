@@ -2,9 +2,10 @@ package savessvc
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 
-	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/backup"
 )
 
 // SaveUsage is the backup footprint of one save folder. One zip can hold several saves, so it counts toward each
@@ -97,11 +98,16 @@ func (s *Service) TrimBackups(game string, keepPerSave int) (TrimResult, error) 
 		if err := backupNameOK(b.Name); err != nil {
 			return out, err
 		}
-		if err := safefs.Remove(findBackup(reads, b.Name)); err != nil {
+		if err := deleteBackup(findBackup(reads, b.Name)); err != nil {
 			return out, err
 		}
 		out.Removed++
 		out.FreedBytes += b.Size
 	}
 	return out, nil
+}
+
+// deleteBackup takes the cause file with the zip, and refuses one pinned since the list was read.
+func deleteBackup(path string) error {
+	return backup.Delete(filepath.Dir(path), filepath.Base(path))
 }

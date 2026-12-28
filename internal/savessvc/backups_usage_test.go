@@ -45,6 +45,11 @@ func TestBackupsUsageAndTrimKeepNewestPerSaveAndPinned(t *testing.T) {
 	if err != nil || len(left) != 2 {
 		t.Fatalf("left = %+v, %v", left, err)
 	}
+	zips, _ := filepath.Glob(filepath.Join(dir, "*.zip"))
+	causes, _ := filepath.Glob(filepath.Join(dir, "*.json"))
+	if len(causes) != len(zips) {
+		t.Fatalf("%d cause files for %d backups", len(causes), len(zips))
+	}
 	if _, err := s.TrimBackups("stardew", 0); err == nil {
 		t.Fatal("keep 0 must be refused")
 	}
