@@ -122,6 +122,15 @@ func TestWriteHistoryPrunesDroppedSnapshotFiles(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, historyFilesDir, historyBlobsDir, keepHash)); err != nil {
 		t.Fatalf("kept blob missing: %v", err)
 	}
+	// With no capture dropped, the kept ones are not reread: an unreadable index is left where it is.
+	bad := filepath.Join(dir, historyFilesDir, s1, historySnapshotIndex)
+	if err := os.WriteFile(bad, []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pruneHistoryFiles(dir, map[string]struct{}{s1: {}})
+	if _, err := os.Stat(bad); err != nil {
+		t.Fatalf("kept capture was reread: %v", err)
+	}
 }
 
 func captureHistoryConfigs(dir, snapshotID string, entries []Entry) {

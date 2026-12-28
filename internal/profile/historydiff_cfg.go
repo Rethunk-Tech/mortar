@@ -226,45 +226,53 @@ func readSnapshotIndex(dir, snapshotID string) (map[string]map[string]string, er
 	return idx, nil
 }
 
+// pruneHistoryFiles removes the captures no event names, then the config blobs only they held. It runs on every
+// recorded event, so it reads kept captures only while a dropped one's blob is still unaccounted for; neighbours
+// share nearly every blob, which keeps that to one or two.
 func pruneHistoryFiles(dir string, referenced map[string]struct{}) {
 	root := filepath.Join(dir, historyFilesDir)
 	ents, err := os.ReadDir(root)
 	if err != nil {
 		return
 	}
-	keepBlobs := map[string]struct{}{}
+	orphans := map[string]struct{}{}
+	each := func(name string, fn func(hash string)) error {
+		idx, err := readSnapshotIndex(dir, name)
+		if err != nil {
+			return err
+		}
+		for _, files := range idx {
+			for _, hash := range files {
+				if hash != "" {
+					fn(hash)
+				}
+			}
+		}
+		return nil
+	}
+	var kept []string
 	for _, ent := range ents {
 		name := ent.Name()
 		if name == historyBlobsDir {
 			continue
 		}
-		path := filepath.Join(root, name)
-		if _, ok := referenced[name]; !ok {
-			_ = safefs.RemoveAll(path)
+		if _, ok := referenced[name]; ok {
+			kept = append(kept, name)
 			continue
 		}
-		idx, err := readSnapshotIndex(dir, name)
-		if err != nil {
-			_ = safefs.RemoveAll(path)
-			continue
+		_ = each(name, func(hash string) { orphans[hash] = struct{}{} })
+		_ = safefs.RemoveAll(filepath.Join(root, name))
+	}
+	for _, name := range kept {
+		if len(orphans) == 0 {
+			return
 		}
-		for _, files := range idx {
-			for _, hash := range files {
-				if hash != "" {
-					keepBlobs[hash] = struct{}{}
-				}
-			}
+		if each(name, func(hash string) { delete(orphans, hash) }) != nil {
+			_ = safefs.RemoveAll(filepath.Join(root, name))
 		}
 	}
-	blobs, err := os.ReadDir(filepath.Join(root, historyBlobsDir))
-	if err != nil {
-		return
-	}
-	for _, ent := range blobs {
-		if _, ok := keepBlobs[ent.Name()]; ok {
-			continue
-		}
-		_ = safefs.RemoveAll(filepath.Join(root, historyBlobsDir, ent.Name()))
+	for hash := range orphans {
+		_ = safefs.RemoveAll(filepath.Join(root, historyBlobsDir, hash))
 	}
 }
 
