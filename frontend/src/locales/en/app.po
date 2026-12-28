@@ -7465,6 +7465,10 @@ msgstr "{app} {launcher} cannot read Mortar's mods folder. Grant the sandbox acc
 msgid "A code anyone can enter; uploads the profile"
 msgstr "A code anyone can enter; uploads the profile"
 
+#: src/queue/QueueBody.tsx
+msgid "Looking up the download"
+msgstr "Looking up the download"
+
 #: src/saves/SaveBackupsButton.tsx
 msgid "Backups of {name}"
 msgstr "Backups of {name}"

@@ -7465,6 +7465,10 @@ msgstr ""
 msgid "A code anyone can enter; uploads the profile"
 msgstr ""
 
+#: src/queue/QueueBody.tsx
+msgid "Looking up the download"
+msgstr ""
+
 #: src/saves/SaveBackupsButton.tsx
 msgid "Backups of {name}"
 msgstr ""
