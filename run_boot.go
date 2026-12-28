@@ -280,8 +280,9 @@ func (c *boot) newApp() error {
 		Icon:         appIcon,
 		ErrorHandler: logAppError,
 		// Server mode only: a request still running at quit (a bound call waiting on a locked keyring's prompt) is
-		// abandoned after this long, not waited for 30 s by Wails' default.
-		Server: application.ServerOptions{ShutdownTimeout: serverShutdownTimeout},
+		// abandoned after this long, not waited for 30 s by Wails' default. A negative WriteTimeout is none, as in the
+		// desktop window: Wails' 30 s default would fail a large import after its work had started.
+		Server: application.ServerOptions{ShutdownTimeout: serverShutdownTimeout, WriteTimeout: -1},
 		// A bound call's error reaches the window with its usererr kind as the Wails cause.
 		MarshalError: logAndMarshal,
 		PanicHandler: panicHandler(c.dataDir),
