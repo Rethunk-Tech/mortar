@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import type { SweepReport } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/models.ts'
 import { MACOS, STEAM } from '../brand/productNames.ts'
 import { useConsole } from '../console/store.ts'
+import { formatWhen } from '../i18n/formatWhen.ts'
 import { i18n } from '../i18n/index.ts'
 import { useSettings } from '../settings/store.ts'
 import { errorDetails } from '../toasts/errorKind.ts'
@@ -92,14 +93,13 @@ export function initLaunch() {
   Events.On('catalog:stale', (event) => {
     const data = event.data as { issued?: string }
     const issued = data.issued ? new Date(data.issued) : null
-    const date =
-      issued && !Number.isNaN(issued.getTime()) ? issued.toLocaleDateString(i18n.locale) : ''
+    const date = issued && !Number.isNaN(issued.getTime()) ? formatWhen(issued) : ''
     useToasts.getState().push({
       kind: 'info',
       topic: 'catalog-stale',
       title: i18n._(msg`The game catalog could not be refreshed`),
       body: i18n._(
-        msg`Mortar keeps using the copy signed on ${date}. Check your connection and try again.`,
+        msg`Mortar keeps using the copy signed ${date}. Check your connection and try again.`,
       ),
       action: {
         label: i18n._(msg`Try again`),

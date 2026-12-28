@@ -1,11 +1,11 @@
 import { msg } from '@lingui/core/macro'
 import { useEffect, useRef } from 'react'
 import { State } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/models.ts'
-import { Runs } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
 import {
   History,
   MarkKnownGood,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
+import { listRuns } from '../console/listRuns.ts'
 import { i18n } from '../i18n/index.ts'
 import { reportUnexpected } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
@@ -43,7 +43,7 @@ export function KnownGoodOffer() {
       return
     }
     const { game, profile } = status
-    Promise.all([Runs(game, profile), History(game, profile)])
+    Promise.all([listRuns(game, profile), History(game, profile)])
       .then(([runs, history]) => {
         const run = runs?.[0]
         const clean = run && run.outcome === 'ran' && (run.errors ?? 0) === 0

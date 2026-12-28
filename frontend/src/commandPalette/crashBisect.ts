@@ -4,8 +4,8 @@ import { useLingui } from '@lingui/react/macro'
 import { useLoaded } from '@rethunk/react-load-hooks'
 import { Start as StartBisect } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/bisect/service.ts'
 import type { Run } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/models.ts'
-import { Runs } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
 import { type BisectBlock, bisectBlock } from '../console/bisectBlock.ts'
+import { listRuns } from '../console/listRuns.ts'
 import { i18n } from '../i18n/index.ts'
 import { useLaunch } from '../launch/store.ts'
 import { useProfiles } from '../profiles/store.ts'
@@ -31,7 +31,7 @@ async function blockOf(game: string | undefined, profile: string | undefined) {
   if (!(game && profile)) {
     return 'no-profile'
   }
-  return bisectBlock(await Runs(game, profile))
+  return bisectBlock(await listRuns(game, profile))
 }
 
 /** Starts the crash check on the open profile, once the player confirmed it. */
@@ -52,7 +52,7 @@ export function useBisectBlockText(): string | null {
   const crashId = useLaunch((s) => s.crash?.runId ?? '')
   const state = useLaunch((s) => s.status?.state ?? '')
   const { data } = useLoaded<readonly Run[] | null>(
-    game && profile ? () => Runs(game, profile) : null,
+    game && profile ? () => listRuns(game, profile) : null,
     [game, profile, crashId, state],
     null,
   )

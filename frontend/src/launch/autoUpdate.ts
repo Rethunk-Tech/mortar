@@ -1,5 +1,4 @@
 import { msg } from '@lingui/core/macro'
-import { Runs } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
 import type { Update } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/problems/models.ts'
 import { Updates } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/problems/service.ts'
 import type { Profile } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/models.ts'
@@ -16,6 +15,7 @@ import {
   Add,
   State as QueueState,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/queue/service.ts'
+import { listRuns } from '../console/listRuns.ts'
 import { i18n } from '../i18n/index.ts'
 import { installableUpdate, visibleUpdates } from '../mods/lookup.ts'
 import { useMods } from '../mods/store.ts'
@@ -169,8 +169,8 @@ function requests(game: string, profileId: string, wants: Want[], batchId: strin
 
 async function previousRun(game: string, profileId: string) {
   try {
-    const runs = await Runs(game, profileId)
-    const run = runs?.[0]
+    const runs = await listRuns(game, profileId)
+    const run = runs[0]
     return { id: run?.id ?? '', errors: run?.errors ?? 0 }
   } catch {
     return { id: '', errors: null }

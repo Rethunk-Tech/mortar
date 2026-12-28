@@ -3,10 +3,7 @@ import { Alert, Box, Button, FormControlLabel, Switch, TextField, Typography } f
 import { useLoaded } from '@rethunk/react-load-hooks'
 import { Copy, ExternalLink, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import {
-  RunLog,
-  Runs,
-} from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
+import { RunLog } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/launchsvc/service.ts'
 import {
   Log,
   Upload,
@@ -20,6 +17,7 @@ import { nowrap, space } from '../theme/density.ts'
 import { MONO } from '../theme/theme.ts'
 import { reportError } from '../toasts/report.ts'
 import { anonymize } from './anonymize.ts'
+import { listRuns } from './listRuns.ts'
 import { pasteLogConfirm, shareLogConfirm, shareLogText } from './shareLog.ts'
 import { useConsole } from './store.ts'
 
@@ -144,7 +142,7 @@ export function HelpDialog({ game }: { game: string }) {
             ? shareLogText(viewingRun, paste !== '', {
                 live: () => Log(game, profile),
                 run: (id) => RunLog(game, profile, id),
-                runs: () => Runs(game, profile),
+                runs: () => listRuns(game, profile),
               })
             : Promise.resolve('')
       : null,

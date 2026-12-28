@@ -11,7 +11,6 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/launch"
 	"github.com/Rethunk-Tech/mortar/internal/loader"
 	"github.com/Rethunk-Tech/mortar/internal/loader/bepinex5"
-	"github.com/Rethunk-Tech/mortar/internal/loader/gamelog"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 )
 
@@ -88,22 +87,10 @@ var loaderFixes = map[string]launch.SMAPIFixKind{
 // loaderProblems runs the profile loader's log analyzers over a run's logs and names the package behind each plugin.
 // A plugin's own logged errors are left to the mod list's last-run column: a plugin that logs an error still loaded.
 func (s *Service) loaderProblems(gameID, profileID, text, player string) []launch.SMAPIProblem {
-	l, ok := s.loaderOf(gameID, profileID)
-	logs, isLogs := l.(loader.WithLogs)
-	if !ok || text == "" || !isLogs && !game.HasPath(gameID, game.PathLog) {
+	if _, ok := s.loaderOf(gameID, profileID); !ok || text == "" {
 		return nil
 	}
-	var found []loader.Finding
-	var owners map[string]profile.Installed
-	if isLogs {
-		for _, a := range logs.Analyzers() {
-			found = append(found, a.Analyze(loader.Logs{Loader: text, Player: player})...)
-		}
-		owners = s.pluginOwners(gameID, profileID)
-	} else {
-		// A game with no loader log: its own log names a mod by its id.
-		found, owners = gamelog.Analyze(text), s.modIDOwners(gameID, profileID)
-	}
+	found, owners := s.runFindings(gameID, profileID, text, player)
 	if len(found) == 0 {
 		return nil
 	}

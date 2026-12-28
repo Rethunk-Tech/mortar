@@ -2,6 +2,7 @@ package devsvc
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -149,14 +150,14 @@ func ReadForm(dir string) (Form, error) {
 		if !paramID.MatchString(id) {
 			return Form{}, bad("parameter %q", id)
 		}
-		p := Param{ID: id, Label: cmpOr(sym.DisplayName, id), Description: sym.Description, Kind: "string", Default: sym.DefaultValue, Required: sym.IsRequired, Multiple: sym.AllowMultipleValues}
+		p := Param{ID: id, Label: cmp.Or(sym.DisplayName, id), Description: sym.Description, Kind: "string", Default: sym.DefaultValue, Required: sym.IsRequired, Multiple: sym.AllowMultipleValues}
 		if strings.EqualFold(sym.Datatype, "bool") {
 			p.Kind = "bool"
 		}
 		if strings.EqualFold(sym.Datatype, "choice") {
 			p.Kind = "choice"
 			for _, c := range sym.Choices {
-				p.Choices = append(p.Choices, Choice{Value: c.Choice, Label: cmpOr(c.DisplayName, c.Choice)})
+				p.Choices = append(p.Choices, Choice{Value: c.Choice, Label: cmp.Or(c.DisplayName, c.Choice)})
 			}
 		}
 		f.all = append(f.all, p)
@@ -174,13 +175,6 @@ func ReadForm(dir string) (Form, error) {
 	}
 	f.SDK = readSDKNeed(dir)
 	return f, nil
-}
-
-func cmpOr(a, b string) string {
-	if a != "" {
-		return a
-	}
-	return b
 }
 
 // applyHost sets what Mortar's host file says about each parameter in all.

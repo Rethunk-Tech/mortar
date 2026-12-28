@@ -5,15 +5,15 @@ package remotedeploy
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/Rethunk-Tech/go-safefs"
 )
 
 // internal is Mortar's own state in a profile folder, never sent to a host: the settings file (it holds the server
@@ -58,7 +58,7 @@ func collect(dir string) (map[string]localFile, error) {
 		if err := ValidPath(slash); err != nil {
 			return err
 		}
-		sum, err := hashFile(p)
+		sum, err := safefs.HashFile(p, sha256.New())
 		if err != nil {
 			return err
 		}
@@ -66,19 +66,6 @@ func collect(dir string) (map[string]localFile, error) {
 		return nil
 	})
 	return out, err
-}
-
-func hashFile(p string) (string, error) {
-	f, err := os.Open(p) //nolint:gosec // a file of the profile folder being deployed
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = f.Close() }()
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // File is one path in a preview with its size.

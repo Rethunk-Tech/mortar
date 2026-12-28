@@ -1,6 +1,7 @@
 package devsvc
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -215,7 +216,7 @@ func packageOf(dir string) string {
 	if team == "" {
 		return ""
 	}
-	pkg := team + "-" + cmpOr(msbuild.Property(string(project), "ThunderstoreName"), strings.TrimSuffix(filepath.Base(csproj), ".csproj"))
+	pkg := team + "-" + cmp.Or(msbuild.Property(string(project), "ThunderstoreName"), strings.TrimSuffix(filepath.Base(csproj), ".csproj"))
 	if !thunderstorePackage.MatchString(pkg) {
 		return ""
 	}
@@ -258,7 +259,7 @@ func (s *Service) syncDependencies(gameID string, p settings.DevProject) error {
 	}
 	folders := s.dependencyFolders(gameID, p, installed)
 	src := filepath.Dir(csproj)
-	namespace := cmpOr(msbuild.Property(string(raw), "RootNamespace"), strings.TrimSuffix(filepath.Base(csproj), ".csproj"))
+	namespace := cmp.Or(msbuild.Property(string(raw), "RootNamespace"), strings.TrimSuffix(filepath.Base(csproj), ".csproj"))
 	// A dependency the template declared has no reference of its own, since the build downloaded it; once Mortar points
 	// at a folder for it, the build skips that download and needs the reference.
 	referenced := string(raw)

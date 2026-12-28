@@ -320,13 +320,9 @@ func (d Driver) Items(ctx context.Context, _, _ string, ids []string) (map[strin
 // Changelog reads the changelogs of the mod's releases newer than installed, up to latest, newest first. The site
 // lists releases newest first and writes each changelog as HTML.
 func (d Driver) Changelog(ctx context.Context, _, id, installed, latest, _ string) ([]source.Note, error) {
-	ref := id
-	if modID, _, ok := moddb.SplitID(id); ok {
-		ref = modID
-	}
-	m, err := d.client().Mod(ctx, ref)
+	m, err := d.fetchMod(ctx, id)
 	if err != nil {
-		return nil, busy(err)
+		return nil, err
 	}
 	out := []source.Note{}
 	started := latest == ""
@@ -346,13 +342,9 @@ func (d Driver) Changelog(ctx context.Context, _, id, installed, latest, _ strin
 
 // ReportTarget is the mod's page, where the Mod DB takes comments and links its author.
 func (d Driver) ReportTarget(ctx context.Context, _, id, _ string) (source.ReportTarget, error) {
-	ref := id
-	if modID, _, ok := moddb.SplitID(id); ok {
-		ref = modID
-	}
-	m, err := d.client().Mod(ctx, ref)
+	m, err := d.fetchMod(ctx, id)
 	if err != nil {
-		return source.ReportTarget{}, busy(err)
+		return source.ReportTarget{}, err
 	}
 	return source.ReportTarget{URL: moddb.PageURL(m.URLAlias, m.AssetID)}, nil
 }
@@ -361,13 +353,9 @@ func (d Driver) ReportTarget(ctx context.Context, _, id, _ string) (source.Repor
 // and the changelog of the release a player on stable builds gets. The site lists no dependencies apart from the mod
 // archive.
 func (d Driver) Details(ctx context.Context, _, id, _ string) (source.Details, error) {
-	ref := id
-	if modID, _, ok := moddb.SplitID(id); ok {
-		ref = modID
-	}
-	m, err := d.client().Mod(ctx, ref)
+	m, err := d.fetchMod(ctx, id)
 	if err != nil {
-		return source.Details{}, busy(err)
+		return source.Details{}, err
 	}
 	out := source.Details{
 		Description: source.HTMLMarkdown(m.Text), Versions: []string{}, Dependencies: []string{},

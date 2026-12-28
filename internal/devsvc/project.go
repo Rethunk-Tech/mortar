@@ -1,6 +1,7 @@
 package devsvc
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -256,7 +257,7 @@ func readInfo(dir, csproj string) (ProjectInfo, error) {
 	props, _ := safefs.ReadFile(filepath.Join(dir, propsFile))
 	base := strings.TrimSuffix(filepath.Base(csproj), ".csproj")
 	info := ProjectInfo{
-		Name:        cmpOr(msbuild.Property(string(project), "AssemblyTitle"), base),
+		Name:        cmp.Or(msbuild.Property(string(project), "AssemblyTitle"), base),
 		GUID:        msbuild.Property(string(project), "AssemblyName"),
 		Author:      msbuild.Property(string(props), "Authors"),
 		Team:        msbuild.Property(string(props), "ThunderstoreTeam"),
