@@ -61,6 +61,14 @@ func (*fakeProfiles) BackupDirs(string, profile.Profile, func(profile.Entry) boo
 	return nil, errors.New("not in this fake")
 }
 
+func (*fakeProfiles) StageChanged(string, string) (string, error) {
+	return "", errors.New("not in this fake")
+}
+
+func (*fakeProfiles) ChangedSize(string, string) (int64, error) {
+	return 0, errors.New("not in this fake")
+}
+
 func (*fakeProfiles) RestoreBackup(context.Context, string, profile.Profile, map[string][]byte, map[string]string) (profile.Profile, []profile.Entry, []profile.Entry, error) {
 	return profile.Profile{}, nil, nil, errors.New("not in this fake")
 }

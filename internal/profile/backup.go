@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Rethunk-Tech/mortar/internal/scratch"
+
 	"github.com/Rethunk-Tech/mortar/internal/loader/smapi/smapimanifest"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 
@@ -128,13 +130,6 @@ func (s *Store) BackupDirs(game string, p Profile, keep func(Entry) bool) (map[s
 			out[savesPrefix] = dir
 		}
 	}
-	staged, err := s.stageChanged(game, p.ID)
-	if err != nil {
-		return nil, err
-	}
-	if staged != "" {
-		out[ChangedPrefix] = staged
-	}
 	return out, nil
 }
 
@@ -144,34 +139,58 @@ const savesPrefix = "saves/"
 // profile's root: they are the player's data and exist nowhere else.
 const ChangedPrefix = "changed/"
 
-// stagedChangedDir is the profile's scratch folder a backup stages its changed copies in.
-const stagedChangedDir = ".backup-changed"
+// legacyStagedDir is where earlier releases staged the changed copies inside the profile and left them.
+const legacyStagedDir = ".backup-changed"
 
-// stageChanged copies the profile's changed and adopted files (see ChangedFiles) into a scratch folder and returns it,
-// "" when there are none.
-func (s *Store) stageChanged(game, id string) (string, error) {
+// StageChanged copies the profile's changed and adopted files (see ChangedFiles) into a scratch folder of this
+// backup's own and returns it, "" when there are none. The caller deletes it.
+func (s *Store) StageChanged(game, id string) (stage string, err error) {
 	rels, err := s.ChangedFiles(game, id)
-	if err != nil || len(rels) == 0 {
+	if err != nil {
 		return "", err
 	}
 	_, dir, err := s.readDir(game, id)
 	if err != nil {
 		return "", err
 	}
-	stage := filepath.Join(dir, stagedChangedDir)
-	if err := safefs.RemoveAll(stage); err != nil {
+	if err := safefs.RemoveAll(filepath.Join(dir, legacyStagedDir)); err != nil || len(rels) == 0 {
+		return "", err
+	}
+	stage, err = scratch.DirIn(s.dataDir, "mortar-backup-")
+	if err != nil {
 		return "", err
 	}
 	for _, rel := range rels {
 		to := filepath.Join(stage, filepath.FromSlash(rel))
-		if err := datadir.MkdirParent(to); err != nil {
-			return "", err
+		if err = datadir.MkdirParent(to); err == nil {
+			err = datadir.CopyFile(filepath.Join(dir, filepath.FromSlash(rel)), to)
 		}
-		if err := datadir.CopyFile(filepath.Join(dir, filepath.FromSlash(rel)), to); err != nil {
-			return "", err
+		if err != nil {
+			return "", errors.Join(err, safefs.RemoveAll(stage))
 		}
 	}
 	return stage, nil
+}
+
+// ChangedSize is how many bytes StageChanged would copy.
+func (s *Store) ChangedSize(game, id string) (int64, error) {
+	rels, err := s.ChangedFiles(game, id)
+	if err != nil {
+		return 0, err
+	}
+	_, dir, err := s.readDir(game, id)
+	if err != nil {
+		return 0, err
+	}
+	var n int64
+	for _, rel := range rels {
+		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel)))
+		if err != nil {
+			return 0, err
+		}
+		n += info.Size()
+	}
+	return n, nil
 }
 
 // ChangedFiles lists, by slash path below the profile's root, the files in the profile's content folder that SyncPackages
@@ -371,7 +390,14 @@ func restoredFields(cur, p Profile) Profile {
 
 func (s *Store) restoreInto(ctx context.Context, game string, created, p Profile, files map[string][]byte, saves string) (made Profile, missing, unplaced []Entry, err error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	locked := true
+	unlock := func() {
+		if locked {
+			s.mu.Unlock()
+			locked = false
+		}
+	}
+	defer unlock()
 	cur, dir, err := s.readDir(game, created.ID)
 	if err != nil {
 		return Profile{}, nil, nil, err
@@ -413,7 +439,8 @@ func (s *Store) restoreInto(ctx context.Context, game string, created, p Profile
 	}
 	// Mods whose store items are here already, or came in the backup, are placed now; the rest arrive with their
 	// downloads.
-	if unplaced, err = s.placeRestored(ctx, game, dir, out, missing); err != nil {
+	unlock()
+	if unplaced, err = s.placeRestored(ctx, game, out, missing); err != nil {
 		return Profile{}, nil, nil, err
 	}
 	if saves != "" {
@@ -424,9 +451,9 @@ func (s *Store) restoreInto(ctx context.Context, game string, created, p Profile
 	return out, missing, unplaced, nil
 }
 
-// placeRestored places the mods of p whose store items are here, returning those whose files cannot be. The caller
-// holds s.mu.
-func (s *Store) placeRestored(ctx context.Context, game, dir string, out Profile, missing []Entry) (unplaced []Entry, err error) {
+// placeRestored places the mods of p whose store items are here, returning those whose files cannot be. It takes
+// s.mu for one mod at a time, so a large restore does not stall every other profile change.
+func (s *Store) placeRestored(ctx context.Context, game string, out Profile, missing []Entry) (unplaced []Entry, err error) {
 	for i, e := range out.Entries {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -435,7 +462,7 @@ func (s *Store) placeRestored(ctx context.Context, game, dir string, out Profile
 		if e.Source.Bundled() || e.IsOverlay() || !e.hasFolder() || slices.ContainsFunc(missing, func(m Entry) bool { return m.Key == e.Key }) {
 			continue
 		}
-		if err := s.placeEntry(game, dir, out, e); err != nil {
+		if err := s.placeOne(game, out.ID, e.Key); err != nil {
 			if safefs.IsDiskFull(err) {
 				return nil, fmt.Errorf("place %s: %w", e.Key, err)
 			}
@@ -444,6 +471,22 @@ func (s *Store) placeRestored(ctx context.Context, game, dir string, out Profile
 		}
 	}
 	return unplaced, nil
+}
+
+// placeOne places the entry key as the profile holds it now; one removed or already placed since the restore began
+// is left alone.
+func (s *Store) placeOne(game, id, key string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, dir, err := s.readDir(game, id)
+	if err != nil {
+		return err
+	}
+	i := slices.IndexFunc(p.Entries, func(e Entry) bool { return e.Key == key })
+	if i < 0 || entryDirExists(datadir.ModsDirOf(dir), key) {
+		return nil
+	}
+	return s.placeEntry(game, dir, p, p.Entries[i])
 }
 
 // modConfigRel reports whether rel, below a mod's folder in the profile, is a config file a backup carries: a .json

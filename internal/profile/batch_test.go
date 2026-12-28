@@ -112,3 +112,35 @@ func TestRemoveEntriesFailureKeepsFolders(t *testing.T) {
 		t.Fatalf("folder of a still-listed mod: %v", err)
 	}
 }
+
+// A restore places mods one lock at a time, so other profile changes are not held up until it ends.
+func TestRestoreBackupDoesNotHoldTheLockAcrossMods(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	e.item(t, "local-a", map[string]string{"manifest.json": manifestJSON("Me.A")})
+	p := addFarmMod(t, e)
+	prof, files, err := e.Backup("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	ctx := WithProgress(t.Context(), func(int, int) {
+		calls++
+		if !e.mu.TryLock() {
+			t.Error("the lock is held while mods are placed")
+			return
+		}
+		e.mu.Unlock()
+	})
+	back, _, unplaced, err := e.RestoreBackup(ctx, "stardew", prof, files, nil)
+	if err != nil || len(unplaced) != 0 || calls == 0 {
+		t.Fatalf("restore: unplaced %v, calls %d, %v", unplaced, calls, err)
+	}
+	dir, err := e.profileDir("stardew", back.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !entryDirExists(datadir.ModsDirOf(dir), "local-a") {
+		t.Fatal("mod not placed")
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Rethunk-Tech/mortar/internal/settings"
@@ -293,6 +294,16 @@ func TestABackupAndRestoreRoundTripsChangedCopiesThroughRepeatedSyncs(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Sizing the backup copies nothing; the copies it carries are staged outside the profile.
+	if n, err := r.e.ChangedSize(folderGame, r.p.ID); err != nil || n != int64(len("player=3")+len("adopted")) {
+		t.Fatalf("changed size = %d, %v", n, err)
+	}
+	r.absent(".backup-changed")
+	stage, err := r.e.StageChanged(folderGame, r.p.ID)
+	if err != nil || stage == "" || strings.HasPrefix(stage, r.dir) {
+		t.Fatalf("staged at %q, %v", stage, err)
+	}
+	dirs[ChangedPrefix] = stage
 	restored, _, _, err := r.e.RestoreBackup(t.Context(), folderGame, prof, files, dirs)
 	if err != nil {
 		t.Fatal(err)

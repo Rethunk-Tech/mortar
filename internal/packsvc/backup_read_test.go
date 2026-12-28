@@ -62,7 +62,7 @@ func TestReadBackupReadsEveryNameBackupWrites(t *testing.T) {
 		entries = append(entries, [2]string{n, b})
 	}
 	tmp := t.TempDir()
-	doc, got, err := readBackup(t.Context(), writeZip(t, entries), tmp)
+	doc, got, err := readBackup(t.Context(), writeZip(t, entries), tmp, func(int, int) {})
 	if err != nil || doc.Game != "stardew" {
 		t.Fatalf("doc %+v, %v", doc, err)
 	}
@@ -85,7 +85,7 @@ func TestReadBackupRefusesTraversal(t *testing.T) {
 	for _, name := range []string{"saves/../../x", "../x"} {
 		path := writeZip(t, [][2]string{{backupDoc, `{"version":1,"game":"g"}`}, {name, "x"}})
 		tmp := t.TempDir()
-		if _, _, err := readBackup(t.Context(), path, tmp); err == nil {
+		if _, _, err := readBackup(t.Context(), path, tmp, func(int, int) {}); err == nil {
 			t.Errorf("%q was read", name)
 		}
 		if _, err := os.Stat(filepath.Join(filepath.Dir(tmp), "x")); err == nil {
@@ -114,7 +114,7 @@ func TestReadBackupKeepsFilesCaseTwinsOnAFoldingHost(t *testing.T) {
 		{backupPrefix + "Config.json", "a"},
 		{backupPrefix + "config.json", "b"},
 	})
-	_, got, err := readBackup(t.Context(), path, t.TempDir())
+	_, got, err := readBackup(t.Context(), path, t.TempDir(), func(int, int) {})
 	if err != nil || string(got["Config.json"]) != "a" || string(got["config.json"]) != "b" {
 		t.Fatalf("files = %v, %v", got, err)
 	}

@@ -94,7 +94,10 @@ func (s *Service) BackupSize(gameID, profileID string, mods bool) (int64, error)
 	if err != nil {
 		return 0, err
 	}
-	var n int64
+	n, err := s.Profiles.ChangedSize(gameID, profileID)
+	if err != nil {
+		return 0, err
+	}
 	for _, data := range files {
 		n += int64(len(data))
 	}
@@ -122,6 +125,14 @@ func (s *Service) Backup(ctx context.Context, gameID, profileID, dest string, mo
 	dirs, err := s.Profiles.BackupDirs(gameID, p, carried(gameID, mods))
 	if err != nil {
 		return err
+	}
+	stage, err := s.Profiles.StageChanged(gameID, profileID)
+	if err != nil {
+		return err
+	}
+	if stage != "" {
+		defer func() { _ = safefs.RemoveAll(stage) }()
+		dirs[profile.ChangedPrefix] = stage
 	}
 	return safefs.WriteStreamAtomic(dest, 0o600, func(out io.Writer) error {
 		zw := zip.NewWriter(out)
@@ -201,6 +212,37 @@ func zipFile(zw *zip.Writer, name, path string) ([]byte, error) {
 
 const savesPrefix = "saves/"
 
+// unpackProgress returns what to call with each entry name as it is unpacked: progress counts the store items, as
+// the zip's own listing names them.
+func unpackProgress(src io.ReaderAt, size int64, progress func(done, total int)) func(name string) {
+	items := map[string]bool{}
+	if zr, err := zip.NewReader(src, size); err == nil {
+		for _, f := range zr.File {
+			if key := zipItem(f.Name); key != "" {
+				items[key] = true
+			}
+		}
+	}
+	total, done := len(items), 0
+	return func(name string) {
+		if key := zipItem(name); items[key] {
+			delete(items, key)
+			done++
+			progress(done, total)
+		}
+	}
+}
+
+// zipItem is the store key a zip entry's name is under, or "".
+func zipItem(name string) string {
+	rest, ok := strings.CutPrefix(name, "store/")
+	key, _, inside := strings.Cut(rest, "/")
+	if !ok || !inside {
+		return ""
+	}
+	return key
+}
+
 func storeKey(prefix string) (string, bool) {
 	key, ok := strings.CutPrefix(strings.TrimSuffix(prefix, "/"), "store/")
 	return key, ok && key != "" && !strings.Contains(key, "/")
@@ -251,7 +293,7 @@ func (s *Service) Restore(ctx context.Context, path, gameID string) (RestoreResu
 		return RestoreResult{}, err
 	}
 	defer func() { _ = safefs.RemoveAll(tmp) }()
-	doc, files, err := readBackup(ctx, path, tmp)
+	doc, files, err := readBackup(ctx, path, tmp, s.progress)
 	if err != nil {
 		return RestoreResult{}, err
 	}
@@ -344,7 +386,7 @@ func restoreRequest(game, profileID string, e profile.Entry) (queue.Request, boo
 }
 
 // readBackup reads backup.json and the files under files/ into memory and unpacks store/ and saves/ below tmp.
-func readBackup(ctx context.Context, path, tmp string) (backupJSON, map[string][]byte, error) {
+func readBackup(ctx context.Context, path, tmp string, progress func(done, total int)) (backupJSON, map[string][]byte, error) {
 	src, err := safefs.Open(path)
 	if err != nil {
 		return backupJSON{}, nil, usererr.Wrap(usererr.Invalid, fmt.Errorf("not a Mortar profile backup: %w", err))
@@ -359,6 +401,7 @@ func readBackup(ctx context.Context, path, tmp string) (backupJSON, map[string][
 		return backupJSON{}, nil, err
 	}
 	defer func() { _ = root.Close() }()
+	count := unpackProgress(src, info.Size(), progress)
 	files := map[string][]byte{}
 	var doc []byte
 	folded := map[string]string{}
@@ -380,6 +423,7 @@ func readBackup(ctx context.Context, path, tmp string) (backupJSON, map[string][
 		if isDir {
 			return nil
 		}
+		count(name)
 		rel, inFiles := strings.CutPrefix(name, backupPrefix)
 		if name != backupDoc && !inFiles {
 			return unpack(name, r, root, folded, &onDisk)

@@ -210,7 +210,7 @@ func TestReadBackupFoldsAnOldDescriptionIntoNotes(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = f.Close()
-	doc, _, err := readBackup(t.Context(), path, t.TempDir())
+	doc, _, err := readBackup(t.Context(), path, t.TempDir(), func(int, int) {})
 	if err != nil || doc.Profile.Notes != "co-op Fridays\n\nmine" {
 		t.Fatalf("notes %q, %v", doc.Profile.Notes, err)
 	}
@@ -231,7 +231,7 @@ func TestReadBackupRefusesAnEntryHeldTwice(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = f.Close()
-	if _, _, err := readBackup(t.Context(), path, t.TempDir()); err == nil || !strings.Contains(err.Error(), "twice") {
+	if _, _, err := readBackup(t.Context(), path, t.TempDir(), func(int, int) {}); err == nil || !strings.Contains(err.Error(), "twice") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -253,7 +253,7 @@ func TestReadBackupRefusesCaseOnlyTwinsOnACaseInsensitiveHost(t *testing.T) {
 	_ = f.Close()
 	for _, fold := range []bool{true, false} {
 		caseInsensitive = fold
-		_, _, err := readBackup(t.Context(), path, t.TempDir())
+		_, _, err := readBackup(t.Context(), path, t.TempDir(), func(int, int) {})
 		if fold != (err != nil && strings.Contains(err.Error(), "cannot keep apart")) {
 			t.Errorf("caseInsensitive=%v: err = %v", fold, err)
 		}

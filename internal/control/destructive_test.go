@@ -256,6 +256,14 @@ func (p packProfiles) BackupDirs(game string, prof profile.Profile, keep func(pr
 	return p.store.BackupDirs(game, prof, keep)
 }
 
+func (p packProfiles) StageChanged(game, id string) (string, error) {
+	return p.store.StageChanged(game, id)
+}
+
+func (p packProfiles) ChangedSize(game, id string) (int64, error) {
+	return p.store.ChangedSize(game, id)
+}
+
 func (p packProfiles) RestoreBackup(ctx context.Context, game string, prof profile.Profile, files map[string][]byte, dirs map[string]string) (profile.Profile, []profile.Entry, []profile.Entry, error) {
 	return p.store.RestoreBackup(ctx, game, prof, files, dirs)
 }

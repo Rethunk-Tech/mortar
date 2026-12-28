@@ -31,6 +31,8 @@ type profiles interface {
 	SetModpackDraft(game, id string, d profile.ModpackDraft) (profile.Profile, error)
 	Backup(game, id string) (profile.Profile, map[string][]byte, error)
 	BackupDirs(game string, p profile.Profile, keep func(profile.Entry) bool) (map[string]string, error)
+	StageChanged(game, id string) (string, error)
+	ChangedSize(game, id string) (int64, error)
 	RestoreBackup(ctx context.Context, game string, p profile.Profile, files map[string][]byte, dirs map[string]string) (made profile.Profile, missing, unplaced []profile.Entry, err error)
 }
 
