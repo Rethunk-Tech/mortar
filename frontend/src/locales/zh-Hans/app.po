@@ -550,6 +550,10 @@ msgstr ""
 msgid "Paste the token."
 msgstr "粘贴令牌。"
 
+#: src/share/useImportFlow.ts
+msgid "Some of the import could not be added"
+msgstr ""
+
 #: src/firstrun/ProfileStep.tsx
 msgid "Make your first profile"
 msgstr "创建你的第一个配置文件"
@@ -2397,6 +2401,10 @@ msgstr "选择项目所在的文件夹。"
 msgid "Checking {owner} on {source}"
 msgstr "正在 {source} 上检查 {owner}"
 
+#: src/share/useImportFlow.ts
+msgid "Mod notes"
+msgstr ""
+
 #: src/develop/NewModDialog.tsx
 msgid "The {app} copy builds mods with Flathub's .NET SDK. Install it with this command, then restart Mortar:"
 msgstr "{app} 版本使用 Flathub 的 .NET SDK 构建模组。请使用此命令安装，然后重启 Mortar："
@@ -3511,6 +3519,7 @@ msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr "保存自早先的访问。请登录以刷新。"
 
 #: src/share/ChoosePages.tsx
+#: src/share/useImportFlow.ts
 msgid "Config files"
 msgstr "配置文件"
 
@@ -3597,6 +3606,7 @@ msgid "Could not save the open profile"
 msgstr "无法保存当前打开的配置"
 
 #: src/share/ChoosePages.tsx
+#: src/share/useImportFlow.ts
 #: src/share/useImportSubtitle.ts
 msgid "Problem choices"
 msgstr "问题选项"
@@ -7865,6 +7875,10 @@ msgstr "{count, plural, one {# 个来自其他模组管理器的配置} other {#
 msgid ".r2z file"
 msgstr ".r2z 文件"
 
+#: src/share/useImportFlow.ts
+msgid "Groups"
+msgstr ""
+
 #: src/groups/SavedGroupsSection.tsx
 msgid "Save a group from the Mods tab to reuse it in other profiles."
 msgstr "在“模组”标签页保存分组，以便在其他配置中复用。"
@@ -7893,6 +7907,10 @@ msgstr "已在 {done}/{total} 处暂停"
 #: src/develop/draft.ts
 msgid "Fix the mod name."
 msgstr "请修正模组名称。"
+
+#: src/share/useImportFlow.ts
+msgid "Mod order"
+msgstr ""
 
 #: src/commandPalette/CommandPalette.tsx
 #: src/firstrunTour/TourPopover.tsx

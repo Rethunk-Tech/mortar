@@ -556,6 +556,10 @@ msgstr ""
 msgid "Paste the token."
 msgstr ""
 
+#: src/share/useImportFlow.ts
+msgid "Some of the import could not be added"
+msgstr ""
+
 #: src/firstrun/ProfileStep.tsx
 msgid "Make your first profile"
 msgstr ""
@@ -2403,6 +2407,10 @@ msgstr ""
 msgid "Checking {owner} on {source}"
 msgstr ""
 
+#: src/share/useImportFlow.ts
+msgid "Mod notes"
+msgstr ""
+
 #: src/develop/NewModDialog.tsx
 msgid "The {app} copy builds mods with Flathub's .NET SDK. Install it with this command, then restart Mortar:"
 msgstr ""
@@ -3517,6 +3525,7 @@ msgid "Saved from an earlier visit. Sign in to refresh it."
 msgstr ""
 
 #: src/share/ChoosePages.tsx
+#: src/share/useImportFlow.ts
 msgid "Config files"
 msgstr ""
 
@@ -3603,6 +3612,7 @@ msgid "Could not save the open profile"
 msgstr ""
 
 #: src/share/ChoosePages.tsx
+#: src/share/useImportFlow.ts
 #: src/share/useImportSubtitle.ts
 msgid "Problem choices"
 msgstr ""
@@ -7871,6 +7881,10 @@ msgstr ""
 msgid ".r2z file"
 msgstr ""
 
+#: src/share/useImportFlow.ts
+msgid "Groups"
+msgstr ""
+
 #: src/groups/SavedGroupsSection.tsx
 msgid "Save a group from the Mods tab to reuse it in other profiles."
 msgstr ""
@@ -7898,6 +7912,10 @@ msgstr ""
 
 #: src/develop/draft.ts
 msgid "Fix the mod name."
+msgstr ""
+
+#: src/share/useImportFlow.ts
+msgid "Mod order"
 msgstr ""
 
 #: src/commandPalette/CommandPalette.tsx
