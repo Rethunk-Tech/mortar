@@ -51,3 +51,20 @@ func TestHeldCopiesExpireWithTheTrashRetention(t *testing.T) {
 		t.Fatal("a copy that came back is still counted as held")
 	}
 }
+
+// The owners are on record before any copy moves, so a batch that stops part way loses none.
+func TestHoldManyRecordsOwnersBeforeMoving(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeFile(t, dir, "Mods/mc/a.cfg", "a")
+	err := holdMany(dir, []holdReq{changedHold(dir, "Mods/mc/a.cfg", "one"), changedHold(dir, "Mods/mc/gone.cfg", "two")})
+	if err == nil {
+		t.Fatal("holding a missing file succeeded")
+	}
+	if got := readHeldOwners(dir); got["Mods/mc/a.cfg"].Key != "one" || got["Mods/mc/gone.cfg"].Key != "two" {
+		t.Fatalf("owners = %v", got)
+	}
+	if _, ok := readHeld(dir)["Mods/mc/a.cfg"]; !ok {
+		t.Fatal("the copy that moved is not marked held")
+	}
+}

@@ -454,6 +454,7 @@ func (r *syncRun) dropStale(mode string) (gone []string, kept map[string]bool, e
 		lays[f.key] = true
 	}
 	kept = map[string]bool{}
+	var holds []holdReq
 	for rel, rec := range r.prev {
 		if _, keep := r.files[rel]; keep {
 			continue
@@ -475,14 +476,17 @@ func (r *syncRun) dropStale(mode string) (gone []string, kept map[string]bool, e
 					return nil, nil, err
 				}
 			default:
-				if err := holdChanged(r.dir, rel, rec.Key); err != nil {
-					return nil, nil, err
-				}
+				holds = append(holds, changedHold(r.dir, rel, rec.Key))
 			}
 		}
-		removeUp(r.dir, dst)
 		delete(r.next, rel)
 		gone = append(gone, rel)
+	}
+	if err := holdMany(r.dir, holds); err != nil {
+		return nil, nil, err
+	}
+	for _, rel := range gone {
+		removeUp(r.dir, filepath.Join(r.dir, filepath.FromSlash(rel)))
 	}
 	return gone, kept, nil
 }
@@ -647,6 +651,8 @@ func (r *syncRun) holdAdopted(gone []string, kept map[string]bool) error {
 		wanted[ownedFolder(rel)] = true
 	}
 	done := map[string]bool{}
+	var holds []holdReq
+	var roots []string
 	for _, rel := range gone {
 		folder := ownedFolder(rel)
 		if folder == "" || wanted[folder] || done[folder] {
@@ -654,22 +660,22 @@ func (r *syncRun) holdAdopted(gone []string, kept map[string]bool) error {
 		}
 		done[folder] = true
 		root := filepath.Join(dir, filepath.FromSlash(folder))
-		var held []string
+		roots = append(roots, root)
 		err := safefs.WalkRegular(root, func(path string, _ fs.DirEntry) error {
 			p, err := filepath.Rel(dir, path)
 			if p = filepath.ToSlash(p); !kept[p] {
-				held = append(held, p)
+				holds = append(holds, changedHold(dir, p, r.prev[rel].Key))
 			}
 			return err
 		})
 		if err != nil {
 			return err
 		}
-		for _, h := range held {
-			if err := holdChanged(dir, h, r.prev[rel].Key); err != nil {
-				return err
-			}
-		}
+	}
+	if err := holdMany(dir, holds); err != nil {
+		return err
+	}
+	for _, root := range roots {
 		removeUp(dir, root)
 	}
 	return nil
@@ -753,39 +759,60 @@ func holdDropped(dir, key string) error {
 		}
 		return err
 	}
+	var holds []holdReq
 	for rel := range files {
-		if err := holdAt(dir, filepath.Join(root, rel), filepath.ToSlash(rel), key); err != nil {
-			return err
-		}
+		holds = append(holds, holdReq{filepath.Join(root, rel), filepath.ToSlash(rel), key})
 	}
-	return nil
+	return holdMany(dir, holds)
+}
+
+// holdReq is one copy to hold: from is the file, rel the profile path it came from and key the entry that owns it.
+type holdReq struct{ from, rel, key string }
+
+func changedHold(dir, rel, key string) holdReq {
+	return holdReq{filepath.Join(dir, filepath.FromSlash(rel)), rel, key}
 }
 
 // holdChanged moves a changed copy aside under changed/, owned by the entry key that laid it out.
 func holdChanged(dir, rel, key string) error {
-	return holdAt(dir, filepath.Join(dir, filepath.FromSlash(rel)), rel, key)
+	return holdMany(dir, []holdReq{changedHold(dir, rel, key)})
 }
 
-// holdAt moves from, the copy of the profile's rel that key owns, under changed/: at rel, or beside an earlier hold of
-// rel at the first free numbered name, so each mod's copy waits for its own mod.
-func holdAt(dir, from, rel, key string) error {
-	name := rel
-	for n := 2; datadir.Exists(filepath.Join(dir, changedDir, filepath.FromSlash(name))); n++ {
-		name = fmt.Sprintf("%s.%d", rel, n)
-	}
-	to := filepath.Join(dir, changedDir, filepath.FromSlash(name))
-	if err := datadir.MkdirParent(to); err != nil {
-		return err
-	}
-	if err := safefs.Rename(from, to); err != nil {
-		return err
+// holdMany moves each copy under changed/: at its rel, or beside an earlier hold of rel at the first free numbered
+// name, so each mod's copy waits for its own mod. Both records are written once, the owners before any file moves,
+// so a crash cannot leave a held copy without its owner.
+func holdMany(dir string, reqs []holdReq) error {
+	if len(reqs) == 0 {
+		return nil
 	}
 	owners := readHeldOwners(dir)
-	owners[name] = heldOwner{Path: rel, Key: key}
+	names := make([]string, len(reqs))
+	taken := map[string]bool{}
+	for i, req := range reqs {
+		name := req.rel
+		for n := 2; taken[name] || datadir.Exists(filepath.Join(dir, changedDir, filepath.FromSlash(name))); n++ {
+			name = fmt.Sprintf("%s.%d", req.rel, n)
+		}
+		taken[name] = true
+		names[i] = name
+		owners[name] = heldOwner{Path: req.rel, Key: req.key}
+	}
 	if err := writeHeldOwners(dir, owners); err != nil {
 		return err
 	}
-	return markHeld(dir, name, time.Now(), true)
+	held := readHeld(dir)
+	var err error
+	for i, req := range reqs {
+		to := filepath.Join(dir, changedDir, filepath.FromSlash(names[i]))
+		if err = datadir.MkdirParent(to); err == nil {
+			err = safefs.Rename(req.from, to)
+		}
+		if err != nil {
+			break
+		}
+		held[names[i]] = time.Now().Unix()
+	}
+	return errors.Join(err, writeHeld(dir, held))
 }
 
 // holdReplaced moves an unrecorded copy that a package's file is about to replace under replaced/, which nothing puts
