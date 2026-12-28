@@ -217,7 +217,7 @@ func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 		var bytes int64
 		for _, key := range report.Keys {
 			// A file this computer cannot serve is not counted.
-			if _, err := s.deps.Store.Path(game, key); err != nil || s.deps.Store.Unverified(game, key) || !s.grantAllows(token, game, key) {
+			if _, err := s.deps.Store.Path(game, key); err != nil || !s.grantAllows(token, game, key) {
 				continue
 			}
 			wanted++

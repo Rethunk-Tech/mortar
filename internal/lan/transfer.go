@@ -456,32 +456,31 @@ func receiveError(sender string, err error) error {
 	return usererr.Wrap(usererr.Damaged, fmt.Errorf("a file from %s could not be unpacked: %w", sender, err))
 }
 
+// handleStore serves a granted item. Only a paired computer that proved its code holds a grant, so an item only a
+// backup or a peer vouched for goes too: the receiver marks what it takes unverified.
 func (s *Service) handleStore(w http.ResponseWriter, r *http.Request) {
+	refuse := func(status int, reason string, err error) {
+		slog.Warn("lan: refused a file", "path", strings.NewReplacer("\n", "", "\r", "").Replace(r.URL.Path), "reason", reason, "err", err)
+		http.Error(w, reason, status)
+	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/store/"), "/")
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" || strings.Contains(parts[1], `\`) {
-		http.Error(w, "invalid store path", http.StatusBadRequest)
+		refuse(http.StatusBadRequest, "invalid store path", nil)
 		return
 	}
 	game, key := parts[0], parts[1]
 	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok || token == "" || !s.grantAllows(token, game, key) {
-		http.Error(w, "store transfer is not authorized", http.StatusForbidden)
+		refuse(http.StatusForbidden, "store transfer is not authorized", nil)
 		return
 	}
 	if s.deps.Store == nil {
-		http.Error(w, "local store is unavailable", http.StatusInternalServerError)
-		return
-	}
-	if s.deps.Store.Unverified(game, key) {
-		http.Error(w, "store entry not found", http.StatusNotFound)
+		refuse(http.StatusInternalServerError, "local store is unavailable", nil)
 		return
 	}
 	root, err := s.deps.Store.Path(game, key)
 	if err != nil {
-		if !errors.Is(err, store.ErrNotFound) {
-			slog.Warn("lan: could not serve a file", "key", key, "err", err)
-		}
-		http.Error(w, "store entry not found", http.StatusNotFound)
+		refuse(http.StatusNotFound, "store entry not found", err)
 		return
 	}
 	w.Header().Set("Content-Type", "application/x-tar")

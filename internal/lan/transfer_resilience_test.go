@@ -276,7 +276,7 @@ func TestPeerClientDoesNotFollowRedirects(t *testing.T) {
 	}
 }
 
-func TestABackupsStoreItemIsNeitherVouchedForNorServed(t *testing.T) {
+func TestABackupsStoreItemIsServedOnlyUnderAGrant(t *testing.T) {
 	t.Parallel()
 	senderStore := store.OpenAt(t.TempDir())
 	dir := entryDir(t, 16)
@@ -289,7 +289,7 @@ func TestABackupsStoreItemIsNeitherVouchedForNorServed(t *testing.T) {
 	}
 	sender := NewService(Deps{Store: senderStore})
 	sender.rememberGrant("tok", "stardew", []string{backed, sourced}, nil)
-	for key, want := range map[string]int{backed: http.StatusNotFound, sourced: http.StatusOK} {
+	for key, want := range map[string]int{backed: http.StatusOK, sourced: http.StatusOK, store.NexusKey(7, 3): http.StatusForbidden} {
 		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://mortar.test/store/stardew/"+key, nil)
 		request.Header.Set("Authorization", "Bearer tok")
 		response := httptest.NewRecorder()
