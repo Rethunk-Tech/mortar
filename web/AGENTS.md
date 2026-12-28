@@ -1,0 +1,3 @@
+# Site (`web/`)
+
+- Site claims are generated, never hand-typed: Mortar's counts and version come from the code, other managers' counts and latest releases from `web/src/data/rival-facts.json`, and each game page's top mods from `web/src/data/top-mods.json` (Thunderstore and the Vintage Story Mod DB answer without a key; Nexus, CurseForge and mod.io are skipped), which `bun run site:refresh` writes and each release's site publish reruns. A game's optional hand-written note is `web/src/content/games/<id>.md`. The site is Astro in `web/`, built into `_site/` (not committed) by `bun run site`. A new figure on a page gets a placeholder and a fetch, not a literal.

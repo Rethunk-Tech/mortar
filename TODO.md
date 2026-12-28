@@ -287,7 +287,7 @@ one external service may stand alone under 200 only when it is usage-agnostic.
 ### Read
 
 - `internal/source/github/fallback.go` — the fallback this move picks up.
-- [AGENTS.md](AGENTS.md) — library-split rules (`go-<name>`, 200-line
+- [CONTRIBUTING.md](CONTRIBUTING.md#library-splits) — library-split rules (`go-<name>`, 200-line
   threshold, `replace ... => ../<lib>` until Mortar's gate is green).
 
 ### Traps

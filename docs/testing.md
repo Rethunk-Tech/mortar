@@ -78,3 +78,10 @@ Every game a self-test sandbox starts, from its browser view or `regress`, goes 
 - **Intro skip.** Guarded launches carry `MORTAR_SKIP_INTRO=1`, which the Mortar bridge reads to skip Lethal Company's intro; only the guard sets it.
 
 The Lethal Company regress installs the bridge the catalog publishes, so a broken release asset fails it. Sandbox, environment variables (a local bridge build included) and failure artefacts: [HUMANS.md](../HUMANS.md#stardew-regression-run-opt-in-not-in-the-gate).
+
+### Sandbox quirks
+
+- To try a template before pushing it, start Mortar (or the sandbox) with `MORTAR_DEV_TEMPLATE` set to the template's folder or a `.zip` of it; New mod then reads it fresh each time instead of the catalog's tag.
+- The sandbox reads the live signed catalog. To try a bundled `internal/components/components.json` change first, delete the sandbox's `cache/components-v2-manifest.json` and `start` with `HTTPS_PROXY=http://127.0.0.1:9` (Mortar falls back to the bundled copy).
+- The sandbox server runs in its own pid namespace, so the pid in its `control.json` is not a host pid: prove a check that ends or inspects a running Mortar by pid with two plain `mortar-server` runs on a throwaway `HOME`.
+- zenity and kdialog reach the desktop even with `DISPLAY` and `WAYLAND_DISPLAY` unset: run a native-dialog proof on the sandbox's headless display.
