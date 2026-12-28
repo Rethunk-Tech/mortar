@@ -111,6 +111,8 @@ type Deps struct {
 	FilesOf  func(ctx context.Context, t nexusmods.Title, modIDs []int) (map[int][]nexusmods.BatchFile, error)
 	SignedIn func() bool
 	Premium  func() bool
+	// Imported runs after an import has added its entries, to record what they arrived without; nil does nothing.
+	Imported func()
 	// CollectionArchive downloads a collection's curator archive by the API path Nexus reports; nil disables it.
 	CollectionArchive func(ctx context.Context, downloadLink string) ([]byte, error)
 	Env               func(game string) problems.Environment
@@ -1178,6 +1180,8 @@ func (s *Service) importWithBatch(ctx context.Context, game, session, profileID 
 			slog.Warn("share: import failed", "game", game, "err", err)
 			err = run.undo(err)
 			s.restorePreview(cur)
+		} else if s.d.Imported != nil {
+			go s.d.Imported()
 		}
 	}()
 	applied := s.applyArchive(ctx, cur)

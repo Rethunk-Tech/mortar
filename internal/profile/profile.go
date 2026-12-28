@@ -375,6 +375,8 @@ type Store struct {
 	// PackageLooks is the icon and category of each named Thunderstore package (Namespace-Name) the game's cached
 	// index holds, keyed by the lower-case name, read without the network. Nil means no index.
 	PackageLooks func(game string, names []string) map[string]thunderstore.Look
+	// NexusLooks asks Nexus for the pictures of many mod pages in one batch.
+	NexusLooks func(game string, ids []int) map[int]NexusLook
 	// DevCategories is the site categories (names, in the project's order) of the Develop project that builds into
 	// folder; nil when no project does or the hook is unset.
 	DevCategories func(game, folder string) []string

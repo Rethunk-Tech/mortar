@@ -774,6 +774,17 @@ func (c *boot) problemsWiring() error {
 	}
 	c.problemsSvc.NexusPages = c.nexusPages
 	c.problemsSvc.NexusFiles = c.nexusFiles
+	c.profiles.NexusLooks = func(gameID string, ids []int) map[int]profile.NexusLook {
+		pages, err := c.nexusPages(context.Background(), gameID, ids)
+		if err != nil {
+			slog.Info("nexus pictures", "id", gameID, "err", err)
+		}
+		out := make(map[int]profile.NexusLook, len(pages))
+		for id, p := range pages {
+			out[id] = profile.NexusLook{Picture: p.PictureURL, Endorsements: p.Endorsements}
+		}
+		return out
+	}
 	c.playCheckSvc = &playcheck.Service{Problems: c.problemsSvc, Saves: c.savesSvc, Profiles: c.profileSvc, Launches: c.launches, Settings: c.store}
 	c.supportSvc = support.NewService(version, c.problemsSvc.Environment, c.home, c.profiles.ModsDir)
 	c.supportSvc.RecentLog = c.recentLog
@@ -783,10 +794,14 @@ func (c *boot) problemsWiring() error {
 func (c *boot) shareSync() error {
 	var err error
 	c.shareSvc = sharesvc.NewService(sharesvc.Deps{
-		Profiles:   c.profiles,
-		Meta:       c.modMeta,
-		Files:      c.nexusFiles1,
-		FilesOf:    c.previewFiles,
+		Profiles: c.profiles,
+		Meta:     c.modMeta,
+		Files:    c.nexusFiles1,
+		FilesOf:  c.previewFiles,
+		Imported: func() {
+			c.fillPackageLooks()
+			c.emit(control.ChangedEvent, "")
+		},
 		SignedIn:   func() bool { return c.store.Get().NexusUserID != 0 },
 		Premium:    func() bool { return c.store.Get().NexusPremium },
 		NexusPages: c.nexusPages,
@@ -1670,6 +1685,9 @@ func (c *boot) fillPackageLooks() {
 	for _, g := range game.Catalog() {
 		if err := c.profiles.FillPackageLooks(g.ID); err != nil {
 			slog.Info("package icons and categories", "id", g.ID, "err", err)
+		}
+		if err := c.profiles.FillNexusLooks(g.ID); err != nil {
+			slog.Info("nexus pictures", "id", g.ID, "err", err)
 		}
 	}
 }
