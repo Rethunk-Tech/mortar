@@ -486,7 +486,7 @@ func (s *Service) Send(ctx context.Context, peerID, game, profileID string, incl
 		return nil, errors.New("LAN sharing is unavailable")
 	}
 	left := []string{}
-	err := s.sendPayload(ctx, peerID, game, profileID, func(paired bool) ([]byte, error) {
+	err := s.sendPayload(ctx, peerID, game, profileID, func(paired bool) ([]byte, error) { //nolint:contextcheck // the payload is built by the context-free export every share path uses
 		inc := include
 		// Archives installed from disk exist nowhere else, so they go only to a paired computer, which copies them.
 		inc.LocalFiles = paired

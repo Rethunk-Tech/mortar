@@ -160,7 +160,9 @@ type Item struct {
 	// Latest carries Request.Latest so a restart still resolves to the newest file.
 	Latest bool `json:"latest,omitempty"`
 	// Exact carries Request.Exact: the file stays queued even when the profile holds a newer one.
-	Exact    bool                           `json:"exact,omitempty"`
+	Exact bool `json:"exact,omitempty"`
+	// Separate keeps a second file of a page the profile holds as an entry of its own, without asking.
+	Separate bool                           `json:"separate,omitempty"`
 	Disabled []mod.ID                       `json:"disabled,omitempty"`
 	Fomod    map[string]map[string][]string `json:"fomod,omitempty"`
 	// Overlay is where an optional file without a manifest goes in its main file, from a share; nil asks the user.
@@ -316,7 +318,9 @@ type Request struct {
 	Latest bool `json:"latest"`
 	// Exact is a file the player picked by hand, so an update of an older file than the profile holds is not skipped
 	// as already newest.
-	Exact    bool                           `json:"exact,omitempty"`
+	Exact bool `json:"exact,omitempty"`
+	// Separate keeps a second file of a page the profile holds as an entry of its own, without asking.
+	Separate bool                           `json:"separate,omitempty"`
 	Disabled []mod.ID                       `json:"disabled,omitempty"`
 	Fomod    map[string]map[string][]string `json:"fomod,omitempty"`
 	Overlay  *OverlayPlace                  `json:"overlay,omitempty"`
@@ -1077,7 +1081,7 @@ func newItem(r Request, src profile.Source) *Item {
 	it := &Item{
 		ID: ids.New(), Kind: r.Kind, BatchID: r.BatchID, Game: r.Game, Profile: r.Profile, ModID: r.ModID, FileID: r.FileID,
 		Name: r.Name, FileName: r.FileName, Version: r.Version, State: StateQueued, key: r.key, expires: r.expires,
-		Package: r.Package, Source: r.Source, PackageFile: r.PackageFile, Digest: r.digest, URL: r.url, SizeKB: r.sizeKB, Picture: cmp.Or(r.picture, r.Picture), Category: r.category, Needs: r.needs, Repo: r.Repo, Tag: r.Tag, Asset: r.Asset, FallbackRepo: r.FallbackRepo, FallbackID: r.FallbackID, Latest: r.Latest, Exact: r.Exact, Disabled: slices.Clone(r.Disabled), Fomod: r.Fomod, fomod: r.Fomod, Overlay: r.Overlay,
+		Package: r.Package, Source: r.Source, PackageFile: r.PackageFile, Digest: r.digest, URL: r.url, SizeKB: r.sizeKB, Picture: cmp.Or(r.picture, r.Picture), Category: r.category, Needs: r.needs, Repo: r.Repo, Tag: r.Tag, Asset: r.Asset, FallbackRepo: r.FallbackRepo, FallbackID: r.FallbackID, Latest: r.Latest, Exact: r.Exact, Separate: r.Separate, Disabled: slices.Clone(r.Disabled), Fomod: r.Fomod, fomod: r.Fomod, Overlay: r.Overlay,
 		Implicit: r.implicit(), FromLink: r.fromLink, RootOnly: r.RootOnly, AsIs: r.AsIs, Chain: r.chain,
 	}
 	if r.Replaces != "" {

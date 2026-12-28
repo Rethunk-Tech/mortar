@@ -42,6 +42,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/paradox"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
@@ -540,6 +541,12 @@ func (s *Service) SaveFile(game, profileID string, keys []string, include share.
 //
 //wails:ignore
 func (s *Service) ExportBytes(game, profileID string, include share.Include) ([]byte, []string, error) {
+	// A paired computer copies the files, so what only this profile folder or a local key holds is made servable.
+	if include.LocalFiles {
+		if err := s.d.Profiles.PrepareSend(context.Background(), game, profileID); err != nil {
+			return nil, nil, err
+		}
+	}
 	p, err := s.find(game, profileID)
 	if err != nil {
 		return nil, nil, err
@@ -1096,6 +1103,9 @@ func pinnedAtTheirVersions(refs []share.Ref) []share.Ref {
 
 // applySharedEntryNotes gives the profile's entries the notes, tags and pins the share recorded for them.
 func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref) error {
+	if err := s.combineExtras(game, profileID, refs); err != nil {
+		return err
+	}
 	p, err := s.find(game, profileID)
 	if err != nil {
 		return err
@@ -1118,6 +1128,29 @@ func (s *Service) applySharedEntryNotes(game, profileID string, refs []share.Ref
 		return nil
 	}
 	_, err = s.d.Profiles.SetEntryMarks(game, profileID, marks)
+	return err
+}
+
+// combineExtras puts each file a ref names as an extra, installed as an entry of its own, back on the ref's entry.
+func (s *Service) combineExtras(game, profileID string, refs []share.Ref) error {
+	p, err := s.find(game, profileID)
+	if err != nil {
+		return err
+	}
+	var pairs [][2]string
+	for _, r := range refs {
+		for _, fileID := range r.Extras {
+			key := store.NexusKey(r.ModID, fileID)
+			main := slices.IndexFunc(p.Entries, r.MatchesEntry)
+			if main >= 0 && p.Entries[main].Key != key && slices.ContainsFunc(p.Entries, func(e profile.Entry) bool { return e.Key == key }) {
+				pairs = append(pairs, [2]string{p.Entries[main].Key, key})
+			}
+		}
+	}
+	if len(pairs) == 0 {
+		return nil
+	}
+	_, err = s.d.Profiles.CombineAll(game, profileID, pairs)
 	return err
 }
 
@@ -1461,6 +1494,16 @@ func planImport(game string, cur *session, mods []Mod, stored map[string]bool, e
 		if slices.Contains(exclude, m.Key) || m.State == StateUnavailable ||
 			(m.State == StateInstalled && !stored[m.Key]) {
 			continue
+		}
+		for _, fileID := range m.extras {
+			key := store.NexusKey(m.ModID, fileID)
+			src := profile.Source{Kind: profile.KindNexus, Name: m.Name, ModID: m.ModID, FileID: fileID}.WithDisabled(m.Disabled)
+			if stored[key] {
+				plan.fromStore = append(plan.fromStore, storedEntry{key: key, source: src})
+				continue
+			}
+			plan.reqs = append(plan.reqs, queue.Request{Kind: queue.KindInstall, Game: game, Name: m.Name, ModID: m.ModID, FileID: fileID, Disabled: m.Disabled, Exact: true, Separate: true})
+			plan.wanted = append(plan.wanted, wantedFile{ModID: m.ModID, FileID: fileID})
 		}
 		if m.Site == SiteLocal {
 			if im, ok := external[m.Key]; ok {

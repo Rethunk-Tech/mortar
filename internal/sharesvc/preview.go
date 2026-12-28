@@ -88,7 +88,9 @@ const (
 // Mod is one file the import would bring. Key names it for Import's exclusions. A GitHub mod is Unverified: its
 // trust check can only run after the download. Different marks a Nexus file replaced by another one of the mod.
 type Mod struct {
-	Key     string `json:"key"`
+	Key string `json:"key"`
+	// extras are the further Nexus file ids the entry holds.
+	extras  []int
 	Site    string `json:"site"`
 	Name    string `json:"name"`
 	Author  string `json:"author"`
@@ -900,6 +902,10 @@ func (r *resolver) resolve(ctx context.Context, refs []share.Ref) ([]Mod, []Prob
 			m.Icon = r.entryPicture(ref)
 		}
 		described(ref, &m)
+		m.extras = ref.Extras
+		for _, fileID := range ref.Extras {
+			r.storedKey(store.NexusKey(ref.ModID, fileID))
+		}
 		mods = append(mods, m)
 	}
 	for _, ref := range refs {

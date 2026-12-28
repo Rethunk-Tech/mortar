@@ -22,6 +22,7 @@ import (
 
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/settings"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 
 	"github.com/andybalholm/brotli"
 
@@ -78,6 +79,8 @@ type Ref struct {
 	VSModDB string `json:"vsmoddb,omitempty"`
 	// Paradox is the mod id of a Paradox Mods mod, which FileID (the version number) and Version (its label) name.
 	Paradox string `json:"paradox,omitempty"`
+	// Extras are the Nexus file ids of the further files of ModID's page held on the same entry.
+	Extras []int `json:"extras,omitempty"`
 	// Package is a Thunderstore "Namespace-Name" at Version (the newest when Version is empty).
 	Package  string                         `json:"package,omitempty"`
 	Version  string                         `json:"version,omitempty"`
@@ -292,6 +295,7 @@ type wireRef struct {
 	Key      string                         `json:"key,omitempty"`
 	KB       int64                          `json:"kb,omitempty"`
 	Min      string                         `json:"min,omitempty"`
+	Extras   []int                          `json:"extras,omitempty"`
 	Title    string                         `json:"title,omitempty"`
 	Label    string                         `json:"label,omitempty"`
 	Pic      string                         `json:"pic,omitempty"`
@@ -299,7 +303,7 @@ type wireRef struct {
 
 // MarshalJSON writes the ref as its wire object.
 func (r Ref) MarshalJSON() ([]byte, error) {
-	w := wireRef{Disabled: r.Disabled, Fomod: r.Fomod, Note: r.Note, Tags: r.Tags, Files: r.Files, Overlay: r.Overlay, KB: r.SizeKB, Min: r.MinGame, Imp: r.Implicit, Pin: r.Pinned, PinR: r.PinReason, Grp: r.Groups, Title: r.Title, Label: r.Label, Pic: r.Picture}
+	w := wireRef{Disabled: r.Disabled, Fomod: r.Fomod, Note: r.Note, Tags: r.Tags, Files: r.Files, Overlay: r.Overlay, KB: r.SizeKB, Min: r.MinGame, Imp: r.Implicit, Pin: r.Pinned, PinR: r.PinReason, Grp: r.Groups, Extras: r.Extras, Title: r.Title, Label: r.Label, Pic: r.Picture}
 	switch {
 	case r.Local != "":
 		w.Source, w.Key, w.Name = "local", r.Local, r.LocalName
@@ -339,7 +343,7 @@ func parseRef(raw json.RawMessage) (Ref, error) {
 	if err := json.Unmarshal(raw, &w); err != nil {
 		return Ref{}, fmt.Errorf("%w: bad entry", ErrMalformed)
 	}
-	r := Ref{Disabled: w.Disabled, Fomod: w.Fomod, Note: w.Note, Tags: w.Tags, Files: w.Files, Overlay: w.Overlay, SizeKB: w.KB, MinGame: w.Min, Implicit: w.Imp, Pinned: w.Pin, PinReason: w.PinR, Groups: w.Grp, Title: w.Title, Label: w.Label, Picture: w.Pic}
+	r := Ref{Disabled: w.Disabled, Fomod: w.Fomod, Note: w.Note, Tags: w.Tags, Files: w.Files, Overlay: w.Overlay, SizeKB: w.KB, MinGame: w.Min, Implicit: w.Imp, Pinned: w.Pin, PinReason: w.PinR, Groups: w.Grp, Extras: w.Extras, Title: w.Title, Label: w.Label, Picture: w.Pic}
 	switch {
 	case w.Source == "local" && w.Key != "" && w.Mod == 0 && w.File == 0 && w.Repo == "" && w.NS == "":
 		r.Local, r.LocalName = w.Key, w.Name
@@ -799,7 +803,7 @@ func roundKB(kb int64) int64 {
 func withoutDetails(s Shared) Shared {
 	out := Shared{Game: s.Game, SourceKeys: s.SourceKeys, Name: s.Name, Entries: make([]Ref, len(s.Entries)), GameVersion: s.GameVersion}
 	for i, r := range s.Entries {
-		out.Entries[i] = Ref{ModID: r.ModID, FileID: r.FileID, GitHub: r.GitHub, Patreon: r.Patreon, Itch: r.Itch, CurseForge: r.CurseForge, Modio: r.Modio, VSModDB: r.VSModDB, Paradox: r.Paradox, Package: r.Package, Version: r.Version, Local: r.Local, LocalName: r.LocalName, Implicit: r.Implicit}
+		out.Entries[i] = Ref{ModID: r.ModID, FileID: r.FileID, GitHub: r.GitHub, Patreon: r.Patreon, Itch: r.Itch, CurseForge: r.CurseForge, Modio: r.Modio, VSModDB: r.VSModDB, Paradox: r.Paradox, Package: r.Package, Version: r.Version, Local: r.Local, LocalName: r.LocalName, Implicit: r.Implicit, Extras: r.Extras}
 	}
 	return out
 }
@@ -811,6 +815,11 @@ func refOf(e profile.Entry, inc Include) (Ref, string) {
 	switch e.Source.Kind {
 	case profile.KindNexus:
 		r = Ref{ModID: e.Source.ModID, FileID: e.Source.FileID}
+		for _, key := range e.ExtraStoreKeys {
+			if modID, fileID, ok := store.NexusFile(key); ok && modID == e.Source.ModID {
+				r.Extras = append(r.Extras, fileID)
+			}
+		}
 		missing = "no Nexus file recorded"
 	case profile.KindGitHub:
 		r = Ref{GitHub: r.GitHubRef(e.Source.Repo, e.Source.Tag, e.Source.Asset)}

@@ -777,6 +777,16 @@ func TestLocalArchivesTravelOnlyWhenAsked(t *testing.T) {
 	if err != nil || len(pv.Entries) != 1 || pv.Entries[0].Local != key || pv.Entries[0].LocalName != "PkA.zip" || !pv.Entries[0].MatchesEntry(p.Entries[0]) {
 		t.Fatalf("with LocalFiles = %+v, %v", pv.Entries, err)
 	}
+	extras := profile.Profile{Name: "Desk", Entries: []profile.Entry{
+		{Key: "nexus-5-1", Source: profile.Source{Kind: profile.KindNexus, ModID: 5, FileID: 1}, ExtraStoreKeys: []string{"nexus-5-2"}},
+	}}
+	var linked bytes.Buffer
+	if _, err := Write(&linked, "stardew", extras, t.TempDir(), OwnInclude()); err != nil {
+		t.Fatal(err)
+	}
+	if pv, err := ReadBytes(linked.Bytes()); err != nil || len(pv.Entries) != 1 || !slices.Equal(pv.Entries[0].Extras, []int{2}) {
+		t.Fatalf("extras = %+v, %v", pv.Entries, err)
+	}
 	// A copied-in mod whose Nexus file is unknown has only its files to go by.
 	page := profile.Profile{Name: "Desk", Entries: []profile.Entry{
 		{Key: key, Source: profile.Source{Kind: profile.KindNexus, ModID: 5}, Mods: []profile.Component{{ID: "smapi:a.b", Name: "Fish/Farm"}}},

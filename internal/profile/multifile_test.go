@@ -376,3 +376,79 @@ func TestCombineEntriesRefusesPackages(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestPrepareSendServesLocalKeysAndLostExtras(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	p := mustCreate(t, e, "P")
+	main := buildZip(t, "a.zip", map[string]string{"A/manifest.json": manifestJSON("X.A")})
+	res, err := e.InstallSource(t.Context(), "stardew", p.ID, main, Source{Kind: KindNexus, Name: "a.zip", ModID: 7, FileID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryKey, extraKey := res.Profile.Entries[0].Key, store.NexusKey(7, 2)
+	e.item(t, extraKey, map[string]string{"B/manifest.json": manifestJSON("X.B")})
+	if _, err := e.AddExtra("stardew", p.ID, entryKey, extraKey, Source{}); err != nil {
+		t.Fatal(err)
+	}
+	// An older build left the folder and dropped the record and the item.
+	if _, err := e.updateModsRecorded("stardew", p.ID, func(p *Profile, _ string) error {
+		p.Entries[0].ExtraStoreKeys = nil
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// Its mod was switched off, so the folder carries a dot.
+	extraDir := filepath.Join(e.mods(p.ID), entryKey, extraKey)
+	if err := os.Rename(filepath.Join(extraDir, "B"), filepath.Join(extraDir, ".B")); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.items.Remove([]store.Ref{{Game: "stardew", Key: extraKey}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.PrepareSend(t.Context(), "stardew", p.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err := e.Get("stardew", p.ID)
+	if err != nil || !slices.Equal(got.Entries[0].ExtraStoreKeys, []string{extraKey}) {
+		t.Fatalf("record not restored: %+v, %v", got.Entries, err)
+	}
+	for _, key := range []string{extraKey, store.NexusKey(7, 1)} {
+		if _, err := e.items.Path("stardew", key); err != nil {
+			t.Fatalf("%s not servable: %v", key, err)
+		}
+	}
+	item, err := e.items.Path("stardew", extraKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(item, "B", "manifest.json")); err != nil {
+		if _, err := os.Stat(filepath.Join(item, "manifest.json")); err != nil {
+			t.Fatalf("item keeps the dotted folder: %v", err)
+		}
+	}
+}
+
+func TestCombineKeepsSwitchedOffMods(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	p := mustCreate(t, e, "P")
+	main := buildZip(t, "a.zip", map[string]string{"A/manifest.json": manifestJSON("X.A")})
+	res, err := e.InstallSource(t.Context(), "stardew", p.ID, main, Source{Kind: KindNexus, Name: "a.zip", ModID: 7, FileID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, extraKey := res.Profile.Entries[0].Key, store.NexusKey(7, 2)
+	e.item(t, extraKey, map[string]string{"B/manifest.json": manifestJSON("X.B")})
+	if _, err := e.SetModEnabled("stardew", p.ID, key, "smapi:X.A", false); err != nil {
+		t.Fatal(err)
+	}
+	got, err := e.AddExtra("stardew", p.ID, key, extraKey, Source{}.WithDisabled([]mod.ID{"smapi:X.B"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ent := got.Entries[0]
+	if !hasMod(ent, "smapi:X.A") || !hasMod(ent, "smapi:X.B") || ent.Enabled("smapi:X.A") || ent.Enabled("smapi:X.B") {
+		t.Fatalf("entry = %+v", ent)
+	}
+}

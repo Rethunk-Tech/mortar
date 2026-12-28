@@ -14,6 +14,7 @@ import (
 	gh "github.com/Rethunk-Tech/go-github"
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 )
 
 const protocolVersion = "8"
@@ -121,6 +122,11 @@ func transferItems(shared share.Shared) []transferItem {
 		}
 		if !slices.ContainsFunc(items, func(have transferItem) bool { return have.Key == item.Key }) {
 			items = append(items, item)
+		}
+	}
+	for _, ref := range shared.Entries {
+		for _, fileID := range ref.Extras {
+			items = append(items, transferItem{Key: store.NexusKey(ref.ModID, fileID)})
 		}
 	}
 	return items

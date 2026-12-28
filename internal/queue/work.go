@@ -668,7 +668,7 @@ func (s *Service) completeDownload(ctx context.Context, c *nexusmods.Client, t n
 	}
 	var ask profile.MergeAsk
 	updates, merge := 0, false
-	if it.Kind != KindUpdate && s.d.SamePage != nil && !optional {
+	if it.Kind != KindUpdate && !it.Separate && s.d.SamePage != nil && !optional {
 		ask, updates, merge = s.samePage(ctx, c, it, path, category, files)
 	}
 	marked := s.markInstalling(it.ID, func(cur *Item) {
