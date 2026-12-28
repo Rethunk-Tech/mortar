@@ -14,8 +14,9 @@ const short = ({ state, skipped }: OutgoingTransfer) => state === 'done' && Bool
 function lineOf(transfer: OutgoingTransfer): string {
   const { peer, profile, current, total, bytes, totalBytes, state, reason, skipped } = transfer
   if (short(transfer)) {
+    const count = skipped ?? 0
     return i18n._(
-      msg`${plural(skipped ?? 0, {
+      msg`${plural(count, {
         one: `# file for ${profile} could not be sent to ${peer}: this computer has no verified copy of it.`,
         other: `# files for ${profile} could not be sent to ${peer}: this computer has no verified copy of them.`,
       })}`,

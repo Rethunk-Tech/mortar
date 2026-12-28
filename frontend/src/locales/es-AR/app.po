@@ -3813,6 +3813,10 @@ msgstr ""
 msgid "Others may"
 msgstr ""
 
+#: src/lan/OutgoingProgress.tsx
+msgid "{count, plural, one {# file for {profile} could not be sent to {peer}: this computer has no verified copy of it.} other {# files for {profile} could not be sent to {peer}: this computer has no verified copy of them.}}"
+msgstr ""
+
 #: src/templates/TemplateDialogs.tsx
 msgid "Could not rename the template"
 msgstr ""
@@ -4921,11 +4925,6 @@ msgstr ""
 
 #: src/firstrunTour/TourPopover.tsx
 msgid "A mod with a config file has an Edit config button in its details: a typed editor with presets and Reset all."
-msgstr ""
-
-#. placeholder {0}: skipped ?? 0
-#: src/lan/OutgoingProgress.tsx
-msgid "{0, plural, one {# file for {profile} could not be sent to {peer}: this computer has no verified copy of it.} other {# files for {profile} could not be sent to {peer}: this computer has no verified copy of them.}}"
 msgstr ""
 
 #: src/i18n/reasonText.ts
