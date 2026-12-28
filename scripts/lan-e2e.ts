@@ -23,7 +23,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { chromium, type Page } from '../frontend/node_modules/@playwright/test.ts'
+import { chromium, type Page } from '../frontend/node_modules/@playwright/test/index.js'
 
 const repo = join(import.meta.dir, '..')
 const side = (name: string, port: number, lanPort: number) => {
