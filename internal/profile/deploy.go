@@ -24,6 +24,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/deploy"
 	"github.com/Rethunk-Tech/mortar/internal/installer"
 	"github.com/Rethunk-Tech/mortar/internal/settings"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 )
 
 // placedFile records, in the profile's root, the files SyncPackages put there, so it can take them away again.
@@ -97,7 +98,7 @@ func (s *Store) itemLayout(gameID, id string, e Entry) (itemLayout, error) {
 	if s.items != nil {
 		if dir, err := s.items.Path(gameID, key); err == nil {
 			source, pkg, _, _ := s.items.Meta(gameID, key)
-			cacheKey = fmt.Sprintf("%q %q %q %q %q %v", gameID, dir, source, pkg, s.items.Name(gameID, key), e.Fomod)
+			cacheKey = fmt.Sprintf("%q %q %d %q %q %q %v", gameID, dir, itemStamp(dir), source, pkg, s.items.Name(gameID, key), e.Fomod)
 		}
 	}
 	if v, ok := s.layouts.Load(cacheKey); ok && cacheKey != "" {
@@ -115,6 +116,15 @@ func (s *Store) itemLayout(gameID, id string, e Entry) (itemLayout, error) {
 		s.layouts.Store(cacheKey, out)
 	}
 	return out, nil
+}
+
+// itemStamp tells one copy of a store item's folder from the next: a repair puts a fresh copy under the same name.
+func itemStamp(dir string) int64 {
+	info, err := os.Stat(filepath.Join(dir, store.CompleteMarker))
+	if err != nil {
+		return 0
+	}
+	return info.ModTime().UnixNano()
 }
 
 // addEntryFiles lays out the files of the entry e, converted to a REDmod when it was.

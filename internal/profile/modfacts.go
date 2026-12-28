@@ -2,6 +2,7 @@ package profile
 
 import (
 	"cmp"
+	"fmt"
 	"io/fs"
 	"path/filepath"
 	"slices"
@@ -100,13 +101,13 @@ func (s *Store) scanPackage(game string, e Entry) (packageScan, bool) {
 	if !e.Package || s.items == nil {
 		return packageScan{}, false
 	}
-	key := game + "\x00" + e.StoreKey()
-	if v, ok := s.scans.get(key); ok {
-		return v, true
-	}
 	dir, err := s.items.Path(game, e.StoreKey())
 	if err != nil {
 		return packageScan{}, false
+	}
+	key := fmt.Sprintf("%s\x00%s\x00%d", game, e.StoreKey(), itemStamp(dir))
+	if v, ok := s.scans.get(key); ok {
+		return v, true
 	}
 	g := installerGame(game)
 	bepin := slices.ContainsFunc(g.Loaders, bepinex5.Family)

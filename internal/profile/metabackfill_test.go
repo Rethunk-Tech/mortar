@@ -4,8 +4,10 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 )
 
 // A package installed before its manifest.json and icon.png were placed gains them on the next sync, from the store's
@@ -69,5 +71,32 @@ func TestSyncPlacesMetaFilesAnEarlierInstallLeftOut(t *testing.T) {
 	}
 	if second := sync(); string(second) != string(first) {
 		t.Fatalf("second sync changed the record:\n%s\n%s", first, second)
+	}
+}
+
+// A repair puts a fresh copy in the same folder, so a layout kept from the damaged one must not be used.
+func TestItemLayoutFollowsARepairedItem(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	e.item(t, "local-a", map[string]string{"manifest.json": manifestJSON("Me.A")})
+	p, err := e.read("stardew", addFarmMod(t, e).ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := e.itemLayout("stardew", p.ID, p.Entries[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, before.dir, "restored.dll", "x")
+	later := time.Now().Add(time.Hour)
+	if err := os.Chtimes(filepath.Join(before.dir, store.CompleteMarker), later, later); err != nil {
+		t.Fatal(err)
+	}
+	after, err := e.itemLayout("stardew", p.ID, p.Entries[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(after.files) != len(before.files)+1 {
+		t.Fatalf("laid out %d files, want %d", len(after.files), len(before.files)+1)
 	}
 }
