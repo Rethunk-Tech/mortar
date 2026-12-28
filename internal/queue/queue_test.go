@@ -1197,3 +1197,15 @@ func TestQueueSavesAreCoalesced(t *testing.T) {
 		t.Fatalf("not flushed: %v\n%s", err, b)
 	}
 }
+
+func TestARemovedModFailsAtOnce(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	f.files = func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNotFound) }
+	f.start()
+	f.add(Request{Kind: KindInstall, Game: "stardew", Profile: "p1", ModID: 1})
+	st := f.wait("failed", f.item(StateFailed))
+	if st.Items[0].ErrorKind == FailNetwork || f.listed.Load() != 1 {
+		t.Fatalf("kind %q after %d listings", st.Items[0].ErrorKind, f.listed.Load())
+	}
+}

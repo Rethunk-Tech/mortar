@@ -24,7 +24,6 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/store"
-	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
 // release finds the stable release an item names and its archive assets.
@@ -32,7 +31,7 @@ func (s *Service) release(ctx context.Context, it Item) (github.Release, []githu
 	owner, repo, _ := strings.Cut(it.Repo, "/")
 	all, err := s.d.GitHub.Releases(ctx, owner, repo)
 	if err != nil {
-		return github.Release{}, nil, usererr.Wrap(usererr.Network, err)
+		return github.Release{}, nil, asNetwork(err)
 	}
 	want := cmp.Or(it.Tag, it.Version)
 	if want == "" {

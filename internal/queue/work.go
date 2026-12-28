@@ -162,6 +162,15 @@ func retryBackoff(n int) time.Duration {
 
 func (s *Service) verifyMD5() bool { return s.d.VerifyNexusMD5 != nil && s.d.VerifyNexusMD5() }
 
+// asNetwork calls err a network failure, which is retried, only when it says nothing else about itself: a mod the
+// site no longer has would otherwise hold its whole source through every retry.
+func asNetwork(err error) error {
+	if usererr.KindOf(err) != usererr.Unknown {
+		return err
+	}
+	return usererr.Wrap(usererr.Network, err)
+}
+
 // md5ListError is a Nexus Files() failure while looking up the md5 of a named file; failureKind maps it so the
 // failed row can offer InstallAnyway instead of retrying as a generic network blip.
 type md5ListError struct{ err error }
@@ -179,7 +188,7 @@ func lookupMD5(ctx context.Context, c nexusFiles, t nexusmods.Title, it Item) (s
 	files, err := c.Files(ctx, t, it.ModID)
 	if err != nil {
 		slog.Warn("nexus md5: file list request failed", "mod", it.ModID, "err", err, "file", it.FileID)
-		return "", usererr.Wrap(usererr.Network, &md5ListError{err: fmt.Errorf("%s: %w", i18n.T("Nexus file list request failed"), err)})
+		return "", asNetwork(&md5ListError{err: fmt.Errorf("%s: %w", i18n.T("Nexus file list request failed"), err)})
 	}
 	file := nexus.FileByID(files, it.FileID)
 	if file.FileID == 0 {
@@ -474,7 +483,7 @@ func (s *Service) resolve(ctx context.Context, it Item) error {
 	}
 	files, err := s.files(c).Files(ctx, t, it.ModID)
 	if err != nil {
-		return usererr.Wrap(usererr.Network, nexus.Worded(err))
+		return asNetwork(nexus.Worded(err))
 	}
 	statuses, err := c.ScanStatuses(ctx, t, it.ModID)
 	if err != nil {
@@ -592,7 +601,7 @@ func (s *Service) download(ctx context.Context, it Item) error {
 	}
 	links, err := s.downloadLinks(ctx, c, t, it, key, expires)
 	if err != nil {
-		return usererr.Wrap(usererr.Network, err)
+		return asNetwork(err)
 	}
 	if len(links) == 0 {
 		return usererr.New(usererr.Network, "the download has no link")
@@ -604,7 +613,7 @@ func (s *Service) download(ctx context.Context, it Item) error {
 	refetch := func() ([]nexusmods.Link, error) {
 		next, lerr := s.downloadLinks(ctx, c, t, it, key, expires)
 		if lerr != nil {
-			return nil, usererr.Wrap(usererr.Network, lerr)
+			return nil, asNetwork(lerr)
 		}
 		if len(next) == 0 {
 			return nil, usererr.New(usererr.Network, "the download has no link")
