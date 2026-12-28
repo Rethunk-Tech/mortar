@@ -86,6 +86,8 @@ type incomingTransfer struct {
 	Key     []byte
 	Items   []transferItem
 	Expires time.Time
+	// Copied is set once a pull has finished: the sender withdraws its grant then, so asking again is refused.
+	Copied bool
 }
 
 // Transfer copies missing store entries for an accepted paired share.
@@ -117,6 +119,10 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 
 	if s.deps.Store == nil {
 		return errors.New("local store is unavailable")
+	}
+	if incoming.Copied {
+		s.emitTransfer(TransferProgress{ID: id, Current: len(incoming.Items), Total: len(incoming.Items), Done: true})
+		return nil
 	}
 	// A cancelled transfer must still tell the sender it was cancelled.
 	detached := context.WithoutCancel(ctx)
@@ -174,6 +180,12 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 	s.emitTransfer(TransferProgress{
 		ID: id, Current: total, Total: total, Bytes: bytes, Rate: transferRate(bytes, started), Done: true, Skipped: skipped,
 	})
+	s.mu.Lock()
+	if in, ok := s.incoming[id]; ok {
+		in.Copied = true
+		s.incoming[id] = in
+	}
+	s.mu.Unlock()
 	return nil
 }
 
