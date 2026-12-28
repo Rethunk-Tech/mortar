@@ -149,8 +149,8 @@ function announceCollection(applied: Result['collection']) {
 }
 
 // Names what an import could not add, and why.
-function announceSkipped(skipped: Result['skipped']) {
-  if (!skipped?.length) {
+function announceSkipped(missed: Result['skipped']) {
+  if (!missed?.length) {
     return
   }
   const parts: Record<string, string> = {
@@ -163,7 +163,7 @@ function announceSkipped(skipped: Result['skipped']) {
   useToasts.getState().push({
     kind: 'warning',
     title: i18n._(msg`Some of the import could not be added`),
-    body: skipped.map((s) => `${s.name || parts[s.part ?? ''] || s.part}: ${s.reason}`).join('\n'),
+    body: missed?.map((s) => `${s.name || parts[s.part ?? ''] || s.part}: ${s.reason}`).join('\n'),
   })
 }
 
