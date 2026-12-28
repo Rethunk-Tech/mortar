@@ -2226,6 +2226,10 @@ msgstr "Shortcuts"
 msgid "{names} cannot be reached; showing what Mortar saved ({asOf})"
 msgstr "{names} cannot be reached; showing what Mortar saved ({asOf})"
 
+#: src/sync/SyncFailure.tsx
+msgid "Sync is failing: {reason}"
+msgstr "Sync is failing: {reason}"
+
 #: src/share/ModpackDialog.tsx
 msgid "Like 1.0.0."
 msgstr "Like 1.0.0."
@@ -4918,6 +4922,11 @@ msgstr "Enable sharing nearby?"
 #: src/firstrunTour/TourPopover.tsx
 msgid "A mod with a config file has an Edit config button in its details: a typed editor with presets and Reset all."
 msgstr "A mod with a config file has an Edit config button in its details: a typed editor with presets and Reset all."
+
+#. placeholder {0}: skipped ?? 0
+#: src/lan/OutgoingProgress.tsx
+msgid "{0, plural, one {# file for {profile} could not be sent to {peer}: this computer has no verified copy of it.} other {# files for {profile} could not be sent to {peer}: this computer has no verified copy of them.}}"
+msgstr "{0, plural, one {# file for {profile} could not be sent to {peer}: this computer has no verified copy of it.} other {# files for {profile} could not be sent to {peer}: this computer has no verified copy of them.}}"
 
 #: src/i18n/reasonText.ts
 msgid "is incompatible with {other}"
@@ -7679,6 +7688,10 @@ msgstr "Quit Mortar"
 #: src/shell/BugReportDialog.tsx
 msgid "Copies the report for you to paste into a new post in the bug-reports forum on Mortar's {app}, and saves the diagnostics zip to attach."
 msgstr "Copies the report for you to paste into a new post in the bug-reports forum on Mortar's {app}, and saves the diagnostics zip to attach."
+
+#: src/sync/store.ts
+msgid "Folder sync is failing"
+msgstr "Folder sync is failing"
 
 #: src/develop/ReleaseDialog.tsx
 msgid "Commits the changelog and tags the version (pushing both when the folder has a {github} remote), then offers to upload it."

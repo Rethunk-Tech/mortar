@@ -2220,6 +2220,10 @@ msgstr ""
 msgid "{names} cannot be reached; showing what Mortar saved ({asOf})"
 msgstr ""
 
+#: src/sync/SyncFailure.tsx
+msgid "Sync is failing: {reason}"
+msgstr ""
+
 #: src/share/ModpackDialog.tsx
 msgid "Like 1.0.0."
 msgstr ""
@@ -4911,6 +4915,11 @@ msgstr ""
 
 #: src/firstrunTour/TourPopover.tsx
 msgid "A mod with a config file has an Edit config button in its details: a typed editor with presets and Reset all."
+msgstr ""
+
+#. placeholder {0}: skipped ?? 0
+#: src/lan/OutgoingProgress.tsx
+msgid "{0, plural, one {# file for {profile} could not be sent to {peer}: this computer has no verified copy of it.} other {# files for {profile} could not be sent to {peer}: this computer has no verified copy of them.}}"
 msgstr ""
 
 #: src/i18n/reasonText.ts
@@ -7672,6 +7681,10 @@ msgstr ""
 
 #: src/shell/BugReportDialog.tsx
 msgid "Copies the report for you to paste into a new post in the bug-reports forum on Mortar's {app}, and saves the diagnostics zip to attach."
+msgstr ""
+
+#: src/sync/store.ts
+msgid "Folder sync is failing"
 msgstr ""
 
 #: src/develop/ReleaseDialog.tsx
