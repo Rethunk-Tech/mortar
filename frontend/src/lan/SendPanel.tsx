@@ -4,7 +4,10 @@ import { Events } from '@wailsio/runtime'
 import { Inbox, Monitor } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Peer } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
-import { Send } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
+import {
+  PairedTo,
+  Send,
+} from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
 import { buildProfileProjects } from '../develop/builds.ts'
 import { modsLabel } from '../i18n/counts.ts'
 import { listNames } from '../i18n/list.ts'
@@ -75,10 +78,12 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
   const send = (target: SendTarget) => {
     const profileName = getProfile(profileId)?.name ?? ''
     setSending(target.id)
-    // A paired computer gets the development mods' files, so they go out built.
-    const built = target.paired ? buildProfileProjects(game, profileId) : Promise.resolve(null)
-    built
-      .then(async (failed) => {
+    // A typed address says nothing about pairing, so the backend is asked.
+    const asked = target.paired === undefined ? PairedTo(target.id) : Promise.resolve(target.paired)
+    asked
+      .then(async (paired) => {
+        // A paired computer gets the development mods' files, so they go out built.
+        const failed = paired ? await buildProfileProjects(game, profileId) : null
         if (failed !== null) {
           useToasts.getState().push({
             kind: 'error',
@@ -95,11 +100,11 @@ function useSend(game: string, profileId: string, include: ShareInclude, onSent:
                 body: t`Settings files left out (too large or an unusual name): ${{ names: listNames(left, left.length) }}`,
               }
             : {}),
-          title: target.paired
+          title: paired
             ? t`Sent ${{ profile: profileName }} to ${{ name: target.name }}; they will copy the files from you`
             : t`Sent to ${{ name: target.name }}`,
         })
-        onSent({ name: target.name, paired: target.paired === true })
+        onSent({ name: target.name, paired })
       })
       .catch((error: unknown) => {
         // Busy here is the other Mortar turning away a second share that came within seconds of the last.

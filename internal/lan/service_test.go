@@ -311,6 +311,9 @@ func TestLoopbackTransfer(t *testing.T) {
 	receiver.rateMu.Lock()
 	receiver.lastReceive = map[string]time.Time{}
 	receiver.rateMu.Unlock()
+	if paired, err := sender.PairedTo(t.Context(), receiverAddr); err != nil || !paired {
+		t.Fatalf("a paired computer's address: paired = %v, %v", paired, err)
+	}
 	arrival := send()
 	if !arrival.Paired {
 		t.Fatal("a paired share did not receive a transfer grant")

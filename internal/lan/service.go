@@ -495,6 +495,15 @@ func (s *Service) Send(ctx context.Context, peerID, game, profileID string, incl
 	return left, err
 }
 
+// PairedTo reports whether a send to peerID, which may be a typed address, would carry mod files.
+func (s *Service) PairedTo(ctx context.Context, peerID string) (bool, error) {
+	if err := s.ensureStarted(ctx); err != nil {
+		return false, err
+	}
+	_, key, _, err := s.handshake(ctx, peerID)
+	return key != nil, err
+}
+
 // handshake greets the peer for a fresh nonce; key and session are nil when the two are not paired.
 func (s *Service) handshake(ctx context.Context, peerID string) (hello helloResponse, key, session []byte, err error) {
 	if hello, err = s.hello(ctx, peerID); err != nil {
