@@ -9,19 +9,21 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/github"
 )
 
-// sourceLimit is a source's politeness: at most cap fetches at once, and starts paced by a token bucket. Nexus has
+// sourceLimit is a source's politeness: at most cap checks and cap downloads at once, so a long transfer never keeps
+// a check waiting, and the starts of both paced by one token bucket. Nexus has
 // its own headers (the queue's rate-limit pause), so it has none.
 type sourceLimit struct {
-	sem    chan struct{}
-	mu     sync.Mutex
-	tokens float64
-	burst  float64
-	perSec float64
-	last   time.Time
+	checks    chan struct{}
+	downloads chan struct{}
+	mu        sync.Mutex
+	tokens    float64
+	burst     float64
+	perSec    float64
+	last      time.Time
 }
 
 func newSourceLimit(concurrent int, burst, perSec float64, now time.Time) *sourceLimit {
-	return &sourceLimit{sem: make(chan struct{}, concurrent), tokens: burst, burst: burst, perSec: perSec, last: now}
+	return &sourceLimit{checks: make(chan struct{}, concurrent), downloads: make(chan struct{}, concurrent), tokens: burst, burst: burst, perSec: perSec, last: now}
 }
 
 // take reports how long to wait before a start may happen; zero means a token was taken.
@@ -37,13 +39,13 @@ func (l *sourceLimit) take(now time.Time) time.Duration {
 	return time.Duration((1 - l.tokens) / l.perSec * float64(time.Second))
 }
 
-func (l *sourceLimit) acquire(ctx context.Context, now func() time.Time) (func(), error) {
+func (l *sourceLimit) acquire(ctx context.Context, sem chan struct{}, now func() time.Time) (func(), error) {
 	select {
-	case l.sem <- struct{}{}:
+	case sem <- struct{}{}:
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
-	release := func() { <-l.sem }
+	release := func() { <-sem }
 	for {
 		wait := l.take(now())
 		if wait == 0 {
@@ -106,9 +108,10 @@ func (s *Service) limitFor(ctx context.Context, source string) *sourceLimit {
 	return l
 }
 
-// SourceSlot waits for a turn on the source's limit; the returned func ends it.
+// SourceSlot waits for a turn to ask the source something; the returned func ends it.
 func (s *Service) SourceSlot(ctx context.Context, source string) (func(), error) {
-	return s.limitFor(ctx, source).acquire(ctx, s.d.Now)
+	l := s.limitFor(ctx, source)
+	return l.acquire(ctx, l.checks, s.d.Now)
 }
 
 // sourceSlot holds a fetch to its source's limit; the returned func frees it.
@@ -122,5 +125,6 @@ func (s *Service) sourceSlot(ctx context.Context, it Item) (func(), error) {
 	default:
 		return func() {}, nil
 	}
-	return s.SourceSlot(ctx, source)
+	l := s.limitFor(ctx, source)
+	return l.acquire(ctx, l.downloads, s.d.Now)
 }

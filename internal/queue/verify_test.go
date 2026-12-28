@@ -81,13 +81,18 @@ func TestSourceLimitPacesStartsAndCapsConcurrency(t *testing.T) {
 	if l.take(now.Add(time.Second)) != 0 {
 		t.Error("a token did not refill")
 	}
-	release, err := l.acquire(t.Context(), func() time.Time { return now.Add(time.Hour) })
+	release, err := l.acquire(t.Context(), l.downloads, func() time.Time { return now.Add(time.Hour) })
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
 	defer cancel()
-	if _, err := l.acquire(ctx, time.Now); err == nil {
+	check, err := l.acquire(ctx, l.checks, func() time.Time { return now.Add(2 * time.Hour) })
+	if err != nil {
+		t.Fatalf("a running download kept a check waiting: %v", err)
+	}
+	check()
+	if _, err := l.acquire(ctx, l.downloads, time.Now); err == nil {
 		t.Error("a second fetch got past the cap of one")
 	}
 	release()
