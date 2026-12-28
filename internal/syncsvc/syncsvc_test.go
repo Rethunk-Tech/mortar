@@ -456,3 +456,32 @@ func TestAChangeMadeWhileTheFolderIsMissingIsSentWhenItReturns(t *testing.T) {
 		t.Fatalf("payload %q", got)
 	}
 }
+
+func TestAFailingSyncIsAnnouncedOnceAndClearedByASuccess(t *testing.T) {
+	folder, a, ma, _, _ := twoMachines(t)
+	var events [][]Failure
+	a.d.Emit = func(name string, data any) {
+		if f, ok := data.([]Failure); ok && name == FailedEvent {
+			events = append(events, f)
+		}
+	}
+	ma.set("main", "v1")
+	if err := os.Remove(folder); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := a.Scan(t.Context()); err == nil {
+			t.Fatal("a missing folder must fail the scan")
+		}
+	}
+	if len(events) != 1 || len(a.Failures()) != 1 || a.Failures()[0].Game != "stardew" {
+		t.Fatalf("events %+v, failures %+v", events, a.Failures())
+	}
+	if err := os.Mkdir(folder, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	scan(t, a)
+	if len(events) != 2 || len(a.Failures()) != 0 {
+		t.Fatalf("after recovery: events %+v, failures %+v", events, a.Failures())
+	}
+}

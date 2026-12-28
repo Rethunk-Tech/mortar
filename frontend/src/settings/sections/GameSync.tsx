@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Box, Button, Typography } from '@mui/material'
 import { useCurrentGame } from '../../nav/currentGame.ts'
+import { SyncFailure } from '../../sync/SyncFailure.tsx'
 import { space } from '../../theme/density.ts'
 import { PrefByKey } from '../PrefRow.tsx'
 import { pickFolderSetting } from '../persist.ts'
@@ -17,7 +18,7 @@ function GameSync() {
       game={game}
       extra={
         own ? (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: space.gap }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.gap }}>
             <Typography noWrap={true} title={folder} sx={{ maxWidth: 260 }}>
               {folder || t`No folder chosen`}
             </Typography>
@@ -27,6 +28,7 @@ function GameSync() {
             >
               {t`Choose…`}
             </Button>
+            {folder ? <SyncFailure game={game} /> : null}
           </Box>
         ) : null
       }

@@ -2,10 +2,12 @@ import { msg } from '@lingui/core/macro'
 import { Events } from '@wailsio/runtime'
 import { create } from 'zustand'
 import type {
+  Failure,
   Offer,
   Stall,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/syncsvc/models.ts'
 import {
+  Failures,
   Offers,
   Stalled,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/syncsvc/service.ts'
@@ -16,11 +18,13 @@ import { useToasts } from '../toasts/store.ts'
 const useSync = create<{
   offers: Offer[]
   stalled: Stall[]
+  failures: Failure[]
   open: boolean
   setOpen: (open: boolean) => void
 }>((set) => ({
   offers: [],
   stalled: [],
+  failures: [],
   open: false,
   setOpen: (open) => set({ open }),
 }))
@@ -57,7 +61,25 @@ function presentStalled(stalled: Stall[]) {
   }
 }
 
+// One notification when sync starts failing; the sync folder setting keeps showing why until a scan succeeds.
+function presentFailures(failures: Failure[]) {
+  const before = useSync.getState().failures.length
+  useSync.setState({ failures })
+  const first = failures[0]
+  if (before === 0 && first) {
+    useToasts.getState().push({
+      kind: 'error',
+      title: i18n._(msg`Folder sync is failing`),
+      body: first.error,
+    })
+  }
+}
+
 function initSync() {
+  Events.On('sync:failed', (event) => presentFailures((event.data as Failure[] | null) ?? []))
+  Failures()
+    .then((failures) => presentFailures(failures ?? []))
+    .catch(reportUnexpected)
   Events.On('sync:stalled', (event) => presentStalled((event.data as Stall[] | null) ?? []))
   Stalled()
     .then((stalled) => presentStalled(stalled ?? []))

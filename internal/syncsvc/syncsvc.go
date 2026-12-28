@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,8 @@ const (
 	OffersEvent = "sync:offers"
 	// StalledEvent is emitted with the []Stall that wait on a file still syncing, when that list changes.
 	StalledEvent = "sync:stalled"
+	// FailedEvent is emitted with the []Failure of the games whose sync is failing, when that list changes.
+	FailedEvent = "sync:failed"
 	// FolderEvent names the folder watcher's event for the sync folder's game folders.
 	FolderEvent = "sync:folder"
 )
@@ -164,6 +167,12 @@ type Stall struct {
 	Machine string `json:"machine"`
 }
 
+// Failure is why the last scan could not sync one game.
+type Failure struct {
+	Game  string `json:"game"`
+	Error string `json:"error"`
+}
+
 // Service keeps profiles in step with the sync folder.
 type Service struct {
 	d  Deps
@@ -177,6 +186,7 @@ type Service struct {
 	stalled []Stall
 	// stallSig is the last stall list emitted.
 	stallSig string
+	failures []Failure
 	kick     chan struct{}
 	// applying holds, by game and remote, the offers whose apply runs outside mu. Their profiles are half applied, so a
 	// scan neither writes them out nor offers them again.
@@ -311,19 +321,27 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 	}
 	lagSeen := map[string]bool{}
 	s.stalled = nil
+	var failures []Failure
 	for _, game := range s.d.Source.Games() {
 		folder := s.d.Folder(game)
 		if folder == "" {
 			continue
 		}
+		fail := func(err error) {
+			errs = append(errs, err)
+			// One per game: the first is enough to act on.
+			if len(failures) == 0 || failures[len(failures)-1].Game != game {
+				failures = append(failures, Failure{Game: game, Error: err.Error()})
+			}
+		}
 		// A missing root is an unmounted share or unplugged drive: creating it would record changes as sent.
 		if _, err := os.Stat(folder); err != nil {
-			errs = append(errs, fmt.Errorf("sync folder: %w", err))
+			fail(fmt.Errorf("sync folder: %w", err))
 			continue
 		}
 		refs, err := s.d.Source.Profiles(game)
 		if err != nil {
-			errs = append(errs, err)
+			fail(err)
 			continue
 		}
 		for _, ref := range refs {
@@ -335,7 +353,7 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 			known[key(game, t.Remote)] = true
 			offer, waiting, err := s.scanOne(folder, ref, t, lagSeen)
 			if err != nil {
-				errs = append(errs, err)
+				fail(err)
 			}
 			if waiting {
 				offers = append(offers, offer)
@@ -354,6 +372,7 @@ func (s *Service) Scan(ctx context.Context) ([]Offer, error) {
 	s.offers = offers
 	s.announce()
 	s.announceStalled()
+	s.announceFailures(failures)
 	return append([]Offer{}, offers...), errors.Join(errs...)
 }
 
@@ -437,6 +456,23 @@ func (s *Service) Stalled() []Stall {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]Stall{}, s.stalled...)
+}
+
+// Failures are the games the last scan could not sync.
+func (s *Service) Failures() []Failure {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]Failure{}, s.failures...)
+}
+
+func (s *Service) announceFailures(failures []Failure) {
+	if slices.Equal(failures, s.failures) {
+		return
+	}
+	s.failures = failures
+	if s.d.Emit != nil {
+		s.d.Emit(FailedEvent, append([]Failure{}, failures...))
+	}
 }
 
 func trimSuffix(name, suffix string) (string, bool) {

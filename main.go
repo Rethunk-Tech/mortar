@@ -101,6 +101,7 @@ func registerEvents() {
 	application.RegisterEvent[[]syncsvc.Offer](syncsvc.OffersEvent)
 	application.RegisterEvent[string](profile.UnplacedEvent)
 	application.RegisterEvent[[]syncsvc.Stall](syncsvc.StalledEvent)
+	application.RegisterEvent[[]syncsvc.Failure](syncsvc.FailedEvent)
 	application.RegisterEvent[sharesvc.Arrival](sharesvc.ArrivedEvent)
 	application.RegisterEvent[sharesvc.PreviewProgress](sharesvc.PreviewProgressEvent)
 	application.RegisterEvent[lan.Arrival](lan.ArrivedEvent)
