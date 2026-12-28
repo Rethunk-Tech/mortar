@@ -125,11 +125,12 @@ export function EarlierChanges({ panel, hide }: { panel: Panel; hide: ReadonlySe
           </Typography>
         ))}
       </ConfirmationDialog>
-      {panel.error === '' ? null : (
+      {panel.error === null ? null : (
         <Typography
           sx={{ px: space.pad, py: space.gap, fontSize: 'base.fontSize', color: 'error.main' }}
+          title={panel.error.details}
         >
-          {panel.error}
+          {panel.error.message}
         </Typography>
       )}
     </>

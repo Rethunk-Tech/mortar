@@ -12,7 +12,7 @@ import {
   RestoreKnownGood,
   RevertHistoryItem,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/profile/service.ts'
-import { errorMessage, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportUnexpected } from '../toasts/report.ts'
 import { selectedPair } from './historyDiff.ts'
 import { pushMissingToast, revertHistoryEvent } from './historyRevert.ts'
 import { useProfiles } from './store.ts'
@@ -90,7 +90,7 @@ export function useHistoryPanel(
   const shown = pageSize
   const [picked, setPicked] = useState<string[]>([])
   const [busy, setBusy] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<InlineError | null>(null)
   const [missingEvent, setMissingEvent] = useState('')
   const [missingNames, setMissingNames] = useState<string[]>([])
   const [missingWants, setMissingWants] = useState<
@@ -101,7 +101,7 @@ export function useHistoryPanel(
       return
     }
     let live = true
-    setError('')
+    setError(null)
     setMissingEvent('')
     setMissingNames([])
     setMissingWants([])
@@ -169,7 +169,7 @@ export function useHistoryPanel(
         useProfiles.getState().replace(await RevertHistoryItem(game.id, profileId, eventId, mod))
         setEvents((await History(game.id, profileId)) ?? [])
       } catch (e) {
-        setError(errorMessage(e))
+        setError(inlineError(e))
       }
       setBusy('')
     },

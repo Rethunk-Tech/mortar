@@ -13,7 +13,7 @@ import { listNames } from '../i18n/list.ts'
 import { download } from '../queue/actions.ts'
 import { errorDetails } from '../toasts/errorKind.ts'
 import { changeStillLatest } from '../toasts/history.ts'
-import { errorMessage, logAction } from '../toasts/report.ts'
+import { type InlineError, inlineError, logAction } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import {
   downloadWantsForEntries,
@@ -29,7 +29,7 @@ import { getProfile, useProfiles } from './store.ts'
 
 type RevertOutcome = {
   events: HistoryEvent[]
-  error: string
+  error: InlineError | null
   missingEvent: string
   missingNames: string[]
   missingWants: RevertWant[]
@@ -86,7 +86,7 @@ async function missingFromError(
   eventId: string,
   e: unknown,
 ): Promise<Omit<RevertOutcome, 'events'>> {
-  const message = errorMessage(e)
+  const message = inlineError(e)
   // The sentence names only the error's kind; the mods are listed in Go's own text.
   const listed = parseMissingStoreList(errorDetails(e))
   if (listed.length === 0) {
@@ -153,7 +153,7 @@ export async function revertHistoryEvent(
     if (beforeId !== '') {
       pushRevertUndo(game, profileId, beforeId, next)
     }
-    return { events: (await History(game, profileId)) ?? [], error: '', ...emptyMissing }
+    return { events: (await History(game, profileId)) ?? [], error: null, ...emptyMissing }
   } catch (e) {
     return {
       events,

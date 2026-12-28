@@ -25,8 +25,7 @@ import { ErrorRetry } from '../shell/ErrorRetry.tsx'
 import { MenuAction } from '../shell/MenuAction.tsx'
 import { MenuButton } from '../shell/MenuButton.tsx'
 import { space } from '../theme/density.ts'
-import { errorDetails } from '../toasts/errorKind.ts'
-import { errorMessage, reportUnexpected } from '../toasts/report.ts'
+import { type InlineError, inlineError, reportUnexpected } from '../toasts/report.ts'
 import { BisectConfirm } from './BisectConfirm.tsx'
 import { BisectDialog } from './BisectDialog.tsx'
 import { disableWithUndo } from './disableWithUndo.ts'
@@ -165,7 +164,7 @@ export function CrashDialog() {
   const [bisectJob, setBisectJob] = useState<{ id: string; game: string; profile: string } | null>(
     null,
   )
-  const [bisectError, setBisectError] = useState<string | null>(null)
+  const [bisectError, setBisectError] = useState<InlineError | null>(null)
   const [asking, setAsking] = useState(false)
   const profile = useProfiles(profileById(crash?.profile))
   const mod = useMods((s) => s.mods.find((m) => m.key === crash?.cause?.modKey))
@@ -190,7 +189,7 @@ export function CrashDialog() {
       setAsking(false)
       dismiss()
     } catch (error) {
-      setBisectError(errorDetails(error))
+      setBisectError(inlineError(error))
       setAsking(false)
     }
   }
@@ -268,7 +267,7 @@ export function CrashDialog() {
           )}
           {bisectError ? (
             <ErrorRetry
-              error={{ message: errorMessage(bisectError), details: errorDetails(bisectError) }}
+              error={bisectError}
               onRetry={() => {
                 startBisect().catch(reportUnexpected)
               }}

@@ -7,9 +7,8 @@ import { download } from '../queue/actions.ts'
 import { AppDialog } from '../shell/dialog/AppDialog.tsx'
 import { EmptyState } from '../shell/EmptyState.tsx'
 import { space } from '../theme/density.ts'
-import { errorDetails } from '../toasts/errorKind.ts'
 import { undoTarget } from '../toasts/history.ts'
-import { errorMessage, reportUnexpected } from '../toasts/report.ts'
+import { reportUnexpected } from '../toasts/report.ts'
 import { HistoryDiffView } from './HistoryDiffView.tsx'
 import { HistoryTimeline } from './HistoryTimeline.tsx'
 import { HistoryToolbar } from './HistoryToolbar.tsx'
@@ -43,7 +42,7 @@ export function HistoryDialog({
   const errorText =
     h.missingNames.length > 0
       ? t`Could not restore ${{ names: listNames(h.missingNames) }}`
-      : errorMessage(h.error)
+      : h.error?.message
   return (
     <AppDialog
       open={open}
@@ -104,11 +103,11 @@ export function HistoryDialog({
           onRevertItem={(id, mod) => h.revertItem(id, mod).catch(reportUnexpected)}
         />
       )}
-      {h.error !== '' && (
+      {h.error !== null && (
         <Box sx={{ mt: space.gap }}>
           <Typography
             sx={{ fontSize: 'base.fontSize', color: 'error.main' }}
-            title={h.missingNames.length > 0 ? undefined : errorDetails(h.error)}
+            title={h.missingNames.length > 0 ? undefined : h.error.details}
           >
             {errorText}
           </Typography>
