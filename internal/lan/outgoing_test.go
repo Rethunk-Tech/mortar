@@ -124,10 +124,31 @@ func TestSenderSeesWhyThePullStopped(t *testing.T) {
 			if got.State != tc.want.State || got.Reason != tc.want.Reason {
 				t.Fatalf("transfer = %+v", got)
 			}
-			// A finished transfer keeps its ending.
+			// A late ending changes nothing.
 			r.receiver.reportOutgoing(t.Context(), incoming, outgoingReport{State: OutgoingDone})
 			if again := r.sender.OutgoingTransfers()[0]; again.State != tc.want.State {
 				t.Fatalf("a late report changed it to %+v", again)
+			}
+		})
+	}
+}
+
+func TestSenderFollowsARetriedPull(t *testing.T) {
+	t.Parallel()
+	for _, ending := range []string{OutgoingCancelled, OutgoingFailed} {
+		t.Run(ending, func(t *testing.T) {
+			t.Parallel()
+			r := sentRig(t)
+			r.receiver.reportOutgoing(t.Context(), r.receiver.incoming[r.arrival.ID], outgoingReport{State: ending, Reason: "x"})
+			r.receiver.reportOutgoing(t.Context(), r.receiver.incoming[r.arrival.ID], outgoingReport{State: outgoingPlan, Keys: []string{store.NexusKey(7, 2)}})
+			if got := r.sender.OutgoingTransfers()[0]; got.State != OutgoingSending || got.Reason != "" || !r.sender.Busy() {
+				t.Fatalf("during the retry = %+v", got)
+			}
+			if err := r.receiver.Transfer(t.Context(), r.arrival.ID); err != nil {
+				t.Fatal(err)
+			}
+			if got := r.sender.OutgoingTransfers()[0]; got.State != OutgoingDone {
+				t.Fatalf("after the retry = %+v", got)
 			}
 		})
 	}

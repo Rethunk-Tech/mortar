@@ -111,7 +111,17 @@ func (s *Service) startOutgoing(token, game, peer, profile string, total int, ke
 	s.emitOutgoing(snapshot)
 }
 
-// updateOutgoing applies change to a running transfer; a finished one never changes again. Progress events are
+// restartOutgoing reopens a failed or cancelled transfer whose other computer has started pulling again.
+func (s *Service) restartOutgoing(token string) {
+	s.outMu.Lock()
+	defer s.outMu.Unlock()
+	if o, ok := s.outgoing[token]; ok && (o.State == OutgoingFailed || o.State == OutgoingCancelled) {
+		o.State, o.Reason, o.Current, o.Bytes = OutgoingSending, "", 0, 0
+		o.emitted = time.Time{}
+	}
+}
+
+// updateOutgoing applies change to a running transfer; a finished one only reopens with a new plan. Progress events are
 // throttled, a state change is always sent.
 func (s *Service) updateOutgoing(token string, change func(*OutgoingTransfer)) {
 	s.outMu.Lock()
@@ -210,6 +220,7 @@ func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 			bytes += s.entrySize(game, key)
 		}
 		slog.Info("lan: peer pulls files", "peer", peer, "wanted", wanted, "files", len(report.Keys), "bytes", bytes)
+		s.restartOutgoing(token)
 		s.updateOutgoing(token, func(o *OutgoingTransfer) {
 			o.Total, o.TotalBytes = wanted, bytes
 			if wanted == 0 {
@@ -222,8 +233,8 @@ func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 		})
 		s.revokeGrant(token)
 	case OutgoingCancelled:
+		// The grant stays, so the share can still be accepted; it expires by itself.
 		s.updateOutgoing(token, func(o *OutgoingTransfer) { o.State, o.Reason = report.State, reason })
-		s.revokeGrant(token)
 	case OutgoingFailed:
 		s.updateOutgoing(token, func(o *OutgoingTransfer) { o.State, o.Reason = report.State, reason })
 	default:
