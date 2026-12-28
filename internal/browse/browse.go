@@ -152,6 +152,7 @@ func (c *Client) searchAll(ctx context.Context, info components.GameInfo, text s
 	var answered []Page
 	for i, err := range errs {
 		if err != nil {
+			slog.Warn("browse: source failed", "source", sources[i].ID(), "err", err)
 			merged.Failed = append(merged.Failed, sources[i].ID())
 			continue
 		}

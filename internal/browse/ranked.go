@@ -3,6 +3,7 @@ package browse
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"slices"
 	"sync"
 
@@ -132,6 +133,7 @@ func tallyLanes(lanes []*lane, out *Page) []error {
 		out.Total += l.total
 		out.Hidden += l.hidden
 		if l.err != nil {
+			slog.Warn("browse: source failed", "source", l.id, "err", l.err)
 			out.Failed = append(out.Failed, l.id)
 			errs = append(errs, l.err)
 		}

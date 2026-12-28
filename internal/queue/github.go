@@ -133,6 +133,7 @@ func (s *Service) useGitHubFallback(ctx context.Context, it Item) bool {
 	s.mu.Unlock()
 	rel, assets, err := s.GitHubAsset(ctx, it.Game, it.FallbackRepo, it.Version)
 	if err != nil || len(assets) != 1 {
+		slog.Warn("queue: GitHub fallback not used", "repo", it.FallbackRepo, "version", it.Version, "assets", len(assets), "err", err)
 		return false
 	}
 	s.mu.Lock()
