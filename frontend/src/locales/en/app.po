@@ -1710,10 +1710,6 @@ msgstr "Save a file"
 msgid "Off"
 msgstr "Off"
 
-#: src/launch/events.ts
-msgid "Mortar keeps using the copy signed on {date}. Check your connection and try again."
-msgstr "Mortar keeps using the copy signed on {date}. Check your connection and try again."
-
 #: src/queue/QueueSheet.tsx
 msgid "Queue"
 msgstr "Queue"
@@ -4520,6 +4516,10 @@ msgstr "Broken or obsolete ({count})"
 msgid "More details"
 msgstr "More details"
 
+#: src/sync/SyncOffers.tsx
+msgid "Could not show the changes"
+msgstr "Could not show the changes"
+
 #: src/game/Home.tsx
 msgid "Share…"
 msgstr "Share…"
@@ -4653,6 +4653,10 @@ msgstr "Could not import"
 #: src/lan/SendPanel.tsx
 msgid "{name} did not build"
 msgstr "{name} did not build"
+
+#: src/launch/events.ts
+msgid "Mortar keeps using the copy signed {date}. Check your connection and try again."
+msgstr "Mortar keeps using the copy signed {date}. Check your connection and try again."
 
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
@@ -6789,6 +6793,10 @@ msgstr "{shared} of {total} mods included"
 #: src/browse/BrowseFilters.tsx
 msgid "Sort: newest"
 msgstr "Sort: newest"
+
+#: src/sync/SyncOffers.tsx
+msgid "Could not apply your choice"
+msgstr "Could not apply your choice"
 
 #: src/game/Home.tsx
 #: src/game/Sidebar.tsx

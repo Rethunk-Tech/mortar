@@ -1710,10 +1710,6 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: src/launch/events.ts
-msgid "Mortar keeps using the copy signed on {date}. Check your connection and try again."
-msgstr ""
-
 #: src/queue/QueueSheet.tsx
 msgid "Queue"
 msgstr ""
@@ -4520,6 +4516,10 @@ msgstr ""
 msgid "More details"
 msgstr ""
 
+#: src/sync/SyncOffers.tsx
+msgid "Could not show the changes"
+msgstr ""
+
 #: src/game/Home.tsx
 msgid "Share…"
 msgstr ""
@@ -4652,6 +4652,10 @@ msgstr ""
 
 #: src/lan/SendPanel.tsx
 msgid "{name} did not build"
+msgstr ""
+
+#: src/launch/events.ts
+msgid "Mortar keeps using the copy signed {date}. Check your connection and try again."
 msgstr ""
 
 #: src/games/gameList.ts
@@ -6788,6 +6792,10 @@ msgstr ""
 
 #: src/browse/BrowseFilters.tsx
 msgid "Sort: newest"
+msgstr ""
+
+#: src/sync/SyncOffers.tsx
+msgid "Could not apply your choice"
 msgstr ""
 
 #: src/game/Home.tsx

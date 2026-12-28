@@ -1704,10 +1704,6 @@ msgstr ""
 msgid "Off"
 msgstr "关闭"
 
-#: src/launch/events.ts
-msgid "Mortar keeps using the copy signed on {date}. Check your connection and try again."
-msgstr "Mortar 将继续使用 {date} 登录的副本。请检查你的连接后重试。"
-
 #: src/queue/QueueSheet.tsx
 msgid "Queue"
 msgstr "队列"
@@ -4514,6 +4510,10 @@ msgstr "已损坏或已过时（{count}）"
 msgid "More details"
 msgstr "更多详情"
 
+#: src/sync/SyncOffers.tsx
+msgid "Could not show the changes"
+msgstr ""
+
 #: src/game/Home.tsx
 msgid "Share…"
 msgstr "分享…"
@@ -4647,6 +4647,10 @@ msgstr "无法导入"
 #: src/lan/SendPanel.tsx
 msgid "{name} did not build"
 msgstr "{name} 未构建"
+
+#: src/launch/events.ts
+msgid "Mortar keeps using the copy signed {date}. Check your connection and try again."
+msgstr ""
 
 #: src/games/gameList.ts
 #: src/games/GameMenu.tsx
@@ -6783,6 +6787,10 @@ msgstr ""
 #: src/browse/BrowseFilters.tsx
 msgid "Sort: newest"
 msgstr "排序：最新"
+
+#: src/sync/SyncOffers.tsx
+msgid "Could not apply your choice"
+msgstr ""
 
 #: src/game/Home.tsx
 #: src/game/Sidebar.tsx

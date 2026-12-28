@@ -864,10 +864,6 @@ msgstr ""
 msgid "The folder of {name} was deleted outside Mortar"
 msgstr ""
 
-#: src/profiles/historyRevert.test.ts
-msgid "This is no longer the latest change to that mod."
-msgstr ""
-
 #: src/profiles/CompareDialog.tsx
 msgid "Nothing selected would change {name}."
 msgstr ""
