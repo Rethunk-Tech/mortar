@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -202,11 +203,13 @@ func (s *Store) SplitExtra(game, id, entryKey, extraKey string) (Profile, error)
 		if xi < len(e.PreviousExtraStoreKeys) {
 			e.PreviousExtraStoreKeys = slices.Delete(e.PreviousExtraStoreKeys, xi, xi+1)
 		}
-		entryDir := liveEntryDir(datadir.ModsDirOf(dir), e.Key)
-		if err := safefs.RemoveAll(filepath.Join(entryDir, extraKey)); err != nil {
-			return err
-		}
-		if err := s.refreshEntryMods(e, entryDir); err != nil {
+		if err := withFoldersOn(p, dir, ei, nil, func() error {
+			entryDir := liveEntryDir(datadir.ModsDirOf(dir), e.Key)
+			if err := safefs.RemoveAll(filepath.Join(entryDir, extraKey)); err != nil {
+				return err
+			}
+			return s.refreshEntryMods(e, entryDir)
+		}); err != nil {
 			return err
 		}
 		was := s.NewModsEnabled
@@ -223,41 +226,60 @@ func (s *Store) SplitExtra(game, id, entryKey, extraKey string) (Profile, error)
 
 // CombineEntries attaches otherKey as an extra file of targetKey when both are from the same Nexus page.
 func (s *Store) CombineEntries(game, id, targetKey, otherKey string) (Profile, error) {
+	return s.CombineAll(game, id, [][2]string{{targetKey, otherKey}})
+}
+
+// CombineAll is CombineEntries for each {target, other} pair, as one change.
+func (s *Store) CombineAll(game, id string, pairs [][2]string) (Profile, error) {
 	p, err := s.updateModsRecorded(game, id, func(p *Profile, dir string) error {
-		if targetKey == "" || otherKey == "" || targetKey == otherKey {
-			return fmt.Errorf("cannot combine %q with %q", targetKey, otherKey)
+		for _, pair := range pairs {
+			if err := s.combineLocked(game, p, dir, pair[0], pair[1]); err != nil {
+				return err
+			}
 		}
-		ti, err := requireEntry(p.Entries, targetKey)
-		if err != nil {
-			return err
-		}
-		oi, err := requireEntry(p.Entries, otherKey)
-		if err != nil {
-			return err
-		}
-		target, other := p.Entries[ti], p.Entries[oi]
-		if target.IsOverlay() || other.IsOverlay() || len(overlaysOf(p.Entries, otherKey)) > 0 {
-			return fmt.Errorf("optional files laid over a mod cannot be combined")
-		}
-		if target.Package || other.Package {
-			return fmt.Errorf("a package with dependencies cannot be combined with another file")
-		}
-		if len(other.ExtraStoreKeys) > 0 {
-			return fmt.Errorf("%q has extra files of its own", otherKey)
-		}
-		if target.Source.Kind != KindNexus || other.Source.Kind != KindNexus || target.Source.ModID != other.Source.ModID || target.Source.ModID <= 0 {
-			return fmt.Errorf("those mods are not from the same Nexus page")
-		}
-		// The other entry's mods stay installed in the target, so their live configs stay where they are.
-		if _, err = s.removeFrom(game, p, dir, otherKey); err != nil {
-			return err
-		}
-		return s.addExtraLocked(game, p, dir, targetKey, otherKey, other.Source.WithFomod(other.Fomod).WithDisabled(other.Disabled))
+		return nil
 	})
 	if err != nil {
 		return Profile{}, err
 	}
-	return p, s.items.Touch(game, otherKey)
+	for _, pair := range pairs {
+		if err := s.items.Touch(game, pair[1]); err != nil {
+			return p, err
+		}
+	}
+	return p, nil
+}
+
+func (s *Store) combineLocked(game string, p *Profile, dir, targetKey, otherKey string) error {
+	if targetKey == "" || otherKey == "" || targetKey == otherKey {
+		return fmt.Errorf("cannot combine %q with %q", targetKey, otherKey)
+	}
+	ti, err := requireEntry(p.Entries, targetKey)
+	if err != nil {
+		return err
+	}
+	oi, err := requireEntry(p.Entries, otherKey)
+	if err != nil {
+		return err
+	}
+	target, other := p.Entries[ti], p.Entries[oi]
+	if target.IsOverlay() || other.IsOverlay() || len(overlaysOf(p.Entries, otherKey)) > 0 {
+		return fmt.Errorf("optional files laid over a mod cannot be combined")
+	}
+	if target.Package || other.Package {
+		return fmt.Errorf("a package with dependencies cannot be combined with another file")
+	}
+	if len(other.ExtraStoreKeys) > 0 {
+		return fmt.Errorf("%q has extra files of its own", otherKey)
+	}
+	if target.Source.Kind != KindNexus || other.Source.Kind != KindNexus || target.Source.ModID != other.Source.ModID || target.Source.ModID <= 0 {
+		return fmt.Errorf("those mods are not from the same Nexus page")
+	}
+	// The other entry's mods stay installed in the target, so their live configs stay where they are.
+	if _, err = s.removeFrom(game, p, dir, otherKey); err != nil {
+		return err
+	}
+	return s.addExtraLocked(game, p, dir, targetKey, otherKey, other.Source.WithFomod(other.Fomod).WithDisabled(other.Disabled))
 }
 
 func extraSource(e Entry, extraKey string) Source {
@@ -297,11 +319,50 @@ func (s *Store) addExtraLocked(game string, p *Profile, dir, entryKey, extraKey 
 		return &DuplicateError{Key: extraKey, Label: e.Label()}
 	}
 	entryDir := liveEntryDir(datadir.ModsDirOf(dir), e.Key)
-	if err := s.copyExtraInto(game, p.ID, entryDir, extraKey, source.fomodMap()); err != nil {
+	var off []mod.ID
+	if source.disabled != nil {
+		off = source.disabled.ids
+	}
+	return withFoldersOn(p, dir, ei, off, func() error {
+		if err := s.copyExtraInto(game, p.ID, entryDir, extraKey, source.fomodMap()); err != nil {
+			return err
+		}
+		e.ExtraStoreKeys = append(append([]string{}, e.ExtraStoreKeys...), extraKey)
+		return s.refreshEntryMods(e, entryDir)
+	})
+}
+
+// withFoldersOn runs change with every folder of the entry at ei under its plain name, since a scan skips the dotted
+// folders of switched-off mods, then switches off again what was off before, what change left off, and off.
+func withFoldersOn(p *Profile, dir string, ei int, off []mod.ID, change func() error) error {
+	e := &p.Entries[ei]
+	was := slices.Clone(e.Disabled)
+	since := maps.Clone(e.SwitchedOff)
+	for _, id := range was {
+		if slices.ContainsFunc(e.Mods, func(m Component) bool { return mod.Equal(m.ID, id) }) {
+			if err := applyEnabled(p, dir, e.Key, id, true); err != nil {
+				return err
+			}
+		}
+	}
+	// Kept listed while change runs, for it to carry over.
+	e.Disabled = slices.Clone(was)
+	if err := change(); err != nil {
 		return err
 	}
-	e.ExtraStoreKeys = append(append([]string{}, e.ExtraStoreKeys...), extraKey)
-	return s.refreshEntryMods(e, entryDir)
+	for _, id := range slices.Concat(was, off, e.Disabled) {
+		if slices.ContainsFunc(e.Mods, func(m Component) bool { return mod.Equal(m.ID, id) }) {
+			if err := applyEnabled(p, dir, e.Key, id, false); err != nil {
+				return err
+			}
+		}
+	}
+	for id, at := range since {
+		if _, ok := e.SwitchedOff[id]; ok {
+			e.SwitchedOff[id] = at
+		}
+	}
+	return nil
 }
 
 // UpdateMultiFile swaps the entry's primary store item and every extra as one unit.
