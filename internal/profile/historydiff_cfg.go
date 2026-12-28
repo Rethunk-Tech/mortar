@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/Rethunk-Tech/go-safefs"
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
@@ -226,9 +227,13 @@ func readSnapshotIndex(dir, snapshotID string) (map[string]map[string]string, er
 	return idx, nil
 }
 
+// sweptHistory holds the profile folders whose blobs this process has checked for orphans.
+var sweptHistory sync.Map
+
 // pruneHistoryFiles removes the captures no event names, then the config blobs only they held. It runs on every
 // recorded event, so it reads kept captures only while a dropped one's blob is still unaccounted for; neighbours
 // share nearly every blob, which keeps that to one or two.
+// The first call for a profile also checks every blob, for those a crash left that no capture names.
 func pruneHistoryFiles(dir string, referenced map[string]struct{}) {
 	root := filepath.Join(dir, historyFilesDir)
 	ents, err := os.ReadDir(root)
@@ -249,6 +254,12 @@ func pruneHistoryFiles(dir string, referenced map[string]struct{}) {
 			}
 		}
 		return nil
+	}
+	if _, swept := sweptHistory.LoadOrStore(dir, true); !swept {
+		blobs, _ := os.ReadDir(filepath.Join(root, historyBlobsDir))
+		for _, blob := range blobs {
+			orphans[blob.Name()] = struct{}{}
+		}
 	}
 	var kept []string
 	for _, ent := range ents {

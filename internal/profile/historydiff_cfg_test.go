@@ -81,6 +81,11 @@ func TestWriteHistoryPrunesDroppedSnapshotFiles(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, historyFilesDir, historyBlobsDir, dropHash), []byte("drop"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// A blob a crash left behind: no capture names it.
+	stray := filepath.Join(dir, historyFilesDir, historyBlobsDir, "stray")
+	if err := os.WriteFile(stray, []byte("stray"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.MkdirAll(filepath.Join(dir, historyFilesDir, "old-layout", "k"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -122,6 +127,12 @@ func TestWriteHistoryPrunesDroppedSnapshotFiles(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, historyFilesDir, historyBlobsDir, keepHash)); err != nil {
 		t.Fatalf("kept blob missing: %v", err)
 	}
+	if _, err := os.Stat(stray); err == nil {
+		t.Fatal("stray blob not swept")
+	}
+	if err := os.WriteFile(stray, []byte("stray"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	// With no capture dropped, the kept ones are not reread: an unreadable index is left where it is.
 	bad := filepath.Join(dir, historyFilesDir, s1, historySnapshotIndex)
 	if err := os.WriteFile(bad, []byte("{"), 0o600); err != nil {
@@ -130,6 +141,9 @@ func TestWriteHistoryPrunesDroppedSnapshotFiles(t *testing.T) {
 	pruneHistoryFiles(dir, map[string]struct{}{s1: {}})
 	if _, err := os.Stat(bad); err != nil {
 		t.Fatalf("kept capture was reread: %v", err)
+	}
+	if _, err := os.Stat(stray); err != nil {
+		t.Fatalf("blobs swept twice in one run: %v", err)
 	}
 }
 
