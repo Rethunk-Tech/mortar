@@ -322,7 +322,7 @@ jobs:
           frontend: "false"
 
       - name: Setup Bun
-        uses: Rethunk-Tech/gh-actions/setup-bun@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-bun@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
 
       - name: Build twice and compare
         run: scripts/repro-check.sh
@@ -418,10 +418,10 @@ jobs:
 
       # The Flathub render writes the npm sources with bun and flatpak-node-generator (run through uvx).
       - name: Setup Bun
-        uses: Rethunk-Tech/gh-actions/setup-bun@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-bun@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
 
       - name: Setup Python
-        uses: Rethunk-Tech/gh-actions/setup-python@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-python@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           uv-version: "0.12.23"
           skip-install: "true"

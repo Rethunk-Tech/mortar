@@ -53,7 +53,7 @@ jobs:
       # setup-mortar already restored the Go caches; a second restore here fails on files that exist.
       - name: Setup Go
         if: ${{ !cancelled() }}
-        uses: Rethunk-Tech/gh-actions/setup-go@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-go@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           go-version-file: go.mod
           cache: "false"
@@ -139,7 +139,7 @@ jobs:
 
       - name: Setup Go
         if: steps.changes.outputs.code == 'true'
-        uses: Rethunk-Tech/gh-actions/setup-go@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-go@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           cache-build: false
           cache-key-suffix: ${{ github.ref == 'refs/heads/main' && steps.day.outputs.date || '' }}

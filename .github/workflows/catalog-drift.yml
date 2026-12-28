@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: Rethunk-Tech/gh-actions/setup-bun@f0d929d6021298eb90360c8630c208e854957def # v1.39
+        uses: Rethunk-Tech/gh-actions/setup-bun@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           run-audit: "true"
 
