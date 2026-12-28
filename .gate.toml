@@ -1,6 +1,8 @@
 inert = ["LICENSE", "CODEOWNERS"]
 go-test-cache = true
 
+# A gate whose `requires` needs CI or MORTAR_FULL_GATE is left out of a landing; the pre-push hook and CI set one.
+
 # bindings-fresh does not -clean, so the race tests can start at once beside it.
 [gates.typecheck]
 run = "bun run --cwd frontend catalogs && scripts/bindings-fresh.sh"
@@ -19,11 +21,13 @@ run = "export GOFLAGS=-race GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%
 timeout = "3m"
 
 [gates.lint-go-windows]
+requires = '[ -n "$CI$MORTAR_FULL_GATE" ]'
 run = "export GOGC=400 GOMEMLIMIT=$(awk '/^MemTotal:/ { printf \"%dKiB\", $2 / 8 }' /proc/meminfo); GOOS=windows golangci-lint run --allow-parallel-runners"
 timeout = "3m"
 
 # Same instrumented compile as the race tests and lint, so it shares GOCACHE.
 [gates.vuln]
+requires = '[ -n "$CI$MORTAR_FULL_GATE" ]'
 run = "GOFLAGS=-race scripts/vulncheck.sh"
 timeout = "3m"
 
@@ -32,6 +36,7 @@ run = "git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck -x
 timeout = "1m"
 
 [gates.vet-darwin]
+requires = '[ -n "$CI$MORTAR_FULL_GATE" ]'
 run = "env GOOS=darwin go vet ./internal/..."
 timeout = "3m"
 
@@ -56,10 +61,12 @@ timeout = "1m"
 # they start at once beside typecheck's bindings-fresh. The build empties and rewrites _site/, which Go's `./...`
 # skips, so it runs beside the Go gates.
 [gates.site]
+requires = '[ -n "$CI$MORTAR_FULL_GATE" ] || ! { b=$(git merge-base main HEAD) && git diff --quiet $b -- web scripts/site-demo.ts go.mod "*.go" ":(exclude)*_test.go"; }'
 run = "bun run --silent site"
 timeout = "3m"
 
 [gates.site-types]
+requires = '[ -n "$CI$MORTAR_FULL_GATE" ] || ! { b=$(git merge-base main HEAD) && git diff --quiet $b -- web scripts/site-demo.ts go.mod "*.go" ":(exclude)*_test.go"; }'
 run = "bun run --cwd web --silent check"
 timeout = "2m"
 

@@ -9,4 +9,4 @@ pre-commit:
 pre-push:
   jobs:
     - name: gate
-      run: gate
+      run: MORTAR_FULL_GATE=1 gate
