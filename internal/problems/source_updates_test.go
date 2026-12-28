@@ -102,9 +102,13 @@ func TestRepoStandingsReachesEveryRepositoryOverSeveralPasses(t *testing.T) {
 	cl := &meta.Client{CacheDir: t.TempDir()}
 	s := &Service{}
 	first, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
-	if len(first) != repoBudget || !failed {
+	if len(first) != repoBudget || failed {
 		t.Fatalf("first pass: %d flags, failed %v", len(first), failed)
 	}
+	if again, _ := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids); len(again) != repoBudget || asked != repoBudget {
+		t.Fatalf("same hour: %d flags, asked %d", len(again), asked)
+	}
+	s.repoSince = time.Now().Add(-time.Hour)
 	second, failed := s.repoStandings(t.Context(), cl, archivedAll{&asked}, ids)
 	if len(second) != len(ids) || failed || asked != len(ids) {
 		t.Fatalf("second pass: %d flags, failed %v, asked %d", len(second), failed, asked)

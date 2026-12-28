@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/Rethunk-Tech/go-safefs/diskcache"
 	"github.com/Rethunk-Tech/mortar/internal/framework"
@@ -144,23 +145,36 @@ func (s *Service) cachedStandings(ctx context.Context, cl *meta.Client, kind str
 	})
 }
 
-// repoBudget is how many GitHub repositories one pass asks after: GitHub has no batch read and allows sixty anonymous
-// calls an hour.
+// repoBudget is how many GitHub repositories are asked after in an hour: GitHub has no batch read and allows sixty
+// anonymous calls an hour, which updates and installs share.
 const repoBudget = 20
 
-var errRepoLater = errors.New("left for the next pass")
+var errRepoLater = errors.New("left for a later hour")
 
-// repoStandings keeps each repository's answer on its own, so every pass asks about the next repoBudget not yet
-// known. failed reports that some are still unknown.
+// takeRepoAsk spends one of the hour's repository lookups, and reports false when none is left.
+func (s *Service) takeRepoAsk() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if time.Since(s.repoSince) >= time.Hour {
+		s.repoSince, s.repoAsked = time.Now(), 0
+	}
+	if s.repoAsked >= repoBudget {
+		return false
+	}
+	s.repoAsked++
+	return true
+}
+
+// repoStandings keeps each repository's answer on its own, so each hour asks about the next repoBudget not yet
+// known. failed reports a lookup that did not answer; a repository only left for later is not one.
 func (s *Service) repoStandings(ctx context.Context, cl *meta.Client, checker source.StandingChecker, ids []string) (map[string]source.Standing, bool) {
 	out := map[string]source.Standing{}
-	left, failed := repoBudget, false
+	stop, failed := false, false
 	for _, id := range ids {
 		got, err := diskcache.Cached(cl.Cache(), meta.StandingPrefix+"repo-"+repoHash(id), standingTTL, func() (map[string]source.Standing, error) {
-			if left == 0 {
+			if stop || !s.takeRepoAsk() {
 				return nil, errRepoLater
 			}
-			left--
 			if s.Throttle != nil {
 				release, err := s.Throttle(ctx, profile.KindGitHub)
 				if err != nil {
@@ -171,11 +185,11 @@ func (s *Service) repoStandings(ctx context.Context, cl *meta.Client, checker so
 			got, err := checker.Standings(ctx, "", []string{id})
 			if err != nil {
 				slog.Warn("problems: site flags", "source", profile.KindGitHub, "repo", id, "err", err)
-				left = 0
+				stop = true
 			}
 			return got, err
 		})
-		failed = failed || err != nil
+		failed = failed || (err != nil && !errors.Is(err, errRepoLater))
 		maps.Copy(out, got)
 	}
 	return out, failed

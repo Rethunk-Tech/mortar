@@ -71,6 +71,9 @@ type Service struct {
 
 	mu    sync.Mutex
 	drift map[string]driftScan
+	// repoAsked counts the GitHub repository lookups made since repoSince.
+	repoSince time.Time
+	repoAsked int
 	// driftBusy marks the profiles with a background drift scan running; driftScanner replaces the store's scan in tests.
 	driftBusy    map[string]bool
 	driftScanner func(game, id string) ([]profile.Drift, error)
