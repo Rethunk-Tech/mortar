@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/Rethunk-Tech/go-httpkit"
 	"github.com/Rethunk-Tech/go-safefs"
@@ -37,6 +38,9 @@ type UpdateResponse struct {
 	Version int `json:"version"`
 }
 
+// Timeout bounds one share API request, so a stalled server does not leave the window busy.
+var Timeout = 30 * time.Second
+
 // Client talks to the hosted share HTTP API.
 type Client struct {
 	BaseURL    string
@@ -47,7 +51,7 @@ func (c *Client) http() *http.Client {
 	if c != nil && c.HTTPClient != nil {
 		return c.HTTPClient
 	}
-	return http.DefaultClient
+	return &http.Client{Timeout: Timeout}
 }
 
 func (c *Client) base() string {

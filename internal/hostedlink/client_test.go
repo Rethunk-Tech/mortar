@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/Rethunk-Tech/go-httpkit"
 	"github.com/Rethunk-Tech/go-safefs"
@@ -103,5 +104,18 @@ func TestReadyOnlyWhenTheServiceAnswers(t *testing.T) {
 	}
 	if (&Client{BaseURL: site.URL}).Ready(t.Context()) {
 		t.Fatal("the site's 404 page reads as a ready service")
+	}
+}
+
+func TestAStalledShareServerTimesOut(t *testing.T) {
+	old := Timeout
+	Timeout = 50 * time.Millisecond
+	t.Cleanup(func() { Timeout = old })
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
+	defer srv.Close()
+	defer close(release)
+	if _, err := (&Client{BaseURL: srv.URL}).Create(t.Context(), "x"); err == nil {
+		t.Fatal("no error from a stalled server")
 	}
 }

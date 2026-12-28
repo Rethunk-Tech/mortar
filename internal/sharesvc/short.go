@@ -9,6 +9,7 @@ import (
 
 	"github.com/Rethunk-Tech/go-httpkit"
 	"github.com/Rethunk-Tech/go-safefs"
+	"github.com/Rethunk-Tech/mortar/internal/hostedlink"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
@@ -31,6 +32,8 @@ func fetchSharePayload(ctx context.Context, route shortRoute) (string, error) {
 	if route.version > 0 {
 		path += "/" + strconv.Itoa(route.version)
 	}
+	ctx, cancel := context.WithTimeout(ctx, hostedlink.Timeout)
+	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiBaseURL+path, nil)
 	if err != nil {
 		return "", usererr.New(usererr.Network, "offline")
