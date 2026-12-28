@@ -85,6 +85,12 @@ export function UpdateActions({
           </Button>
         </OfflineGate>
       ) : null}
+      {/* An update Mortar cannot install still says what to do about it. */}
+      {!installableUpdate(update) && update.url ? (
+        <Button variant="outlined" onClick={() => openPage(update.url)}>
+          {t`Open page`}
+        </Button>
+      ) : null}
       <IconButton
         aria-label={t`More actions for ${{ name: update.name }}`}
         aria-haspopup="menu"
