@@ -135,7 +135,7 @@ func (s *Service) Transfer(ctx context.Context, id int) (err error) {
 		switch {
 		case err == nil:
 			slog.Info("lan: copied files", "files", len(missing), "not_served", skipped, "bytes", bytes, "sender", incoming.Sender, "took", time.Since(started).Round(time.Millisecond))
-			s.reportOutgoing(detached, incoming, outgoingReport{State: OutgoingDone})
+			s.reportOutgoing(detached, incoming, outgoingReport{State: OutgoingDone, Skipped: skipped})
 		case errors.Is(err, context.Canceled):
 			slog.Info("lan: copying files cancelled", "sender", incoming.Sender)
 			s.reportOutgoing(detached, incoming, outgoingReport{State: OutgoingCancelled})

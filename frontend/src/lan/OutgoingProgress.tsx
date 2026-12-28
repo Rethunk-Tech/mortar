@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro'
+import { msg, plural } from '@lingui/core/macro'
 import { useEffect, useRef } from 'react'
 import type { OutgoingTransfer } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import { formatBytes } from '../i18n/bytes.ts'
@@ -8,8 +8,19 @@ import { useIncomingShares } from './incoming.ts'
 
 const KINDS: Record<string, 'info' | 'success' | 'error'> = { sending: 'info', done: 'success' }
 
+// Done, but the other computer still has to get some files from each mod's source.
+const short = ({ state, skipped }: OutgoingTransfer) => state === 'done' && Boolean(skipped)
+
 function lineOf(transfer: OutgoingTransfer): string {
-  const { peer, profile, current, total, bytes, totalBytes, state, reason } = transfer
+  const { peer, profile, current, total, bytes, totalBytes, state, reason, skipped } = transfer
+  if (short(transfer)) {
+    return i18n._(
+      msg`${plural(skipped ?? 0, {
+        one: `# file for ${profile} could not be sent to ${peer}: this computer has no verified copy of it.`,
+        other: `# files for ${profile} could not be sent to ${peer}: this computer has no verified copy of them.`,
+      })}`,
+    )
+  }
   if (state === 'done') {
     return i18n._(msg`${peer} has all the files for ${profile}`)
   }
@@ -34,9 +45,10 @@ export function OutgoingProgress() {
     for (const transfer of Object.values(outgoing)) {
       const { id, state } = transfer
       const title = lineOf(transfer)
-      const kind = KINDS[state] ?? 'error'
+      const kind = short(transfer) ? 'warning' : (KINDS[state] ?? 'error')
       const toastId = toastOf.current.get(id)
-      const finishedWell = state === 'done' && lastState.current.get(id) !== 'done'
+      const finishedWell =
+        state === 'done' && !short(transfer) && lastState.current.get(id) !== 'done'
       const sticky = finishedWell ? { sticky: false } : {}
       if (toastId === undefined) {
         toastOf.current.set(id, useToasts.getState().push({ kind, title, sticky: true }))

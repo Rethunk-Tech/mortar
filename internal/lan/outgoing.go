@@ -39,6 +39,8 @@ type OutgoingTransfer struct {
 	TotalBytes int64  `json:"totalBytes"`
 	State      string `json:"state"`
 	Reason     string `json:"reason,omitempty"`
+	// Skipped, once done, counts the files the other computer lacks that this one could not serve.
+	Skipped int `json:"skipped,omitempty"`
 }
 
 type outgoingState struct {
@@ -57,6 +59,8 @@ type outgoingReport struct {
 	State  string   `json:"state"`
 	Keys   []string `json:"keys,omitempty"`
 	Reason string   `json:"reason,omitempty"`
+	// Skipped, on done, counts the files asked for that were not served.
+	Skipped int `json:"skipped,omitempty"`
 }
 
 const outgoingPlan = "plan"
@@ -160,7 +164,7 @@ func logOutgoing(o OutgoingTransfer, took time.Duration) {
 	took = took.Round(time.Millisecond)
 	switch o.State {
 	case OutgoingDone:
-		slog.Info("lan: sent files", "profile", o.Profile, "peer", o.Peer, "files", o.Total, "bytes", o.Bytes, "took", took)
+		slog.Info("lan: sent files", "profile", o.Profile, "peer", o.Peer, "files", o.Total, "not_served", o.Skipped, "bytes", o.Bytes, "took", took)
 	case OutgoingCancelled:
 		slog.Info("lan: cancelled copying", "peer", o.Peer, "profile", o.Profile, "copied", o.Current, "files", o.Total)
 	default:
@@ -223,13 +227,14 @@ func (s *Service) handleOutgoing(w http.ResponseWriter, r *http.Request) {
 		s.restartOutgoing(token)
 		s.updateOutgoing(token, func(o *OutgoingTransfer) {
 			o.Total, o.TotalBytes = wanted, bytes
-			if wanted == 0 {
+			// Files asked for but not servable are only settled by the pull's own ending.
+			if len(report.Keys) == 0 {
 				o.State = OutgoingDone
 			}
 		})
 	case OutgoingDone:
 		s.updateOutgoing(token, func(o *OutgoingTransfer) {
-			o.Current, o.Bytes, o.State = o.Total, o.TotalBytes, OutgoingDone
+			o.Current, o.Bytes, o.State, o.Skipped = o.Total, o.TotalBytes, OutgoingDone, report.Skipped
 		})
 		s.revokeGrant(token)
 	case OutgoingCancelled:

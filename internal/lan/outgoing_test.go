@@ -154,6 +154,20 @@ func TestSenderFollowsARetriedPull(t *testing.T) {
 	}
 }
 
+func TestSenderLearnsOfFilesItCouldNotServe(t *testing.T) {
+	t.Parallel()
+	r := sentRig(t)
+	if err := r.sender.deps.Store.Remove([]store.Ref{{Game: "stardew", Key: store.NexusKey(7, 2)}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.receiver.Transfer(t.Context(), r.arrival.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.sender.OutgoingTransfers()[0]; got.State != OutgoingDone || got.Skipped != 1 {
+		t.Fatalf("transfer = %+v", got)
+	}
+}
+
 func TestSenderGivesUpOnAPullThatWentQuiet(t *testing.T) {
 	t.Parallel()
 	r := sentRig(t)
