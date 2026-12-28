@@ -3,18 +3,11 @@ package settings
 import (
 	"fmt"
 	"slices"
-	"strings"
 )
 
 var knownTips = []string{"mods", "saves", "console", "share", "tour"}
 
-// The sites with no review of uploads, each warned about once before its first download.
-var warnedSources = []string{"github", "itch"}
-
 func knownTip(id string) bool {
-	if source, ok := strings.CutPrefix(id, "source-warning:"); ok {
-		return slices.Contains(warnedSources, source)
-	}
 	return slices.Contains(knownTips, id)
 }
 

@@ -12,7 +12,6 @@ import { useNexus } from '../settings/nexus.ts'
 import { toastError } from '../toasts/report.ts'
 import { useToasts } from '../toasts/store.ts'
 import { useQueue } from './store.ts'
-import { warnUnmoderated } from './unmoderated.ts'
 
 // What a caller says about a file; the rest is filled in.
 export type Want = Pick<Request, 'kind'> &
@@ -39,17 +38,6 @@ export type Want = Pick<Request, 'kind'> &
       | 'everywhere'
     >
   >
-
-// The site a want downloads from: named, else a repository is GitHub's and a package Thunderstore's.
-function wantSource(r: Want): string {
-  if (r.source) {
-    return r.source
-  }
-  if (r.repo) {
-    return 'github'
-  }
-  return r.package ? 'thunderstore' : 'nexus'
-}
 
 // Queues files for the open profile, or for profileId when given. Nexus files cannot download while signed out: say so and point at the
 // sign-in instead. GitHub needs no account.
@@ -78,10 +66,6 @@ export async function queueWants(
       ),
       action: { label: i18n._(msg`Open settings`), run: () => openSettings('accounts') },
     })
-    return
-  }
-  // An update replaces a mod the player already took from that site; only new downloads are warned about.
-  if (!(await warnUnmoderated(reqs.filter((r) => !r.currentKey).map(wantSource)))) {
     return
   }
   const open = openTarget()

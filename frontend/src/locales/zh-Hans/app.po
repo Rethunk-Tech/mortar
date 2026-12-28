@@ -4954,7 +4954,6 @@ msgid "Do not ask again for this game"
 msgstr "不再询问此游戏"
 
 #: src/browse/CardAction.tsx
-#: src/queue/UnmoderatedDialog.tsx
 msgid "Download"
 msgstr "下载"
 
@@ -5647,10 +5646,6 @@ msgstr "报告已复制"
 msgid "{count, plural, one {# is disabled} other {# are disabled}}"
 msgstr ""
 
-#: src/queue/UnmoderatedDialog.tsx
-msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
-msgstr "任何人都可以在 {sites} 上发布文件，且无人审核或扫描恶意软件。请只下载你信任的作者的文件。Mortar 会针对每个站点询问一次。"
-
 #: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
 msgstr ""
@@ -6281,10 +6276,6 @@ msgstr "未找到 {launcher}"
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Saves"
 msgstr "切换到存档"
-
-#: src/queue/UnmoderatedDialog.tsx
-msgid "{count, plural, one {{sites} is not moderated} other {{sites} are not moderated}}"
-msgstr "{count, plural, one {{sites} 未受审核} other {{sites} 未受审核}}"
 
 #: src/launch/PrePlayDialog.tsx
 msgid "Conflicts ({count})"

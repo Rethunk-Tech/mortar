@@ -4960,7 +4960,6 @@ msgid "Do not ask again for this game"
 msgstr "Do not ask again for this game"
 
 #: src/browse/CardAction.tsx
-#: src/queue/UnmoderatedDialog.tsx
 msgid "Download"
 msgstr "Download"
 
@@ -5653,10 +5652,6 @@ msgstr "Report copied"
 msgid "{count, plural, one {# is disabled} other {# are disabled}}"
 msgstr "{count, plural, one {# is disabled} other {# are disabled}}"
 
-#: src/queue/UnmoderatedDialog.tsx
-msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
-msgstr "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
-
 #: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
 msgstr "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
@@ -6287,10 +6282,6 @@ msgstr "{launcher} was not found"
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Saves"
 msgstr "Switch to Saves"
-
-#: src/queue/UnmoderatedDialog.tsx
-msgid "{count, plural, one {{sites} is not moderated} other {{sites} are not moderated}}"
-msgstr "{count, plural, one {{sites} is not moderated} other {{sites} are not moderated}}"
 
 #: src/launch/PrePlayDialog.tsx
 msgid "Conflicts ({count})"

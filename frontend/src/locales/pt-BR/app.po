@@ -4954,7 +4954,6 @@ msgid "Do not ask again for this game"
 msgstr ""
 
 #: src/browse/CardAction.tsx
-#: src/queue/UnmoderatedDialog.tsx
 msgid "Download"
 msgstr ""
 
@@ -5647,10 +5646,6 @@ msgstr ""
 msgid "{count, plural, one {# is disabled} other {# are disabled}}"
 msgstr ""
 
-#: src/queue/UnmoderatedDialog.tsx
-msgid "Anyone can publish files on {sites}, and nobody reviews or scans them for malware. Download only from authors you trust. Mortar asks once per site."
-msgstr ""
-
 #: src/share/ImportProblems.tsx
 msgid "{count, plural, one {# settings file was left out (too large)} other {# settings files were left out (too large)}}"
 msgstr ""
@@ -6280,10 +6275,6 @@ msgstr ""
 
 #: src/commandPalette/paletteLabels.ts
 msgid "Switch to Saves"
-msgstr ""
-
-#: src/queue/UnmoderatedDialog.tsx
-msgid "{count, plural, one {{sites} is not moderated} other {{sites} are not moderated}}"
 msgstr ""
 
 #: src/launch/PrePlayDialog.tsx
