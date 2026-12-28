@@ -192,6 +192,34 @@ func TestThunderstoreUpdatesOfferNewerVersionsAndMarkSourceSwitches(t *testing.T
 	}
 }
 
+func TestNexusPageVersionDoesNotOutrankTheFiles(t *testing.T) {
+	s := &Service{
+		NexusPages: func(context.Context, string, []int) (map[int]nexusmods.Page, error) {
+			return map[int]nexusmods.Page{10: {Version: "1.5", Available: true}, 11: {Version: "2.0", Available: true}}, nil
+		},
+		NexusFiles: func(context.Context, nexusmods.Title, []int) (map[int][]nexusmods.BatchFile, error) {
+			return map[int][]nexusmods.BatchFile{
+				10: {{FileID: 1, Name: "A", Version: "1.5", Category: "MAIN"}},
+				11: {{FileID: 2, Name: "B", Version: "1.0", Category: "OLD_VERSION"}, {FileID: 3, Name: "B", Version: "2.0", Category: "MAIN"}},
+			}, nil
+		},
+	}
+	mk := func(key string, id int) framework.Mod {
+		m := framework.Mod{Key: key, SourceKind: profile.KindNexus, SourceModID: id, SourceVersion: "1.0"}
+		m.Name, m.Version = key, "1.0"
+		return m
+	}
+	// The newest file is installed; the older copy's successor is installed beside it.
+	got, _ := s.nexusPageUpdates(t.Context(), "stardew", []framework.Mod{mk("nexus-10-1", 10), mk("nexus-11-2", 11), mk("nexus-11-3", 11)}, nil)
+	if len(got) != 0 {
+		t.Fatalf("updates = %+v", got)
+	}
+	got, _ = s.nexusPageUpdates(t.Context(), "stardew", []framework.Mod{mk("nexus-11-2", 11)}, nil)
+	if len(got) != 1 || got[0].FileID != 3 {
+		t.Fatalf("updates = %+v", got)
+	}
+}
+
 func TestNexusModsWithoutUpdateKeysAreAskedInOneBatch(t *testing.T) {
 	asks := 0
 	s := &Service{NexusPages: func(_ context.Context, game string, ids []int) (map[int]nexusmods.Page, error) {
