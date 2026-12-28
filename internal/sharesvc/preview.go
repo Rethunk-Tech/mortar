@@ -518,6 +518,7 @@ func (r *resolver) askRelease(ctx context.Context, ref share.Ref) (string, sourc
 		key := SiteVSModDB + ":" + ref.VSModDB + ":" + id
 		found, err := r.vsmoddbRelease(ctx, ref.VSModDB, id)
 		if err != nil {
+			slog.Warn("share: could not read a release", "source", SiteVSModDB, "mod", ref.VSModDB, "release", id, "err", err)
 			return key, source.Item{}
 		}
 		return key, source.Item{Name: found.Name, Picture: found.Picture}
@@ -525,6 +526,7 @@ func (r *resolver) askRelease(ctx context.Context, ref share.Ref) (string, sourc
 	key := SiteParadox + ":" + ref.Paradox + ":" + id
 	found, err := r.paradoxVersion(ctx, ref.Paradox, id)
 	if err != nil {
+		slog.Warn("share: could not read a release", "source", SiteParadox, "mod", ref.Paradox, "release", id, "err", err)
 		return key, source.Item{}
 	}
 	return key, source.Item{Name: found.Name}
