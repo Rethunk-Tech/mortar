@@ -1,8 +1,11 @@
 package profile
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/Rethunk-Tech/mortar/internal/datadir"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
 )
 
@@ -88,5 +91,24 @@ func TestAMissingEntryIsReportedTheSameWay(t *testing.T) {
 		if _, msg := usererr.Parse(err.Error()); msg != want {
 			t.Errorf("%s: err = %q, want %q", name, msg, want)
 		}
+	}
+}
+
+// A removal that fails part way leaves every mod's folder in place.
+func TestRemoveEntriesFailureKeepsFolders(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	e.item(t, "local-a", map[string]string{"manifest.json": manifestJSON("Me.A")})
+	p := addFarmMod(t, e)
+	dir, err := e.profileDir("stardew", p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := filepath.Join(datadir.ModsDirOf(dir), "local-a")
+	if _, err := e.RemoveEntries("stardew", p.ID, []string{"local-a", "gone"}); err == nil {
+		t.Fatal("removing an unknown key succeeded")
+	}
+	if _, err := os.Stat(folder); err != nil {
+		t.Fatalf("folder of a still-listed mod: %v", err)
 	}
 }

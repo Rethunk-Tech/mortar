@@ -111,6 +111,39 @@ func removeEntryFolders(modsDir, key string) error {
 	return nil
 }
 
+// removeAsideFolders moves both folders of a mod entry out of the way; updateLockedCommit deletes them once the
+// profile is written and puts them back if it is not. The name is an update's aside, so a rebuild after a crash puts
+// back the folders of an entry profile.json still lists and sweeps the rest.
+func (s *Store) removeAsideFolders(modsDir, key string) error {
+	if !localName(key) || key == "" {
+		return fmt.Errorf("mod key %q leaves the mods folder", key)
+	}
+	for _, name := range []string{key, "." + key} {
+		from := filepath.Join(modsDir, name)
+		if !datadir.Present(from) {
+			continue
+		}
+		to := filepath.Join(modsDir, asidePrefix+name)
+		if err := safefs.RemoveAll(to); err != nil {
+			return err
+		}
+		if err := safefs.Rename(from, to); err != nil {
+			return err
+		}
+		s.removed = append(s.removed, swapped{old: from, aside: to})
+	}
+	return nil
+}
+
+func (s *Store) putBackRemoved() {
+	for _, w := range slices.Backward(s.removed) {
+		if err := safefs.Rename(w.aside, w.old); err != nil {
+			slog.Warn("profile: put a mod folder back", "folder", w.old, "err", err)
+		}
+	}
+	s.removed = nil
+}
+
 // flip renames a folder between its enabled and disabled names; it does nothing when it already has the wanted one.
 // Both names holding a folder means a copy was left behind, and picking one would hide a folder the game still loads,
 // so it is reported for the player to clean up.
@@ -618,7 +651,7 @@ func (s *Store) removeFrom(game string, p *Profile, dir, key string) (configs []
 	}
 	modsDir := datadir.ModsDirOf(dir)
 	configs = s.modConfigPaths(game, *p, dir, p.Entries[i])
-	if err := removeEntryFolders(modsDir, key); err != nil {
+	if err := s.removeAsideFolders(modsDir, key); err != nil {
 		return nil, err
 	}
 	tray := p.Entries[i].TrayFiles

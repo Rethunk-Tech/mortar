@@ -346,6 +346,8 @@ type Store struct {
 	// seeded is each profile's seedSignature as of its last config seed.
 	// needs caches packageNeeds by store folder.
 	needs sync.Map
+	// removed are the entry folders the pending change moved aside; guarded by mu.
+	removed []swapped
 	// layouts caches itemLayout.
 	layouts  sync.Map
 	seededMu sync.Mutex
@@ -919,19 +921,26 @@ func (s *Store) updateLockedCommit(game, id string, fn func(p *Profile, dir stri
 	if p.IntentSince.IsZero() {
 		p.IntentSince = time.Now().UTC()
 	}
+	s.removed = nil
 	if err := fn(&p, dir); err != nil {
+		s.putBackRemoved()
 		s.historyKind, s.historyNote, s.historyConfigs = "", HistoryEvent{}, nil
 		return Profile{}, err
 	}
 	p.Updated = time.Now().UTC().Truncate(time.Second)
 	if err := writeProfile(dir, p); err != nil {
 		s.historyKind, s.historyNote, s.historyConfigs = "", HistoryEvent{}, nil
+		s.putBackRemoved()
 		restoreModsOld(dir)
 		return Profile{}, err
 	}
 	if commit != nil {
 		commit()
 	}
+	for _, w := range s.removed {
+		w.commit()
+	}
+	s.removed = nil
 	_ = safefs.RemoveAll(datadir.ModsDirOf(dir) + ".old")
 	kind, note, configs := s.historyKind, s.historyNote, s.historyConfigs
 	s.historyKind, s.historyNote, s.historyConfigs = "", HistoryEvent{}, nil
