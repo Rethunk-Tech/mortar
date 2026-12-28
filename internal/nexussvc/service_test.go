@@ -17,6 +17,7 @@ import (
 	"github.com/Rethunk-Tech/go-nexusmods"
 
 	"github.com/Rethunk-Tech/go-safefs/diskcache"
+	"github.com/Rethunk-Tech/mortar/internal/game"
 	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/testenv/testfs"
 	"github.com/Rethunk-Tech/mortar/internal/usererr"
@@ -134,6 +135,13 @@ func TestDetailsCachedAndServedStaleWhenSignedOut(t *testing.T) {
 	}
 	if d, err := s.Details(ctx, "stardew", 541); err != nil || hits.Load() != 5 || d.Stale != "" {
 		t.Fatalf("fresh cache refetched or marked stale: hits = %d, stale %q, %v", hits.Load(), d.Stale, err)
+	}
+	if logs, err := s.changelogs(ctx, "stardew", 541); err != nil || len(logs) != 4 || hits.Load() != 5 {
+		t.Fatalf("the page's changelog was asked for again: hits = %d, %d entries, %v", hits.Load(), len(logs), err)
+	}
+	title, err := game.NexusTitle("stardew")
+	if files, ok := s.FreshFileList(title, 541); err != nil || !ok || len(files) != 2 {
+		t.Fatalf("fresh file list = %d, %v, %v", len(files), ok, err)
 	}
 
 	if _, err := s.SignOut(); err != nil {

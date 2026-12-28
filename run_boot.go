@@ -1655,6 +1655,9 @@ func nexusAuthedCall[T any](c *boot, call func(*nexusmods.Client) (T, error)) (T
 }
 
 func (c *boot) nexusFiles1(ctx context.Context, t nexusmods.Title, modID int) ([]nexusmods.File, error) {
+	if files, ok := c.nexusSvc.FreshFileList(t, modID); ok {
+		return files, nil
+	}
 	return nexusAuthedCall(c, func(client *nexusmods.Client) ([]nexusmods.File, error) {
 		return client.Files(ctx, t, modID)
 	})

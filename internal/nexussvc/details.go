@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"time"
 
@@ -62,16 +61,16 @@ func (s *Service) Details(ctx context.Context, gameID string, modID int) (Detail
 		if err != nil {
 			return Details{}, nexus.Worded(err)
 		}
-		logs, err := c.Changelogs(ctx, t, modID, math.MaxInt)
+		logs, err := s.changelogs(ctx, gameID, modID)
 		if err != nil {
-			return Details{}, nexus.Worded(err)
+			return Details{}, err
 		}
 		// The category name is a label only: a failed lookup leaves it out rather than losing the rest.
 		cats, _ := diskcache.Cached(s.meta.Cache(), meta.NexusCategoriesPrefix+t.Domain+".json", categoriesTTL, func() (map[int]string, error) {
 			cats, err := c.Categories(ctx, t)
 			return cats, nexus.Worded(err)
 		})
-		return Details{Page: page, Category: cats[page.CategoryID], Files: files, Changelogs: nexusChangelogs(logs)}, nil
+		return Details{Page: page, Category: cats[page.CategoryID], Files: files, Changelogs: logs}, nil
 	})
 	if err == nil && errors.Is(refused, ErrSignedOut) {
 		if e, ok := diskcache.Peek[Details](s.meta.Cache(), DetailsName(t.Domain, modID)); ok {
@@ -108,9 +107,19 @@ func (s *Service) CachedFiles(t nexusmods.Title, modIDs []int) map[int][]nexusmo
 // FreshFiles is CachedFiles for the mods whose file lists were fetched within the details TTL, so they need no asking.
 func (s *Service) FreshFiles(t nexusmods.Title, modIDs []int) map[int][]nexusmods.BatchFile {
 	fresh := slices.DeleteFunc(slices.Clone(modIDs), func(id int) bool {
-		return !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id), detailsTTL)
+		return !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id))
 	})
 	return s.CachedFiles(t, fresh)
+}
+
+// FreshFileList is the mod's file list from details fetched within the details TTL, so it need not be asked again.
+func (s *Service) FreshFileList(t nexusmods.Title, modID int) ([]nexusmods.File, bool) {
+	name := DetailsName(t.Domain, modID)
+	if !freshDetails(s.meta.Cache(), name) {
+		return nil, false
+	}
+	e, ok := peekDetails(s.meta.Cache(), name)
+	return e.Value.Files, ok && len(e.Value.Files) > 0
 }
 
 // CachedDetails returns whatever details are cached for modIDs, however old, without a network call, so a list of

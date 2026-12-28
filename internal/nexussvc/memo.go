@@ -62,7 +62,7 @@ func peekDetails(cache *diskcache.Cache, name string) (diskcache.Entry[Details],
 }
 
 // freshDetails is diskcache.Fresh[Details] through the memo.
-func freshDetails(cache *diskcache.Cache, name string, ttl time.Duration) bool {
+func freshDetails(cache *diskcache.Cache, name string) bool {
 	e, ok := peekDetails(cache, name)
 	if !ok {
 		return false
@@ -72,7 +72,7 @@ func freshDetails(cache *diskcache.Cache, name string, ttl time.Duration) bool {
 		now = cache.Now()
 	}
 	age := now.Sub(e.Fetched)
-	return age >= 0 && age < ttl
+	return age >= 0 && age < detailsTTL
 }
 
 // PeekFullDetails is the full details cached for a mod, never fetching.

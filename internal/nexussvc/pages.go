@@ -65,7 +65,7 @@ func (s *Service) Prime(ctx context.Context, gameID string, modIDs []int) (map[i
 			continue
 		}
 		seen[id] = true
-		if !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id), detailsTTL) && !freshDetails(s.meta.Cache(), PageName(t.Domain, id), detailsTTL) &&
+		if !freshDetails(s.meta.Cache(), DetailsName(t.Domain, id)) && !freshDetails(s.meta.Cache(), PageName(t.Domain, id)) &&
 			!diskcache.Fresh[absent](s.meta.Cache(), absentName(t.Domain, id), detailsTTL) {
 			missing = append(missing, id)
 		}
