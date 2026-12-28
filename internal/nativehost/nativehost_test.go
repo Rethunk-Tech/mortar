@@ -7,12 +7,16 @@ import (
 	"errors"
 	"io"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
 
 	"github.com/Rethunk-Tech/go-desktopenv/nativemessaging"
 	"github.com/Rethunk-Tech/mortar/internal/components"
@@ -893,5 +897,23 @@ func TestHostGamesListParadoxKeys(t *testing.T) {
 	i := slices.IndexFunc(hostGames(), func(g hostGame) bool { return g.ID == "cities-skylines-ii" })
 	if i < 0 || hostGames()[i].Sources["paradox"] != "cities_skylines_2" {
 		t.Fatalf("games = %+v", hostGames())
+	}
+}
+
+func TestADeletedModDBModDoesNotBlockTheNamesAfterIt(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/mod/2" {
+			_, _ = w.Write([]byte(`{"statuscode":"404"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"statuscode":"200","mod":{"modid":2,"assetid":22,"urlalias":"bee","releases":[{"releaseid":1,"modversion":"1.0.0","mainfile":"https://cdn/1.zip","filename":"1.zip"}]}}`))
+	}))
+	t.Cleanup(srv.Close)
+	old := modDB
+	t.Cleanup(func() { modDB = old })
+	modDB = vsmoddb.Driver{HTTP: srv.Client(), URL: srv.URL}
+	got, err := fetchPages(t.Context(), "vsmoddb", []string{"1-11", "2-22"})
+	if err == nil || slugOf("vsmoddb", got["2-22"]) != "bee" {
+		t.Fatalf("pages = %v, %v", got, err)
 	}
 }

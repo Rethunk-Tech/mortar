@@ -1,7 +1,9 @@
 package nativehost
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"log/slog"
 	"net/url"
 	"path"
@@ -11,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/datadir"
+	"github.com/Rethunk-Tech/mortar/internal/source"
 	"github.com/Rethunk-Tech/mortar/internal/source/curseforge"
 	"github.com/Rethunk-Tech/mortar/internal/source/modrinth"
 	"github.com/Rethunk-Tech/mortar/internal/source/vsmoddb"
@@ -25,6 +28,8 @@ var (
 	pagesMu       sync.Mutex
 	pagesFilling  = map[string]bool{}
 	pagesCacheRel = filepath.Join("cache", "extension-project-pages.json")
+	// modDB is replaced in tests.
+	modDB vsmoddb.Driver
 )
 
 func readPages(dir string) map[string]string {
@@ -52,17 +57,19 @@ func fetchPages(ctx context.Context, src string, ids []string) (map[string]strin
 		return modrinth.Driver{}.PageURLs(ctx, ids)
 	}
 	out := map[string]string{}
+	var failed error
 	for _, id := range ids {
-		// The Mod DB has no batch read; the first failure ends the pass, so a busy site is not asked again.
-		items, err := vsmoddb.Driver{}.Items(ctx, "", "", []string{id})
-		if err != nil {
+		// The Mod DB has no batch read. A busy answer ends the pass; any other failure is that mod's own.
+		items, err := modDB.Items(ctx, "", "", []string{id})
+		if _, busy := errors.AsType[*source.BusyError](err); busy {
 			return out, err
 		}
+		failed = cmp.Or(failed, err)
 		for _, it := range items {
 			out[id] = it.URL
 		}
 	}
-	return out, nil
+	return out, failed
 }
 
 // withSlugs fills in the cached slug of each project and starts a background lookup for the rest. ids are the
