@@ -340,6 +340,10 @@ func TestAnUnvouchedEntryIsLeftToItsSource(t *testing.T) {
 	if !last.Done || last.Skipped != 1 {
 		t.Fatalf("last progress = %+v, want one file skipped", last)
 	}
+	// The window asking again must not go back to a sender that has withdrawn its grant.
+	if err := receiver.Transfer(t.Context(), 1); err != nil || flaky.hits[b].Load() != 1 {
+		t.Fatalf("second Transfer: err = %v, requests for b = %d", err, flaky.hits[b].Load())
+	}
 }
 
 func TestAFailedCopyCanBeRetriedAfterTheFirstWindow(t *testing.T) {
