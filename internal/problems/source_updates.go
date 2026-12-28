@@ -492,26 +492,7 @@ func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []fr
 	if err != nil {
 		slog.Warn("problems: update check", "source", profile.KindNexus, "err", err)
 	}
-	installedFiles := map[[2]int]bool{}
-	for _, x := range mods {
-		if page, file, ok := nexusFile(x.Key); ok {
-			installedFiles[[2]int{page, file}] = true
-		}
-	}
-	var newer []int
-	for _, id := range ids {
-		if p := pages[id]; p.Available && slices.ContainsFunc(byID[id], func(x framework.Mod) bool {
-			c, ok := deps.Compare(scheme, p.Version, cmp.Or(x.SourceVersion, x.Version))
-			return ok && c > 0
-		}) {
-			newer = append(newer, id)
-		}
-	}
-	// A page's version often reads above the manifest of its own newest file, so the files have the last word.
-	var files map[int][]nexusmods.BatchFile
-	if s.NexusFiles != nil && len(newer) > 0 {
-		files, _ = s.NexusFiles(ctx, title, newer)
-	}
+	files := s.newerPageFiles(ctx, title, scheme, ids, pages, byID)
 	var out []Update
 	for _, id := range ids {
 		page, ok := pages[id]
@@ -527,15 +508,51 @@ func (s *Service) nexusPageUpdates(ctx context.Context, gameID string, mods []fr
 				Key: x.Key, ID: x.ModID(), Name: x.Name, Installed: installed, Version: page.Version,
 				URL: nexusmods.ModURL(title.Domain, id), NexusID: id, Source: "Nexus",
 			}
-			if st := liveNexusFile(files[id], x, id, page.Version); st.Listed {
-				if st.Current || installedFiles[[2]int{id, st.File.FileID}] {
-					continue
-				}
-				u.FileID, u.PickFile = st.File.FileID, st.PickFile
-				u.Version = cmp.Or(st.File.Version, u.Version)
+			if u, ok = settleByFiles(u, x, files[id], mods); !ok {
+				continue
 			}
 			out = append(out, u)
 		}
 	}
 	return out, err != nil
+}
+
+// newerPageFiles lists the files of the pages that read newer than an installed mod. A page's version often reads
+// above the manifest of its own newest file, so the files have the last word.
+func (s *Service) newerPageFiles(ctx context.Context, title nexusmods.Title, scheme string, ids []int, pages map[int]nexusmods.Page, byID map[int][]framework.Mod) map[int][]nexusmods.BatchFile {
+	var newer []int
+	for _, id := range ids {
+		if p := pages[id]; p.Available && slices.ContainsFunc(byID[id], func(x framework.Mod) bool {
+			c, ok := deps.Compare(scheme, p.Version, cmp.Or(x.SourceVersion, x.Version))
+			return ok && c > 0
+		}) {
+			newer = append(newer, id)
+		}
+	}
+	if s.NexusFiles == nil || len(newer) == 0 {
+		return nil
+	}
+	files, err := s.NexusFiles(ctx, title, newer)
+	if err != nil {
+		slog.Warn("problems: update check", "source", profile.KindNexus, "err", err)
+	}
+	return files
+}
+
+// settleByFiles names the file the update downloads, and reports false when there is nothing to download: the
+// installed file is the newest of its download, or its successor is already in the profile.
+func settleByFiles(u Update, x framework.Mod, files []nexusmods.BatchFile, mods []framework.Mod) (Update, bool) {
+	st := liveNexusFile(files, x, u.NexusID, u.Version)
+	if !st.Listed {
+		return u, true
+	}
+	if st.Current || slices.ContainsFunc(mods, func(o framework.Mod) bool {
+		page, file, ok := nexusFile(o.Key)
+		return ok && page == u.NexusID && file == st.File.FileID
+	}) {
+		return u, false
+	}
+	u.FileID, u.PickFile = st.File.FileID, st.PickFile
+	u.Version = cmp.Or(st.File.Version, u.Version)
+	return u, true
 }
