@@ -20,6 +20,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Rethunk-Tech/mortar/internal/mod"
@@ -624,6 +625,27 @@ func TestExpiredShareIsAnnouncedAndDropped(t *testing.T) {
 	if got := s.Pending(); len(got) != 1 || got[0].ID != 2 {
 		t.Fatalf("pending = %+v, want only the share still transferring", got)
 	}
+}
+
+func TestAHeldShareOutlivesItsWindow(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := NewService(Deps{})
+		s.inbox = []Arrival{{ID: 1}}
+		s.Hold(1, true)
+		time.Sleep(2 * transferTTL)
+		s.expireShare(1)
+		s.Hold(1, false)
+		time.Sleep(transferTTL - time.Second)
+		s.expireShare(1)
+		if len(s.Pending()) != 1 {
+			t.Fatal("expired while held or before the window restarted")
+		}
+		time.Sleep(2 * time.Second)
+		synctest.Wait()
+		if len(s.Pending()) != 0 {
+			t.Fatal("never expired after release")
+		}
+	})
 }
 
 func TestPeersReportPairing(t *testing.T) {

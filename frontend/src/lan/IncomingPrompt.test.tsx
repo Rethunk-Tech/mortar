@@ -45,6 +45,10 @@ test('closing the import without importing keeps the share', async () => {
   const arrival = { id: 2, game: 'stardew', sender: 'Robin', profileName: 'Farm', payload: 'x' }
   stubBinding(lansvc, 'Pending', () => [arrival])
   stubBinding(lansvc, 'Dismiss', () => undefined)
+  const holds: boolean[] = []
+  stubBinding(lansvc, 'Hold', (_id: number, held: boolean) => {
+    holds.push(held)
+  })
   stubBinding(sharesvc, 'Discard', () => undefined)
   useProfiles.setState({ game: { id: 'stardew' } as never })
   useIncomingShares.setState({ items: [arrival as Arrival] })
@@ -57,8 +61,10 @@ test('closing the import without importing keeps the share', async () => {
   await waitFor(() => {
     expect(useImportDialog.getState().request?.seed).toBe('x')
   })
+  await waitFor(() => expect(holds).toEqual([true]))
   useImportDialog.getState().close()
   expect(useIncomingShares.getState().items).toHaveLength(1)
+  await waitFor(() => expect(holds).toEqual([true, false]))
   fireEvent.click(await screen.findByRole('button', { name: 'Import as new profile' }))
   await waitFor(() => {
     expect(useImportDialog.getState().request?.seed).toBe('x')

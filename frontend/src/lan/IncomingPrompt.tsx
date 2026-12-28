@@ -17,6 +17,7 @@ import type {
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/models.ts'
 import {
   CancelTransfer,
+  Hold,
   Pending,
   Transfer,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/lan/service.ts'
@@ -283,6 +284,21 @@ function cancelCopy(id: number, failed: string) {
   CancelTransfer(id).catch((error: unknown) => toastError(failed, error))
 }
 
+// The share waits behind the import it opened, without expiring, and asks again if that closes without importing.
+function useHeldImport(id: number | string) {
+  const importing = useImportDialog((s) => s.request !== null || s.waiting !== null)
+  useEffect(() => {
+    if (!(importing && typeof id === 'number')) {
+      return
+    }
+    Hold(id, true).catch(reportUnexpected)
+    return () => {
+      Hold(id, false).catch(reportUnexpected)
+    }
+  }, [importing, id])
+  return importing
+}
+
 export function IncomingPrompt() {
   const { t } = useLingui()
   const incoming = useIncomingShares((state) => state.items[0])
@@ -294,8 +310,6 @@ export function IncomingPrompt() {
   const progress = useIncomingShares((state) =>
     incoming ? state.progress[incoming.id] : undefined,
   )
-  // The share waits behind the import it opened, and asks again if that closes without importing.
-  const importing = useImportDialog((s) => s.request !== null || s.waiting !== null)
   const [choosing, setChoosing] = useState(false)
   const [transferring, setTransferring] = useState(false)
   const [transferError, setTransferError] = useState<InlineError | null>(null)
@@ -303,6 +317,7 @@ export function IncomingPrompt() {
   const autoAccept = useSettings((s) => s.lanAutoAcceptPaired)
   const incomingId = incoming?.id ?? ''
   const paired = incoming?.paired === true
+  const importing = useHeldImport(incomingId)
 
   // The profile the player chose to update, so a retry after a failed transfer updates it too.
   const chosenId = useRef('')

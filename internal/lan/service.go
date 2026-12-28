@@ -88,6 +88,10 @@ type Arrival struct {
 	// what this one made of it. SenderID is set only for a paired sender, whose id is proven.
 	SenderID  string `json:"senderId,omitempty"`
 	ProfileID string `json:"profileId,omitempty"`
+
+	// held keeps the share while its import is open; notBefore is the window that restarts when it closes.
+	held      bool
+	notBefore time.Time
 }
 
 // Expired names an incoming share that can no longer be transferred.
@@ -1004,6 +1008,27 @@ func (s *Service) handleShare(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, response)
 }
 
+// Hold keeps a share from expiring while its import is open; releasing it restarts the window.
+func (s *Service) Hold(id int, held bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i := slices.IndexFunc(s.inbox, func(a Arrival) bool { return a.ID == id })
+	if i < 0 {
+		return
+	}
+	s.inbox[i].held = held
+	if held {
+		return
+	}
+	until := time.Now().Add(transferTTL)
+	s.inbox[i].notBefore = until
+	if in, ok := s.incoming[id]; ok {
+		in.Expires = until
+		s.incoming[id] = in
+	}
+	time.AfterFunc(transferTTL, func() { s.expireShare(id) })
+}
+
 // expireShare drops an incoming share whose transfer window has closed and tells the window, unless the transfer is
 // running or the share was already dismissed.
 func (s *Service) expireShare(id int) {
@@ -1017,7 +1042,8 @@ func (s *Service) expireShare(id int) {
 	idx := slices.IndexFunc(s.inbox, func(a Arrival) bool { return a.ID == id })
 	_, running := s.active[id]
 	// A paired share lives while its transfer window does; an unpaired one has no window and ages out of the inbox.
-	if idx < 0 || running || (!waiting && s.inbox[idx].Paired) {
+	if idx < 0 || running || s.inbox[idx].held || time.Now().Before(s.inbox[idx].notBefore) ||
+		(!waiting && s.inbox[idx].Paired) {
 		s.mu.Unlock()
 		return
 	}
