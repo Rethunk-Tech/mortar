@@ -26,6 +26,7 @@ import (
 	"github.com/Rethunk-Tech/mortar/internal/profile"
 	"github.com/Rethunk-Tech/mortar/internal/queue"
 	"github.com/Rethunk-Tech/mortar/internal/share"
+	"github.com/Rethunk-Tech/mortar/internal/store"
 	"github.com/Rethunk-Tech/mortar/internal/testenv"
 )
 
@@ -78,6 +79,9 @@ func link(t *testing.T, name string, refs ...share.Ref) string {
 			e.Source = profile.Source{Kind: profile.KindGitHub, Repo: repo, Tag: tag, Asset: asset}
 		} else {
 			e.Source = profile.Source{Kind: profile.KindNexus, ModID: r.ModID, FileID: r.FileID}
+		}
+		for _, file := range r.Extras {
+			e.ExtraStoreKeys = append(e.ExtraStoreKeys, store.NexusKey(r.ModID, file))
 		}
 		p.Entries = append(p.Entries, e)
 	}
@@ -563,6 +567,50 @@ func TestANewProfileFromAPreviewOfTheOpenOneGetsItsMods(t *testing.T) {
 	if !slices.ContainsFunc(rec.reqs, func(r queue.Request) bool { return r.ModID == 100 }) {
 		t.Fatalf("queued %+v", rec.reqs)
 	}
+}
+
+func TestImportIntoAProfileWithTheMainFileAddsItsMissingExtras(t *testing.T) {
+	s, rec := newService(t, true)
+	prof := mineProfile(t, s)
+	install := func(id, modID string, file int) {
+		t.Helper()
+		src := profile.Source{Kind: profile.KindNexus, ModID: 100, FileID: file}
+		if _, err := s.d.Profiles.InstallSource(t.Context(), "stardew", id, modZip(t, modID), src); err != nil {
+			t.Fatal(err)
+		}
+	}
+	install(prof.ID, "A.Mod", 1)
+	// File 2 is in the store, from another profile; file 3 has to be downloaded.
+	install(mineProfile(t, s).ID, "A.Extra", 2)
+	s.d.Stored = func(_, key string) bool { return key == store.NexusKey(100, 2) }
+	if _, err := s.d.Profiles.SetModEnabled("stardew", prof.ID, store.NexusKey(100, 1), "smapi:A.Mod", false); err != nil {
+		t.Fatal(err)
+	}
+	text := link(t, "Cozy", share.Ref{ModID: 100, FileID: 1, Extras: []int{2, 3}})
+	run := func() {
+		t.Helper()
+		rec.reqs = nil
+		pv, err := s.PreviewLink(t.Context(), "stardew", text, prof.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Import(t.Context(), "stardew", pv.Session, prof.ID, nil, false, false); err != nil {
+			t.Fatal(err)
+		}
+		if len(rec.reqs) != 1 || rec.reqs[0].FileID != 3 {
+			t.Fatalf("queued %+v", rec.reqs)
+		}
+		got, err := s.find("stardew", prof.ID)
+		if err != nil || len(got.Entries) != 1 || !slices.Equal(got.Entries[0].ExtraStoreKeys, []string{store.NexusKey(100, 2)}) {
+			t.Fatalf("entries = %+v, %v", got.Entries, err)
+		}
+		if got.Entries[0].Enabled("smapi:A.Mod") {
+			t.Fatal("the switched-off mod came back on")
+		}
+	}
+	run()
+	// The extra it now holds is not added again.
+	run()
 }
 
 func TestInDirResolvesOnlyRelativePaths(t *testing.T) {

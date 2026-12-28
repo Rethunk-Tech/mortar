@@ -1255,7 +1255,11 @@ func (r *importRun) prepare(ctx context.Context, exclude []string) error {
 		stored = rs.storedKeys
 	}
 	r.mods = mods
-	r.plan = planImport(game, cur, mods, stored, exclude, r.asIs, r.withCode)
+	have, err := r.keptEntries()
+	if err != nil {
+		return err
+	}
+	r.plan = planImport(game, cur, mods, stored, have, exclude, r.asIs, r.withCode)
 	if slices.ContainsFunc(r.plan.reqs, func(q queue.Request) bool { return q.Repo == "" && q.Package == "" }) && !s.d.SignedIn() {
 		return ErrSignedOut
 	}
@@ -1274,6 +1278,28 @@ func (r *importRun) prepare(ctx context.Context, exclude []string) error {
 		s.writeChangedFiles(game, r.profileID, cur.changedFiles, fresh),
 		s.writePackFiles(game, r.profileID, cur.packFiles, fresh),
 	)
+}
+
+// keptEntries are the entries the profile the import joins will still hold when the mods arrive.
+func (r *importRun) keptEntries() ([]profile.Entry, error) {
+	if r.profileID == "" {
+		return nil, nil
+	}
+	p, err := r.s.find(r.game, r.profileID)
+	if err != nil || !r.replace {
+		return p.Entries, err
+	}
+	gone := PlanReplace(p, r.cur.preview.Mods).RemoveKeys
+	return slices.DeleteFunc(slices.Clone(p.Entries), func(e profile.Entry) bool { return slices.Contains(gone, e.Key) }), nil
+}
+
+// holdsFile reports a Nexus file that one of entries already has, as its own file or as an extra.
+func holdsFile(entries []profile.Entry, modID, fileID int) bool {
+	key := store.NexusKey(modID, fileID)
+	return slices.ContainsFunc(entries, func(e profile.Entry) bool {
+		return e.Key == key || slices.Contains(e.ExtraStoreKeys, key) ||
+			e.Source.Kind == profile.KindNexus && e.Source.ModID == modID && e.Source.FileID == fileID
+	})
 }
 
 // openProfile makes the profile when the import names none, and otherwise finds it; configs of mods it already
@@ -1479,7 +1505,7 @@ type importPlan struct {
 	carried   []pack.LocalMod
 }
 
-func planImport(game string, cur *session, mods []Mod, stored map[string]bool, exclude []string, asIs, withCode bool) importPlan {
+func planImport(game string, cur *session, mods []Mod, stored map[string]bool, have []profile.Entry, exclude []string, asIs, withCode bool) importPlan {
 	var plan importPlan
 	external := make(map[string]migrate.ModPreview, len(cur.external))
 	for i, im := range cur.external {
@@ -1491,19 +1517,12 @@ func planImport(game string, cur *session, mods []Mod, stored map[string]bool, e
 	}
 	inferReason := !share.RecordsReasons(cur.refs)
 	for _, m := range onePerFile(game, mods) {
-		if slices.Contains(exclude, m.Key) || m.State == StateUnavailable ||
-			(m.State == StateInstalled && !stored[m.Key]) {
+		if slices.Contains(exclude, m.Key) || m.State == StateUnavailable {
 			continue
 		}
-		for _, fileID := range m.extras {
-			key := store.NexusKey(m.ModID, fileID)
-			src := profile.Source{Kind: profile.KindNexus, Name: m.Name, ModID: m.ModID, FileID: fileID}.WithDisabled(m.Disabled)
-			if stored[key] {
-				plan.fromStore = append(plan.fromStore, storedEntry{key: key, source: src})
-				continue
-			}
-			plan.reqs = append(plan.reqs, queue.Request{Kind: queue.KindInstall, Game: game, Name: m.Name, ModID: m.ModID, FileID: fileID, Disabled: m.Disabled, Exact: true, Separate: true})
-			plan.wanted = append(plan.wanted, wantedFile{ModID: m.ModID, FileID: fileID})
+		plan.addExtras(game, m, stored, have)
+		if m.State == StateInstalled && !stored[m.Key] {
+			continue
 		}
 		if m.Site == SiteLocal {
 			if im, ok := external[m.Key]; ok {
@@ -1530,6 +1549,23 @@ func planImport(game string, cur *session, mods []Mod, stored map[string]bool, e
 		plan.wanted = append(plan.wanted, wantedOf(m))
 	}
 	return plan
+}
+
+// addExtras adds the extra files of m that have lacks: a mod the profile already has still brings them.
+func (plan *importPlan) addExtras(game string, m Mod, stored map[string]bool, have []profile.Entry) {
+	for _, fileID := range m.extras {
+		if holdsFile(have, m.ModID, fileID) {
+			continue
+		}
+		key := store.NexusKey(m.ModID, fileID)
+		src := profile.Source{Kind: profile.KindNexus, Name: m.Name, ModID: m.ModID, FileID: fileID}.WithDisabled(m.Disabled)
+		if stored[key] {
+			plan.fromStore = append(plan.fromStore, storedEntry{key: key, source: src})
+			continue
+		}
+		plan.reqs = append(plan.reqs, queue.Request{Kind: queue.KindInstall, Game: game, Name: m.Name, ModID: m.ModID, FileID: fileID, Disabled: m.Disabled, Exact: true, Separate: true})
+		plan.wanted = append(plan.wanted, wantedFile{ModID: m.ModID, FileID: fileID})
+	}
 }
 
 // removeReplaced drops the profile's entries that the share does not list.
