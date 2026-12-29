@@ -309,11 +309,16 @@ async function test() {
     const checked = sPage.getByText(/has every mod from|is missing \d+ mods? from/).first()
     await checked.waitFor({ timeout: 180_000 })
     console.log(`  [sender check] ${await checked.innerText()}`)
-    const heard = rPage
-      .getByText(/Every mod .* sent is here|mods? from .* (is|are) missing/)
-      .first()
-    await heard.waitFor({ timeout: 30_000 })
-    console.log(`  [receiver check] ${await heard.locator('..').innerText()}`)
+    // An all-clear goes to the notification list rather than popping up, so read the saved list.
+    const heard = await rPage.waitForFunction(
+      () =>
+        Object.values(localStorage)
+          .join()
+          .match(/Every mod [^"]* sent is here|mods? from [^"]* (is|are) missing/)?.[0],
+      undefined,
+      { timeout: 30_000 },
+    )
+    console.log(`  [receiver check] ${await heard.jsonValue()}`)
     await rPage.waitForTimeout(8000)
     await shots('imported')
     console.log(

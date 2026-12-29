@@ -56,6 +56,14 @@ function lineOf(transfer: OutgoingTransfer): string {
   return totalBytes > 0 ? `${line} · ${formatBytes(bytes)} of ${formatBytes(totalBytes)}` : line
 }
 
+function closeToast(toasts: Map<number, number>, transfer: number) {
+  const toast = toasts.get(transfer)
+  if (toast !== undefined) {
+    useToasts.getState().dismiss(toast)
+    toasts.delete(transfer)
+  }
+}
+
 // A paired computer pulling a sent profile's files is one toast per transfer, updated in place, so the sender
 // keeps using Mortar meanwhile. A finished transfer clears itself; a failed one stays until dismissed.
 export function OutgoingProgress() {
@@ -68,9 +76,8 @@ export function OutgoingProgress() {
       const { state } = transfer
       // The comparison is news of its own: the copy's toast may have closed by then, and updating it would show nothing.
       const id = transfer.checked ? -transfer.id : transfer.id
-      if (transfer.checked && toastOf.current.has(transfer.id)) {
-        useToasts.getState().dismiss(toastOf.current.get(transfer.id) ?? 0)
-        toastOf.current.delete(transfer.id)
+      if (transfer.checked) {
+        closeToast(toastOf.current, transfer.id)
       }
       const title = lineOf(transfer)
       const kind = short(transfer) ? 'warning' : (KINDS[state] ?? 'error')
