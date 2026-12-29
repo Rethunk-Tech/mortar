@@ -1,2 +1,6 @@
 [generate]
 run = "bun scripts/gen-credits.ts"
+
+[verify]
+# Dependency bumps need the CI-only gates; skipped ones leave gate's record partial.
+env = { MORTAR_FULL_GATE = "1" }
