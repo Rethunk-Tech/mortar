@@ -65,7 +65,13 @@ export function OutgoingProgress() {
 
   useEffect(() => {
     for (const transfer of Object.values(outgoing)) {
-      const { id, state } = transfer
+      const { state } = transfer
+      // The comparison is news of its own: the copy's toast may have closed by then, and updating it would show nothing.
+      const id = transfer.checked ? -transfer.id : transfer.id
+      if (transfer.checked && toastOf.current.has(transfer.id)) {
+        useToasts.getState().dismiss(toastOf.current.get(transfer.id) ?? 0)
+        toastOf.current.delete(transfer.id)
+      }
       const title = lineOf(transfer)
       const kind = short(transfer) ? 'warning' : (KINDS[state] ?? 'error')
       const toastId = toastOf.current.get(id)
