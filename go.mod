@@ -40,7 +40,7 @@ require (
 	github.com/andybalholm/brotli v1.3.0
 	github.com/fclairamb/ftpserverlib v0.35.1
 	github.com/godbus/dbus/v5 v5.2.4
-	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5
+	github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e
 	github.com/hashicorp/mdns v1.0.7
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/miekg/dns v1.1.74
