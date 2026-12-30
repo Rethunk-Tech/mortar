@@ -14,9 +14,9 @@
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.5.4",
+    "astro": "^7.5.5",
     "brotli-dec-wasm": "^2.3.2",
-    "satori": "^0.67.1",
+    "satori": "^0.67.2",
     "simple-icons": "^16.42.0",
     "typescript": "^7.1.2"
   },

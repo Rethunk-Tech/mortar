@@ -833,7 +833,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@rethunk/react-load-hooks@0.10.0
+@rethunk/react-load-hooks@0.11.0
 licence: MIT
 https://github.com/Rethunk-Tech/react-load-hooks
 
@@ -1705,7 +1705,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261228195408-5a52a5d4ca5e
+github.com/google/pprof@v0.0.0-20261229172543-bc282936bd86
 licence: Apache-2.0
 https://github.com/google/pprof
 
