@@ -60,11 +60,8 @@ export async function buildProject(game: string, dir: string, quiet = false) {
     await refreshInfo(game, dir, quiet)
     // A build that changed nothing writes no file for the folder watch to see, so a mod removed from the profile comes
     // back only when asked here. A source-watch build's own writes already reach the watch.
-    const output = useSettings
-      .getState()
-      .games?.[game]?.devProjects?.find((p) => p.dir === dir)?.output
-    if (build.ok && !quiet && output) {
-      installExtraFolder(game, output)
+    if (build.ok && !quiet && build.output) {
+      installExtraFolder(game, build.output)
     }
   } catch (e) {
     if (errorKind(e) === 'unconfirmed') {

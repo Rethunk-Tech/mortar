@@ -9,6 +9,7 @@ import {
   Forget,
   OpenEditor,
   OpenProject,
+  SetBuildConfig,
   SetWatch,
   Trash as TrashProject,
 } from '../../bindings/github.com/Rethunk-Tech/mortar/internal/devsvc/service.ts'
@@ -171,6 +172,22 @@ function MenuRows({
           onClick={() => saveSetting(() => SetWatch(game, project.dir, !project.watch))}
         />
       ) : null}
+      {code
+        ? [
+            { config: '', label: t`Use the newest build` },
+            { config: 'debug', label: t`Always use Debug` },
+            { config: 'release', label: t`Always use Release` },
+          ].map(({ config, label }) => (
+            <MenuCheck
+              key={config}
+              checked={(project.config ?? '') === config}
+              label={label}
+              onClick={() =>
+                saveSetting(() => SetBuildConfig(game, project.dir, config).then(() => undefined))
+              }
+            />
+          ))
+        : null}
       <MenuRule />
       <MenuAction
         icon={<Trash2 size={16} aria-hidden={true} />}

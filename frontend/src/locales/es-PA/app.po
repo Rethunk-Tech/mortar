@@ -85,6 +85,10 @@ msgstr ""
 msgid "This profile matches that list."
 msgstr ""
 
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Debug"
+msgstr ""
+
 #: src/install/NeedsRootCallout.tsx
 msgid "This optional file replaces files of {baseLabel}. Pick where its files go."
 msgstr ""
@@ -1484,6 +1488,10 @@ msgstr ""
 #: src/templates/TemplateDialogs.tsx
 #: src/toasts/EarlierChanges.tsx
 msgid "Undo"
+msgstr ""
+
+#: src/develop/ProjectMenu.tsx
+msgid "Use the newest build"
 msgstr ""
 
 #: src/develop/CloneDialog.tsx
@@ -8075,4 +8083,8 @@ msgstr ""
 
 #: src/develop/NewModDialog.tsx
 msgid "Started {name}"
+msgstr ""
+
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Release"
 msgstr ""

@@ -85,6 +85,10 @@ msgstr "{os} only. On this computer its games come in through {launcher}, {other
 msgid "This profile matches that list."
 msgstr "This profile matches that list."
 
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Debug"
+msgstr "Always use Debug"
+
 #: src/install/NeedsRootCallout.tsx
 msgid "This optional file replaces files of {baseLabel}. Pick where its files go."
 msgstr "This optional file replaces files of {baseLabel}. Pick where its files go."
@@ -1485,6 +1489,10 @@ msgstr "Check"
 #: src/toasts/EarlierChanges.tsx
 msgid "Undo"
 msgstr "Undo"
+
+#: src/develop/ProjectMenu.tsx
+msgid "Use the newest build"
+msgstr "Use the newest build"
 
 #: src/develop/CloneDialog.tsx
 msgid "Clone"
@@ -8076,3 +8084,7 @@ msgstr "Use, change and share it"
 #: src/develop/NewModDialog.tsx
 msgid "Started {name}"
 msgstr "Started {name}"
+
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Release"
+msgstr "Always use Release"

@@ -34,6 +34,8 @@ type BuildResult struct {
 	OK       bool                `json:"ok"`
 	Problems []dotnet.Diagnostic `json:"problems"`
 	Log      string              `json:"log"`
+	// Output is the folder that installs, empty for a project with nothing to compile.
+	Output string `json:"output"`
 }
 
 var building sync.Map // project dir → *sync.Mutex
@@ -69,7 +71,8 @@ func (s *Service) Trust(gameID, dir string) error {
 	return s.Settings.TrustDevProject(gameID, dir)
 }
 
-// Build runs a Debug build of the project in dir; its output folder installs into the development profile.
+// Build runs the project's wanted config (Debug unless it was last built, or is held, as Release); its output folder
+// installs into the development profile.
 func (s *Service) Build(ctx context.Context, gameID, dir string) (BuildResult, error) {
 	p, err := s.project(gameID, dir)
 	if err != nil {
@@ -87,7 +90,15 @@ func (s *Service) Build(ctx context.Context, gameID, dir string) (BuildResult, e
 		return BuildResult{}, err
 	}
 	defer unlock()
-	args := buildArgs(p, "Debug")
+	if p.Output, err = s.FollowOutput(gameID, p.Dir); err != nil {
+		return BuildResult{}, err
+	}
+	config := "Debug"
+	// An adopted project has no output to follow, so only its own switch picks Release.
+	if p.Config == configRelease || followsOutput(gameID, p) && wantedConfig(p) == configRelease {
+		config = "Release"
+	}
+	args := buildArgs(p, config, p.Output)
 	started := time.Now()
 	out, err := s.run(ctx, p.Dir, "dotnet", args...)
 	s.keepBuildLog(p, args, out, err, time.Since(started))
@@ -97,19 +108,15 @@ func (s *Service) Build(ctx context.Context, gameID, dir string) (BuildResult, e
 	if err == nil {
 		removeStaleBundles(p)
 	}
-	return BuildResult{OK: err == nil, Problems: dotnet.Diagnostics(string(out)), Log: tail(string(out))}, nil
+	return BuildResult{OK: err == nil, Output: p.Output, Problems: dotnet.Diagnostics(string(out)), Log: tail(string(out))}, nil
 }
 
 // buildArgs are dotnet's arguments for a build in config. An adopted project names its project file and builds into
-// the folder that installs; the template's own layout needs neither.
-func buildArgs(p settings.DevProject, config string) []string {
+// out; the template's own layout needs neither.
+func buildArgs(p settings.DevProject, config, out string) []string {
 	csproj, adopted := recordedCsproj(p.Dir)
 	if !adopted {
 		return []string{"build", "-c", config, "-nologo"}
-	}
-	out := p.Output
-	if config != "Debug" {
-		out = releaseOutput(p)
 	}
 	return []string{"build", csproj, "-c", config, "-nologo", "-o", out}
 }

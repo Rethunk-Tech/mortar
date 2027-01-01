@@ -743,6 +743,7 @@ func (c *boot) wireQueue() error {
 	c.savedGroupsSvc = savedgroups.NewService(c.profiles, c.dataDir)
 	c.watchHolds = folderwatch.NewHolds()
 	c.devSvc = &devsvc.Service{Version: version, Home: c.home, Settings: c.svc, Profiles: c.profileSvc, CacheDir: c.cacheDir(), BuildLogDir: filepath.Join(c.dataDir, datadir.BuildLogs), Unwatch: c.watchHolds.Hold}
+	c.devSvc.Moved = func(game, output string) { c.emit(ExtraFolderEvent, Folder{Game: game, Dir: output}) }
 	c.profiles.DevCategories = func(gameID, folder string) []string {
 		slugs := c.devSvc.CategoriesOfBuild(gameID, folder)
 		if len(slugs) == 0 {
@@ -1087,7 +1088,7 @@ func (c *boot) startBackground(updateCtx, queueCtx context.Context) error {
 	go storecheck.Run(queueCtx, c.checkSvc)
 	go c.syncSvc.Run(queueCtx, syncScan)
 	go trimWhenQuiet(queueCtx)
-	watchLibraryFolders(queueCtx, c.home, c.dataDir, c.store, c.watchHolds, func(name string, data any) {
+	watchLibraryFolders(queueCtx, c.home, c.dataDir, c.store, c.watchHolds, c.devSvc.FollowOutput, func(name string, data any) {
 		if name == syncsvc.FolderEvent {
 			c.syncSvc.Kick()
 			return

@@ -79,6 +79,10 @@ msgstr "仅限 {os}。在这台电脑上，其游戏通过 {launcher}、{otherLa
 msgid "This profile matches that list."
 msgstr "此配置与该列表匹配。"
 
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Debug"
+msgstr ""
+
 #: src/install/NeedsRootCallout.tsx
 msgid "This optional file replaces files of {baseLabel}. Pick where its files go."
 msgstr "此可选文件会替换 {baseLabel} 的文件。请选择其文件的存放位置。"
@@ -1479,6 +1483,10 @@ msgstr "检查"
 #: src/toasts/EarlierChanges.tsx
 msgid "Undo"
 msgstr "撤销"
+
+#: src/develop/ProjectMenu.tsx
+msgid "Use the newest build"
+msgstr ""
 
 #: src/develop/CloneDialog.tsx
 msgid "Clone"
@@ -8070,3 +8078,7 @@ msgstr "使用、更改并分享它"
 #: src/develop/NewModDialog.tsx
 msgid "Started {name}"
 msgstr "已启动 {name}"
+
+#: src/develop/ProjectMenu.tsx
+msgid "Always use Release"
+msgstr ""

@@ -206,6 +206,8 @@ type DevProject struct {
 	Output  string `json:"output"`
 	// Watch rebuilds the project whenever its source changes.
 	Watch bool `json:"watch,omitempty"`
+	// Config is "debug" or "release" to hold the project to that build; empty follows whichever was built last.
+	Config string `json:"config,omitempty"`
 	// Untrusted is a project added from a folder or a clone: its first build waits for the user's yes, because a build
 	// runs the repository's own code. A record without it, as every earlier release wrote, is trusted.
 	Untrusted bool `json:"untrusted,omitempty"`
@@ -236,6 +238,11 @@ func (s *Service) AddDevProject(game string, p DevProject) error {
 // SetDevProjectWatch turns rebuilding on source changes on or off for the project in dir.
 func (s *Service) SetDevProjectWatch(game, dir string, on bool) error {
 	return s.editDevProject(game, dir, func(p *DevProject) { p.Watch = on })
+}
+
+// SetDevProjectConfig holds the project in dir to a "debug" or "release" build, or with "" follows the newest.
+func (s *Service) SetDevProjectConfig(game, dir, config string) error {
+	return s.editDevProject(game, dir, func(p *DevProject) { p.Config = config })
 }
 
 // SetDevProjectOrder puts the listed projects in the given order, in the slots those projects already occupy, so

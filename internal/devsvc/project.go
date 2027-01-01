@@ -56,7 +56,7 @@ type ProjectInfo struct {
 	Icon string `json:"icon"`
 	// Git is the working tree's state, nil when the project is not a git repository or git is missing.
 	Git *GitState `json:"git"`
-	// BuiltAt is when the debug build's output was written, in Unix ms; 0 before the first build.
+	// BuiltAt is when the installed build's output was written, in Unix ms; 0 before the first build.
 	BuiltAt int64 `json:"builtAt"`
 	// Stale is set when a source or asset file changed after that build.
 	Stale bool `json:"stale"`
@@ -175,6 +175,9 @@ func (s *Service) Inspect(ctx context.Context, gameID, dir string) (ProjectInfo,
 	}
 	info.Icon = iconData(p.Dir)
 	s.readGit(ctx, p, &info)
+	if p.Output, err = s.FollowOutput(gameID, p.Dir); err != nil {
+		return ProjectInfo{}, err
+	}
 	info.BuiltAt, info.Stale = buildState(p)
 	if rec, ok := readTemplateRecord(p.Dir); ok {
 		info.ClientOnly = rec.Values["audience"] == "client"

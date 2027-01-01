@@ -79,6 +79,8 @@ type Service struct {
 	LicensesURL string
 	// ArchiveURL, when set, replaces codeload.github.com for the template archive (tests).
 	ArchiveURL func(t components.DevTemplate) string
+	// Moved, when set, hears that a project now installs from another build output, so it is installed at once.
+	Moved func(game, output string)
 	// LatestLoader, when set, replaces looking up the newest loader release (tests).
 	LatestLoader func(ctx context.Context, gameID string) string
 	// Unwatch takes dir and the folders below it out of the folder watch until the returned func is called; nil when

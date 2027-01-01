@@ -51,7 +51,7 @@ func archiveDir(store *settings.Store, dataDir string) string {
 
 // watchLibraryFolders emits the library:* events for the open game's Mods folder, its extra mods folder and the
 // download folder until ctx ends; holds takes folders out of the watch while they are moved.
-func watchLibraryFolders(ctx context.Context, home, dataDir string, store *settings.Store, holds *folderwatch.Holds, emit func(string, any)) {
+func watchLibraryFolders(ctx context.Context, home, dataDir string, store *settings.Store, holds *folderwatch.Holds, follow func(game, project string) (string, error), emit func(string, any)) {
 	changed := make(chan struct{}, 1)
 	store.OnChange(func() {
 		select {
@@ -67,6 +67,13 @@ func watchLibraryFolders(ctx context.Context, home, dataDir string, store *setti
 			Touched: walks.Touch,
 			Emit: func(t folderwatch.Target) {
 				slog.Warn("folder watch", "key", t.Key, "data", t.Data)
+				if f, ok := t.Data.(Folder); ok && t.Key == devsvc.OutputEvent {
+					// A build landed in the other config's folder: the switch reports the new folder to install.
+					if _, err := follow(f.Game, f.Dir); err != nil {
+						slog.Warn("folder watch: following a build", "project", f.Dir, "err", err)
+					}
+					return
+				}
 				emit(t.Key, t.Data)
 			},
 			Targets: func() []folderwatch.Target { return libraryWatchTargets(home, dataDir, store, walks) },
@@ -102,6 +109,9 @@ func libraryWatchTargets(home, dataDir string, store *settings.Store, walks *dev
 	}
 	for _, f := range devsvc.AssetSubfolders(cur, game.Implemented(), walks) {
 		out = append(out, folderwatch.Target{Key: ExtraFolderEvent, Dir: f.Dir, Report: f.Root, Data: Folder{Game: f.Game, Dir: cmp.Or(f.Root, f.Dir)}})
+	}
+	for _, f := range devsvc.IdleOutputs(cur, game.Implemented()) {
+		out = append(out, folderwatch.Target{Key: devsvc.OutputEvent, Dir: f.Dir, Data: Folder{Game: f.Game, Dir: f.Project}})
 	}
 	for g, dirs := range devsvc.WatchedSources(cur, game.Implemented(), walks) {
 		for _, dir := range dirs {

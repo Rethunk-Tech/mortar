@@ -62,7 +62,7 @@ func (s *Service) Pack(ctx context.Context, gameID, dir string) (PackResult, err
 	}
 	defer unlock()
 	started := time.Now()
-	args := buildArgs(p, "Release")
+	args := buildArgs(p, "Release", releaseOutput(p))
 	out, err := s.run(ctx, p.Dir, "dotnet", args...)
 	s.keepBuildLog(p, args, out, err, time.Since(started))
 	r := PackResult{OK: err == nil, Problems: dotnet.Diagnostics(string(out)), Log: tail(string(out)), Issues: []string{}, Warnings: []string{}}
