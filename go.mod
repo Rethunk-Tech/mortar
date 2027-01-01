@@ -14,7 +14,7 @@ require (
 	github.com/Rethunk-Tech/go-editorlocator v0.1.3
 	github.com/Rethunk-Tech/go-folderwatch v0.1.2
 	github.com/Rethunk-Tech/go-fomod v0.2.2
-	github.com/Rethunk-Tech/go-gamelocator v0.4.4
+	github.com/Rethunk-Tech/go-gamelocator v0.4.5
 	github.com/Rethunk-Tech/go-gameproc v0.1.5
 	github.com/Rethunk-Tech/go-github v0.3.2
 	github.com/Rethunk-Tech/go-httpkit v0.3.4
