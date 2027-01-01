@@ -376,6 +376,18 @@ function importPreviewBrokenCase({ dialog, importStep }: ReturnType<typeof dialo
   }
 }
 
+// A project card's menu, with the build setting's three rows.
+function projectMenuCase({ developTab }: ReturnType<typeof dialogKit>): Case {
+  return {
+    name: 'develop-project-menu',
+    setup: developTab,
+    run: async (p: Page) => {
+      await p.getByRole('main').getByRole('button', { name: 'More actions' }).first().click()
+      await p.getByRole('menuitemcheckbox', { name: 'Use the newest build' }).waitFor()
+    },
+  }
+}
+
 /** Screens the render data may not reach on its own, each with the backend answer that opens it stubbed. */
 export function stubbedCases(kit: ReturnType<typeof dialogKit>): Case[] {
   const {
@@ -392,6 +404,7 @@ export function stubbedCases(kit: ReturnType<typeof dialogKit>): Case[] {
   } = kit
   return [
     updateReadyCase(),
+    projectMenuCase(kit),
     importPreviewChangedFilesCase(kit),
     importPreviewBrokenCase(kit),
     // The Mods tab with the project and its development profile disagreeing in all three ways.

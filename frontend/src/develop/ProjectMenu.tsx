@@ -172,6 +172,7 @@ function MenuRows({
           onClick={() => saveSetting(() => SetWatch(game, project.dir, !project.watch))}
         />
       ) : null}
+      {code ? <MenuRule /> : null}
       {code
         ? [
             { config: '', label: t`Use the newest build` },
