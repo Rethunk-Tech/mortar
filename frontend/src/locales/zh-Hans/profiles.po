@@ -1,5 +1,5 @@
 msgid ""
-msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2027.1.0.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2026-12-14 17:27+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/profiles/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "POT-Creation-Date: 2026-10-28 14:49-0700\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Weblate 2027.1.0.dev0\nLanguage: zh-Hans\nPO-Revision-Date: 2027-01-01 00:13+0000\nLast-Translator: MOXIAOLEQWQ <moxiaole@users.noreply.hosted.weblate.org>\nLanguage-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/mortar/profiles/zh_Hans/>\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: src/profiles/GameVersionRows.tsx
 msgid "This profile runs the game from this folder, an older copy, instead of the selected install."
@@ -11,7 +11,7 @@ msgstr "界面缩放（{uiScale}%）"
 
 #: src/profiles/useLaunchPage.ts
 msgid "Newest mod versions"
-msgstr ""
+msgstr "最新模组版本"
 
 #: src/profiles/CompareDialog.tsx
 msgid "{count, plural, one {Copied # mod to {name}} other {Copied # mods to {name}}}"
@@ -75,7 +75,7 @@ msgstr "历史记录"
 
 #: src/profiles/LaunchPanel.tsx
 msgid "Shared"
-msgstr ""
+msgstr "共享"
 
 #: src/profiles/store.ts
 msgid "Deleted profile"
@@ -132,7 +132,7 @@ msgstr "粉色"
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "More"
-msgstr ""
+msgstr "更多"
 
 #: src/profiles/HistoryToolbar.tsx
 msgid "Mark a known good point first."
@@ -598,7 +598,7 @@ msgstr "删除模板"
 #: src/profiles/GameVersionRows.tsx
 #: src/profiles/LaunchPanel.tsx
 msgid "Selected install"
-msgstr ""
+msgstr "所选安装"
 
 #: src/profiles/EditProfileDialog.tsx
 msgid "Choose image…"
@@ -648,7 +648,7 @@ msgstr "今天"
 
 #: src/profiles/LaunchPanel.tsx
 msgid "None"
-msgstr ""
+msgstr "无"
 
 #: src/profiles/OlderVersionDialog.tsx
 msgid "Could not open the {launcher} console"
@@ -938,7 +938,7 @@ msgstr "撤销这些更改：{summary}"
 
 #: src/profiles/BackupRunDialog.tsx
 msgid "Restoring…"
-msgstr ""
+msgstr "正在恢复…"
 
 #: src/profiles/LaunchOptionsBlock.tsx
 msgid "Reached the title screen"
@@ -1031,7 +1031,7 @@ msgstr "Mortar 见过的构建"
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "More actions for {name}"
-msgstr ""
+msgstr "{name} 的更多操作"
 
 #: src/profiles/ProfileRow.tsx
 msgid "imported from the game's Mods folder"
@@ -1179,7 +1179,7 @@ msgstr "窗口化"
 
 #: src/profiles/LaunchPanel.tsx
 msgid "Separate"
-msgstr ""
+msgstr "单独"
 
 #: src/profiles/MergeDialog.tsx
 msgid "Reading the mods to add…"
@@ -1228,7 +1228,7 @@ msgstr "此操作无法撤销。"
 
 #: src/profiles/LaunchOptionsBlock.tsx
 msgid "Arguments"
-msgstr ""
+msgstr "参数"
 
 #: src/profiles/EditProfileDialog.tsx
 msgid "Profile settings"
@@ -1293,7 +1293,7 @@ msgstr "启用"
 
 #: src/profiles/BackupRunDialog.tsx
 msgid "Backing up…"
-msgstr ""
+msgstr "正在备份…"
 
 #: src/profiles/MergeDialog.tsx
 msgid "Added {added} from {profile} to {name}"
@@ -1338,7 +1338,7 @@ msgstr "创建配置以管理一组模组。"
 
 #: src/profiles/BackupRunDialog.tsx
 msgid "{done} of {total}"
-msgstr ""
+msgstr "{done}/{total}"
 
 #: src/profiles/CompareDialog.tsx
 msgid "{identical} identical"
@@ -1398,7 +1398,7 @@ msgstr "使用所选安装"
 
 #: src/profiles/LaunchPanel.tsx
 msgid "No limit"
-msgstr ""
+msgstr "无限制"
 
 #: src/profiles/historyLabel.ts
 msgid "Marked {name} explicit"
@@ -1505,7 +1505,7 @@ msgstr "更改了单独的存档"
 
 #: src/profiles/LaunchPresetsBlock.tsx
 msgid "Launch options holds the Standard preset. Play uses the default preset; the Play menu can launch with another one once. Templates are game-wide and copied in."
-msgstr ""
+msgstr "启动选项保存标准预设。游玩使用默认预设；游玩菜单可临时换用其他预设启动一次。模板为全游戏通用，并会复制进来。"
 
 #: src/profiles/ProfileMenu.tsx
 #: src/profiles/ProfilesPage.tsx
@@ -1662,7 +1662,7 @@ msgstr "模板由此游戏的所有配置共享。添加一个会将其复制到
 
 #: src/profiles/useLaunchPage.ts
 msgid "Saves"
-msgstr ""
+msgstr "存档"
 
 #: src/profiles/CrashHintCard.tsx
 msgid "Most likely cause: {name} ({reason})"
@@ -1740,7 +1740,7 @@ msgstr "仅在其中一个中启用"
 
 #: src/profiles/CompareDialog.tsx
 msgid "No differences in the mods both profiles have"
-msgstr ""
+msgstr "两个配置文件共有的模组没有差异"
 
 #: src/profiles/AppearancePickers.tsx
 msgid "Icon"
