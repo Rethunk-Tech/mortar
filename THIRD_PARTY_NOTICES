@@ -483,7 +483,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@fontsource/open-sans@6.0.1
+@fontsource/open-sans@6.0.2
 licence: OFL-1.1
 https://fontsource.org/fonts/open-sans
 
@@ -861,7 +861,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-virtual@3.15.5
+@tanstack/react-virtual@3.15.7
 licence: MIT
 https://tanstack.com/virtual
 
@@ -889,7 +889,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/virtual-core@3.22.3
+@tanstack/virtual-core@3.22.5
 licence: MIT
 https://tanstack.com/virtual
 
@@ -1368,7 +1368,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/bodgit/sevenzip@v1.6.7
+github.com/bodgit/sevenzip@v1.6.10
 licence: BSD-3-Clause
 https://github.com/bodgit/sevenzip
 
@@ -1705,7 +1705,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/google/pprof@v0.0.0-20261229172543-bc282936bd86
+github.com/google/pprof@v0.0.0-20261230204839-d7239a2d8d7f
 licence: Apache-2.0
 https://github.com/google/pprof
 
@@ -2760,7 +2760,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 --------------------------------------------------------------------------------
 
-github.com/miekg/dns@v1.1.74
+github.com/miekg/dns@v1.1.75
 licence: BSD-3-Clause
 https://github.com/miekg/dns
 
@@ -5710,7 +5710,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-lucide-react@1.96.0
+lucide-react@1.98.0
 licence: MIT
 https://lucide.dev
 
@@ -7566,13 +7566,13 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-unified@11.0.5
+unified@11.0.6
 licence: MIT
 https://unifiedjs.com
 
 (The MIT License)
 
-Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -7594,13 +7594,13 @@ THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-unist-util-is@6.0.1
+unist-util-is@6.0.2
 licence: MIT
 https://github.com/syntax-tree/unist-util-is
 
 (The MIT license)
 
-Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -7796,13 +7796,13 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-vfile@6.0.3
+vfile@6.0.4
 licence: MIT
 https://github.com/vfile/vfile
 
 (The MIT License)
 
-Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
