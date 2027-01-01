@@ -6,5 +6,5 @@ export const completeness: Record<string, { translated: number; total: number }>
   'es-PA': { translated: 147, total: 4231 },
   pl: { translated: 0, total: 4231 },
   'pt-BR': { translated: 57, total: 4231 },
-  'zh-Hans': { translated: 4111, total: 4231 },
+  'zh-Hans': { translated: 4231, total: 4231 },
 }
