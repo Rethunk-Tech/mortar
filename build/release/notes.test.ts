@@ -99,10 +99,11 @@ function build(dir: string): void {
   run(['git', 'fast-import', '--quiet', '--done'], {}, dir, `${importStream()}done\n`)
 }
 
+// Two git processes can still pass bun's 5 s while every gate runs at once, so the hook gets CI's limit.
 beforeAll(() => {
   repo = mkdtempSync(join(tmpdir(), 'mortar-notes-'))
   build(repo)
-})
+}, 20_000)
 
 afterAll(() => rmSync(repo, { recursive: true, force: true }))
 
