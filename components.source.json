@@ -4664,7 +4664,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack_BadNorth"
         }
       ],
       "sources": [
@@ -5024,7 +5025,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "Crawl_Modding-BepInExPack_Crawl"
         }
       ],
       "sources": [
@@ -5283,7 +5285,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "xiaoye97-BepInEx"
         }
       ],
       "sources": [
@@ -6430,7 +6433,9 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
         }
       ],
       "sources": [
@@ -10453,7 +10458,7 @@
         {
           "id": "melonloader",
           "name": "MelonLoader",
-          "package": "LavaGang-MelonLoader"
+          "package": "HomeSafetyHotline_Modding-MelonLoader_HomeSafetyHotline"
         }
       ],
       "sources": [
@@ -10775,7 +10780,7 @@
         {
           "id": "melonloader",
           "name": "MelonLoader",
-          "package": "LavaGang-MelonLoader"
+          "package": "SMHCD_Modding-MelonLoader_SHMCD"
         }
       ],
       "sources": [
@@ -12937,7 +12942,7 @@
         {
           "id": "umm",
           "name": "Unity Mod Manager",
-          "package": "UMM-UMM",
+          "package": "ADOFAI_Modding-UMM_ADOFAI",
           "routes": [
             {
               "dir": "UMM/Mods",
@@ -14857,7 +14862,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "BepInEx-BepInExPack_Stacklands"
         }
       ],
       "sources": [
@@ -14923,7 +14929,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "AShortHike_Modding-BepInExPack_AShortHike"
         }
       ],
       "sources": [
@@ -15346,7 +15353,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "Alto_Modding-BepInExPack_Alto"
         }
       ],
       "sources": [
@@ -15377,7 +15385,8 @@
       "loaders": [
         {
           "id": "bepinex5",
-          "name": "BepInEx 5"
+          "name": "BepInEx 5",
+          "package": "TrustYourGut_Modding-BepInExPack_TrustYourGut"
         }
       ],
       "sources": [

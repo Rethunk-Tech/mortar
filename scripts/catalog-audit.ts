@@ -53,17 +53,21 @@ async function json<T>(url: string): Promise<T> {
   return (await res.json()) as T
 }
 
-async function packageExists(id: string): Promise<boolean> {
+// The communities whose index lists the package, or null when Thunderstore has no such package.
+async function packageCommunities(id: string): Promise<Set<string> | null> {
   const cut = id.indexOf('-')
   const url = `${API}/experimental/package/${id.slice(0, cut)}/${id.slice(cut + 1)}/`
-  const res = await fetchRetry(url, { method: 'HEAD' })
+  const res = await fetchRetry(url)
   if (res.status === NOT_FOUND) {
-    return false
+    return null
   }
   if (!res.ok) {
     throw new Error(`${url}: ${res.status}`)
   }
-  return true
+  const { community_listings } = (await res.json()) as {
+    community_listings: { community: string }[]
+  }
+  return new Set(community_listings.map((l) => l.community))
 }
 
 const games: Game[] = (await Bun.file(SOURCE).json()).games
@@ -126,12 +130,24 @@ for (const [key, id] of keyed) {
     drift.push(`${id}: Thunderstore has no community "${key}"`)
   }
 }
-const packs = new Set(
-  games.flatMap((g) => (g.loaders ?? []).map((l) => l.package ?? '')).filter(Boolean),
-)
-for (const pack of packs) {
-  if (!(await packageExists(pack))) {
-    drift.push(`loader pack ${pack} is not on Thunderstore`)
+// A BepInEx loader with no package of its own installs the shared pack, which not every community lists.
+const DEFAULT_PACK = 'BepInEx-BepInExPack'
+const packs = new Map<string, Promise<Set<string> | null>>()
+for (const g of games) {
+  const key = g.sources?.find((s) => s.id === 'thunderstore')?.key
+  for (const l of g.loaders ?? []) {
+    const pack = l.package ?? (l.id.startsWith('bepinex') ? DEFAULT_PACK : '')
+    if (!pack) {
+      continue
+    }
+    const lookup = packs.get(pack) ?? packageCommunities(pack)
+    packs.set(pack, lookup)
+    const listed = await lookup
+    if (!listed) {
+      drift.push(`${g.id}: loader pack ${pack} is not on Thunderstore`)
+    } else if (key && !listed.has(key)) {
+      drift.push(`${g.id}: the "${key}" community does not list loader pack ${pack}`)
+    }
   }
 }
 console.log(
