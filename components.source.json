@@ -8083,7 +8083,8 @@
         {
           "id": "thunderstore",
           "key": "whisper-of-the-house"
-        }
+        },
+        { "id": "nexus", "key": "whisperofthehouse", "gameId": 11758 }
       ]
     },
     {
@@ -10749,7 +10750,8 @@
         {
           "id": "thunderstore",
           "key": "sledding-game"
-        }
+        },
+        { "id": "nexus", "key": "sleddinggame", "gameId": 11741 }
       ]
     },
     {
@@ -15329,7 +15331,8 @@
         {
           "id": "thunderstore",
           "key": "slots-and-daggers"
-        }
+        },
+        { "id": "nexus", "key": "slotsanddaggers", "gameId": 11853 }
       ]
     },
     {
@@ -16009,6 +16012,72 @@
         { "id": "modrinth", "loaders": ["fabric", "forge", "neoforge"] },
         { "id": "curseforge", "key": "432", "gameId": 432 },
         { "id": "nexus", "key": "minecraft" }
+      ]
+    },
+    {
+      "id": "10-million-pixels",
+      "name": "10 Million Pixels",
+      "enabled": true,
+      "marker": "10 Million Pixels.exe",
+      "r2modmanFolder": "10MillionPixels",
+      "metadata": [],
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4738100"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 5"
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "10-million-pixels"
+        }
+      ]
+    },
+    {
+      "id": "stage-tour",
+      "name": "STAGE TOUR",
+      "enabled": true,
+      "marker": "StageTour.exe",
+      "r2modmanFolder": "StageTour",
+      "metadata": [],
+      "deploy": "profile",
+      "targets": [
+        {
+          "id": "profile",
+          "root": "{profile}"
+        }
+      ],
+      "stores": {
+        "steam": {
+          "appId": "4452700"
+        }
+      },
+      "loaders": [
+        {
+          "id": "bepinex5",
+          "name": "BepInEx 6 (IL2CPP)",
+          "package": "BepInEx-BepInExPack_IL2CPP",
+          "major": 6
+        }
+      ],
+      "sources": [
+        {
+          "id": "thunderstore",
+          "key": "stage-tour"
+        }
       ]
     }
   ],

@@ -97,6 +97,8 @@ const LEFT_OUT = new Set([
   // Neither r2modman nor Gale offers these: the schema gives them no r2modman section, so there is no loader or install
   // rule to follow.
   'reskate',
+  'standard-procedures',
+  'harvest-moon-64-recompiled',
   'zelda-64-recompiled',
   'banjo-recompiled',
   '2-ship-2-harkinian',
