@@ -65,7 +65,7 @@ require (
 	github.com/Rethunk-Tech/go-tilemask v0.1.3 // indirect
 	github.com/Rethunk-Tech/vdf/v2 v2.1.2 // indirect
 	github.com/bodgit/plumbing v1.3.0 // indirect
-	github.com/bodgit/sevenzip v1.6.10 // indirect
+	github.com/bodgit/sevenzip v1.6.11 // indirect
 	github.com/bodgit/windows v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/coder/websocket v1.8.17 // indirect

@@ -1368,7 +1368,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-github.com/bodgit/sevenzip@v1.6.10
+github.com/bodgit/sevenzip@v1.6.11
 licence: BSD-3-Clause
 https://github.com/bodgit/sevenzip
 
@@ -7030,7 +7030,7 @@ Bundled source icon (frontend/src/brand/vendor/nexusmods.svg) from Vortex, licen
 
 --------------------------------------------------------------------------------
 
-property-information@7.2.0
+property-information@7.3.0
 licence: MIT
 https://github.com/wooorm/property-information
 
